@@ -1,0 +1,34 @@
+const kafka = require('kafka-node');
+require('dotenv').config();
+const proceduce = require('../destination');
+
+var options = {
+    kafkaHost: process.env.SOURCE_KAFKA_HOST,
+    batch: undefined,
+    ssl: true,
+    sessionTimeout: 15000,
+    protocol: ['roundrobin'],
+    encoding: 'utf8',
+    fromOffset: 'latest',
+    commitOffsetsOnFirstJoin: true,
+    outOfRangeOffset: 'earliest',
+    migrateHLC: false,
+    migrateRolling: true
+};
+
+const consumerGroup = new kafka.ConsumerGroup(options, process.env.SOURCE_KAFKA_TOPIC);
+
+function start() {
+    consumerGroup.on('message', function (message) {
+        if (!message || !message.value) {
+            console.log('Get error messsage from Kafka.', message);
+            return;
+        }
+        proceduce.send(message.value);
+    });
+    console.log("Service started...");
+}
+
+module.exports = {
+    start
+}
