@@ -14,9 +14,9 @@ producer.on('ready', function () {
     isReady = true;
 });
 
-function send(messageText) {
+function send(topicName, messageText) {
     const payload = [{
-        topic: process.env.DESTINATION_KAFKA_TOPIC,
+        topic: topicName,
         messages: [messageText],
         key: 'default',
         timestamp: Date.now()

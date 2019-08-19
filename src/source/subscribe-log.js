@@ -1,6 +1,6 @@
 const kafka = require('kafka-node');
 require('dotenv').config();
-const proceduce = require('../destination');
+const forwardLog = require('../forward/forward-log');
 
 var options = {
     kafkaHost: process.env.SOURCE_KAFKA_HOST,
@@ -24,7 +24,7 @@ function start() {
             console.log('Get error messsage from Kafka.', message);
             return;
         }
-        proceduce.send(message.value);
+        forwardLog.forward(message.value);
     });
     console.log("Service started...");
 }

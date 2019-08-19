@@ -1,3 +1,3 @@
-const source = require('./source');
+const subscribeLog = require('./source/subscribe-log');
 
-source.start();
+subscribeLog.start();
