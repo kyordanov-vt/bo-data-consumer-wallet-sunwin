@@ -11,7 +11,7 @@
   "dependencies": {
     "dotenv": "^7.0.0",
     "kafka-node": "^4.0.3",
-    "moment": "^2.19.3",
+    "moment": "^2.24.0",
     "winston": "^2.4.3"
   }
 }
