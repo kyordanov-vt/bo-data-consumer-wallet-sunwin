@@ -6,6 +6,7 @@ var options = {
     kafkaHost: process.env.SOURCE_KAFKA_HOST,
     batch: undefined,
     ssl: true,
+    groupId : "subscribe-forward-message",
     sessionTimeout: 15000,
     protocol: ['roundrobin'],
     encoding: 'utf8',
