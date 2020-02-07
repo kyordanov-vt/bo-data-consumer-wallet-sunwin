@@ -1,12 +1,12 @@
 const kafka = require('kafka-node');
 require('dotenv').config();
-const forwardLog = require('../forward/forward-log');
+const tranformerLog = require('../transformer/tranformer-log');
 
 var options = {
     kafkaHost: process.env.SOURCE_KAFKA_HOST,
     batch: undefined,
     ssl: true,
-    groupId : "subscribe-forward-message",
+    groupId : "subscribe-tracking-log-worker",
     sessionTimeout: 15000,
     protocol: ['roundrobin'],
     encoding: 'utf8',
@@ -25,7 +25,7 @@ function start() {
             console.log('Get error messsage from Kafka.', message);
             return;
         }
-        forwardLog.forward(message.value);
+        tranformerLog.transform(message.value);
     });
     console.log("Service started...");
 }
