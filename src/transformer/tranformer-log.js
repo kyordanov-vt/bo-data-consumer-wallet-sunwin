@@ -43,7 +43,6 @@ const transformLoop = async () => {
             transformLoop();
         }, 0);
     } catch (err) {
-        console.error("Error with message: ", messageText);
         console.error(err);
         isSending = false;
     }
