@@ -14,7 +14,8 @@ producer.on('ready', function () {
     isReady = true;
 });
 
-function send(topicName, messageText) {
+function send(topicName, message) {
+    let messageText = JSON.stringify(message);
     const payload = [{
         topic: topicName,
         messages: [messageText],

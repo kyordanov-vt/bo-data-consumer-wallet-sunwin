@@ -12,7 +12,7 @@ var options = {
     encoding: 'utf8',
     fromOffset: 'latest',
     commitOffsetsOnFirstJoin: true,
-    outOfRangeOffset: 'earliest',
+    outOfRangeOffset: 'latest',
     migrateHLC: false,
     migrateRolling: true
 };

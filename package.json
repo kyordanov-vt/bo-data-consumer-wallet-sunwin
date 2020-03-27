@@ -10,6 +10,7 @@
   "license": "ISC",
   "dependencies": {
     "@elastic/elasticsearch": "^7.5.1",
+    "axios": "^0.19.2",
     "dotenv": "^7.0.0",
     "hashmap": "^2.4.0",
     "kafka-node": "^4.0.3",
