@@ -1,12 +1,12 @@
 const kafka = require('kafka-node');
 require('dotenv').config();
-const tranformerLog = require('../transformer/tranformer-log');
+const tranformerLog = require('../transformer/transformer-log');
 
 var options = {
     kafkaHost: process.env.SOURCE_KAFKA_HOST,
     batch: undefined,
     ssl: true,
-    groupId : "subscribe-tracking-log-worker",
+    groupId : "subscribe-tracking-log-game-worker",
     sessionTimeout: 15000,
     protocol: ['roundrobin'],
     encoding: 'utf8',
