@@ -21,7 +21,8 @@ const transform = async (messageText) => {
     }
 }
 
-let SLOT_SERVICE_ID = ['9999'];
+let SLOT_SERVICE_ID = ['9999','9998','9997','9996','9995','9994','9993','9992','9991','9990',
+                       '9989','9988','9987','9986','9985','9984','9983','9982','9981','9980'];
 
 const transformLoop = async () => {
     try {
