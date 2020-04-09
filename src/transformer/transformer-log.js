@@ -1,5 +1,8 @@
-// const proceduceLog = require('../destination/kafka-producer-log');
-const proceduceLog = require('../destination/rest-log');
+const config = require('../config');
+
+// const procedureLog = require('../destination/kafka-producer-log');
+// const procedureLog = require('../destination/rest-log');
+const procedureLog = require('../destination/confluent-rest-proxy');
 
 const slotTransformer = require('./slot-game-state-transformer');
 
@@ -21,8 +24,7 @@ const transform = async (messageText) => {
     }
 }
 
-let SLOT_SERVICE_ID = ['9999','9998','9997','9996','9995','9994','9993','9992','9991','9990',
-                       '9989','9988','9987','9986','9985','9984','9983','9982','9981','9980'];
+const SLOT_SERVICE_ID = config.SLOT_SERVICE_ID;
 
 const transformLoop = async () => {
     try {
@@ -38,7 +40,7 @@ const transformLoop = async () => {
                 message = await slotTransformer.transform(message);
                 messageText = JSON.stringify(message);
                 console.log(messageText);
-                proceduceLog.send('kts'+ message.internal, message);
+                procedureLog.send('kts'+ message.internal, message);
             }
         }
 
