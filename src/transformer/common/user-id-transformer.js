@@ -26,7 +26,7 @@ const transform = async (objLog, userIdPath) => {
         if (deduplicateUserId.exists(userId)) {
             kUserId = deduplicateUserId.get(userId);
         } else {
-            kUserId = getKUserIdFromES(userId);
+            kUserId = await getKUserIdFromES(userId);
             if (kUserId) {
                 kUserId = uuidv4();
                 deduplicateUserId.insert(userId, kUserId);
@@ -37,7 +37,7 @@ const transform = async (objLog, userIdPath) => {
         if (deduplicateBrandId.exists(brandId)){
             kBrandId = deduplicateBrandId.get(brandId);
         } else {
-            kBrandId = getKBrandIdFromES(brandId);
+            kBrandId = await getKBrandIdFromES(brandId);
             if (kBrandId) {
                 kBrandId = uuidv4();
                 deduplicateBrandId.insert(brandId, kBrandId);
