@@ -17,8 +17,8 @@ const transform = async (objLog, userIdPath) => {
     let userId = jsonUtil.getValueField(objLog, userIdPath);
 
     if (userId) { // xxxxx_user1
-        let brandId = userId.substr(0, userId.lastIndexOf('_'));
-        userId = userId.substr(userId.lastIndexOf('_') + 1, userId.length);
+        let brandId = userId.substr(0, userId.indexOf('_'));
+        userId = userId.substr(userId.indexOf('_') + 1, userId.length);
 
         let kBrandId = '';
         let kUserId = '';
