@@ -42,7 +42,7 @@ setInterval( () => {
                 console.error(error);
                 connection.release();
             } else {
-                connection.query(`select userId from ${TABLE_NAME} where userId = ?`, playerLog.userId, (error, results, fields) => {
+                connection.query(`select userId from ${TABLE_NAME} where userId = ?, serviceId = ?`, [playerLog.userId, playerLog.serviceId], (error, results, fields) => {
                     if (error) {
                         totalRunning--;
                         listPlayerLog.push(playerLog);
@@ -50,8 +50,8 @@ setInterval( () => {
                         connection.release();
                     } else {
                         if (results.length > 0) { // existing
-                            connection.query(`update ${TABLE_NAME} set totalBet = totalBet + ?, totalWin = totalWin + ?, totalWinlose = totalWinlose + ? where userId = ?`,
-                                [playerLog.totalBet, playerLog.totalWin, playerLog.totalWinLose, playerLog.userId],
+                            connection.query(`update ${TABLE_NAME} set totalBet = totalBet + ?, totalWin = totalWin + ?, totalWinlose = totalWinlose + ? where userId = ? AND serviceId = ?`,
+                                [playerLog.totalBet, playerLog.totalWin, playerLog.totalWinLose, playerLog.userId, playerLog.serviceId],
                                 (error, results, fields) => {
                                     totalRunning--;
                                     connection.release();

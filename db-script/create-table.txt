@@ -6,5 +6,6 @@ CREATE TABLE top_winner.top_winner (
   `totalWinLose` DECIMAL NOT NULL,
   `updatedTime` BIGINT NULL,
   `userType` VARCHAR(10) NULL,
-  PRIMARY KEY (`userId`),
+  `serviceId` VARCHAR(10) NOT NULL,
+  PRIMARY KEY (`userId`, `serviceId`),
   INDEX `totalWinLose` (`totalWinLose` ASC) VISIBLE);
