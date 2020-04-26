@@ -41,7 +41,7 @@ setInterval( () => {
                 listPlayerLog.push(playerLog);
                 console.error(error);
             } else {
-                connection.query(`select userId from ${TABLE_NAME} where userId = ?`, 'user123', (error, results, fields) => {
+                connection.query(`select userId from ${TABLE_NAME} where userId = ?`, playerLog.userId, (error, results, fields) => {
                     if (error) {
                         totalRunning--;
                         listPlayerLog.push(playerLog);
