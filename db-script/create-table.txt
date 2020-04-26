@@ -1,0 +1,10 @@
+CREATE TABLE top_winner.top_winner (
+  `userId` VARCHAR(100) NOT NULL,
+  `displayName` VARCHAR(100) NULL,
+  `totalWin` DECIMAL NULL,
+  `totalBet` DECIMAL NULL,
+  `totalWinLose` DECIMAL NOT NULL,
+  `updatedTime` BIGINT NULL,
+  `userType` VARCHAR(10) NULL,
+  PRIMARY KEY (`userId`),
+  INDEX `totalWinLose` (`totalWinLose` ASC) VISIBLE);

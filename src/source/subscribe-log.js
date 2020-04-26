@@ -1,12 +1,12 @@
 const kafka = require('kafka-node');
 require('dotenv').config();
-const tranformerLog = require('../transformer/transformer-log');
+const trackingTopWinner = require('../services/tracking-top-winner');
 
 var options = {
     kafkaHost: process.env.SOURCE_KAFKA_HOST,
     batch: undefined,
     ssl: true,
-    groupId : "subscribe-tracking-log-game-worker",
+    groupId : "subscribe-tracking-top-winner",
     sessionTimeout: 15000,
     protocol: ['roundrobin'],
     encoding: 'utf8',
@@ -25,7 +25,7 @@ function start() {
             console.log('Get error messsage from Kafka.', message);
             return;
         }
-        tranformerLog.transform(message.value);
+        trackingTopWinner.processData(message.value);
     });
     console.log("Service started...");
 }
