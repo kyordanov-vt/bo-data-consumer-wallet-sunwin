@@ -42,7 +42,7 @@ setInterval( () => {
                 console.error(error);
                 connection.release();
             } else {
-                connection.query(`select userId from ${TABLE_NAME} where userId = ?, serviceId = ?`, [playerLog.userId, playerLog.serviceId], (error, results, fields) => {
+                connection.query(`select userId from ${TABLE_NAME} where userId = ? AND serviceId = ?`, [playerLog.userId, playerLog.serviceId], (error, results, fields) => {
                     if (error) {
                         totalRunning--;
                         listPlayerLog.push(playerLog);
