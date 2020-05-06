@@ -6,23 +6,27 @@ const mysqlPool = require('../lib/mysql-pool-client');
 const listPlayerLog = [];
 const processData = (messageText) => {
     if (messageText) {
-        let message = JSON.parse(messageText);
+        try {
+            let message = JSON.parse(messageText);
 
-        if (config.RNG_SERVICE_ID.includes(message.internal)) {
-            if (message.logInfo && message.logInfo.result && message.logInfo.result.playerLogs) {
-                message.logInfo.result.playerLogs.forEach( (playerLog) => {
-                    listPlayerLog.push({
-                        userId : playerLog.playerId,
-                        displayName : playerLog.displayName,
-                        totalBet : playerLog.totalBet,
-                        totalWin : playerLog.totalWin,
-                        totalWinLose : playerLog.totalWin - playerLog.totalBet,
-                        userType : playerLog.playerType,
-                        updatedTime : Date.now(),
-                        serviceId : message.internal
+            if (config.RNG_SERVICE_ID.includes(message.internal)) {
+                if (message.logInfo && message.logInfo.result && message.logInfo.result.playerLogs) {
+                    message.logInfo.result.playerLogs.forEach( (playerLog) => {
+                        listPlayerLog.push({
+                            userId : playerLog.playerId,
+                            displayName : playerLog.displayName,
+                            totalBet : playerLog.totalBet,
+                            totalWin : playerLog.totalWin,
+                            totalWinLose : playerLog.totalWin - playerLog.totalBet,
+                            userType : playerLog.playerType,
+                            updatedTime : Date.now(),
+                            serviceId : message.internal
+                        })
                     })
-                })
+                }
             }
+        } catch (err) {
+            console.log(err);
         }
     }
 }
