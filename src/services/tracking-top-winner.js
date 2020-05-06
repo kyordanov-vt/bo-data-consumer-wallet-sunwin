@@ -27,6 +27,7 @@ const processData = (messageText) => {
             }
         } catch (err) {
             console.log(err);
+            console.log('Error when process message: ', messageText);
         }
     }
 }
