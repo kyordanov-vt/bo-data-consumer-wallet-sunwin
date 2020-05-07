@@ -1,11 +1,30 @@
-CREATE TABLE top_winner.top_winner (
-  `userId` VARCHAR(100) NOT NULL,
-  `displayName` VARCHAR(100) NULL,
-  `totalWin` DECIMAL NULL,
-  `totalBet` DECIMAL NULL,
-  `totalWinLose` DECIMAL NOT NULL,
-  `updatedTime` BIGINT NULL,
-  `userType` VARCHAR(10) NULL,
-  `serviceId` VARCHAR(10) NOT NULL,
-  PRIMARY KEY (`userId`, `serviceId`),
-  INDEX `totalWinLose` (`totalWinLose` ASC) VISIBLE);
+CREATE TABLE slot_result (
+  "id"                    SERIAL PRIMARY KEY,
+  "serviceId"             varchar(4) NOT NULL,
+  "sessionId"             varchar(50) NOT NULL,
+  "sessionTimestamp"      bigint,
+  "sessionStatus"         varchar(50),
+  "userId"                varchar(50) NOT NULL,
+  "betId"                 varchar(50),
+  "totalBetAmount"        int,
+  "totalWinAmount"        int,
+  "totalWinloss"          int,
+  "totalNormalWinAmount"  int,
+  "totalFreeWinAmount"    int,
+  "totalBonusWinAmount"   int,
+  "totalJpWinAmount"      int,
+  "totalJpWinIds"         text[]
+);
+
+CREATE TABLE slot_result_detail (
+  "id"                    SERIAL PRIMARY KEY,
+  "sessionId"             varchar(50) NOT NULL,
+  "mode"                  varchar(50) NOT NULL,
+  "timestamp"             bigint,
+  "matrixResult"          text[],
+  "matrix"                text[],
+  "totalWinAmount"        int,
+  "winAmmount"            int,
+  "remainingFreeSpins"    int,
+  "remainingBonusSpins"   int
+);

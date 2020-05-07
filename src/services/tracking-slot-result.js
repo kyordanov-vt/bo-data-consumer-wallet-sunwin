@@ -1,0 +1,188 @@
+const _ = require('lodash');
+const config = require('../config');
+const pgPool = require('../lib/postgres');
+const PG_MAX_RUNING_CONNECTION = 10;
+const queueSlotResult = [];
+let isThreadProcessDataRunning = false;
+let pgNbOfRunningConnection = 0;
+
+const SLOT_MODE_MAPPING = {
+  'NormalGame'      : 'normal',
+  'FreeGame'        : 'free',
+  'FreeGameOption'  : 'free',
+  'BonusGame'       : 'bonus',
+};
+const SLOT_MODE_MATRIX_FIELD_MAPPING = {
+  'NormalGame'      : 'normalMatrixCode',
+  'FreeGame'        : 'freeMatrixCode',
+  'FreeGameOption'  : 'freeMatrixCode',
+  'BonusGame'       : 'bonusMatrix',
+};
+
+/**
+ * This method will be invoked when there is a new game result data from kafka
+ * Then process data if that is slot data
+ *
+ * @param messageText {String} The stringify of object gameresult
+ */
+const processData = (messageText) => {
+  if (!messageText) {
+    /* do nothing */
+    return console.error('Cannot process gameresult data! Invalid message.');;
+  }
+
+  let gameresult;
+
+  try {
+    gameresult = JSON.parse(messageText);
+  } catch (err) {
+    console.log('Cannot process gameresult data! Error when processing message: ', messageText);
+  }
+
+  if (_.isObject(gameresult) && !_.isEmpty(gameresult) && config.SLOT_SERVICE_ID.includes(gameresult.internal)) {
+    queueSlotResult.push(_collectSlotResult(gameresult));
+    _startThreadProcessData();
+  }
+}
+
+module.exports = {
+  processData
+}
+
+/**
+ * Start a thread to process data
+ */
+async function _startThreadProcessData() {
+  if (!isThreadProcessDataRunning) {
+    isThreadProcessDataRunning = true;
+
+    while(!_.isEmpty(queueSlotResult) && pgNbOfRunningConnection < PG_MAX_RUNING_CONNECTION) {
+      await _pgQueryBatchUpdate(queueSlotResult.shift());
+
+      // a client connection is just released, then continue to analyze/process these remaining data in queue
+      _startThreadProcessData();
+    }
+
+    isThreadProcessDataRunning = false;
+  }
+}
+
+/**
+ * Make query database to insert/update data
+ *
+ * @param slotResult {Object}
+ */
+async function _pgQueryBatchUpdate(slotResult) {
+  // note: we don't try/catch this because if connecting throws an exception
+  // we don't need to dispose of the client (it will be undefined)
+  const client = await pgPool.connect();
+  pgNbOfRunningConnection++;
+
+  try {
+    await client.query('BEGIN');
+    const { rowCount } = await client.query('SELECT id FROM slot_result WHERE "sessionId" = $1', [slotResult.sessionId]);
+    await (rowCount === 1) ? _updateSlotResult(slotResult, client) : _insertSlotResult(slotResult, client);
+    await _insertSlotResultDetail(slotResult, client);
+    await client.query('COMMIT');
+  } catch (err) {
+    console.log(err);
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+    pgNbOfRunningConnection--;
+  }
+
+  return true;
+}
+
+async function _insertSlotResult(slotResult, client) {
+  const {
+    serviceId, sessionId, timestamp, sessionStatus,
+    userId, betId, totalBetAmount, totalWinAmount, totalWinloss, totalNormalWinAmount,
+    totalFreeWinAmount, totalBonusWinAmount, totalJpWinAmount, totalJpWinIds
+  } = slotResult;
+  const insertSlotResultQuery =
+    `INSERT INTO slot_result("serviceId", "sessionId", "sessionTimestamp", "sessionStatus",
+      "userId", "betId", "totalBetAmount", "totalWinAmount", "totalWinloss", "totalNormalWinAmount",
+      "totalFreeWinAmount", "totalBonusWinAmount", "totalJpWinAmount", "totalJpWinIds")
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`;
+  const insertSlotResultValues = [serviceId, sessionId, timestamp, sessionStatus,
+    userId, betId, totalBetAmount, totalWinAmount, totalWinloss, totalNormalWinAmount,
+    totalFreeWinAmount, totalBonusWinAmount, totalJpWinAmount, totalJpWinIds];
+  return await client.query(insertSlotResultQuery, insertSlotResultValues);
+}
+
+async function _updateSlotResult(slotResult, client) {
+  const {
+    sessionId, sessionStatus, totalWinAmount, totalWinloss, totalNormalWinAmount,
+    totalFreeWinAmount, totalBonusWinAmount, totalJpWinAmount, totalJpWinIds
+  } = slotResult;
+  const updateSlotResultQuery =
+    `UPDATE slot_result
+      SET "sessionStatus"=$2, "totalWinAmount"=$3, "totalWinloss"=$4, "totalNormalWinAmount"=$5,
+          "totalFreeWinAmount"=$6, "totalBonusWinAmount"=$7, "totalJpWinAmount"=$8, "totalJpWinIds"=$9
+      WHERE "sessionId"=$1`;
+  const updateSlotResultValues = [sessionId, sessionStatus, totalWinAmount, totalWinloss, totalNormalWinAmount,
+    totalFreeWinAmount, totalBonusWinAmount, totalJpWinAmount, totalJpWinIds];
+  return await client.query(updateSlotResultQuery, updateSlotResultValues);
+}
+
+async function _insertSlotResultDetail(slotResult, client) {
+  const {
+    sessionId, mode, timestamp, matrixResult,
+    matrix, totalWinAmount, winAmmount, remainingFreeSpins, remainingBonusSpins
+  } = slotResult;
+  const insertSlotResultDetailQuery =
+    `INSERT INTO slot_result_detail("sessionId", "mode", "timestamp", "matrixResult",
+      "matrix", "totalWinAmount", "winAmmount", "remainingFreeSpins", "remainingBonusSpins")
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`;
+  const insertSlotResultDetailValues = [sessionId, mode, timestamp, matrixResult,
+    matrix, totalWinAmount, winAmmount, remainingFreeSpins, remainingBonusSpins];
+  return await client.query(insertSlotResultDetailQuery, insertSlotResultDetailValues);
+}
+
+function _collectSlotResult(gameresult) {
+  const totalBetAmount = gameresult.logInfo.result.betAmt;
+  const totalWinAmount = gameresult.logInfo.result.totalWinAmount;
+  const totalWinloss = totalWinAmount - totalBetAmount;
+  let sessionStatus = 'unknown';
+  sessionStatus = totalWinloss > 0 ? 'win'  : sessionStatus;
+  sessionStatus = totalWinloss < 0 ? 'loss' : sessionStatus;
+  sessionStatus = totalWinloss === 0 ? 'draw' : sessionStatus;
+  sessionStatus = !gameresult.logInfo.result.isFinish ? 'running' : sessionStatus;
+  let totalJpWinAmount = 0;
+  let totalJpWinIds = [];
+
+  if (!_.isEmpty(gameresult.logInfo.result.jackpotInfo)) {
+    for (const jpInfo of gameresult.logInfo.result.jackpotInfo) {
+      totalJpWinAmount += jpInfo.jackpotAmount;
+      totalJpWinIds.push(jpInfo.jackpotId);
+    }
+  }
+
+  return {
+    serviceId            : gameresult.internal,
+    sessionId            : gameresult.playSessionId,
+    sessionStatus        : sessionStatus,
+    timestamp            : gameresult.timeUTC,
+    mode                 : SLOT_MODE_MAPPING[gameresult.action] || 'unknown',
+    matrixResult         : gameresult.logInfo.result[SLOT_MODE_MATRIX_FIELD_MAPPING[gameresult.action]],
+    matrix               : [],
+    totalWinAmount       : gameresult.logInfo.result.totalWinAmount,
+    winAmmount           : gameresult.logInfo.result.lastWinAmount,
+    remainingFreeSpins   : gameresult.logInfo.result.freeGameRemain,
+    remainingBonusSpins  : gameresult.logInfo.result.bonusGameRemain,
+    userId               : gameresult.userId,
+    betId                : gameresult.logInfo.result.betId,
+    totalBetAmount,
+    totalWinAmount,
+    totalWinloss,
+    totalNormalWinAmount : gameresult.logInfo.result.normalWinAmount,
+    totalFreeWinAmount   : gameresult.logInfo.result.freeGameWinAmount,
+    totalBonusWinAmount  : gameresult.logInfo.result.bonusGameWinAmount,
+    totalJpWinAmount,
+    totalJpWinIds,
+    isFinished           : gameresult.logInfo.result.isFinish,
+  };
+}
