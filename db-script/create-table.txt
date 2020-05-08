@@ -1,31 +1,30 @@
 CREATE TABLE IF NOT EXISTS slot_result (
-  id                    SERIAL PRIMARY KEY,
-  serviceId             varchar(4) NOT NULL,
-  sessionId             varchar(50) NOT NULL,
-  sessionTimestamp      bigint,
-  sessionStatus         varchar(50),
-  userId                varchar(50) NOT NULL,
-  userType              varchar(50) NOT NULL,
-  betId                 varchar(50),
-  totalBetAmount        int,
-  totalWinAmount        int,
-  totalWinloss          int,
-  totalNormalWinAmount  int,
-  totalFreeWinAmount    int,
-  totalBonusWinAmount   int,
-  totalJpWinAmount      int,
-  totalJpWinIds         text[]
+  id                      SERIAL PRIMARY KEY,
+  service_id              varchar(4) NOT NULL,
+  session_id              varchar(50) NOT NULL,
+  session_timestamp       bigint,
+  session_status          varchar(50),
+  user_id                 varchar(50) NOT NULL,
+  bet_id                  varchar(50),
+  total_bet_amount        int,
+  total_win_amount        int,
+  total_winloss           int,
+  total_normal_win_amount int,
+  total_free_win_amount   int,
+  total_bonus_win_amount  int,
+  total_jp_win_amount     int,
+  total_jp_win_ids        text[]
 );
 
 CREATE TABLE IF NOT EXISTS slot_result_detail (
   id                    SERIAL PRIMARY KEY,
-  sessionId             varchar(50) NOT NULL,
+  session_id            varchar(50) NOT NULL,
   mode                  varchar(50) NOT NULL,
   timestamp             bigint,
-  matrixResult          text[],
+  matrix_result         text[],
   matrix                text[],
-  totalWinAmount        int,
-  winAmmount            int,
-  remainingFreeSpins    int,
-  remainingBonusSpins   int
+  total_win_amount      int,
+  win_ammount           int,
+  remaining_free_spins  int,
+  remaining_bonus_spins int
 );

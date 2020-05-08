@@ -74,7 +74,7 @@ async function _pgQueryBatchUpdate(slotResult) {
 
   try {
     await client.query('BEGIN');
-    const { rowCount } = await client.query('SELECT id FROM slot_result WHERE sessionId = $1', [slotResult.sessionId]);
+    const { rowCount } = await client.query('SELECT id FROM slot_result WHERE session_id = $1', [slotResult.sessionId]);
     await (rowCount === 1) ? _updateSlotResult(slotResult, client) : _insertSlotResult(slotResult, client);
     await _insertSlotResultDetail(slotResult, client);
     await client.query('COMMIT');
@@ -98,9 +98,9 @@ async function _insertSlotResult(slotResult, client) {
     totalFreeWinAmount, totalBonusWinAmount, totalJpWinAmount, totalJpWinIds
   } = slotResult;
   const insertSlotResultQuery =
-    `INSERT INTO slot_result(serviceId, sessionId, sessionTimestamp, sessionStatus,
-      userId, betId, totalBetAmount, totalWinAmount, totalWinloss, totalNormalWinAmount,
-      totalFreeWinAmount, totalBonusWinAmount, totalJpWinAmount, totalJpWinIds)
+    `INSERT INTO slot_result(service_id, session_id, session_timestamp, session_status,
+      user_id, bet_id, total_bet_amount, total_win_amount, total_winloss, total_normal_win_amount,
+      total_free_win_amount, total_bonus_win_amount, total_jp_win_amount, total_jp_win_ids)
     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`;
   const insertSlotResultValues = [serviceId, sessionId, timestamp, sessionStatus,
     userId, betId, totalBetAmount, totalWinAmount, totalWinloss, totalNormalWinAmount,
@@ -115,9 +115,9 @@ async function _updateSlotResult(slotResult, client) {
   } = slotResult;
   const updateSlotResultQuery =
     `UPDATE slot_result
-      SET sessionStatus=$2, totalWinAmount=$3, totalWinloss=$4, totalNormalWinAmount=$5,
-        totalFreeWinAmount=$6, totalBonusWinAmount=$7, totalJpWinAmount=$8, totalJpWinIds=$9
-      WHERE sessionId=$1`;
+      SET session_status=$2, total_win_amount=$3, total_winloss=$4, total_normal_win_amount=$5,
+        total_free_win_amount=$6, total_bonus_win_amount=$7, total_jp_win_amount=$8, total_jp_win_ids=$9
+      WHERE session_id=$1`;
   const updateSlotResultValues = [sessionId, sessionStatus, totalWinAmount, totalWinloss, totalNormalWinAmount,
     totalFreeWinAmount, totalBonusWinAmount, totalJpWinAmount, totalJpWinIds];
   return await client.query(updateSlotResultQuery, updateSlotResultValues);
@@ -129,8 +129,8 @@ async function _insertSlotResultDetail(slotResult, client) {
     matrix, totalWinAmount, winAmmount, remainingFreeSpins, remainingBonusSpins
   } = slotResult;
   const insertSlotResultDetailQuery =
-    `INSERT INTO slot_result_detail(sessionId, mode, timestamp, matrixResult,
-      matrix, totalWinAmount, winAmmount, remainingFreeSpins, remainingBonusSpins)
+    `INSERT INTO slot_result_detail(session_id, mode, timestamp, matrix_result,
+      matrix, total_win_amount, win_ammount, remaining_free_spins, remaining_bonus_spins)
     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`;
   const insertSlotResultDetailValues = [sessionId, mode, timestamp, matrixResult,
     matrix, totalWinAmount, winAmmount, remainingFreeSpins, remainingBonusSpins];
