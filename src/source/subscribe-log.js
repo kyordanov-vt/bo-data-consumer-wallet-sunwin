@@ -22,9 +22,18 @@ const consumerGroup = new kafka.ConsumerGroup(options, config.SOURCE_KAFKA_TOPIC
 function start() {
   consumerGroup.on('message', function (message) {
     if (!message || !message.value) {
-      return console.log('Get error messsage from Kafka.', message);
+      return console.error('Get error messsage from Kafka.', message);
     }
-    trackingSlotResult.processData(message.value);
+
+    let gameresult;
+
+    try {
+      gameresult = JSON.parse(message.value);
+    } catch (err) {
+      return console.error('Invalid message. Cannot parse message to object: ', message.value);
+    }
+
+    trackingSlotResult.processData(gameresult);
   });
   console.log('Service started...');
 }

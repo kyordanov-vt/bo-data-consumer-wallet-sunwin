@@ -7,10 +7,14 @@ let isThreadProcessDataRunning = false;
 let pgNbOfRunningConnection = 0;
 
 const SLOT_MODE_MAPPING = {
+  'Bet'             : 'bet',
   'NormalGame'      : 'normal',
   'FreeGame'        : 'free',
-  'FreeGameOption'  : 'free',
+  'FreeGameOption'  : 'free_option',
   'BonusGame'       : 'bonus',
+  'GambleGame'      : 'gamble',
+  'LightningGame'   : 'lightning',
+  'PowerUpGame'     : 'power_up',
 };
 const SLOT_MODE_MATRIX_FIELD_MAPPING = {
   'NormalGame'      : 'normalMatrixCode',
@@ -23,22 +27,9 @@ const SLOT_MODE_MATRIX_FIELD_MAPPING = {
  * This method will be invoked when there is a new game result data from kafka
  * Then process data if that is slot data
  *
- * @param messageText {String} The stringify of object gameresult
+ * @param gameresult {Object} The gameresult object
  */
-const processData = (messageText) => {
-  if (!messageText) {
-    /* do nothing */
-    return console.error('Cannot process gameresult data! Invalid message.');;
-  }
-
-  let gameresult;
-
-  try {
-    gameresult = JSON.parse(messageText);
-  } catch (err) {
-    console.log('Cannot process gameresult data! Error when processing message: ', messageText);
-  }
-
+const processData = (gameresult) => {
   if (_.isObject(gameresult) && !_.isEmpty(gameresult) && config.SLOT_SERVICE_ID.includes(gameresult.internal)) {
     queueSlotResult.push(_collectSlotResult(gameresult));
     _startThreadProcessData();
@@ -73,6 +64,9 @@ async function _startThreadProcessData() {
  * @param slotResult {Object}
  */
 async function _pgQueryBatchUpdate(slotResult) {
+  console.info('-------------------');
+  console.info(`Process data [serviceId=${slotResult.serviceId}, sessionId=${slotResult.sessionId}]`);
+
   // note: we don't try/catch this because if connecting throws an exception
   // we don't need to dispose of the client (it will be undefined)
   const client = await pgPool.connect();
@@ -80,12 +74,13 @@ async function _pgQueryBatchUpdate(slotResult) {
 
   try {
     await client.query('BEGIN');
-    const { rowCount } = await client.query('SELECT id FROM slot_result WHERE "sessionId" = $1', [slotResult.sessionId]);
+    const { rowCount } = await client.query('SELECT id FROM slot_result WHERE sessionId = $1', [slotResult.sessionId]);
     await (rowCount === 1) ? _updateSlotResult(slotResult, client) : _insertSlotResult(slotResult, client);
     await _insertSlotResultDetail(slotResult, client);
     await client.query('COMMIT');
+    console.info(`Successfully handle the slot result [serviceId=${slotResult.serviceId}, sessionId=${slotResult.sessionId}]`);
   } catch (err) {
-    console.log(err);
+    console.error(`Error when handling the slot result [data=${JSON.stringify(slotResult)}]`);
     await client.query('ROLLBACK');
     throw err;
   } finally {
@@ -103,9 +98,9 @@ async function _insertSlotResult(slotResult, client) {
     totalFreeWinAmount, totalBonusWinAmount, totalJpWinAmount, totalJpWinIds
   } = slotResult;
   const insertSlotResultQuery =
-    `INSERT INTO slot_result("serviceId", "sessionId", "sessionTimestamp", "sessionStatus",
-      "userId", "betId", "totalBetAmount", "totalWinAmount", "totalWinloss", "totalNormalWinAmount",
-      "totalFreeWinAmount", "totalBonusWinAmount", "totalJpWinAmount", "totalJpWinIds")
+    `INSERT INTO slot_result(serviceId, sessionId, sessionTimestamp, sessionStatus,
+      userId, betId, totalBetAmount, totalWinAmount, totalWinloss, totalNormalWinAmount,
+      totalFreeWinAmount, totalBonusWinAmount, totalJpWinAmount, totalJpWinIds)
     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`;
   const insertSlotResultValues = [serviceId, sessionId, timestamp, sessionStatus,
     userId, betId, totalBetAmount, totalWinAmount, totalWinloss, totalNormalWinAmount,
@@ -120,9 +115,9 @@ async function _updateSlotResult(slotResult, client) {
   } = slotResult;
   const updateSlotResultQuery =
     `UPDATE slot_result
-      SET "sessionStatus"=$2, "totalWinAmount"=$3, "totalWinloss"=$4, "totalNormalWinAmount"=$5,
-          "totalFreeWinAmount"=$6, "totalBonusWinAmount"=$7, "totalJpWinAmount"=$8, "totalJpWinIds"=$9
-      WHERE "sessionId"=$1`;
+      SET sessionStatus=$2, totalWinAmount=$3, totalWinloss=$4, totalNormalWinAmount=$5,
+        totalFreeWinAmount=$6, totalBonusWinAmount=$7, totalJpWinAmount=$8, totalJpWinIds=$9
+      WHERE sessionId=$1`;
   const updateSlotResultValues = [sessionId, sessionStatus, totalWinAmount, totalWinloss, totalNormalWinAmount,
     totalFreeWinAmount, totalBonusWinAmount, totalJpWinAmount, totalJpWinIds];
   return await client.query(updateSlotResultQuery, updateSlotResultValues);
@@ -134,8 +129,8 @@ async function _insertSlotResultDetail(slotResult, client) {
     matrix, totalWinAmount, winAmmount, remainingFreeSpins, remainingBonusSpins
   } = slotResult;
   const insertSlotResultDetailQuery =
-    `INSERT INTO slot_result_detail("sessionId", "mode", "timestamp", "matrixResult",
-      "matrix", "totalWinAmount", "winAmmount", "remainingFreeSpins", "remainingBonusSpins")
+    `INSERT INTO slot_result_detail(sessionId, mode, timestamp, matrixResult,
+      matrix, totalWinAmount, winAmmount, remainingFreeSpins, remainingBonusSpins)
     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`;
   const insertSlotResultDetailValues = [sessionId, mode, timestamp, matrixResult,
     matrix, totalWinAmount, winAmmount, remainingFreeSpins, remainingBonusSpins];
