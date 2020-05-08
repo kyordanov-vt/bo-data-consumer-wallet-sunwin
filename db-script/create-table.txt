@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS slot_result_detail (
   matrix_result         text[],
   matrix                text[],
   total_win_amount      int,
-  win_ammount           int,
+  win_amount            int,
   remaining_free_spins  int,
   remaining_bonus_spins int
 );

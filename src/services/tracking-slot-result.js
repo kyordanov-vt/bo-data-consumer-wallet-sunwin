@@ -126,14 +126,14 @@ async function _updateSlotResult(slotResult, client) {
 async function _insertSlotResultDetail(slotResult, client) {
   const {
     sessionId, mode, timestamp, matrixResult,
-    matrix, totalWinAmount, winAmmount, remainingFreeSpins, remainingBonusSpins
+    matrix, totalWinAmount, winAmount, remainingFreeSpins, remainingBonusSpins
   } = slotResult;
   const insertSlotResultDetailQuery =
     `INSERT INTO slot_result_detail(session_id, mode, timestamp, matrix_result,
-      matrix, total_win_amount, win_ammount, remaining_free_spins, remaining_bonus_spins)
+      matrix, total_win_amount, win_amount, remaining_free_spins, remaining_bonus_spins)
     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`;
   const insertSlotResultDetailValues = [sessionId, mode, timestamp, matrixResult,
-    matrix, totalWinAmount, winAmmount, remainingFreeSpins, remainingBonusSpins];
+    matrix, totalWinAmount, winAmount, remainingFreeSpins, remainingBonusSpins];
   return await client.query(insertSlotResultDetailQuery, insertSlotResultDetailValues);
 }
 
@@ -165,7 +165,7 @@ function _collectSlotResult(gameresult) {
     matrixResult         : gameresult.logInfo.result[SLOT_MODE_MATRIX_FIELD_MAPPING[gameresult.action]],
     matrix               : [],
     totalWinAmount       : gameresult.logInfo.result.totalWinAmount,
-    winAmmount           : gameresult.logInfo.result.lastWinAmount,
+    winAmount            : gameresult.logInfo.result.lastWinAmount,
     remainingFreeSpins   : gameresult.logInfo.result.freeGameRemain,
     remainingBonusSpins  : gameresult.logInfo.result.bonusGameRemain,
     userId               : gameresult.userId,
