@@ -74,7 +74,7 @@ async function _pgQueryBatchUpdate(slotResult) {
 
   try {
     await client.query('BEGIN');
-    const { rowCount } = await client.query('SELECT id FROM slot_result WHERE session_id = $1', [slotResult.sessionId]);
+    const { rowCount } = await client.query('SELECT session_id FROM slot_result WHERE session_id = $1', [slotResult.sessionId]);
     await (rowCount === 1) ? _updateSlotResult(slotResult, client) : _insertSlotResult(slotResult, client);
     await _insertSlotResultDetail(slotResult, client);
     await client.query('COMMIT');
