@@ -56,6 +56,8 @@ async function _startThreadProcessData() {
 
     isThreadProcessDataRunning = false;
   }
+
+  return true;
 }
 
 /**
@@ -94,16 +96,16 @@ async function _pgQueryBatchUpdate(slotResult) {
 async function _insertSlotResult(slotResult, client) {
   const {
     serviceId, sessionId, timestamp, sessionStatus,
-    userId, betId, totalBetAmount, totalWinAmount, totalWinloss, totalNormalWinAmount,
+    userId, userType, betId, totalBetAmount, totalWinAmount, totalWinloss, totalNormalWinAmount,
     totalFreeWinAmount, totalBonusWinAmount, totalJpWinAmount, totalJpWinIds
   } = slotResult;
   const insertSlotResultQuery =
     `INSERT INTO slot_result(service_id, session_id, session_timestamp, session_status,
-      user_id, bet_id, total_bet_amount, total_win_amount, total_winloss, total_normal_win_amount,
+      user_id, user_type, bet_id, total_bet_amount, total_win_amount, total_winloss, total_normal_win_amount,
       total_free_win_amount, total_bonus_win_amount, total_jp_win_amount, total_jp_win_ids)
     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`;
   const insertSlotResultValues = [serviceId, sessionId, timestamp, sessionStatus,
-    userId, betId, totalBetAmount, totalWinAmount, totalWinloss, totalNormalWinAmount,
+    userId, userType, betId, totalBetAmount, totalWinAmount, totalWinloss, totalNormalWinAmount,
     totalFreeWinAmount, totalBonusWinAmount, totalJpWinAmount, totalJpWinIds];
   return await client.query(insertSlotResultQuery, insertSlotResultValues);
 }
@@ -169,6 +171,7 @@ function _collectSlotResult(gameresult) {
     remainingFreeSpins   : gameresult.logInfo.result.freeGameRemain,
     remainingBonusSpins  : gameresult.logInfo.result.bonusGameRemain,
     userId               : gameresult.userId,
+    userType             : gameresult.userType,
     betId                : gameresult.logInfo.result.betId,
     totalBetAmount,
     totalWinAmount,

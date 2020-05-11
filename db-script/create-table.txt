@@ -4,6 +4,7 @@ CREATE TABLE IF NOT EXISTS slot_result (
   session_timestamp       bigint,
   session_status          varchar(50),
   user_id                 varchar(50) NOT NULL,
+  user_type               varchar(50),
   bet_id                  varchar(50),
   total_bet_amount        int,
   total_win_amount        int,
@@ -33,6 +34,7 @@ CREATE INDEX index_session_id ON slot_result(session_id);
 CREATE INDEX index_session_timestamp ON slot_result(session_timestamp);
 CREATE INDEX index_session_status ON slot_result(session_status);
 CREATE INDEX index_user_id ON slot_result(user_id);
+CREATE INDEX index_user_type ON slot_result(user_type);
 CREATE INDEX index_bet_id ON slot_result(bet_id);
 CREATE INDEX index_total_winloss ON slot_result(total_winloss);
 CREATE INDEX index_total_jp_win_amount ON slot_result(total_jp_win_amount);
