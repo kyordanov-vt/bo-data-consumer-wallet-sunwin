@@ -171,7 +171,7 @@ function _collectSlotResult(gameresult) {
     remainingFreeSpins   : gameresult.logInfo.result.freeGameRemain,
     remainingBonusSpins  : gameresult.logInfo.result.bonusGameRemain,
     userId               : gameresult.userId,
-    userType             : gameresult.userType,
+    userType             : gameresult.userType ? gameresult.userType.toLowerCase() : '',
     betId                : gameresult.logInfo.result.betId,
     totalBetAmount,
     totalWinAmount,
