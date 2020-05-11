@@ -1,5 +1,4 @@
 const _ = require('lodash');
-const config = require('../config');
 const pgPool = require('../lib/postgres');
 const PG_MAX_RUNING_CONNECTION = 10;
 const queueSlotResult = [];
@@ -24,20 +23,15 @@ const SLOT_MODE_MATRIX_FIELD_MAPPING = {
 };
 
 /**
- * This method will be invoked when there is a new game result data from kafka
- * Then process data if that is slot data
+ * Handle the slot gameresult
  *
- * @param gameresult {Object} The gameresult object
+ * @param gameresult {Object} The slot gameresult object
  */
-const processData = (gameresult) => {
-  if (_.isObject(gameresult) && !_.isEmpty(gameresult) && config.SLOT_SERVICE_ID.includes(gameresult.internal)) {
-    queueSlotResult.push(_collectSlotResult(gameresult));
-    _startThreadProcessData();
-  }
-}
-
-module.exports = {
-  processData
+module.exports = (slotResult) => {
+  console.log('-------------------');
+  console.log('[Slot] Received new gameresult');
+  queueSlotResult.push(_collectSlotResult(slotResult));
+  _startThreadProcessData();
 }
 
 /**
@@ -66,8 +60,7 @@ async function _startThreadProcessData() {
  * @param slotResult {Object}
  */
 async function _pgQueryBatchUpdate(slotResult) {
-  console.info('-------------------');
-  console.info(`Process data [serviceId=${slotResult.serviceId}, sessionId=${slotResult.sessionId}]`);
+  console.log(`[Slot] Handling gameresult [serviceId=${slotResult.serviceId}, sessionId=${slotResult.sessionId}]`);
 
   // note: we don't try/catch this because if connecting throws an exception
   // we don't need to dispose of the client (it will be undefined)
@@ -76,13 +69,25 @@ async function _pgQueryBatchUpdate(slotResult) {
 
   try {
     await client.query('BEGIN');
+
+    console.log(`[Slot] Session Id: ${slotResult.sessionId}`);
     const { rowCount } = await client.query('SELECT session_id FROM slot_result WHERE session_id = $1', [slotResult.sessionId]);
-    await (rowCount === 1) ? _updateSlotResult(slotResult, client) : _insertSlotResult(slotResult, client);
+
+    if (rowCount === 1) {
+      console.log('[Slot] This session is already existed. Updating data.');
+      await _updateSlotResult(slotResult, client);
+    } else {
+      console.log('[Slot] Detected new session id. Creating data.');
+      await _insertSlotResult(slotResult, client);
+    }
+
+    console.log('[Slot] Creating detail data.');
     await _insertSlotResultDetail(slotResult, client);
     await client.query('COMMIT');
-    console.info(`Successfully handle the slot result [serviceId=${slotResult.serviceId}, sessionId=${slotResult.sessionId}]`);
+
+    console.info(`[Slot] Successfully handle the slot result [serviceId=${slotResult.serviceId}, sessionId=${slotResult.sessionId}]`);
   } catch (err) {
-    console.error(`Error when handling the slot result [data=${JSON.stringify(slotResult)}]`);
+    console.error(`[Slot] Error when handling the slot result [data=${JSON.stringify(slotResult)}]`);
     await client.query('ROLLBACK');
     throw err;
   } finally {
@@ -103,7 +108,7 @@ async function _insertSlotResult(slotResult, client) {
     `INSERT INTO slot_result(service_id, session_id, session_timestamp, session_status,
       user_id, user_type, bet_id, total_bet_amount, total_win_amount, total_winloss, total_normal_win_amount,
       total_free_win_amount, total_bonus_win_amount, total_jp_win_amount, total_jp_win_ids)
-    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`;
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)`;
   const insertSlotResultValues = [serviceId, sessionId, timestamp, sessionStatus,
     userId, userType, betId, totalBetAmount, totalWinAmount, totalWinloss, totalNormalWinAmount,
     totalFreeWinAmount, totalBonusWinAmount, totalJpWinAmount, totalJpWinIds];

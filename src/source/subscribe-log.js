@@ -1,12 +1,12 @@
 const kafka = require('kafka-node');
 const config = require('../config');
-const trackingSlotResult = require('../services/tracking-slot-result');
+const trackingGameResult = require('../services/tracking-game-result');
 
 var options = {
   kafkaHost: config.SOURCE_KAFKA_HOST,
   batch: undefined,
   ssl: true,
-  groupId: "subscribe-tracking-slot-result",
+  groupId: "subscribe-tracking-game-result",
   sessionTimeout: 15000,
   protocol: ['roundrobin'],
   encoding: 'utf8',
@@ -33,7 +33,9 @@ function start() {
       return console.error('Invalid message. Cannot parse message to object: ', message.value);
     }
 
-    trackingSlotResult.processData(gameresult);
+    setTimeout(function() {
+      trackingGameResult.processData(gameresult);
+    }, 0);
   });
   console.log('Service started...');
 }

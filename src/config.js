@@ -1,5 +1,3 @@
-const SLOT_SERVICE_ID = ['5999', '9982', '9983', '9985', '9986', '9988', '9989', '9990', '9991', '9992', '9993', '9994', '9995', '9996', '9997', '9998', '9999'];
-
 const {
   SOURCE_KAFKA_HOST,
   SOURCE_KAFKA_TOPIC,
@@ -7,7 +5,6 @@ const {
 } = process.env;
 
 module.exports = {
-  SLOT_SERVICE_ID,
   SOURCE_KAFKA_HOST,
   SOURCE_KAFKA_TOPIC,
   POSTGRES_URL,
