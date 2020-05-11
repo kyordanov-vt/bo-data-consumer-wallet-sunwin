@@ -5,7 +5,7 @@ const fishHandler = require('./fish-handler');
 const SERVICE_HANDLERS = [
   { prefix: 'kts_9',      handler: slotHandler },
   { prefix: 'ktmn_5999',  handler: slotHandler },
-  { prefix: 'krng_3',     handler: rngHandler  },
+  { prefix: 'ktrng_3',    handler: rngHandler  },
   { prefix: 'ktmn_5998',  handler: rngHandler  },
   { prefix: 'ktf_1',      handler: fishHandler },
 ];
@@ -21,7 +21,7 @@ const processData = (gameresult) => {
   if (_.isFunction(handler)) {
     handler(gameresult);
   } else {
-    console.error(`Unsupported handler gameresult [service=${gameresult.service}]`);
+    // console.error(`Unsupported handler gameresult [service=${gameresult.service}]`);
   }
 }
 
