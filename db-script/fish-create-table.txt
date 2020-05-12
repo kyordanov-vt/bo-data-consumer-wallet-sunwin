@@ -1,0 +1,26 @@
+CREATE TABLE IF NOT EXISTS fish_result (
+  service_id              varchar(4) NOT NULL,
+  session_id              varchar(50) NOT NULL PRIMARY KEY,
+  session_timestamp       bigint,
+  session_status          varchar(50),
+  user_id                 varchar(50) NOT NULL,
+  user_type               varchar(50),
+  table_id                varchar(50),
+  table_type              varchar(50),
+  bet_ids                 text[],
+  total_bet_amount        int,
+  total_win_amount        int,
+  total_winloss           int,
+  total_jp_win_amount     int,
+  total_jp_win_ids        text[]
+);
+
+CREATE INDEX index_service_id ON fish_result(service_id);
+CREATE INDEX index_session_id ON fish_result(session_id);
+CREATE INDEX index_session_timestamp ON fish_result(session_timestamp);
+CREATE INDEX index_session_status ON fish_result(session_status);
+CREATE INDEX index_user_id ON fish_result(user_id);
+CREATE INDEX index_user_type ON fish_result(user_type);
+CREATE INDEX index_bet_id ON fish_result(bet_id);
+CREATE INDEX index_total_winloss ON fish_result(total_winloss);
+CREATE INDEX index_total_jp_win_amount ON fish_result(total_jp_win_amount);

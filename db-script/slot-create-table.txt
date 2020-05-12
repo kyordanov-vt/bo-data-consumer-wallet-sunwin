@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS slot_result_detail (
   session_id            varchar(50) NOT NULL,
   mode                  varchar(50) NOT NULL,
   timestamp             bigint,
+  matrix_format         text[],
   matrix_result         text[],
   matrix                text[],
   total_win_amount      int,

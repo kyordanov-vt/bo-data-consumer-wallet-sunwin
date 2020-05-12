@@ -25,11 +25,11 @@ const SLOT_MODE_MATRIX_FIELD_MAPPING = {
 /**
  * Handle the slot gameresult
  *
- * @param gameresult {Object} The slot gameresult object
+ * @param slotResult {Object} The slot gameresult object
  */
 module.exports = (slotResult) => {
   console.log('-------------------');
-  console.log('[Slot] Received new gameresult');
+  console.log('[Slot] Received new slotResult');
   queueSlotResult.push(_collectSlotResult(slotResult));
   _startThreadProcessData();
 }
@@ -60,7 +60,7 @@ async function _startThreadProcessData() {
  * @param slotResult {Object}
  */
 async function _pgQueryBatchUpdate(slotResult) {
-  console.log(`[Slot] Handling gameresult [serviceId=${slotResult.serviceId}, sessionId=${slotResult.sessionId}]`);
+  console.log(`[Slot] Handling slotResult ${JSON.stringify(slotResult)}`);
 
   // note: we don't try/catch this because if connecting throws an exception
   // we don't need to dispose of the client (it will be undefined)
@@ -85,9 +85,9 @@ async function _pgQueryBatchUpdate(slotResult) {
     await _insertSlotResultDetail(slotResult, client);
     await client.query('COMMIT');
 
-    console.info(`[Slot] Successfully handle the slot result [serviceId=${slotResult.serviceId}, sessionId=${slotResult.sessionId}]`);
+    console.info(`[Slot] Successfully handle the slot result.`);
   } catch (err) {
-    console.error(`[Slot] Error when handling the slot result [data=${JSON.stringify(slotResult)}]`);
+    console.error(`[Slot] Error when handling the slot result. Rollback.`);
     await client.query('ROLLBACK');
     throw err;
   } finally {
@@ -132,14 +132,14 @@ async function _updateSlotResult(slotResult, client) {
 
 async function _insertSlotResultDetail(slotResult, client) {
   const {
-    sessionId, mode, timestamp, matrixResult,
+    sessionId, mode, timestamp, matrixFormat, matrixResult,
     matrix, totalWinAmount, winAmount, remainingFreeSpins, remainingBonusSpins
   } = slotResult;
   const insertSlotResultDetailQuery =
-    `INSERT INTO slot_result_detail(session_id, mode, timestamp, matrix_result,
+    `INSERT INTO slot_result_detail(session_id, mode, timestamp, matrix_format, matrix_result,
       matrix, total_win_amount, win_amount, remaining_free_spins, remaining_bonus_spins)
     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`;
-  const insertSlotResultDetailValues = [sessionId, mode, timestamp, matrixResult,
+  const insertSlotResultDetailValues = [sessionId, mode, timestamp, matrixFormat, matrixResult,
     matrix, totalWinAmount, winAmount, remainingFreeSpins, remainingBonusSpins];
   return await client.query(insertSlotResultDetailQuery, insertSlotResultDetailValues);
 }
@@ -169,7 +169,8 @@ function _collectSlotResult(gameresult) {
     sessionStatus        : sessionStatus,
     timestamp            : gameresult.timeUTC,
     mode                 : SLOT_MODE_MAPPING[gameresult.action] || 'unknown',
-    matrixResult         : gameresult.logInfo.result[SLOT_MODE_MATRIX_FIELD_MAPPING[gameresult.action]],
+    matrixFormat         : [],
+    matrixResult         : gameresult.logInfo.result[SLOT_MODE_MATRIX_FIELD_MAPPING[gameresult.action]] || [],
     matrix               : [],
     totalWinAmount       : gameresult.logInfo.result.totalWinAmount,
     winAmount            : gameresult.logInfo.result.lastWinAmount,
