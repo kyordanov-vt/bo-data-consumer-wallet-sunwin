@@ -58,16 +58,8 @@ async function _pgQueryBatchUpdate(fishResult) {
   try {
     await client.query('BEGIN');
 
-    console.log(`[Fish] Session Id: ${fishResult.sessionId}`);
-    const { rowCount, rows } = await client.query('SELECT * FROM fish_result WHERE session_id = $1', [fishResult.sessionId]);
-
-    if (rowCount === 1) {
-      console.log('[Fish] This session is already existed. Updating data.');
-      await _updateFishResult(rows[0], fishResult, client);
-    } else {
-      console.log('[Fish] Detected new session id. Creating data.');
-      await _insertFishResult(fishResult, client);
-    }
+    console.log('[Fish] Creating data.');
+    await _insertFishResult(fishResult, client);
 
     await client.query('COMMIT');
     console.info(`[Fish] Successfully handle the fish result.`);
@@ -100,25 +92,25 @@ async function _insertFishResult(fishResult, client) {
   return await client.query(insertFishResultQuery, insertFishResultValues);
 }
 
-async function _updateFishResult(dbFishResult, fishResult, client) {
-  const totalBetAmount = dbFishResult.total_bet_amount + fishResult.betAmount;
-  const totalWinAmount = dbFishResult.total_win_amount + fishResult.winAmount;
-  const totalWinloss = totalWinAmount - totalBetAmount;
-  let sessionStatus = 'unknown';
-  sessionStatus = totalWinloss > 0 ? 'win'  : sessionStatus;
-  sessionStatus = totalWinloss < 0 ? 'loss' : sessionStatus;
-  sessionStatus = totalWinloss === 0 ? 'draw' : sessionStatus;
-  const totalJpWinAmount = dbFishResult.total_jp_win_amount + fishResult.jpWinAmount;
-  const totalJpWinIds = dbFishResult.total_jp_win_ids.concat(fishResult.jpWinIds);
-  const updateFishResultQuery = dbFishResult.total_bet_amount + fishResult.betAmount;
-    `UPDATE fish_result
-      SET session_status=$2, total_bet_amount=$3, total_win_amount=$4, total_winloss=$5,
-      total_jp_win_amount=$6, total_jp_win_ids=$7
-      WHERE session_id=$1`;
-  const updateFishResultValues = [fishResult.sessionId, sessionStatus, totalBetAmount, totalWinAmount, totalWinloss,
-    totalJpWinAmount, totalJpWinIds];
-  return await client.query(updateFishResultQuery, updateFishResultValues);
-}
+// async function _updateFishResult(dbFishResult, fishResult, client) {
+//   const totalBetAmount = dbFishResult.total_bet_amount + fishResult.betAmount;
+//   const totalWinAmount = dbFishResult.total_win_amount + fishResult.winAmount;
+//   const totalWinloss = totalWinAmount - totalBetAmount;
+//   let sessionStatus = 'unknown';
+//   sessionStatus = totalWinloss > 0 ? 'win'  : sessionStatus;
+//   sessionStatus = totalWinloss < 0 ? 'loss' : sessionStatus;
+//   sessionStatus = totalWinloss === 0 ? 'draw' : sessionStatus;
+//   const totalJpWinAmount = dbFishResult.total_jp_win_amount + fishResult.jpWinAmount;
+//   const totalJpWinIds = dbFishResult.total_jp_win_ids.concat(fishResult.jpWinIds);
+//   const updateFishResultQuery = dbFishResult.total_bet_amount + fishResult.betAmount;
+//     `UPDATE fish_result
+//       SET session_status=$2, total_bet_amount=$3, total_win_amount=$4, total_winloss=$5,
+//       total_jp_win_amount=$6, total_jp_win_ids=$7
+//       WHERE session_id=$1`;
+//   const updateFishResultValues = [fishResult.sessionId, sessionStatus, totalBetAmount, totalWinAmount, totalWinloss,
+//     totalJpWinAmount, totalJpWinIds];
+//   return await client.query(updateFishResultQuery, updateFishResultValues);
+// }
 
 function _collectFishResult(gameresult) {
   let jpWinAmount = 0;
@@ -136,9 +128,12 @@ function _collectFishResult(gameresult) {
     sessionId            : gameresult.playSessionId,
     sessionStatus        : gameresult.logInfo.result.status ? gameresult.logInfo.result.status.toLowerCase() : '',
     timestamp            : gameresult.timeUTC,
+    ticketId             : gameresult.logInfo.result.ticketId2,
     userId               : gameresult.userId,
     userType             : gameresult.userType ? gameresult.userType.toLowerCase() : '',
     betId                : gameresult.logInfo.result.betId,
+    fishId               : gameresult.logInfo.result.fishID,
+    bulletId             : gameresult.logInfo.result.bulletID2,
     betAmount            : gameresult.logInfo.result.betAmt,
     winAmount            : gameresult.logInfo.result.winAmount,
     winloss              : gameresult.logInfo.result.winAmount - gameresult.logInfo.result.betAmt,
