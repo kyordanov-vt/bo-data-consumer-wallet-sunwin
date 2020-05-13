@@ -17,7 +17,7 @@ const FISH_TABLE_TYPE_MAPPING = {
  */
 module.exports = (fishResult) => {
   console.log('-------------------');
-  console.log('[Fish] Received new fishResult');
+  console.log(`[Fish] Received new fishResult ${JSON.stringify(fishResult)}`);
   queueFishResult.push(_collectFishResult(fishResult));
   _startThreadProcessData();
 }
@@ -136,7 +136,7 @@ function _collectFishResult(gameresult) {
     bulletId             : gameresult.logInfo.result.bulletID2,
     betAmount            : gameresult.logInfo.result.betAmt,
     winAmount            : gameresult.logInfo.result.winAmount,
-    winloss              : gameresult.logInfo.result.winAmount - gameresult.logInfo.result.betAmt,
+    winloss              : (gameresult.logInfo.result.winAmount - gameresult.logInfo.result.betAmt) || 0,
     tableId              : gameresult.logInfo.result.desk,
     tableType            : FISH_TABLE_TYPE_MAPPING[gameresult.logInfo.result.gameServerKind] || 'Unknown',
     jpWinAmount,
