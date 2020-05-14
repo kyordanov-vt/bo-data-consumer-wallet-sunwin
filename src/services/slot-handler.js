@@ -138,7 +138,7 @@ async function _insertSlotResultDetail(slotResult, client) {
   const insertSlotResultDetailQuery =
     `INSERT INTO slot_result_detail(session_id, mode, timestamp, matrix_format, matrix_result,
       matrix, total_win_amount, win_amount, remaining_free_spins, remaining_bonus_spins)
-    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`;
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`;
   const insertSlotResultDetailValues = [sessionId, mode, timestamp, matrixFormat, matrixResult,
     matrix, totalWinAmount, winAmount, remainingFreeSpins, remainingBonusSpins];
   return await client.query(insertSlotResultDetailQuery, insertSlotResultDetailValues);
@@ -150,7 +150,7 @@ function _collectSlotResult(gameresult) {
   const totalWinloss = totalWinAmount - totalBetAmount;
   let sessionStatus = 'unknown';
   sessionStatus = totalWinloss > 0 ? 'win'  : sessionStatus;
-  sessionStatus = totalWinloss < 0 ? 'loss' : sessionStatus;
+  sessionStatus = totalWinloss < 0 ? 'lose' : sessionStatus;
   sessionStatus = totalWinloss === 0 ? 'draw' : sessionStatus;
   sessionStatus = !gameresult.logInfo.result.isFinish ? 'running' : sessionStatus;
   let totalJpWinAmount = 0;

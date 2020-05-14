@@ -1,6 +1,7 @@
 CREATE TABLE IF NOT EXISTS fish_result (
+  id                      SERIAL PRIMARY KEY,
   service_id              varchar(4) NOT NULL,
-  session_id              varchar(50) NOT NULL PRIMARY KEY,
+  session_id              varchar(50),
   session_timestamp       bigint,
   session_status          varchar(50),
   user_id                 varchar(50) NOT NULL,

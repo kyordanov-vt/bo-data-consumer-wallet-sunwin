@@ -4,6 +4,6 @@
  * @param rngResult {Object} The rng gameresult object
  */
 module.exports = (rngResult) => {
-  console.info('-------------------');
-  console.log('[RNG] Received new gameresult');
+  // console.info('-------------------');
+  // console.log('[RNG] Received new rngResult');
 }
