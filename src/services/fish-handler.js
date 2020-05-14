@@ -117,6 +117,7 @@ function _collectFishResult(gameresult) {
   let betAmount = gameresult.logInfo.result.betAmt || gameresult.logInfo.result.totalGoldUserFire || 0;
   let winAmount = gameresult.logInfo.result.winAmount || gameresult.logInfo.result.totalGoldWin || 0;
   let winloss = (winAmount - betAmount) || 0;
+  let tableType = FISH_TABLE_TYPE_MAPPING[gameresult.logInfo.result.gameServerKind] || 'Unknown';
   let jpWinAmount = 0;
   let jpWinIds = [];
 
@@ -126,6 +127,10 @@ function _collectFishResult(gameresult) {
     sessionStatus = winloss > 0   ? 'win'  : sessionStatus;
     sessionStatus = winloss < 0   ? 'lose' : sessionStatus;
     sessionStatus = winloss === 0 ? 'draw' : sessionStatus;
+  }
+
+  if (gameresult.requestType === 'DragonBallInfo') {
+    tableType = 'VIP';
   }
 
   if (!_.isEmpty(gameresult.logInfo.result.jackpotInfo)) {
@@ -150,7 +155,7 @@ function _collectFishResult(gameresult) {
     winAmount,
     winloss,
     tableId              : gameresult.logInfo.result.desk || 'Unknown',
-    tableType            : FISH_TABLE_TYPE_MAPPING[gameresult.logInfo.result.gameServerKind] || 'Unknown',
+    tableType,
     jpWinAmount,
     jpWinIds,
   };
