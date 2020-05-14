@@ -18,8 +18,12 @@ const FISH_TABLE_TYPE_MAPPING = {
 module.exports = (fishResult) => {
   console.log('-------------------');
   console.log(`[Fish] Received new fishResult ${JSON.stringify(fishResult)}`);
-  queueFishResult.push(_collectFishResult(fishResult));
-  _startThreadProcessData();
+  const validFishResult = _collectFishResult(fishResult);
+
+  if (_.isObject(validFishResult) && !_.isEmpty(validFishResult)) {
+    queueFishResult.push(validFishResult);
+    _startThreadProcessData();
+  }
 }
 
 /**
@@ -113,6 +117,10 @@ async function _insertFishResult(fishResult, client) {
 // }
 
 function _collectFishResult(gameresult) {
+  if (_ignoreFishResult(gameresult)) {
+    return null;
+  }
+
   let sessionStatus = 'Unknown';
   let betAmount = gameresult.logInfo.result.betAmt || gameresult.logInfo.result.totalGoldUserFire || 0;
   let winAmount = gameresult.logInfo.result.winAmount || gameresult.logInfo.result.totalGoldWin || 0;
@@ -159,4 +167,12 @@ function _collectFishResult(gameresult) {
     jpWinAmount,
     jpWinIds,
   };
+}
+
+function _ignoreFishResult(gameresult) {
+  const ignoredSkillEffects = [ 'lazer', 'boom' ];
+  const winAmount = gameresult.logInfo.result.winAmount || 0;
+  let skillEffect = gameresult.logInfo.result.skillEffect;
+  skillEffect = skillEffect ? skillEffect.toLowerCase() : '';
+  return (ignoredSkillEffects.find(ise => skillEffect.startsWith(ise)) || '').length > 0 && winAmount <= 0;
 }
