@@ -113,8 +113,20 @@ async function _insertFishResult(fishResult, client) {
 // }
 
 function _collectFishResult(gameresult) {
+  let sessionStatus = 'Unknown';
+  let betAmount = gameresult.logInfo.result.betAmt || gameresult.logInfo.result.totalGoldUserFire || 0;
+  let winAmount = gameresult.logInfo.result.winAmount || gameresult.logInfo.result.totalGoldWin || 0;
+  let winloss = (winAmount - betAmount) || 0;
   let jpWinAmount = 0;
   let jpWinIds = [];
+
+  if (gameresult.logInfo.result.status) {
+    sessionStatus = gameresult.logInfo.result.status.toLowerCase();
+  } else {
+    sessionStatus = winloss > 0   ? 'win'  : sessionStatus;
+    sessionStatus = winloss < 0   ? 'lose' : sessionStatus;
+    sessionStatus = winloss === 0 ? 'draw' : sessionStatus;
+  }
 
   if (!_.isEmpty(gameresult.logInfo.result.jackpotInfo)) {
     for (const jpInfo of gameresult.logInfo.result.jackpotInfo) {
@@ -126,18 +138,18 @@ function _collectFishResult(gameresult) {
   return {
     serviceId            : gameresult.internal,
     sessionId            : gameresult.playSessionId,
-    sessionStatus        : gameresult.logInfo.result.status ? gameresult.logInfo.result.status.toLowerCase() : '',
+    sessionStatus,
     timestamp            : gameresult.timeUTC,
     ticketId             : gameresult.logInfo.result.ticketId2,
     userId               : gameresult.userId,
     userType             : gameresult.userType ? gameresult.userType.toLowerCase() : '',
-    betId                : gameresult.logInfo.result.betId,
+    betId                : gameresult.logInfo.result.betId || -1,
     fishId               : gameresult.logInfo.result.fishID,
     bulletId             : gameresult.logInfo.result.bulletID2,
-    betAmount            : gameresult.logInfo.result.betAmt,
-    winAmount            : gameresult.logInfo.result.winAmount,
-    winloss              : (gameresult.logInfo.result.winAmount - gameresult.logInfo.result.betAmt) || 0,
-    tableId              : gameresult.logInfo.result.desk,
+    betAmount,
+    winAmount,
+    winloss,
+    tableId              : gameresult.logInfo.result.desk || 'Unknown',
     tableType            : FISH_TABLE_TYPE_MAPPING[gameresult.logInfo.result.gameServerKind] || 'Unknown',
     jpWinAmount,
     jpWinIds,
