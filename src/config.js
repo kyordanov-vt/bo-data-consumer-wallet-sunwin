@@ -2,10 +2,12 @@ const {
   SOURCE_KAFKA_HOST,
   SOURCE_KAFKA_TOPIC,
   POSTGRES_URL,
+  PG_USER_URL,
 } = process.env;
 
 module.exports = {
   SOURCE_KAFKA_HOST,
   SOURCE_KAFKA_TOPIC,
   POSTGRES_URL,
+  PG_USER_URL,
 };

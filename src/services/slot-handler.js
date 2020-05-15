@@ -1,5 +1,6 @@
 const _ = require('lodash');
 const pgPool = require('../lib/postgres');
+const userService = require('./user-service');
 const PG_MAX_RUNING_CONNECTION = 10;
 const queueSlotResult = [];
 let isThreadProcessDataRunning = false;
@@ -72,6 +73,15 @@ async function _pgQueryBatchUpdate(slotResult) {
   const client = await pgPool.connect();
   pgNbOfRunningConnection++;
 
+  if (slotResult.userId) {
+    try {
+      const user = await userService.getUserById(slotResult.userId);
+      slotResult.userBrand = user.brandId;
+    } catch (err) {
+      /* do nothing */
+    }
+  }
+
   try {
     await client.query('BEGIN');
 
@@ -106,16 +116,16 @@ async function _pgQueryBatchUpdate(slotResult) {
 async function _insertSlotResult(slotResult, client) {
   const {
     serviceId, sessionId, timestamp, sessionStatus,
-    userId, userType, betId, totalBetAmount, totalWinAmount, totalWinloss, totalNormalWinAmount,
+    userId, userType, userBrand, betId, totalBetAmount, totalWinAmount, totalWinloss, totalNormalWinAmount,
     totalFreeWinAmount, totalBonusWinAmount, totalJpWinAmount, totalJpWinIds
   } = slotResult;
   const insertSlotResultQuery =
     `INSERT INTO slot_result(service_id, session_id, session_timestamp, session_status,
-      user_id, user_type, bet_id, total_bet_amount, total_win_amount, total_winloss, total_normal_win_amount,
+      user_id, user_type, user_brand, bet_id, total_bet_amount, total_win_amount, total_winloss, total_normal_win_amount,
       total_free_win_amount, total_bonus_win_amount, total_jp_win_amount, total_jp_win_ids)
-    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)`;
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)`;
   const insertSlotResultValues = [serviceId, sessionId, timestamp, sessionStatus,
-    userId, userType, betId, totalBetAmount, totalWinAmount, totalWinloss, totalNormalWinAmount,
+    userId, userType, userBrand, betId, totalBetAmount, totalWinAmount, totalWinloss, totalNormalWinAmount,
     totalFreeWinAmount, totalBonusWinAmount, totalJpWinAmount, totalJpWinIds];
   return await client.query(insertSlotResultQuery, insertSlotResultValues);
 }

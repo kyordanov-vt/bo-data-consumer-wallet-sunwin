@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS fish_result (
   session_status          varchar(50),
   user_id                 varchar(50) NOT NULL,
   user_type               varchar(50),
+  user_brand              varchar(50),
   table_id                varchar(50),
   table_type              varchar(50),
   bet_ids                 text[],
@@ -22,6 +23,7 @@ CREATE INDEX index_fish_session_timestamp ON fish_result(session_timestamp);
 CREATE INDEX index_fish_session_status ON fish_result(session_status);
 CREATE INDEX index_fish_user_id ON fish_result(user_id);
 CREATE INDEX index_fish_user_type ON fish_result(user_type);
+CREATE INDEX index_fish_user_brand ON fish_result(user_brand);
 CREATE INDEX index_fish_table_type ON fish_result(table_type);
 CREATE INDEX index_fish_bet_ids ON fish_result(bet_ids);
 CREATE INDEX index_fish_total_winloss ON fish_result(total_winloss);

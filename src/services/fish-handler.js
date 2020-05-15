@@ -1,5 +1,6 @@
 const _ = require('lodash');
 const pgPool = require('../lib/postgres');
+const userService = require('./user-service');
 const PG_MAX_RUNING_CONNECTION = 10;
 const queueFishResult = [];
 let isThreadProcessDataRunning = false;
@@ -59,6 +60,15 @@ async function _pgQueryBatchUpdate(fishResult) {
   const client = await pgPool.connect();
   pgNbOfRunningConnection++;
 
+  if (fishResult.userId) {
+    try {
+      const user = await userService.getUserById(fishResult.userId);
+      fishResult.userBrand = user.brandId;
+    } catch (err) {
+      /* do nothing */
+    }
+  }
+
   try {
     await client.query('BEGIN');
 
@@ -82,16 +92,16 @@ async function _pgQueryBatchUpdate(fishResult) {
 async function _insertFishResult(fishResult, client) {
   const {
     serviceId, sessionId, timestamp, sessionStatus,
-    userId, userType, tableId, tableType, betId, betAmount, winAmount, winloss,
+    userId, userType, userBrand, tableId, tableType, betId, betAmount, winAmount, winloss,
     jpWinAmount, jpWinIds
   } = fishResult;
   const insertFishResultQuery =
     `INSERT INTO fish_result(service_id, session_id, session_timestamp, session_status,
-      user_id, user_type, table_id, table_type, bet_ids, total_bet_amount, total_win_amount, total_winloss,
+      user_id, user_type, user_brand, table_id, table_type, bet_ids, total_bet_amount, total_win_amount, total_winloss,
       total_jp_win_amount, total_jp_win_ids)
-    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`;
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)`;
   const insertFishResultValues = [serviceId, sessionId, timestamp, sessionStatus,
-    userId, userType, tableId, tableType, [betId], betAmount, winAmount, winloss,
+    userId, userType, userBrand, tableId, tableType, [betId], betAmount, winAmount, winloss,
     jpWinAmount, jpWinIds];
   return await client.query(insertFishResultQuery, insertFishResultValues);
 }
