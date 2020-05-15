@@ -16,12 +16,13 @@ CREATE TABLE IF NOT EXISTS fish_result (
   total_jp_win_ids        text[]
 );
 
-CREATE INDEX index_service_id ON fish_result(service_id);
-CREATE INDEX index_session_id ON fish_result(session_id);
-CREATE INDEX index_session_timestamp ON fish_result(session_timestamp);
-CREATE INDEX index_session_status ON fish_result(session_status);
-CREATE INDEX index_user_id ON fish_result(user_id);
-CREATE INDEX index_user_type ON fish_result(user_type);
-CREATE INDEX index_bet_id ON fish_result(bet_id);
-CREATE INDEX index_total_winloss ON fish_result(total_winloss);
-CREATE INDEX index_total_jp_win_amount ON fish_result(total_jp_win_amount);
+CREATE INDEX index_fish_service_id ON fish_result(service_id);
+CREATE INDEX index_fish_session_id ON fish_result(session_id);
+CREATE INDEX index_fish_session_timestamp ON fish_result(session_timestamp);
+CREATE INDEX index_fish_session_status ON fish_result(session_status);
+CREATE INDEX index_fish_user_id ON fish_result(user_id);
+CREATE INDEX index_fish_user_type ON fish_result(user_type);
+CREATE INDEX index_fish_table_type ON fish_result(table_type);
+CREATE INDEX index_fish_bet_ids ON fish_result(bet_ids);
+CREATE INDEX index_fish_total_winloss ON fish_result(total_winloss);
+CREATE INDEX index_fish_total_jp_win_amount ON fish_result(total_jp_win_amount);

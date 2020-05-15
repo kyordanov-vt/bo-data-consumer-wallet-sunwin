@@ -138,7 +138,7 @@ function _collectFishResult(gameresult) {
   }
 
   if (gameresult.requestType === 'DragonBallInfo') {
-    tableType = 'VIP';
+    tableType = 'vip';
   }
 
   if (!_.isEmpty(gameresult.logInfo.result.jackpotInfo)) {
