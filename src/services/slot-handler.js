@@ -24,8 +24,7 @@ const SLOT_MODE_MATRIX_FIELD_MAPPING = {
 };
 const SLOT_MODE_MATRIX_FORMAT_FIELD_MAPPING = {
   'NormalGame'      : 'normalGameTableFormat',
-  // 'FreeGame'        : 'freeMatrixCode',
-  // 'FreeGameOption'  : 'freeMatrixCode',
+  'FreeGame'        : 'freeGameTableFormat',
   'BonusGame'       : 'bonusGameTableFormat',
 };
 /**
