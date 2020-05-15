@@ -21,7 +21,12 @@ const SLOT_MODE_MATRIX_FIELD_MAPPING = {
   'FreeGameOption'  : 'freeMatrixCode',
   'BonusGame'       : 'bonusMatrix',
 };
-
+const SLOT_MODE_MATRIX_FORMAT_FIELD_MAPPING = {
+  'NormalGame'      : 'normalGameTableFormat',
+  // 'FreeGame'        : 'freeMatrixCode',
+  // 'FreeGameOption'  : 'freeMatrixCode',
+  'BonusGame'       : 'bonusGameTableFormat',
+};
 /**
  * Handle the slot gameresult
  *
@@ -169,7 +174,7 @@ function _collectSlotResult(gameresult) {
     sessionStatus        : sessionStatus,
     timestamp            : gameresult.timeUTC,
     mode                 : SLOT_MODE_MAPPING[gameresult.action] || 'unknown',
-    matrixFormat         : [],
+    matrixFormat         : gameresult.logInfo.result[SLOT_MODE_MATRIX_FORMAT_FIELD_MAPPING[gameresult.action]] || [],
     matrixResult         : gameresult.logInfo.result[SLOT_MODE_MATRIX_FIELD_MAPPING[gameresult.action]] || [],
     matrix               : [],
     totalWinAmount       : gameresult.logInfo.result.totalWinAmount,
