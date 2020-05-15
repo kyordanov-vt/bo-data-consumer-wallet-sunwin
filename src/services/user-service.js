@@ -1,16 +1,27 @@
+const _ = require('lodash');
 const axios = require('axios');
 const config = require('../config');
+const MemoryCache = require('../utils/memory-cache');
+const memoryCacheInstance = new MemoryCache(3000);
 
 module.exports = {
   getUserById,
 };
 
 async function getUserById(userId) {
+  const cachedUser = memoryCacheInstance.get(userId);
+
+  if (_.isObject(cachedUser) && !_.isEmpty(cachedUser)) {
+    return cachedUser;
+  }
+
   try {
     const users = await axios.post(`${config.PG_USER_URL}/getUserInfo`, { userIds: [userId] }).then(res => res.data.data);
 
     if (users && users.length === 1) {
-      return users[0];
+      const user = users[0];
+      memoryCacheInstance.insert(userId, user);
+      return user;
     } else {
       throw {
         code: 404,
