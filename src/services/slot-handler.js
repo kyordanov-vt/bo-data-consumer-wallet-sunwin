@@ -44,6 +44,8 @@ module.exports = (slotResult) => {
  */
 async function _startThreadProcessData() {
   if (!isThreadProcessDataRunning) {
+    console.log('[Slot] Start thread process data');
+
     isThreadProcessDataRunning = true;
 
     while(!_.isEmpty(queueSlotResult) && pgNbOfRunningConnection < PG_MAX_RUNING_CONNECTION) {
@@ -54,6 +56,7 @@ async function _startThreadProcessData() {
     }
 
     isThreadProcessDataRunning = false;
+    console.log('[Slot] Stop thread process data');
   }
 
   return true;

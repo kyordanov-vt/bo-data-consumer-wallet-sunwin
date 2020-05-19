@@ -32,6 +32,8 @@ module.exports = (fishResult) => {
  */
 async function _startThreadProcessData() {
   if (!isThreadProcessDataRunning) {
+    console.log('[Fish] Start thread process data');
+
     isThreadProcessDataRunning = true;
 
     while(!_.isEmpty(queueFishResult) && pgNbOfRunningConnection < PG_MAX_RUNING_CONNECTION) {
@@ -42,6 +44,7 @@ async function _startThreadProcessData() {
     }
 
     isThreadProcessDataRunning = false;
+    console.log('[Fish] Start thread process data');
   }
 
   return true;
