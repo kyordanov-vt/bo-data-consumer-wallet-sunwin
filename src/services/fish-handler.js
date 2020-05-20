@@ -95,8 +95,8 @@ async function _pgQueryBatchUpdate(fishResult) {
     console.info(`[Fish] Successfully handle the fish result.`);
   } catch (err) {
     console.error(`[Fish] Error when handling the fish result. Rollback.`);
+    console.error(err);
     await client.query('ROLLBACK');
-    throw err;
   } finally {
     client.release();
     pgNbOfRunningConnection--;

@@ -117,8 +117,8 @@ async function _pgQueryBatchUpdate(slotResult, client) {
     console.info(`[Slot] Successfully handle the slot result.`);
   } catch (err) {
     console.error(`[Slot] Error when handling the slot result. Rollback.`);
+    console.error(err);
     await client.query('ROLLBACK');
-    throw err;
   } finally {
     client.release();
     pgNbOfRunningConnection--;
