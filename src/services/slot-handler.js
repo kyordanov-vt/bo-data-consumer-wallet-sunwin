@@ -35,8 +35,14 @@ const SLOT_MODE_MATRIX_FORMAT_FIELD_MAPPING = {
 module.exports = (slotResult) => {
   console.log('-------------------');
   console.log('[Slot] Received new slotResult');
-  queueSlotResult.push(_collectSlotResult(slotResult));
-  _startThreadProcessData();
+  const validSlotResult = _collectSlotResult(slotResult);
+
+  if (_.isObject(validSlotResult) && !_.isEmpty(validSlotResult)) {
+    queueFishResult.push(validSlotResult);
+    _startThreadProcessData();
+  } else {
+    console.log(`Skip slot data.`);
+  }
 }
 
 /**
@@ -162,48 +168,53 @@ async function _insertSlotResultDetail(slotResult, client) {
 }
 
 function _collectSlotResult(gameresult) {
-  const totalBetAmount = gameresult.logInfo.result.betAmt;
-  const totalWinAmount = gameresult.logInfo.result.totalWinAmount;
-  const totalWinloss = totalWinAmount - totalBetAmount;
-  let sessionStatus = 'unknown';
-  sessionStatus = totalWinloss > 0 ? 'win'  : sessionStatus;
-  sessionStatus = totalWinloss < 0 ? 'lose' : sessionStatus;
-  sessionStatus = totalWinloss === 0 ? 'draw' : sessionStatus;
-  sessionStatus = !gameresult.logInfo.result.isFinish ? 'running' : sessionStatus;
-  let totalJpWinAmount = 0;
-  let totalJpWinIds = [];
+  try {
+    const totalBetAmount = gameresult.logInfo.result.betAmt;
+    const totalWinAmount = gameresult.logInfo.result.totalWinAmount;
+    const totalWinloss = totalWinAmount - totalBetAmount;
+    let sessionStatus = 'unknown';
+    sessionStatus = totalWinloss > 0 ? 'win'  : sessionStatus;
+    sessionStatus = totalWinloss < 0 ? 'lose' : sessionStatus;
+    sessionStatus = totalWinloss === 0 ? 'draw' : sessionStatus;
+    sessionStatus = !gameresult.logInfo.result.isFinish ? 'running' : sessionStatus;
+    let totalJpWinAmount = 0;
+    let totalJpWinIds = [];
 
-  if (!_.isEmpty(gameresult.logInfo.result.jackpotInfo)) {
-    for (const jpInfo of gameresult.logInfo.result.jackpotInfo) {
-      totalJpWinAmount += jpInfo.jackpotAmount;
-      totalJpWinIds.push(jpInfo.jackpotId);
+    if (!_.isEmpty(gameresult.logInfo.result.jackpotInfo)) {
+      for (const jpInfo of gameresult.logInfo.result.jackpotInfo) {
+        totalJpWinAmount += jpInfo.jackpotAmount;
+        totalJpWinIds.push(jpInfo.jackpotId);
+      }
     }
-  }
 
-  return {
-    serviceId            : gameresult.internal,
-    sessionId            : gameresult.playSessionId,
-    sessionStatus        : sessionStatus,
-    timestamp            : gameresult.timeUTC,
-    mode                 : SLOT_MODE_MAPPING[gameresult.action] || 'unknown',
-    matrixFormat         : gameresult.logInfo.result[SLOT_MODE_MATRIX_FORMAT_FIELD_MAPPING[gameresult.action]] || [],
-    matrixResult         : gameresult.logInfo.result[SLOT_MODE_MATRIX_FIELD_MAPPING[gameresult.action]] || [],
-    matrix               : [],
-    totalWinAmount       : gameresult.logInfo.result.totalWinAmount,
-    winAmount            : gameresult.logInfo.result.lastWinAmount,
-    remainingFreeSpins   : gameresult.logInfo.result.freeGameRemain,
-    remainingBonusSpins  : gameresult.logInfo.result.bonusGameRemain,
-    userId               : gameresult.userId,
-    userType             : gameresult.userType ? gameresult.userType.toLowerCase() : '',
-    betId                : gameresult.logInfo.result.betId,
-    totalBetAmount,
-    totalWinAmount,
-    totalWinloss,
-    totalNormalWinAmount : gameresult.logInfo.result.normalWinAmount,
-    totalFreeWinAmount   : gameresult.logInfo.result.freeGameWinAmount,
-    totalBonusWinAmount  : gameresult.logInfo.result.bonusGameWinAmount,
-    totalJpWinAmount,
-    totalJpWinIds,
-    isFinished           : gameresult.logInfo.result.isFinish,
-  };
+    return {
+      serviceId            : gameresult.internal,
+      sessionId            : gameresult.playSessionId,
+      sessionStatus        : sessionStatus,
+      timestamp            : gameresult.timeUTC,
+      mode                 : SLOT_MODE_MAPPING[gameresult.action] || 'unknown',
+      matrixFormat         : gameresult.logInfo.result[SLOT_MODE_MATRIX_FORMAT_FIELD_MAPPING[gameresult.action]] || [],
+      matrixResult         : gameresult.logInfo.result[SLOT_MODE_MATRIX_FIELD_MAPPING[gameresult.action]] || [],
+      matrix               : [],
+      totalWinAmount       : gameresult.logInfo.result.totalWinAmount,
+      winAmount            : gameresult.logInfo.result.lastWinAmount,
+      remainingFreeSpins   : gameresult.logInfo.result.freeGameRemain,
+      remainingBonusSpins  : gameresult.logInfo.result.bonusGameRemain,
+      userId               : gameresult.userId,
+      userType             : gameresult.userType ? gameresult.userType.toLowerCase() : '',
+      betId                : gameresult.logInfo.result.betId,
+      totalBetAmount,
+      totalWinAmount,
+      totalWinloss,
+      totalNormalWinAmount : gameresult.logInfo.result.normalWinAmount,
+      totalFreeWinAmount   : gameresult.logInfo.result.freeGameWinAmount,
+      totalBonusWinAmount  : gameresult.logInfo.result.bonusGameWinAmount,
+      totalJpWinAmount,
+      totalJpWinIds,
+      isFinished           : gameresult.logInfo.result.isFinish,
+    };
+  } catch (err) {
+    console.log('Error: ', err);
+    return null;
+  }
 }
