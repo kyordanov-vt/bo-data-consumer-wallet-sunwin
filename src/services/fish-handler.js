@@ -25,7 +25,7 @@ module.exports = (fishResult) => {
     queueFishResult.push(validFishResult);
     _startThreadProcessData();
   } else {
-    console.log(`Skip fish data.`);
+    console.log(`[Fish] Skip fish data.`);
   }
 }
 
@@ -51,12 +51,12 @@ async function _startThreadProcessData() {
       if (client) {
         try {
           await _pgQueryBatchUpdate(queueFishResult.shift(), client);
-        } catch (err) {
-          /* do nothing */
-        }
 
-        // a client connection is just released, then continue to analyze/process these remaining data in queue
-        _startThreadProcessData();
+          // a client connection is just released, then continue to analyze/process these remaining data in queue
+          _startThreadProcessData();
+        } catch (err) {
+          /* do nothing; the error msg has been printed in _pgQueryBatchUpdate */
+        }
       }
     }
 
@@ -86,14 +86,12 @@ async function _pgQueryBatchUpdate(fishResult, client) {
 
   try {
     await client.query('BEGIN');
-
-    console.log('[Fish] Creating data.');
     await _insertFishResult(fishResult, client);
-
     await client.query('COMMIT');
     console.info(`[Fish] Successfully handle the fish result.`);
   } catch (err) {
     console.error(`[Fish] Error when handling the fish result. Rollback.`);
+    console.error(`[Fish] Error data: ${JSON.stringify(fishResult)}`);
     console.error(err);
     await client.query('ROLLBACK');
   } finally {
@@ -120,26 +118,6 @@ async function _insertFishResult(fishResult, client) {
     jpWinAmount, jpWinIds];
   return await client.query(insertFishResultQuery, insertFishResultValues);
 }
-
-// async function _updateFishResult(dbFishResult, fishResult, client) {
-//   const totalBetAmount = dbFishResult.total_bet_amount + fishResult.betAmount;
-//   const totalWinAmount = dbFishResult.total_win_amount + fishResult.winAmount;
-//   const totalWinloss = totalWinAmount - totalBetAmount;
-//   let sessionStatus = 'unknown';
-//   sessionStatus = totalWinloss > 0 ? 'win'  : sessionStatus;
-//   sessionStatus = totalWinloss < 0 ? 'loss' : sessionStatus;
-//   sessionStatus = totalWinloss === 0 ? 'draw' : sessionStatus;
-//   const totalJpWinAmount = dbFishResult.total_jp_win_amount + fishResult.jpWinAmount;
-//   const totalJpWinIds = dbFishResult.total_jp_win_ids.concat(fishResult.jpWinIds);
-//   const updateFishResultQuery = dbFishResult.total_bet_amount + fishResult.betAmount;
-//     `UPDATE fish_result
-//       SET session_status=$2, total_bet_amount=$3, total_win_amount=$4, total_winloss=$5,
-//       total_jp_win_amount=$6, total_jp_win_ids=$7
-//       WHERE session_id=$1`;
-//   const updateFishResultValues = [fishResult.sessionId, sessionStatus, totalBetAmount, totalWinAmount, totalWinloss,
-//     totalJpWinAmount, totalJpWinIds];
-//   return await client.query(updateFishResultQuery, updateFishResultValues);
-// }
 
 function _collectFishResult(gameresult) {
   if (_ignoreFishResult(gameresult)) {

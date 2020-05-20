@@ -21,7 +21,7 @@ module.exports = (rngResult) => {
     queueRNGResult.push(validRNGResult);
     _startThreadProcessData();
   } else {
-    console.log(`Skip rng data.`);
+    console.log(`[RNG] Skip rng data.`);
   }
 }
 
@@ -47,12 +47,12 @@ async function _startThreadProcessData() {
       if (client) {
         try {
           await _pgQueryBatchUpdate(queueRNGResult.shift(), client);
-        } catch (err) {
-          /* do nothing */
-        }
 
-        // a client connection is just released, then continue to analyze/process these remaining data in queue
-        _startThreadProcessData();
+          // a client connection is just released, then continue to analyze/process these remaining data in queue
+          _startThreadProcessData();
+        } catch (err) {
+          /* do nothing; the error msg has been printed in _pgQueryBatchUpdate */
+        }
       }
     }
 
@@ -73,14 +73,12 @@ async function _pgQueryBatchUpdate(rngResult, client) {
 
   try {
     await client.query('BEGIN');
-
-    console.log('[RNG] Creating data.');
     await _insertRNGResult(rngResult, client);
-
     await client.query('COMMIT');
     console.info(`[RNG] Successfully handle the rng result.`);
   } catch (err) {
     console.error(`[RNG] Error when handling the rng result. Rollback.`);
+    console.error(`[RNG] Error data: ${JSON.stringify(rngResult)}`);
     console.error(err);
     await client.query('ROLLBACK');
   } finally {
@@ -99,14 +97,14 @@ async function _insertRNGResult(rngResult, client) {
   const insertRNGResultValues = [];
 
   for (const user of rngResult.users) {
-    // if (user.userId) {
-    //   try {
-    //     const dbUser = await userService.getUserById(user.userId);
-    //     user.userBrand = dbUser.brandId;
-    //   } catch (err) {
-    //     /* do nothing */
-    //   }
-    // }
+    if (user.userId) {
+      try {
+        const dbUser = await userService.getUserById(user.userId);
+        user.userBrand = dbUser.brandId;
+      } catch (err) {
+        /* do nothing */
+      }
+    }
 
     const {
       userId, userType, userBrand,

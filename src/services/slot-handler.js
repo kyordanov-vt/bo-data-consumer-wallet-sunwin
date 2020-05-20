@@ -1,7 +1,9 @@
 const _ = require('lodash');
+const format = require('pg-format');
 const pgPool = require('../lib/postgres');
 const userService = require('./user-service');
 const PG_MAX_RUNING_CONNECTION = 3;
+const NB_PROCESS_MSG = 5;
 const queueSlotResult = [];
 let isThreadProcessDataRunning = false;
 let pgNbOfRunningConnection = 0;
@@ -27,6 +29,7 @@ const SLOT_MODE_MATRIX_FORMAT_FIELD_MAPPING = {
   'FreeGame'        : 'freeGameTableFormat',
   'BonusGame'       : 'bonusGameTableFormat',
 };
+
 /**
  * Handle the slot gameresult
  *
@@ -41,7 +44,7 @@ module.exports = (slotResult) => {
     queueSlotResult.push(validSlotResult);
     _startThreadProcessData();
   } else {
-    console.error(`Skip slot data.`);
+    console.error(`[Slot] Skip slot data.`);
   }
 }
 
@@ -54,7 +57,7 @@ async function _startThreadProcessData() {
 
     isThreadProcessDataRunning = true;
 
-    while(!_.isEmpty(queueSlotResult) && pgNbOfRunningConnection < PG_MAX_RUNING_CONNECTION) {
+    while(!_.isEmpty(queueSlotResult) && queueSlotResult.length >= NB_PROCESS_MSG && pgNbOfRunningConnection < PG_MAX_RUNING_CONNECTION) {
       let client;
 
       try {
@@ -66,13 +69,13 @@ async function _startThreadProcessData() {
 
       if (client) {
         try {
-          await _pgQueryBatchUpdate(queueSlotResult.shift(), client);
-        } catch (err) {
-          /* do nothing */
-        }
+          await _pgQueryBatchUpdate(queueSlotResult.splice(0, NB_PROCESS_MSG), client);
 
-        // a client connection is just released, then continue to analyze/process these remaining data in queue
-        _startThreadProcessData();
+          // a client connection is just released, then continue to analyze/process these remaining data in queue
+          _startThreadProcessData();
+        } catch (err) {
+          /* do nothing; the error msg has been printed in _pgQueryBatchUpdate */
+        }
       }
     }
 
@@ -86,41 +89,36 @@ async function _startThreadProcessData() {
 /**
  * Make query database to insert/update data
  *
- * @param slotResult {Object}
+ * @param arrSlotResult {Array}
  */
-async function _pgQueryBatchUpdate(slotResult, client) {
-  console.log(`[Slot] Handling slotResult ${JSON.stringify(slotResult)}`);
+async function _pgQueryBatchUpdate(arrSlotResult, client) {
+  console.log(`[Slot] Handling slotResult ${JSON.stringify(arrSlotResult)}`);
 
-  if (slotResult.userId) {
-    try {
-      const user = await userService.getUserById(slotResult.userId);
-      slotResult.userBrand = user.brandId;
-    } catch (err) {
-      /* do nothing */
+  for (const slotResult of arrSlotResult) {
+    if (slotResult.userId) {
+      try {
+        const user = await userService.getUserById(slotResult.userId);
+        slotResult.userBrand = user.brandId;
+      } catch (err) {
+        /* do nothing */
+      }
     }
   }
 
   try {
     await client.query('BEGIN');
 
-    console.log(`[Slot] Session Id: ${slotResult.sessionId}`);
-    const { rowCount } = await client.query('SELECT session_id FROM slot_result WHERE session_id = $1', [slotResult.sessionId]);
-
-    if (rowCount === 1) {
-      console.log('[Slot] This session is already existed. Updating data.');
-      await _updateSlotResult(slotResult, client);
-    } else {
-      console.log('[Slot] Detected new session id. Creating data.');
-      await _insertSlotResult(slotResult, client);
-    }
+    console.log('[Slot] Creating/Updating data.');
+    await _insertOrUpdateSlotResult(arrSlotResult, client);
 
     console.log('[Slot] Creating detail data.');
-    await _insertSlotResultDetail(slotResult, client);
+    await _insertSlotResultDetail(arrSlotResult, client);
     await client.query('COMMIT');
 
     console.info(`[Slot] Successfully handle the slot result.`);
   } catch (err) {
     console.error(`[Slot] Error when handling the slot result. Rollback.`);
+    console.error(`[Slot] Error data: ${JSON.stringify(arrSlotResult)}`);
     console.error(err);
     await client.query('ROLLBACK');
   } finally {
@@ -131,50 +129,65 @@ async function _pgQueryBatchUpdate(slotResult, client) {
   return true;
 }
 
-async function _insertSlotResult(slotResult, client) {
-  const {
-    serviceId, sessionId, timestamp, sessionStatus,
-    userId, userType, userBrand, betId, totalBetAmount, totalWinAmount, totalWinloss, totalNormalWinAmount,
-    totalFreeWinAmount, totalBonusWinAmount, totalJpWinAmount, totalJpWinIds
-  } = slotResult;
-  const insertSlotResultQuery =
-    `INSERT INTO slot_result(service_id, session_id, session_timestamp, session_status,
-      user_id, user_type, user_brand, bet_id, total_bet_amount, total_win_amount, total_winloss, total_normal_win_amount,
-      total_free_win_amount, total_bonus_win_amount, total_jp_win_amount, total_jp_win_ids)
-    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)`;
-  const insertSlotResultValues = [serviceId, sessionId, timestamp, sessionStatus,
-    userId, userType, userBrand, betId, totalBetAmount, totalWinAmount, totalWinloss, totalNormalWinAmount,
-    totalFreeWinAmount, totalBonusWinAmount, totalJpWinAmount, totalJpWinIds];
-  return await client.query(insertSlotResultQuery, insertSlotResultValues);
+async function _insertOrUpdateSlotResult(arrSlotResult, client) {
+  for (const slotResult of arrSlotResult) {
+    const {
+      serviceId, sessionId, timestamp, sessionStatus,
+      userId, userType, userBrand, betId, totalBetAmount, totalWinAmount, totalWinloss, totalNormalWinAmount,
+      totalFreeWinAmount, totalBonusWinAmount, totalJpWinAmount, totalJpWinIds
+    } = slotResult;
+
+    const query =
+      `
+      UPDATE slot_result
+            SET
+              session_status='${sessionStatus}',
+              total_win_amount='${totalWinAmount}',
+              total_winloss='${totalWinloss}',
+              total_normal_win_amount='${totalNormalWinAmount}',
+              total_free_win_amount='${totalFreeWinAmount}',
+              total_bonus_win_amount='${totalBonusWinAmount}',
+              total_jp_win_amount='${totalJpWinAmount}',
+              total_jp_win_ids='${format('{%s}', totalJpWinIds)}'
+            WHERE session_id='${sessionId}';
+      INSERT INTO slot_result (service_id, session_id, session_timestamp, session_status,
+                              user_id, user_type, user_brand, bet_id, total_bet_amount,
+                              total_win_amount, total_winloss, total_normal_win_amount,
+                              total_free_win_amount, total_bonus_win_amount, total_jp_win_amount, total_jp_win_ids)
+            SELECT ${serviceId}, '${sessionId}', ${timestamp}, '${sessionStatus}',
+                    '${userId}', '${userType}', '${userBrand}', ${betId}, ${totalBetAmount},
+                    ${totalWinAmount}, ${totalWinloss}, ${totalNormalWinAmount},
+                    ${totalFreeWinAmount}, ${totalBonusWinAmount}, ${totalJpWinAmount}, '${format('{%s}', totalJpWinIds)}'
+            WHERE NOT EXISTS (SELECT 1 FROM slot_result WHERE session_id='${sessionId}');
+      `;
+
+    await client.query(query);
+  }
+
+  return true;
 }
 
-async function _updateSlotResult(slotResult, client) {
-  const {
-    sessionId, sessionStatus, totalWinAmount, totalWinloss, totalNormalWinAmount,
-    totalFreeWinAmount, totalBonusWinAmount, totalJpWinAmount, totalJpWinIds
-  } = slotResult;
-  const updateSlotResultQuery =
-    `UPDATE slot_result
-      SET session_status=$2, total_win_amount=$3, total_winloss=$4, total_normal_win_amount=$5,
-        total_free_win_amount=$6, total_bonus_win_amount=$7, total_jp_win_amount=$8, total_jp_win_ids=$9
-      WHERE session_id=$1`;
-  const updateSlotResultValues = [sessionId, sessionStatus, totalWinAmount, totalWinloss, totalNormalWinAmount,
-    totalFreeWinAmount, totalBonusWinAmount, totalJpWinAmount, totalJpWinIds];
-  return await client.query(updateSlotResultQuery, updateSlotResultValues);
-}
+async function _insertSlotResultDetail(arrSlotResult, client) {
+  const insertSlotResultValues = [];
 
-async function _insertSlotResultDetail(slotResult, client) {
-  const {
-    sessionId, mode, timestamp, matrixFormat, matrixResult,
-    matrix, totalWinAmount, winAmount, remainingFreeSpins, remainingBonusSpins
-  } = slotResult;
+  for (const slotResult of arrSlotResult) {
+    const {
+      sessionId, mode, timestamp, matrixFormat, matrixResult,
+      matrix, totalWinAmount, winAmount, remainingFreeSpins, remainingBonusSpins
+    } = slotResult;
+
+    insertSlotResultValues.push([
+      sessionId, mode, timestamp, format('{%s}', matrixFormat), format('{%s}', matrixResult),
+      format('{%s}', matrix), totalWinAmount, winAmount, remainingFreeSpins, remainingBonusSpins
+    ]);
+  }
+
   const insertSlotResultDetailQuery =
-    `INSERT INTO slot_result_detail(session_id, mode, timestamp, matrix_format, matrix_result,
+    format(`INSERT INTO slot_result_detail(session_id, mode, timestamp, matrix_format, matrix_result,
       matrix, total_win_amount, win_amount, remaining_free_spins, remaining_bonus_spins)
-    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`;
-  const insertSlotResultDetailValues = [sessionId, mode, timestamp, matrixFormat, matrixResult,
-    matrix, totalWinAmount, winAmount, remainingFreeSpins, remainingBonusSpins];
-  return await client.query(insertSlotResultDetailQuery, insertSlotResultDetailValues);
+    VALUES %L`, insertSlotResultValues);
+
+  return await client.query(insertSlotResultDetailQuery);
 }
 
 function _collectSlotResult(gameresult) {
