@@ -38,7 +38,7 @@ module.exports = (slotResult) => {
   const validSlotResult = _collectSlotResult(slotResult);
 
   if (_.isObject(validSlotResult) && !_.isEmpty(validSlotResult)) {
-    queueFishResult.push(validSlotResult);
+    queueSlotResult.push(validSlotResult);
     _startThreadProcessData();
   } else {
     console.log(`Skip slot data.`);
@@ -214,7 +214,7 @@ function _collectSlotResult(gameresult) {
       isFinished           : gameresult.logInfo.result.isFinish,
     };
   } catch (err) {
-    console.log('Error: ', err);
+    console.error('Error: ', err);
     return null;
   }
 }

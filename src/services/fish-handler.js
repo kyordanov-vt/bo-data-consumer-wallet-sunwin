@@ -24,6 +24,8 @@ module.exports = (fishResult) => {
   if (_.isObject(validFishResult) && !_.isEmpty(validFishResult)) {
     queueFishResult.push(validFishResult);
     _startThreadProcessData();
+  } else {
+    console.log(`Skip fish data.`);
   }
 }
 

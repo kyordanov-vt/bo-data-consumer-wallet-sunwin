@@ -21,7 +21,7 @@ module.exports = (rngResult) => {
     queueRNGResult.push(validRNGResult);
     _startThreadProcessData();
   } else {
-    console.log(`Invalid data: ${JSON.stringify(rngResult)}`);
+    console.log(`Skip rng data.`);
   }
 }
 
