@@ -2,7 +2,7 @@ const _ = require('lodash');
 const format = require('pg-format');
 const pgPool = require('../lib/postgres');
 const userService = require('./user-service');
-const PG_MAX_RUNING_CONNECTION = 10;
+const PG_MAX_RUNING_CONNECTION = 3;
 const queueRNGResult = [];
 let isThreadProcessDataRunning = false;
 let pgNbOfRunningConnection = 0;
@@ -35,10 +35,21 @@ async function _startThreadProcessData() {
     isThreadProcessDataRunning = true;
 
     while(!_.isEmpty(queueRNGResult) && pgNbOfRunningConnection < PG_MAX_RUNING_CONNECTION) {
-      await _pgQueryBatchUpdate(queueRNGResult.shift());
+      let client;
 
-      // a client connection is just released, then continue to analyze/process these remaining data in queue
-      _startThreadProcessData();
+      try {
+        client = await pgPool.connect();
+        pgNbOfRunningConnection++;
+      } catch (err) {
+        console.error(err);
+      }
+
+      if (client) {
+        await _pgQueryBatchUpdate(queueRNGResult.shift(), client);
+
+        // a client connection is just released, then continue to analyze/process these remaining data in queue
+        _startThreadProcessData();
+      }
     }
 
     isThreadProcessDataRunning = false;

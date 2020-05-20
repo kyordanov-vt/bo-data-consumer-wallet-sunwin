@@ -1,7 +1,7 @@
 const _ = require('lodash');
 const pgPool = require('../lib/postgres');
 const userService = require('./user-service');
-const PG_MAX_RUNING_CONNECTION = 10;
+const PG_MAX_RUNING_CONNECTION = 3;
 const queueSlotResult = [];
 let isThreadProcessDataRunning = false;
 let pgNbOfRunningConnection = 0;
@@ -41,7 +41,7 @@ module.exports = (slotResult) => {
     queueSlotResult.push(validSlotResult);
     _startThreadProcessData();
   } else {
-    console.log(`Skip slot data.`);
+    console.error(`Skip slot data.`);
   }
 }
 
@@ -55,10 +55,21 @@ async function _startThreadProcessData() {
     isThreadProcessDataRunning = true;
 
     while(!_.isEmpty(queueSlotResult) && pgNbOfRunningConnection < PG_MAX_RUNING_CONNECTION) {
-      await _pgQueryBatchUpdate(queueSlotResult.shift());
+      let client;
 
-      // a client connection is just released, then continue to analyze/process these remaining data in queue
-      _startThreadProcessData();
+      try {
+        client = await pgPool.connect();
+        pgNbOfRunningConnection++;
+      } catch (err) {
+        console.error(err);
+      }
+
+      if (client) {
+        await _pgQueryBatchUpdate(queueSlotResult.shift(), client);
+
+        // a client connection is just released, then continue to analyze/process these remaining data in queue
+        _startThreadProcessData();
+      }
     }
 
     isThreadProcessDataRunning = false;
@@ -73,13 +84,8 @@ async function _startThreadProcessData() {
  *
  * @param slotResult {Object}
  */
-async function _pgQueryBatchUpdate(slotResult) {
+async function _pgQueryBatchUpdate(slotResult, client) {
   console.log(`[Slot] Handling slotResult ${JSON.stringify(slotResult)}`);
-
-  // note: we don't try/catch this because if connecting throws an exception
-  // we don't need to dispose of the client (it will be undefined)
-  const client = await pgPool.connect();
-  pgNbOfRunningConnection++;
 
   if (slotResult.userId) {
     try {
@@ -168,53 +174,48 @@ async function _insertSlotResultDetail(slotResult, client) {
 }
 
 function _collectSlotResult(gameresult) {
-  try {
-    const totalBetAmount = gameresult.logInfo.result.betAmt;
-    const totalWinAmount = gameresult.logInfo.result.totalWinAmount;
-    const totalWinloss = totalWinAmount - totalBetAmount;
-    let sessionStatus = 'unknown';
-    sessionStatus = totalWinloss > 0 ? 'win'  : sessionStatus;
-    sessionStatus = totalWinloss < 0 ? 'lose' : sessionStatus;
-    sessionStatus = totalWinloss === 0 ? 'draw' : sessionStatus;
-    sessionStatus = !gameresult.logInfo.result.isFinish ? 'running' : sessionStatus;
-    let totalJpWinAmount = 0;
-    let totalJpWinIds = [];
+  const totalBetAmount = gameresult.logInfo.result.betAmt;
+  const totalWinAmount = gameresult.logInfo.result.totalWinAmount;
+  const totalWinloss = totalWinAmount - totalBetAmount;
+  let sessionStatus = 'unknown';
+  sessionStatus = totalWinloss > 0 ? 'win'  : sessionStatus;
+  sessionStatus = totalWinloss < 0 ? 'lose' : sessionStatus;
+  sessionStatus = totalWinloss === 0 ? 'draw' : sessionStatus;
+  sessionStatus = !gameresult.logInfo.result.isFinish ? 'running' : sessionStatus;
+  let totalJpWinAmount = 0;
+  let totalJpWinIds = [];
 
-    if (!_.isEmpty(gameresult.logInfo.result.jackpotInfo)) {
-      for (const jpInfo of gameresult.logInfo.result.jackpotInfo) {
-        totalJpWinAmount += jpInfo.jackpotAmount;
-        totalJpWinIds.push(jpInfo.jackpotId);
-      }
+  if (!_.isEmpty(gameresult.logInfo.result.jackpotInfo)) {
+    for (const jpInfo of gameresult.logInfo.result.jackpotInfo) {
+      totalJpWinAmount += jpInfo.jackpotAmount;
+      totalJpWinIds.push(jpInfo.jackpotId);
     }
-
-    return {
-      serviceId            : gameresult.internal,
-      sessionId            : gameresult.playSessionId,
-      sessionStatus        : sessionStatus,
-      timestamp            : gameresult.timeUTC,
-      mode                 : SLOT_MODE_MAPPING[gameresult.action] || 'unknown',
-      matrixFormat         : gameresult.logInfo.result[SLOT_MODE_MATRIX_FORMAT_FIELD_MAPPING[gameresult.action]] || [],
-      matrixResult         : gameresult.logInfo.result[SLOT_MODE_MATRIX_FIELD_MAPPING[gameresult.action]] || [],
-      matrix               : [],
-      totalWinAmount       : gameresult.logInfo.result.totalWinAmount,
-      winAmount            : gameresult.logInfo.result.lastWinAmount,
-      remainingFreeSpins   : gameresult.logInfo.result.freeGameRemain,
-      remainingBonusSpins  : gameresult.logInfo.result.bonusGameRemain,
-      userId               : gameresult.userId,
-      userType             : gameresult.userType ? gameresult.userType.toLowerCase() : '',
-      betId                : gameresult.logInfo.result.betId,
-      totalBetAmount,
-      totalWinAmount,
-      totalWinloss,
-      totalNormalWinAmount : gameresult.logInfo.result.normalWinAmount,
-      totalFreeWinAmount   : gameresult.logInfo.result.freeGameWinAmount,
-      totalBonusWinAmount  : gameresult.logInfo.result.bonusGameWinAmount,
-      totalJpWinAmount,
-      totalJpWinIds,
-      isFinished           : gameresult.logInfo.result.isFinish,
-    };
-  } catch (err) {
-    console.error('Error: ', err);
-    return null;
   }
+
+  return {
+    serviceId            : gameresult.internal,
+    sessionId            : gameresult.playSessionId,
+    sessionStatus        : sessionStatus,
+    timestamp            : gameresult.timeUTC,
+    mode                 : SLOT_MODE_MAPPING[gameresult.action] || 'unknown',
+    matrixFormat         : gameresult.logInfo.result[SLOT_MODE_MATRIX_FORMAT_FIELD_MAPPING[gameresult.action]] || [],
+    matrixResult         : gameresult.logInfo.result[SLOT_MODE_MATRIX_FIELD_MAPPING[gameresult.action]] || [],
+    matrix               : [],
+    totalWinAmount       : gameresult.logInfo.result.totalWinAmount,
+    winAmount            : gameresult.logInfo.result.lastWinAmount,
+    remainingFreeSpins   : gameresult.logInfo.result.freeGameRemain,
+    remainingBonusSpins  : gameresult.logInfo.result.bonusGameRemain,
+    userId               : gameresult.userId,
+    userType             : gameresult.userType ? gameresult.userType.toLowerCase() : '',
+    betId                : gameresult.logInfo.result.betId,
+    totalBetAmount,
+    totalWinAmount,
+    totalWinloss,
+    totalNormalWinAmount : gameresult.logInfo.result.normalWinAmount,
+    totalFreeWinAmount   : gameresult.logInfo.result.freeGameWinAmount,
+    totalBonusWinAmount  : gameresult.logInfo.result.bonusGameWinAmount,
+    totalJpWinAmount,
+    totalJpWinIds,
+    isFinished           : gameresult.logInfo.result.isFinish,
+  };
 }
