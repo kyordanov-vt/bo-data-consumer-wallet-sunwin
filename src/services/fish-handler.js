@@ -1,7 +1,9 @@
 const _ = require('lodash');
+const format = require('pg-format');
 const pgPool = require('../lib/postgres');
 const userService = require('./user-service');
 const PG_MAX_RUNING_CONNECTION = 3;
+const NB_PROCESS_MSG = 5;
 const queueFishResult = [];
 let isThreadProcessDataRunning = false;
 let pgNbOfRunningConnection = 0;
@@ -38,7 +40,7 @@ async function _startThreadProcessData() {
 
     isThreadProcessDataRunning = true;
 
-    while(!_.isEmpty(queueFishResult) && pgNbOfRunningConnection < PG_MAX_RUNING_CONNECTION) {
+    while(!_.isEmpty(queueFishResult) && queueFishResult.length >= NB_PROCESS_MSG && pgNbOfRunningConnection < PG_MAX_RUNING_CONNECTION) {
       let client;
 
       try {
@@ -50,7 +52,7 @@ async function _startThreadProcessData() {
 
       if (client) {
         try {
-          await _pgQueryBatchUpdate(queueFishResult.shift(), client);
+          await _pgQueryBatchUpdate(queueFishResult.splice(0, NB_PROCESS_MSG), client);
 
           // a client connection is just released, then continue to analyze/process these remaining data in queue
           _startThreadProcessData();
@@ -70,23 +72,25 @@ async function _startThreadProcessData() {
 /**
  * Make query database to insert/update data
  *
- * @param fishResult {Object}
+ * @param arrFishResult {Array}
  */
-async function _pgQueryBatchUpdate(fishResult, client) {
-  console.log(`[Fish] Handling fishResult ${JSON.stringify(fishResult)}`);
+async function _pgQueryBatchUpdate(arrFishResult, client) {
+  console.log(`[Fish] Handling fishResult ${JSON.stringify(arrFishResult)}`);
 
-  if (fishResult.userId) {
-    try {
-      const user = await userService.getUserById(fishResult.userId);
-      fishResult.userBrand = user.brandId;
-    } catch (err) {
-      /* do nothing */
+  for (const fishResult of arrFishResult) {
+    if (fishResult.userId) {
+      try {
+        const user = await userService.getUserById(fishResult.userId);
+        fishResult.userBrand = user.brandId;
+      } catch (err) {
+        /* do nothing */
+      }
     }
   }
 
   try {
     await client.query('BEGIN');
-    await _insertFishResult(fishResult, client);
+    await _insertFishResult(arrFishResult, client);
     await client.query('COMMIT');
     console.info(`[Fish] Successfully handle the fish result.`);
   } catch (err) {
@@ -102,21 +106,32 @@ async function _pgQueryBatchUpdate(fishResult, client) {
   return true;
 }
 
-async function _insertFishResult(fishResult, client) {
-  const {
-    serviceId, sessionId, timestamp, sessionStatus,
-    userId, userType, userBrand, tableId, tableType, betId, betAmount, winAmount, winloss,
-    jpWinAmount, jpWinIds
-  } = fishResult;
-  const insertFishResultQuery =
-    `INSERT INTO fish_result(service_id, session_id, session_timestamp, session_status,
-      user_id, user_type, user_brand, table_id, table_type, bet_ids, total_bet_amount, total_win_amount, total_winloss,
+async function _insertFishResult(arrFishResult, client) {
+  const insertFishResultValues = [];
+
+  for (const fishResult of arrFishResult) {
+    const {
+      serviceId, sessionId, timestamp, sessionStatus,
+      userId, userType, userBrand, tableId, tableType, betId, betAmount, winAmount, winloss,
+      jpWinAmount, jpWinIds
+    } = fishResult;
+
+    insertFishResultValues.push([
+      serviceId, sessionId, timestamp, sessionStatus,
+      userId, userType, userBrand, tableId, tableType, format('{%s}', [betId]), betAmount,
+      winAmount, winloss,
+      jpWinAmount, format('{%s}', jpWinIds)
+    ]);
+  }
+
+  const insertFishResultDetailQuery =
+    format(`INSERT INTO fish_result(service_id, session_id, session_timestamp, session_status,
+      user_id, user_type, user_brand, table_id, table_type, bet_ids, total_bet_amount,
+      total_win_amount, total_winloss,
       total_jp_win_amount, total_jp_win_ids)
-    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)`;
-  const insertFishResultValues = [serviceId, sessionId, timestamp, sessionStatus,
-    userId, userType, userBrand, tableId, tableType, [betId], betAmount, winAmount, winloss,
-    jpWinAmount, jpWinIds];
-  return await client.query(insertFishResultQuery, insertFishResultValues);
+    VALUES %L`, insertFishResultValues);
+
+  return await client.query(insertFishResultDetailQuery);
 }
 
 function _collectFishResult(gameresult) {
