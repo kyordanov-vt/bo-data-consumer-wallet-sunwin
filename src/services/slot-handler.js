@@ -155,7 +155,7 @@ async function _insertOrUpdateSlotResult(arrSlotResult, client) {
                               total_win_amount, total_winloss, total_normal_win_amount,
                               total_free_win_amount, total_bonus_win_amount, total_jp_win_amount, total_jp_win_ids)
             SELECT ${serviceId}, '${sessionId}', ${timestamp}, '${sessionStatus}',
-                    '${userId}', '${userType}', '${userBrand}', ${betId}, ${totalBetAmount},
+                    '${userId}', '${userType}', '${userBrand}', '${betId}', ${totalBetAmount},
                     ${totalWinAmount}, ${totalWinloss}, ${totalNormalWinAmount},
                     ${totalFreeWinAmount}, ${totalBonusWinAmount}, ${totalJpWinAmount}, '${format('{%s}', totalJpWinIds)}'
             WHERE NOT EXISTS (SELECT 1 FROM slot_result WHERE session_id='${sessionId}');
