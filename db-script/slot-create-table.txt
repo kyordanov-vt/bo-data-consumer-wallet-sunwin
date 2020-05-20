@@ -7,13 +7,13 @@ CREATE TABLE IF NOT EXISTS slot_result (
   user_type               varchar(50),
   user_brand              varchar(50),
   bet_id                  varchar(50),
-  total_bet_amount        int,
-  total_win_amount        int,
-  total_winloss           int,
-  total_normal_win_amount int,
-  total_free_win_amount   int,
-  total_bonus_win_amount  int,
-  total_jp_win_amount     int,
+  total_bet_amount        decimal,
+  total_win_amount        decimal,
+  total_winloss           decimal,
+  total_normal_win_amount decimal,
+  total_free_win_amount   decimal,
+  total_bonus_win_amount  decimal,
+  total_jp_win_amount     decimal,
   total_jp_win_ids        text[]
 );
 
@@ -25,8 +25,8 @@ CREATE TABLE IF NOT EXISTS slot_result_detail (
   matrix_format         text[],
   matrix_result         text[],
   matrix                text[],
-  total_win_amount      int,
-  win_amount            int,
+  total_win_amount      decimal,
+  win_amount            decimal,
   remaining_free_spins  int,
   remaining_bonus_spins int
 );

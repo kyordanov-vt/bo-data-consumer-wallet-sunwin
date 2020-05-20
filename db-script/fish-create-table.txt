@@ -10,10 +10,10 @@ CREATE TABLE IF NOT EXISTS fish_result (
   table_id                varchar(50),
   table_type              varchar(50),
   bet_ids                 text[],
-  total_bet_amount        int,
-  total_win_amount        int,
-  total_winloss           int,
-  total_jp_win_amount     int,
+  total_bet_amount        decimal,
+  total_win_amount        decimal,
+  total_winloss           decimal,
+  total_jp_win_amount     decimal,
   total_jp_win_ids        text[]
 );
 

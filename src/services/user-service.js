@@ -25,7 +25,7 @@ async function getUserById(userId) {
     } else {
       throw {
         code: 404,
-        message: 'Not found user.',
+        message: `Not found user [id=${userId}].`,
       };
     }
   } catch (err) {
