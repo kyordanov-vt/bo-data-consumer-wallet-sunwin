@@ -45,7 +45,11 @@ async function _startThreadProcessData() {
       }
 
       if (client) {
-        await _pgQueryBatchUpdate(queueRNGResult.shift(), client);
+        try {
+          await _pgQueryBatchUpdate(queueRNGResult.shift(), client);
+        } catch (err) {
+          /* do nothing */
+        }
 
         // a client connection is just released, then continue to analyze/process these remaining data in queue
         _startThreadProcessData();
@@ -64,13 +68,8 @@ async function _startThreadProcessData() {
  *
  * @param rngResult {Object}
  */
-async function _pgQueryBatchUpdate(rngResult) {
+async function _pgQueryBatchUpdate(rngResult, client) {
   console.log(`[RNG] Handling rngResult ${JSON.stringify(rngResult)}`);
-
-  // note: we don't try/catch this because if connecting throws an exception
-  // we don't need to dispose of the client (it will be undefined)
-  const client = await pgPool.connect();
-  pgNbOfRunningConnection++;
 
   try {
     await client.query('BEGIN');

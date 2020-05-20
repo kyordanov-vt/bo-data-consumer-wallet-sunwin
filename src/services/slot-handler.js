@@ -65,7 +65,11 @@ async function _startThreadProcessData() {
       }
 
       if (client) {
-        await _pgQueryBatchUpdate(queueSlotResult.shift(), client);
+        try {
+          await _pgQueryBatchUpdate(queueSlotResult.shift(), client);
+        } catch (err) {
+          /* do nothing */
+        }
 
         // a client connection is just released, then continue to analyze/process these remaining data in queue
         _startThreadProcessData();
