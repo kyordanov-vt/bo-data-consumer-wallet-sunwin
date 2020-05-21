@@ -37,14 +37,14 @@ const SLOT_MODE_MATRIX_FORMAT_FIELD_MAPPING = {
  */
 module.exports = (slotResult) => {
   console.log('-------------------');
-  console.log('[Slot] Received new slotResult');
+  log('Received new slotResult');
   const validSlotResult = _collectSlotResult(slotResult);
 
   if (_.isObject(validSlotResult) && !_.isEmpty(validSlotResult)) {
     queueSlotResult.push(validSlotResult);
     _startThreadProcessData();
   } else {
-    console.error(`[Slot] Skip slot data.`);
+    error(`Skip slot data.`);
   }
 }
 
@@ -53,8 +53,7 @@ module.exports = (slotResult) => {
  */
 async function _startThreadProcessData() {
   if (!isThreadProcessDataRunning) {
-    console.log('[Slot] Start thread process data');
-
+    log('Start thread process data');
     isThreadProcessDataRunning = true;
 
     while(!_.isEmpty(queueSlotResult) && queueSlotResult.length >= NB_PROCESS_MSG && pgNbOfRunningConnection < PG_MAX_RUNING_CONNECTION) {
@@ -64,15 +63,12 @@ async function _startThreadProcessData() {
         client = await pgPool.connect();
         pgNbOfRunningConnection++;
       } catch (err) {
-        console.error(err);
+        error(err);
       }
 
       if (client) {
         try {
           await _pgQueryBatchUpdate(queueSlotResult.splice(0, NB_PROCESS_MSG), client);
-
-          // a client connection is just released, then continue to analyze/process these remaining data in queue
-          _startThreadProcessData();
         } catch (err) {
           /* do nothing; the error msg has been printed in _pgQueryBatchUpdate */
         }
@@ -80,7 +76,7 @@ async function _startThreadProcessData() {
     }
 
     isThreadProcessDataRunning = false;
-    console.log('[Slot] Stop thread process data');
+    log('Stop thread process data');
   }
 
   return true;
@@ -92,7 +88,7 @@ async function _startThreadProcessData() {
  * @param arrSlotResult {Array}
  */
 async function _pgQueryBatchUpdate(arrSlotResult, client) {
-  console.log(`[Slot] Handling slotResult ${JSON.stringify(arrSlotResult)}`);
+  log(`Handling slotResult ${JSON.stringify(arrSlotResult)}`);
 
   for (const slotResult of arrSlotResult) {
     if (slotResult.userId) {
@@ -108,18 +104,18 @@ async function _pgQueryBatchUpdate(arrSlotResult, client) {
   try {
     await client.query('BEGIN');
 
-    console.log('[Slot] Creating/Updating data.');
+    log('Creating/Updating data.');
     await _insertOrUpdateSlotResult(arrSlotResult, client);
 
-    console.log('[Slot] Creating detail data.');
+    log('Creating detail data.');
     await _insertSlotResultDetail(arrSlotResult, client);
-    await client.query('COMMIT');
 
-    console.info(`[Slot] Successfully handle the slot result.`);
+    await client.query('COMMIT');
+    log(`Successfully handle the slot result.`);
   } catch (err) {
-    console.error(`[Slot] Error when handling the slot result. Rollback.`);
-    console.error(`[Slot] Error data: ${JSON.stringify(arrSlotResult)}`);
-    console.error(err);
+    error(`Error when handling the slot result. Rollback.`);
+    error(`Error data: ${JSON.stringify(arrSlotResult)}`);
+    error(err);
     await client.query('ROLLBACK');
   } finally {
     client.release();
@@ -235,4 +231,12 @@ function _collectSlotResult(gameresult) {
     totalJpWinIds,
     isFinished           : gameresult.logInfo.result.isFinish,
   };
+}
+
+function log(msg) {
+  console.log(`[Slot] ${msg}`);
+}
+
+function error(msg) {
+  console.error(`[Slot] ${msg}`);
 }

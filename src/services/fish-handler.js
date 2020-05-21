@@ -20,14 +20,14 @@ const FISH_TABLE_TYPE_MAPPING = {
  */
 module.exports = (fishResult) => {
   console.log('-------------------');
-  console.log(`[Fish] Received new fishResult ${JSON.stringify(fishResult)}`);
+  log(`Received new fishResult ${JSON.stringify(fishResult)}`);
   const validFishResult = _collectFishResult(fishResult);
 
   if (_.isObject(validFishResult) && !_.isEmpty(validFishResult)) {
     queueFishResult.push(validFishResult);
     _startThreadProcessData();
   } else {
-    console.log(`[Fish] Skip fish data.`);
+    log(`Skip fish data.`);
   }
 }
 
@@ -36,8 +36,7 @@ module.exports = (fishResult) => {
  */
 async function _startThreadProcessData() {
   if (!isThreadProcessDataRunning) {
-    console.log('[Fish] Start thread process data');
-
+    log('Start thread process data');
     isThreadProcessDataRunning = true;
 
     while(!_.isEmpty(queueFishResult) && queueFishResult.length >= NB_PROCESS_MSG && pgNbOfRunningConnection < PG_MAX_RUNING_CONNECTION) {
@@ -47,23 +46,21 @@ async function _startThreadProcessData() {
         client = await pgPool.connect();
         pgNbOfRunningConnection++;
       } catch (err) {
-        console.error(err);
+        error(err);
       }
 
       if (client) {
-        try {
-          await _pgQueryBatchUpdate(queueFishResult.splice(0, NB_PROCESS_MSG), client);
-
+        /* run async -> not await */
+        _pgQueryBatchUpdate(queueFishResult.splice(0, NB_PROCESS_MSG), client, () => {
           // a client connection is just released, then continue to analyze/process these remaining data in queue
+          pgNbOfRunningConnection--;
           _startThreadProcessData();
-        } catch (err) {
-          /* do nothing; the error msg has been printed in _pgQueryBatchUpdate */
-        }
+        });
       }
     }
 
     isThreadProcessDataRunning = false;
-    console.log('[Fish] Start thread process data');
+    log('Stop thread process data');
   }
 
   return true;
@@ -74,8 +71,8 @@ async function _startThreadProcessData() {
  *
  * @param arrFishResult {Array}
  */
-async function _pgQueryBatchUpdate(arrFishResult, client) {
-  console.log(`[Fish] Handling fishResult ${JSON.stringify(arrFishResult)}`);
+async function _pgQueryBatchUpdate(arrFishResult, client, onClientReleased) {
+  log(`Handling fishResult ${JSON.stringify(arrFishResult)}`);
 
   for (const fishResult of arrFishResult) {
     if (fishResult.userId) {
@@ -92,15 +89,18 @@ async function _pgQueryBatchUpdate(arrFishResult, client) {
     await client.query('BEGIN');
     await _insertFishResult(arrFishResult, client);
     await client.query('COMMIT');
-    console.info(`[Fish] Successfully handle the fish result.`);
+    log(`Successfully handle the fish result.`);
   } catch (err) {
-    console.error(`[Fish] Error when handling the fish result. Rollback.`);
-    console.error(`[Fish] Error data: ${JSON.stringify(fishResult)}`);
-    console.error(err);
+    error(`Error when handling the fish result. Rollback.`);
+    error(`Error data: ${JSON.stringify(fishResult)}`);
+    error(err);
     await client.query('ROLLBACK');
   } finally {
     client.release();
-    pgNbOfRunningConnection--;
+
+    if (_.isFunction(onClientReleased)) {
+      onClientReleased();
+    }
   }
 
   return true;
@@ -193,4 +193,12 @@ function _ignoreFishResult(gameresult) {
   let skillEffect = gameresult.logInfo.result.skillEffect;
   skillEffect = skillEffect ? skillEffect.toLowerCase() : '';
   return (ignoredSkillEffects.find(ise => skillEffect.startsWith(ise)) || '').length > 0 && winAmount <= 0;
+}
+
+function log(msg) {
+  console.log(`[Fish] ${msg}`);
+}
+
+function error(msg) {
+  console.error(`[Fish] ${msg}`);
 }

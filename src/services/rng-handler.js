@@ -14,14 +14,14 @@ let pgNbOfRunningConnection = 0;
  */
 module.exports = (rngResult) => {
   console.log('-------------------');
-  console.log('[RNG] Received new rngResult');
+  log('Received new rngResult');
   const validRNGResult = _collectRNGResult(rngResult);
 
   if (_.isObject(validRNGResult) && !_.isEmpty(validRNGResult)) {
     queueRNGResult.push(validRNGResult);
     _startThreadProcessData();
   } else {
-    console.log(`[RNG] Skip rng data.`);
+    log(`Skip rng data.`);
   }
 }
 
@@ -30,8 +30,7 @@ module.exports = (rngResult) => {
  */
 async function _startThreadProcessData() {
   if (!isThreadProcessDataRunning) {
-    console.log('[RNG] Start thread process data');
-
+    log('Start thread process data');
     isThreadProcessDataRunning = true;
 
     while(!_.isEmpty(queueRNGResult) && pgNbOfRunningConnection < PG_MAX_RUNING_CONNECTION) {
@@ -41,23 +40,21 @@ async function _startThreadProcessData() {
         client = await pgPool.connect();
         pgNbOfRunningConnection++;
       } catch (err) {
-        console.error(err);
+        error(err);
       }
 
       if (client) {
-        try {
-          await _pgQueryBatchUpdate(queueRNGResult.shift(), client);
-
+        /* run async -> not await */
+        _pgQueryBatchUpdate(queueRNGResult.shift(), client, () => {
           // a client connection is just released, then continue to analyze/process these remaining data in queue
+          pgNbOfRunningConnection--;
           _startThreadProcessData();
-        } catch (err) {
-          /* do nothing; the error msg has been printed in _pgQueryBatchUpdate */
-        }
+        });
       }
     }
 
     isThreadProcessDataRunning = false;
-    console.log('[RNG] Stop thread process data');
+    log('Stop thread process data');
   }
 
   return true;
@@ -68,22 +65,25 @@ async function _startThreadProcessData() {
  *
  * @param rngResult {Object}
  */
-async function _pgQueryBatchUpdate(rngResult, client) {
-  console.log(`[RNG] Handling rngResult ${JSON.stringify(rngResult)}`);
+async function _pgQueryBatchUpdate(rngResult, client, onClientReleased) {
+  log(`Handling rngResult ${JSON.stringify(rngResult)}`);
 
   try {
     await client.query('BEGIN');
     await _insertRNGResult(rngResult, client);
     await client.query('COMMIT');
-    console.info(`[RNG] Successfully handle the rng result.`);
+    log(`Successfully handle the rng result.`);
   } catch (err) {
-    console.error(`[RNG] Error when handling the rng result. Rollback.`);
-    console.error(`[RNG] Error data: ${JSON.stringify(rngResult)}`);
-    console.error(err);
+    error(`Error when handling the rng result. Rollback.`);
+    error(`Error data: ${JSON.stringify(rngResult)}`);
+    error(err);
     await client.query('ROLLBACK');
   } finally {
     client.release();
-    pgNbOfRunningConnection--;
+
+    if (_.isFunction(onClientReleased)) {
+      onClientReleased();
+    }
   }
 
   return true;
@@ -200,4 +200,12 @@ function _collectRNGResult(gameresult) {
     sessionStatus,
     users,
   };
+}
+
+function log(msg) {
+  console.log(`[RNG] ${msg}`);
+}
+
+function error(msg) {
+  console.error(`[RNG] ${msg}`);
 }
