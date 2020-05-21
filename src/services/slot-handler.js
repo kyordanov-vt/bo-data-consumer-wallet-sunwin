@@ -29,6 +29,11 @@ const SLOT_MODE_MATRIX_FORMAT_FIELD_MAPPING = {
   'FreeGame'        : 'freeGameTableFormat',
   'BonusGame'       : 'bonusGameTableFormat',
 };
+const SLOT_MODE_MATRIX_NAME_FIELD_MAPPING = {
+  'NormalGame'      : 'normalMatrixName',
+  'FreeGame'        : 'freeMatrixName',
+  // 'BonusGame'       : '', // the bonus type doesn't have the matrix name
+};
 
 /**
  * Handle the slot gameresult
@@ -168,18 +173,18 @@ async function _insertSlotResultDetail(arrSlotResult, client) {
 
   for (const slotResult of arrSlotResult) {
     const {
-      sessionId, mode, timestamp, matrixFormat, matrixResult,
+      sessionId, mode, timestamp, matrixFormat, matrixName, matrixResult,
       matrix, totalWinAmount, winAmount, remainingFreeSpins, remainingBonusSpins
     } = slotResult;
 
     insertSlotResultValues.push([
-      sessionId, mode, timestamp, format('{%s}', matrixFormat), format('{%s}', matrixResult),
+      sessionId, mode, timestamp, format('{%s}', matrixFormat), format('{%s}', matrixName), format('{%s}', matrixResult),
       format('{%s}', matrix), totalWinAmount, winAmount, remainingFreeSpins, remainingBonusSpins
     ]);
   }
 
   const insertSlotResultDetailQuery =
-    format(`INSERT INTO slot_result_detail(session_id, mode, timestamp, matrix_format, matrix_result,
+    format(`INSERT INTO slot_result_detail(session_id, mode, timestamp, matrix_format, matrix_name, matrix_result,
       matrix, total_win_amount, win_amount, remaining_free_spins, remaining_bonus_spins)
     VALUES %L`, insertSlotResultValues);
 
@@ -212,6 +217,7 @@ function _collectSlotResult(gameresult) {
     timestamp            : gameresult.timeUTC,
     mode                 : SLOT_MODE_MAPPING[gameresult.action] || 'unknown',
     matrixFormat         : gameresult.logInfo.result[SLOT_MODE_MATRIX_FORMAT_FIELD_MAPPING[gameresult.action]] || [],
+    matrixName           : gameresult.logInfo.result[SLOT_MODE_MATRIX_NAME_FIELD_MAPPING[gameresult.action]] || [],
     matrixResult         : gameresult.logInfo.result[SLOT_MODE_MATRIX_FIELD_MAPPING[gameresult.action]] || [],
     matrix               : [],
     totalWinAmount       : gameresult.logInfo.result.totalWinAmount,
