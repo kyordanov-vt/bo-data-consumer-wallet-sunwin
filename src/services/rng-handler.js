@@ -91,7 +91,7 @@ async function _pgQueryBatchUpdate(rngResult, client, onClientReleased) {
 
 async function _insertRNGResult(rngResult, client) {
   const {
-    serviceId, sessionId, sessionStartTime, sessionEndTime, sessionResult, sessionStatus
+    serviceId, sessionId, sessionStartTime, sessionEndTime, sessionResult
   } = rngResult;
 
   const insertRNGResultValues = [];
@@ -107,7 +107,7 @@ async function _insertRNGResult(rngResult, client) {
     }
 
     const {
-      userId, userType, userBrand,
+      userId, userType, userBrand, sessionStatus,
       totalBetAmount, totalWinAmount, totalWinloss, totalNormalWinAmount,
       totalJpWinAmount, totalJpWinIds, totalJpWinGateIds, betInfo
     } = user;
@@ -136,15 +136,14 @@ function _collectRNGResult(gameresult) {
   }
 
   let users = [];
-  let sessionStatus = 'unknown';
 
   for (const playerLog of gameresult.logInfo.result.playerLogs) {
     const totalBetAmount = playerLog.totalBet;
     const totalWinAmount = playerLog.totalWin;
-    const totalJpWinAmount = playerLog.jackpotWinAmount;
+    const totalJpWinAmount = playerLog.jackpotWinAmount || 0;
     const totalWinloss = totalWinAmount - totalBetAmount;
     const totalNormalWinAmount = totalWinAmount - totalJpWinAmount;
-
+    let sessionStatus = 'unknown';
     sessionStatus = totalWinloss > 0   ? 'win'  : sessionStatus;
     sessionStatus = totalWinloss < 0   ? 'lose' : sessionStatus;
     sessionStatus = totalWinloss === 0 ? 'draw' : sessionStatus;
@@ -180,6 +179,7 @@ function _collectRNGResult(gameresult) {
     users.push({
       userId            : playerLog.playerId,
       userType          : (playerLog.playerType) ? playerLog.playerType.toLowerCase() : '',
+      sessionStatus,
       betInfo,
       totalBetAmount,
       totalWinAmount,
@@ -197,7 +197,6 @@ function _collectRNGResult(gameresult) {
     sessionStartTime  : gameresult.logInfo.result.startTime,
     sessionEndTime    : gameresult.logInfo.result.endTime,
     sessionResult     : (gameresult.logInfo.result.gameResult || []).map(item => item.id),
-    sessionStatus,
     users,
   };
 }
