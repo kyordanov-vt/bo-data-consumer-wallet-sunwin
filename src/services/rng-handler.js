@@ -179,7 +179,7 @@ function _collectRNGResult(gameresult) {
 
     users.push({
       userId            : playerLog.playerId,
-      userType          : playerLog.playerType,
+      userType          : (playerLog.playerType) ? playerLog.playerType.toLowerCase() : '',
       betInfo,
       totalBetAmount,
       totalWinAmount,
