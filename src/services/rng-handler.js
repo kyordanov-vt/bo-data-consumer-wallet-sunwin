@@ -116,7 +116,7 @@ async function _insertRNGResult(rngResult, client) {
       serviceId, sessionId, sessionStartTime, sessionEndTime, format('{%s}', sessionResult), sessionStatus,
       userId, userType, userBrand,
       totalBetAmount, totalWinAmount, totalWinloss, totalNormalWinAmount,
-      totalJpWinAmount, format('{%L}', totalJpWinIds), format('{%L}', totalJpWinGateIds), JSON.stringify(betInfo)
+      totalJpWinAmount, format('{%s}', totalJpWinIds), format('{%s}', totalJpWinGateIds), JSON.stringify(betInfo)
     ]);
   }
 
