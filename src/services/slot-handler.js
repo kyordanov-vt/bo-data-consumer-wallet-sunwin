@@ -63,10 +63,10 @@ function processData(slotResult) {
  */
 function stop(cb) {
   forceStop = true;
-  setTimeout(checkStatusHandler, 0);
+  setTimeout(() => { checkStatusHandler(cb); }, 0);
 }
 
-function checkStatusHandler() {
+function checkStatusHandler(cb) {
   if (_.isEmpty(queueSlotResult) && pgNbOfRunningConnection === 0) {
     error('Slot stopped');
     if (_.isFunction(cb)) {
@@ -74,7 +74,7 @@ function checkStatusHandler() {
     }
   } else {
     error(`Remaining data [length=${queueSlotResult.length}]`);
-    setTimeout(checkStatusHandler, 2000);
+    setTimeout(() => { checkStatusHandler(cb); }, 2000);
   }
 }
 

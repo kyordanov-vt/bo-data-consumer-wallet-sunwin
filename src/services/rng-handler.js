@@ -33,10 +33,10 @@ function processData(rngResult) {
  * @param cb
  */
 function stop(cb) {
-  setTimeout(checkStatusHandler, 0);
+  setTimeout(() => { checkStatusHandler(cb); }, 0);
 }
 
-function checkStatusHandler() {
+function checkStatusHandler(cb) {
   if (_.isEmpty(queueRNGResult) && pgNbOfRunningConnection === 0) {
     error('RNG stopped');
     if (_.isFunction(cb)) {
@@ -44,7 +44,7 @@ function checkStatusHandler() {
     }
   } else {
     error(`Remaining data [length=${queueRNGResult.length}]`);
-    setTimeout(checkStatusHandler, 2000);
+    setTimeout(() => { checkStatusHandler(cb); }, 2000);
   }
 }
 
