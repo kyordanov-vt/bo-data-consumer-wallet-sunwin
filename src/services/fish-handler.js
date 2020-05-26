@@ -222,7 +222,7 @@ function _ignoreFishResult(gameresult) {
   const ignoredSkillEffects = [ 'lazer', 'boom' ];
   const winAmount = gameresult.logInfo.result.winAmount || 0;
   let skillEffect = gameresult.logInfo.result.skillEffect;
-  skillEffect = skillEffect ? skillEffect.toLowerCase() : '';
+  skillEffect = _.isString(skillEffect) ? skillEffect.toLowerCase() : '';
   return (ignoredSkillEffects.find(ise => skillEffect.startsWith(ise)) || '').length > 0 && winAmount <= 0;
 }
 
