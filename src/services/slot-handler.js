@@ -40,7 +40,7 @@ const SLOT_MODE_MATRIX_NAME_FIELD_MAPPING = {
  *
  * @param slotResult {Object} The slot gameresult object
  */
-module.exports = (slotResult) => {
+function processData(slotResult) {
   console.log('-------------------');
   log('Received new slotResult');
   const validSlotResult = _collectSlotResult(slotResult);
@@ -52,6 +52,33 @@ module.exports = (slotResult) => {
     error(`Skip slot data.`);
   }
 }
+
+/**
+ * Periodically each 2 seconds, check status of handler
+ *
+ * The queue data is empty and the number of running postgres connection is 0
+ *
+ * @param cb
+ */
+function stop(cb) {
+  const checkStatusHandler = () => {
+    if (_.isEmpty(queueSlotResult) && pgNbOfRunningConnection === 0) {
+      log('Slot stopped');
+      if (_.isFunction(cb)) {
+        cb();
+      }
+    } else {
+      setTimeout(checkStatusHandler, 2000);
+    }
+  };
+
+  setTimeout(checkStatusHandler, 0);
+}
+
+module.exports = {
+  processData,
+  stop,
+};
 
 /**
  * Start a thread to process data

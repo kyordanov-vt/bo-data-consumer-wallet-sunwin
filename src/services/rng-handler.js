@@ -12,7 +12,7 @@ let pgNbOfRunningConnection = 0;
  *
  * @param rngResult {Object} The rng gameresult object
  */
-module.exports = (rngResult) => {
+function processData(rngResult) {
   console.log('-------------------');
   log('Received new rngResult');
   const validRNGResult = _collectRNGResult(rngResult);
@@ -24,6 +24,33 @@ module.exports = (rngResult) => {
     log(`Skip rng data.`);
   }
 }
+
+/**
+ * Periodically each 2 seconds, check status of handler
+ *
+ * The queue data is empty and the number of running postgres connection is 0
+ *
+ * @param cb
+ */
+function stop(cb) {
+  const checkStatusHandler = () => {
+    if (_.isEmpty(queueRNGResult) && pgNbOfRunningConnection === 0) {
+      log('RNG stopped');
+      if (_.isFunction(cb)) {
+        cb();
+      }
+    } else {
+      setTimeout(checkStatusHandler, 2000);
+    }
+  };
+
+  setTimeout(checkStatusHandler, 0);
+}
+
+module.exports = {
+  processData,
+  stop,
+};
 
 /**
  * Start a thread to process data

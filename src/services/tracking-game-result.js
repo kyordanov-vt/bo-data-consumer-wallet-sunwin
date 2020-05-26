@@ -2,12 +2,13 @@ const _ = require('lodash');
 const slotHandler = require('./slot-handler');
 const rngHandler = require('./rng-handler');
 const fishHandler = require('./fish-handler');
+
 const SERVICE_HANDLERS = [
-  { prefix: 'kts_9',      handler: slotHandler },
-  { prefix: 'ktmn_5999',  handler: slotHandler },
-  { prefix: 'ktrng_3',    handler: rngHandler  },
-  { prefix: 'ktmn_5998',  handler: rngHandler  },
-  { prefix: 'ktf_1',      handler: fishHandler },
+  { prefix: 'kts_9',      handler: slotHandler.processData },
+  { prefix: 'ktmn_5999',  handler: slotHandler.processData },
+  { prefix: 'ktrng_3',    handler: rngHandler.processData  },
+  { prefix: 'ktmn_5998',  handler: rngHandler.processData  },
+  { prefix: 'ktf_1',      handler: fishHandler.processData },
 ];
 
 /**
@@ -25,9 +26,26 @@ const processData = (gameresult) => {
   }
 }
 
+const stop = (cb) => {
+  let isSlotStopped = false;
+  let isRNGStopped = false;
+  let isFishStopped = false;
+
+  const checkStatusHandlers = () => {
+    if (isSlotStopped && isRNGStopped && isFishStopped && _.isFunction(cb)) {
+      cb();
+    }
+  };
+
+  slotHandler.stop(() => { isSlotStopped = true; checkStatusHandlers(); });
+  rngHandler.stop(() => { isRNGStopped = true; checkStatusHandlers(); });
+  fishHandler.stop(() => { isFishStopped = true; checkStatusHandlers(); });
+};
+
 module.exports = {
-  processData
-}
+  processData,
+  stop,
+};
 
 /**
  * @param service {String} The service id with prefix: kts_ | krng_ | ktf_ | ktmn_

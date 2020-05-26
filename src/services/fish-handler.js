@@ -18,7 +18,7 @@ const FISH_TABLE_TYPE_MAPPING = {
  *
  * @param fishResult {Object} The fish gameresult object
  */
-module.exports = (fishResult) => {
+function processData(fishResult) {
   console.log('-------------------');
   log(`Received new fishResult ${JSON.stringify(fishResult)}`);
   const validFishResult = _collectFishResult(fishResult);
@@ -30,6 +30,33 @@ module.exports = (fishResult) => {
     log(`Skip fish data.`);
   }
 }
+
+/**
+ * Periodically each 2 seconds, check status of handler
+ *
+ * The queue data is empty and the number of running postgres connection is 0
+ *
+ * @param cb
+ */
+function stop(cb) {
+  const checkStatusHandler = () => {
+    if (_.isEmpty(queueFishResult) && pgNbOfRunningConnection === 0) {
+      log('Fish stopped');
+      if (_.isFunction(cb)) {
+        cb();
+      }
+    } else {
+      setTimeout(checkStatusHandler, 2000);
+    }
+  };
+
+  setTimeout(checkStatusHandler, 0);
+}
+
+module.exports = {
+  processData,
+  stop,
+};
 
 /**
  * Start a thread to process data
