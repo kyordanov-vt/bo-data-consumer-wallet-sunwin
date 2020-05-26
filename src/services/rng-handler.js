@@ -33,18 +33,19 @@ function processData(rngResult) {
  * @param cb
  */
 function stop(cb) {
-  const checkStatusHandler = () => {
-    if (_.isEmpty(queueRNGResult) && pgNbOfRunningConnection === 0) {
-      log('RNG stopped');
-      if (_.isFunction(cb)) {
-        cb();
-      }
-    } else {
-      setTimeout(checkStatusHandler, 2000);
-    }
-  };
-
   setTimeout(checkStatusHandler, 0);
+}
+
+function checkStatusHandler() {
+  if (_.isEmpty(queueRNGResult) && pgNbOfRunningConnection === 0) {
+    error('RNG stopped');
+    if (_.isFunction(cb)) {
+      cb();
+    }
+  } else {
+    error(`Remaining data [length=${queueRNGResult.length}]`);
+    setTimeout(checkStatusHandler, 2000);
+  }
 }
 
 module.exports = {

@@ -62,19 +62,20 @@ function processData(slotResult) {
  * @param cb
  */
 function stop(cb) {
-  const checkStatusHandler = () => {
-    if (_.isEmpty(queueSlotResult) && pgNbOfRunningConnection === 0) {
-      log('Slot stopped');
-      if (_.isFunction(cb)) {
-        cb();
-      }
-    } else {
-      setTimeout(checkStatusHandler, 2000);
-    }
-  };
-
   forceStop = true;
   setTimeout(checkStatusHandler, 0);
+}
+
+function checkStatusHandler() {
+  if (_.isEmpty(queueSlotResult) && pgNbOfRunningConnection === 0) {
+    error('Slot stopped');
+    if (_.isFunction(cb)) {
+      cb();
+    }
+  } else {
+    error(`Remaining data [length=${queueSlotResult.length}]`);
+    setTimeout(checkStatusHandler, 2000);
+  }
 }
 
 module.exports = {

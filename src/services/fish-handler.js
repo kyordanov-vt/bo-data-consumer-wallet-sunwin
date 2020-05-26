@@ -40,19 +40,20 @@ function processData(fishResult) {
  * @param cb
  */
 function stop(cb) {
-  const checkStatusHandler = () => {
-    if (_.isEmpty(queueFishResult) && pgNbOfRunningConnection === 0) {
-      log('Fish stopped');
-      if (_.isFunction(cb)) {
-        cb();
-      }
-    } else {
-      setTimeout(checkStatusHandler, 2000);
-    }
-  };
-
   forceStop = true;
   setTimeout(checkStatusHandler, 0);
+}
+
+function checkStatusHandler() {
+  if (_.isEmpty(queueFishResult) && pgNbOfRunningConnection === 0) {
+    error('Fish stopped');
+    if (_.isFunction(cb)) {
+      cb();
+    }
+  } else {
+    error(`Remaining data [length=${queueFishResult.length}]`);
+    setTimeout(checkStatusHandler, 2000);
+  }
 }
 
 module.exports = {

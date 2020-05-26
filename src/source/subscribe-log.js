@@ -42,7 +42,7 @@ function start() {
 
 function stop(cb) {
   consumerGroup.pause();
-  log('Consumer stopped.');
+  error('Consumer stopped.');
 
   trackingGameResult.stop(cb);
 }

@@ -18,7 +18,7 @@ subscribeLog.start();
 function listenProgramExit() {
   /* when app is closing */
   process.on('exit', code => {
-    console.log(`Process exited with code: ${code}`)
+    console.error(`Process exited with code: ${code}`)
   });
 
   /* catches ctrl+c event */
@@ -27,7 +27,7 @@ function listenProgramExit() {
     'SIGBUS', 'SIGFPE', 'SIGUSR1', 'SIGSEGV', 'SIGUSR2', 'SIGTERM'
   ].forEach(function (sig) {
     process.on(sig, function () {
-      console.log('Stopping consumer & tracking game result.');
+      console.error('Stopping consumer & tracking game result.');
       subscribeLog.stop(() => {
         process.exit();
       });
