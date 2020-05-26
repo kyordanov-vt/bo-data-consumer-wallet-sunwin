@@ -26,7 +26,8 @@ function exposeAPIReload() {
     console.error('Stopping consumer & tracking game result');
 
     subscribeLog.stop(() => {
-      console.error('Reload app');
+      console.error('Successfully reload app.');
+      res.send('Successfully reload app.');
       process.exit();
     });
   })
