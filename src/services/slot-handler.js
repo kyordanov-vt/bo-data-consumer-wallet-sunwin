@@ -63,6 +63,7 @@ function processData(slotResult) {
  */
 function stop(cb) {
   forceStop = true;
+  _startThreadProcessData();
   setTimeout(() => { checkStatusHandler(cb); }, 0);
 }
 
