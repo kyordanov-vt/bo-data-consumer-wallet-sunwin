@@ -7,6 +7,7 @@ const NB_PROCESS_MSG = 5;
 const queueFishResult = [];
 let isThreadProcessDataRunning = false;
 let pgNbOfRunningConnection = 0;
+let forceStop = false;
 
 const FISH_TABLE_TYPE_MAPPING = {
   1: 'normal',
@@ -50,6 +51,7 @@ function stop(cb) {
     }
   };
 
+  forceStop = true;
   setTimeout(checkStatusHandler, 0);
 }
 
@@ -66,7 +68,7 @@ async function _startThreadProcessData() {
     log('Start thread process data');
     isThreadProcessDataRunning = true;
 
-    while(!_.isEmpty(queueFishResult) && queueFishResult.length >= NB_PROCESS_MSG && pgNbOfRunningConnection < PG_MAX_RUNING_CONNECTION) {
+    while(!_.isEmpty(queueFishResult) && (queueFishResult.length >= NB_PROCESS_MSG || forceStop) && pgNbOfRunningConnection < PG_MAX_RUNING_CONNECTION) {
       let client;
 
       try {

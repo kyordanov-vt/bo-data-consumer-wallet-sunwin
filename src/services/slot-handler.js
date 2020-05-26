@@ -7,6 +7,7 @@ const NB_PROCESS_MSG = 5;
 const queueSlotResult = [];
 let isThreadProcessDataRunning = false;
 let pgNbOfRunningConnection = 0;
+let forceStop = false;
 
 const SLOT_MODE_MAPPING = {
   'Bet'             : 'bet',
@@ -72,6 +73,7 @@ function stop(cb) {
     }
   };
 
+  forceStop = true;
   setTimeout(checkStatusHandler, 0);
 }
 
@@ -88,7 +90,7 @@ async function _startThreadProcessData() {
     log('Start thread process data');
     isThreadProcessDataRunning = true;
 
-    while(!_.isEmpty(queueSlotResult) && queueSlotResult.length >= NB_PROCESS_MSG && pgNbOfRunningConnection < PG_MAX_RUNING_CONNECTION) {
+    while(!_.isEmpty(queueSlotResult) && (queueSlotResult.length >= NB_PROCESS_MSG || forceStop) && pgNbOfRunningConnection < PG_MAX_RUNING_CONNECTION) {
       let client;
 
       try {
