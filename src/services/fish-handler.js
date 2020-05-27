@@ -166,6 +166,10 @@ async function _insertFishResult(arrFishResult, client) {
 }
 
 function _collectFishResult(gameresult) {
+  gameresult = gameresult || {};
+  gameresult.logInfo = gameresult.logInfo || {};
+  gameresult.logInfo.result = gameresult.logInfo.result || {};
+
   if (_ignoreFishResult(gameresult)) {
     return null;
   }

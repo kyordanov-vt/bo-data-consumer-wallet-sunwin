@@ -159,6 +159,10 @@ async function _insertRNGResult(rngResult, client) {
 }
 
 function _collectRNGResult(gameresult) {
+  gameresult = gameresult || {};
+  gameresult.logInfo = gameresult.logInfo || {};
+  gameresult.logInfo.result = gameresult.logInfo.result || {};
+
   if (!_.isArray(gameresult.logInfo.result.playerLogs) || _.isEmpty(gameresult.logInfo.result.playerLogs)) {
     return null;
   }

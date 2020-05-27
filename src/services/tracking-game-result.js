@@ -50,7 +50,7 @@ module.exports = {
 /**
  * @param service {String} The service id with prefix: kts_ | krng_ | ktf_ | ktmn_
  */
-function _getHandlerByService(service) {
+function _getHandlerByService(service = '') {
   const serviceHandler = SERVICE_HANDLERS.find(sh => service.startsWith(sh.prefix));
   return serviceHandler ? serviceHandler.handler : null;
 }

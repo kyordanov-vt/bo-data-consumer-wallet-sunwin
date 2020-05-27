@@ -1,5 +1,6 @@
 const Queue = require('queue-fifo');
 const HashMap = require('hashmap');
+
 class MemoryCache {
   constructor(maxSize) {
     this.MAX_SIZE = maxSize || 1000;

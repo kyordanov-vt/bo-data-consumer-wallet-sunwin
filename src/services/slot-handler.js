@@ -3,7 +3,7 @@ const format = require('pg-format');
 const pgPool = require('../lib/postgres');
 const userService = require('./user-service');
 const PG_MAX_RUNING_CONNECTION = 1; /* handle one by one */
-const NB_PROCESS_MSG = 5;
+const NB_PROCESS_MSG = 20;
 const queueSlotResult = [];
 let isThreadProcessDataRunning = false;
 let pgNbOfRunningConnection = 0;
@@ -223,6 +223,10 @@ async function _insertSlotResultDetail(arrSlotResult, client) {
 }
 
 function _collectSlotResult(gameresult) {
+  gameresult = gameresult || {};
+  gameresult.logInfo = gameresult.logInfo || {};
+  gameresult.logInfo.result = gameresult.logInfo.result || {};
+
   const totalBetAmount = gameresult.logInfo.result.betAmt;
   const totalWinAmount = gameresult.logInfo.result.totalWinAmount;
   const totalWinloss = totalWinAmount - totalBetAmount;

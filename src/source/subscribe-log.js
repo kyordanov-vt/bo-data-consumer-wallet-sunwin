@@ -6,7 +6,7 @@ var options = {
   kafkaHost: config.SOURCE_KAFKA_HOST,
   batch: undefined,
   ssl: true,
-  groupId: "subscribe-tracking-game-result",
+  groupId: 'subscribe-tracking-game-result',
   sessionTimeout: 15000,
   protocol: ['roundrobin'],
   encoding: 'utf8',
