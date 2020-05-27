@@ -73,6 +73,7 @@ async function _startThreadProcessData() {
 
       if (client) {
         /* run async -> not await */
+        log(`Remaining data [length=${queueRNGResult.length}]`);
         _pgQueryBatchUpdate(queueRNGResult.shift(), client, () => {
           // a client connection is just released, then continue to analyze/process these remaining data in queue
           pgNbOfRunningConnection--;

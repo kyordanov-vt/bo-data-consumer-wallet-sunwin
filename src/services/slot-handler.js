@@ -104,6 +104,7 @@ async function _startThreadProcessData() {
 
       if (client) {
         try {
+          log(`Remaining data [length=${queueSlotResult.length}]`);
           await _pgQueryBatchUpdate(queueSlotResult.splice(0, NB_PROCESS_MSG), client);
         } catch (err) {
           /* do nothing; the error msg has been printed in _pgQueryBatchUpdate */
