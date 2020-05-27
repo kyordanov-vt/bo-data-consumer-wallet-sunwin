@@ -15,7 +15,7 @@
     "hashmap": "^2.4.0",
     "kafka-node": "^4.0.3",
     "lodash": "^4.17.15",
-    "moment": "^2.24.0",
+    "moment": "^2.26.0",
     "pg": "^8.0.3",
     "pg-format": "^1.0.4",
     "queue-fifo": "^0.2.6"
