@@ -171,7 +171,7 @@ async function _pgQueryBatchUpdate(arrSlotResult, client) {
 async function _insertOrUpdateSlotResult(arrSlotResult, client) {
   for (const slotResult of arrSlotResult) {
     const {
-      serviceId, sessionId, timestamp, timestampInMinutes, sessionStatus,
+      serviceId, sessionId, timestamp, timestampInMinutes, timestampInDate, sessionStatus,
       userId, userType, userBrand, betId, totalBetAmount, totalWinAmount, totalWinloss, totalNormalWinAmount,
       totalFreeWinAmount, totalBonusWinAmount, totalJpWinAmount, totalJpWinIds
     } = slotResult;
@@ -189,11 +189,11 @@ async function _insertOrUpdateSlotResult(arrSlotResult, client) {
               total_jp_win_amount='${totalJpWinAmount}',
               total_jp_win_ids='${format('{%s}', totalJpWinIds)}'
             WHERE session_id='${sessionId}';
-      INSERT INTO slot_result (service_id, session_id, session_timestamp, session_timestamp_in_mns, session_status,
+      INSERT INTO slot_result (service_id, session_id, session_timestamp, session_timestamp_in_mns, session_timestamp_in_date, session_status,
                               user_id, user_type, user_brand, bet_id, total_bet_amount,
                               total_win_amount, total_winloss, total_normal_win_amount,
                               total_free_win_amount, total_bonus_win_amount, total_jp_win_amount, total_jp_win_ids)
-            SELECT ${serviceId}, '${sessionId}', ${timestamp}, ${timestampInMinutes}, '${sessionStatus}',
+            SELECT ${serviceId}, '${sessionId}', ${timestamp}, ${timestampInMinutes}, ${timestampInDate}, '${sessionStatus}',
                     '${userId}', '${userType}', '${userBrand}', '${betId}', ${totalBetAmount},
                     ${totalWinAmount}, ${totalWinloss}, ${totalNormalWinAmount},
                     ${totalFreeWinAmount}, ${totalBonusWinAmount}, ${totalJpWinAmount}, '${format('{%s}', totalJpWinIds)}'
@@ -267,7 +267,8 @@ function _collectSlotResult(gameresult) {
     sessionId            : gameresult.playSessionId,
     sessionStatus        : sessionStatus,
     timestamp            : gameresult.timeUTC,
-    timestampInMinutes   : utils.parseToDateColumn(gameresult.timeUTC),
+    timestampInMinutes   : utils.parseToMinuteColumn(gameresult.timeUTC),
+    timestampInDate      : utils.parseToDateColumn(gameresult.timeUTC),
     mode                 : SLOT_MODE_MAPPING[gameresult.action] || 'unknown',
     matrixFormat         : gameresult.logInfo.result[SLOT_MODE_MATRIX_FORMAT_FIELD_MAPPING[gameresult.action]] || [],
     matrixName           : gameresult.logInfo.result[SLOT_MODE_MATRIX_NAME_FIELD_MAPPING[gameresult.action]] || [],
