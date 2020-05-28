@@ -134,6 +134,7 @@ async function _insertRNGResult(rngResult, client) {
         /* do nothing */
       }
     }
+    user.userBrand = user.userBrand || 'unknown';
 
     const {
       userId, userType, userBrand, sessionStatus,

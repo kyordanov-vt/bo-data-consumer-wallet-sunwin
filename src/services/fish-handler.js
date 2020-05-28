@@ -115,6 +115,8 @@ async function _pgQueryBatchUpdate(arrFishResult, client, onClientReleased) {
         /* do nothing */
       }
     }
+
+    fishResult.userBrand = fishResult.userBrand || 'unknown';
   }
 
   try {

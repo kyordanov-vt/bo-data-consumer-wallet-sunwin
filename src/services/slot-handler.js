@@ -140,6 +140,8 @@ async function _pgQueryBatchUpdate(arrSlotResult, client) {
         /* do nothing */
       }
     }
+
+    slotResult.userBrand = slotResult.userBrand || 'unknown';
   }
 
   try {
