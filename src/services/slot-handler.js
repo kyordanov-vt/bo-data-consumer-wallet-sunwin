@@ -11,7 +11,6 @@ let pgNbOfRunningConnection = 0;
 let forceStop = false;
 
 const SLOT_MODE_MAPPING = {
-  'Bet'             : 'bet',
   'NormalGame'      : 'normal',
   'FreeGame'        : 'free',
   'FreeGameOption'  : 'free_option',
@@ -20,21 +19,33 @@ const SLOT_MODE_MAPPING = {
   'LightningGame'   : 'lightning',
   'PowerUpGame'     : 'power_up',
 };
-const SLOT_MODE_MATRIX_FIELD_MAPPING = {
+const SLOT_MODE_MATRIX_FIELD_MAPPING = { // the result by code
   'NormalGame'      : 'normalMatrixCode',
   'FreeGame'        : 'freeMatrixCode',
   'FreeGameOption'  : 'selectedOption',
   'BonusGame'       : 'bonusMatrix',
+  'LightningGame'   : 'lightningMatrixCode',
+  // 'GambleGame'   // not exists in this action
+  // 'PowerUpGame'  // not exists in this action
 };
-const SLOT_MODE_MATRIX_FORMAT_FIELD_MAPPING = {
+const SLOT_MODE_MATRIX_FORMAT_FIELD_MAPPING = { // the format of result
   'NormalGame'      : 'normalGameTableFormat',
   'FreeGame'        : 'freeGameTableFormat',
   'BonusGame'       : 'bonusGameTableFormat',
+  'LightningGame'   : 'lightningMatrixFormat',
+  // 'GambleGame'   // not exists in this action
+  // 'PowerUpGame'  // not exists in this action
 };
-const SLOT_MODE_MATRIX_NAME_FIELD_MAPPING = {
+const SLOT_MODE_MATRIX_NAME_FIELD_MAPPING = { // the result by name
   'NormalGame'      : 'normalMatrixName',
   'FreeGame'        : 'freeMatrixName',
-  // 'BonusGame'       : '', // the bonus type doesn't have the matrix name
+  'LightningGame'   : 'lightningMatrixName',
+  'GambleGame'      : 'extraData.sysSelected',
+  // 'PowerUpGame'     : '', // TODO ask QC floor 3
+  // 'BonusGame'    // not exists in this action
+};
+const SLOT_MODE_MATRIX_SELECTION_FIELD_MAPPING = { // the selection matrix of user
+  'GambleGame'      : 'extraData.userSelected',
 };
 const SLOT_ACTION = {
   NORMAL_GAME: 'NormalGame'
@@ -171,7 +182,7 @@ async function _pgQueryBatchUpdate(arrSlotResult, client) {
 async function _insertOrUpdateSlotResult(arrSlotResult, client) {
   for (const slotResult of arrSlotResult) {
     const {
-      serviceId, sessionId, timestamp, timestampInMinutes, timestampInDate, sessionStatus,
+      serviceId, sessionId, timestamp, timestampInDate, sessionStatus,
       userId, userType, userBrand, betId, totalBetAmount, totalWinAmount, totalWinloss, totalNormalWinAmount,
       totalFreeWinAmount, totalBonusWinAmount, totalJpWinAmount, totalJpWinIds
     } = slotResult;
@@ -189,11 +200,11 @@ async function _insertOrUpdateSlotResult(arrSlotResult, client) {
               total_jp_win_amount='${totalJpWinAmount}',
               total_jp_win_ids='${format('{%s}', totalJpWinIds)}'
             WHERE session_id='${sessionId}';
-      INSERT INTO slot_result (service_id, session_id, session_timestamp, session_timestamp_in_mns, session_timestamp_in_date, session_status,
+      INSERT INTO slot_result (service_id, session_id, session_timestamp, session_timestamp_in_date, session_status,
                               user_id, user_type, user_brand, bet_id, total_bet_amount,
                               total_win_amount, total_winloss, total_normal_win_amount,
                               total_free_win_amount, total_bonus_win_amount, total_jp_win_amount, total_jp_win_ids)
-            SELECT ${serviceId}, '${sessionId}', ${timestamp}, ${timestampInMinutes}, ${timestampInDate}, '${sessionStatus}',
+            SELECT ${serviceId}, '${sessionId}', ${timestamp}, ${timestampInDate}, '${sessionStatus}',
                     '${userId}', '${userType}', '${userBrand}', '${betId}', ${totalBetAmount},
                     ${totalWinAmount}, ${totalWinloss}, ${totalNormalWinAmount},
                     ${totalFreeWinAmount}, ${totalBonusWinAmount}, ${totalJpWinAmount}, '${format('{%s}', totalJpWinIds)}'
@@ -215,11 +226,6 @@ async function _insertSlotResultDetail(arrSlotResult, client) {
       matrix, totalWinAmount, winAmount, remainingFreeSpins, remainingBonusSpins
     } = slotResult;
 
-    /* action: FreeGameOption, matrixResult is a number type */
-    if (_.isNumber(matrixResult)) {
-      matrixResult = [matrixResult];
-    }
-
     insertSlotResultValues.push([
       sessionId, mode, timestamp, format('{%s}', matrixFormat), format('{%s}', matrixName), format('{%s}', matrixResult),
       format('{%s}', matrix), totalWinAmount, winAmount, remainingFreeSpins, remainingBonusSpins
@@ -238,6 +244,7 @@ function _collectSlotResult(gameresult) {
   gameresult = gameresult || {};
   gameresult.logInfo = gameresult.logInfo || {};
   gameresult.logInfo.result = gameresult.logInfo.result || {};
+  gameresult.logInfo.result.extraData = gameresult.logInfo.result.extraData || {};
 
   const totalBetAmount = gameresult.logInfo.result.betAmt;
   const totalWinAmount = gameresult.logInfo.result.totalWinAmount;
@@ -262,18 +269,33 @@ function _collectSlotResult(gameresult) {
     winAmount = gameresult.logInfo.result.normalWinAmount;
   }
 
+  let matrixResult = gameresult.logInfo.result[SLOT_MODE_MATRIX_FIELD_MAPPING[gameresult.action]] || [];
+  /* action: FreeGameOption, matrixResult is a number type */
+  if (!_.isArray(matrixResult)) {
+    matrixResult = [matrixResult];
+  }
+
+  let matrixName = gameresult.logInfo.result[SLOT_MODE_MATRIX_NAME_FIELD_MAPPING[gameresult.action]] || [];
+  if (!_.isArray(matrixName)) { /* action: GambleGame, matrixName is a string type */
+    matrixName = [matrixName];
+  }
+
+  let matrix = gameresult.logInfo.result[SLOT_MODE_MATRIX_SELECTION_FIELD_MAPPING[gameresult.action]] || [];
+  if (!_.isArray(matrix)) { /* action: GambleGame, matrix is a string type */
+    matrix = [matrix];
+  }
+
   return {
     serviceId            : gameresult.internal,
     sessionId            : gameresult.playSessionId,
     sessionStatus        : sessionStatus,
     timestamp            : gameresult.timeUTC,
-    timestampInMinutes   : utils.parseToMinuteColumn(gameresult.timeUTC),
     timestampInDate      : utils.parseToDateColumn(gameresult.timeUTC),
     mode                 : SLOT_MODE_MAPPING[gameresult.action] || 'unknown',
     matrixFormat         : gameresult.logInfo.result[SLOT_MODE_MATRIX_FORMAT_FIELD_MAPPING[gameresult.action]] || [],
-    matrixName           : gameresult.logInfo.result[SLOT_MODE_MATRIX_NAME_FIELD_MAPPING[gameresult.action]] || [],
-    matrixResult         : gameresult.logInfo.result[SLOT_MODE_MATRIX_FIELD_MAPPING[gameresult.action]] || [],
-    matrix               : [],
+    matrixName,
+    matrixResult,
+    matrix,
     totalWinAmount       : gameresult.logInfo.result.totalWinAmount,
     winAmount,
     remainingFreeSpins   : gameresult.logInfo.result.freeGameRemain,

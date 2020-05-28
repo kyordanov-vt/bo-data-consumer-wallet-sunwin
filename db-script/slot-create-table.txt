@@ -1,20 +1,21 @@
 CREATE TABLE IF NOT EXISTS slot_result (
-  session_id              varchar(50) NOT NULL PRIMARY KEY,
-  service_id              varchar(4) NOT NULL,
-  session_timestamp       bigint,
-  session_status          varchar(50),
-  user_id                 varchar(50) NOT NULL,
-  user_type               varchar(50),
-  user_brand              varchar(50),
-  bet_id                  varchar(50),
-  total_bet_amount        decimal,
-  total_win_amount        decimal,
-  total_winloss           decimal,
-  total_normal_win_amount decimal,
-  total_free_win_amount   decimal,
-  total_bonus_win_amount  decimal,
-  total_jp_win_amount     decimal,
-  total_jp_win_ids        text[]
+  session_id                   varchar(50) NOT NULL PRIMARY KEY,
+  service_id                   varchar(4) NOT NULL,
+  session_timestamp            bigint,
+  session_timestamp_in_date    bigint,
+  session_status               varchar(50),
+  user_id                      varchar(50) NOT NULL,
+  user_type                    varchar(50),
+  user_brand                   varchar(50),
+  bet_id                       varchar(50),
+  total_bet_amount             decimal,
+  total_win_amount             decimal,
+  total_winloss                decimal,
+  total_normal_win_amount      decimal,
+  total_free_win_amount        decimal,
+  total_bonus_win_amount       decimal,
+  total_jp_win_amount          decimal,
+  total_jp_win_ids             text[]
 );
 
 CREATE TABLE IF NOT EXISTS slot_result_detail (
@@ -35,6 +36,7 @@ CREATE TABLE IF NOT EXISTS slot_result_detail (
 CREATE INDEX index_slot_service_id ON slot_result(service_id);
 CREATE INDEX index_slot_session_id ON slot_result(session_id);
 CREATE INDEX index_slot_session_timestamp ON slot_result(session_timestamp);
+CREATE INDEX index_slot_session_timestamp_in_date ON slot_result(session_timestamp_in_date);
 CREATE INDEX index_slot_session_status ON slot_result(session_status);
 CREATE INDEX index_slot_user_id ON slot_result(user_id);
 CREATE INDEX index_slot_user_type ON slot_result(user_type);
