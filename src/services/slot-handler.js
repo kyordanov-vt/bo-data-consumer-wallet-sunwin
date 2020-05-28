@@ -23,7 +23,7 @@ const SLOT_MODE_MAPPING = {
 const SLOT_MODE_MATRIX_FIELD_MAPPING = {
   'NormalGame'      : 'normalMatrixCode',
   'FreeGame'        : 'freeMatrixCode',
-  'FreeGameOption'  : 'freeMatrixCode',
+  'FreeGameOption'  : 'selectedOption',
   'BonusGame'       : 'bonusMatrix',
 };
 const SLOT_MODE_MATRIX_FORMAT_FIELD_MAPPING = {
@@ -35,6 +35,9 @@ const SLOT_MODE_MATRIX_NAME_FIELD_MAPPING = {
   'NormalGame'      : 'normalMatrixName',
   'FreeGame'        : 'freeMatrixName',
   // 'BonusGame'       : '', // the bonus type doesn't have the matrix name
+};
+const SLOT_ACTION = {
+  NORMAL_GAME: 'NormalGame'
 };
 
 /**
@@ -205,10 +208,15 @@ async function _insertSlotResultDetail(arrSlotResult, client) {
   const insertSlotResultValues = [];
 
   for (const slotResult of arrSlotResult) {
-    const {
+    let {
       sessionId, mode, timestamp, matrixFormat, matrixName, matrixResult,
       matrix, totalWinAmount, winAmount, remainingFreeSpins, remainingBonusSpins
     } = slotResult;
+
+    /* action: FreeGameOption, matrixResult is a number type */
+    if (_.isNumber(matrixResult)) {
+      matrixResult = [matrixResult];
+    }
 
     insertSlotResultValues.push([
       sessionId, mode, timestamp, format('{%s}', matrixFormat), format('{%s}', matrixName), format('{%s}', matrixResult),
@@ -247,6 +255,11 @@ function _collectSlotResult(gameresult) {
     }
   }
 
+  let winAmount = gameresult.logInfo.result.lastWinAmount;
+  if (SLOT_ACTION.NORMAL_GAME === gameresult.action) {
+    winAmount = gameresult.logInfo.result.normalWinAmount;
+  }
+
   return {
     serviceId            : gameresult.internal,
     sessionId            : gameresult.playSessionId,
@@ -259,7 +272,7 @@ function _collectSlotResult(gameresult) {
     matrixResult         : gameresult.logInfo.result[SLOT_MODE_MATRIX_FIELD_MAPPING[gameresult.action]] || [],
     matrix               : [],
     totalWinAmount       : gameresult.logInfo.result.totalWinAmount,
-    winAmount            : gameresult.logInfo.result.lastWinAmount,
+    winAmount,
     remainingFreeSpins   : gameresult.logInfo.result.freeGameRemain,
     remainingBonusSpins  : gameresult.logInfo.result.bonusGameRemain,
     userId               : gameresult.userId,
