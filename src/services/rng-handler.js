@@ -13,9 +13,9 @@ let pgNbOfRunningConnection = 0;
  * @param rngResult {Object} The rng gameresult object
  */
 function processData(rngResult) {
-  process.nextTick(() => {
+  process.nextTick(async () => {
     log('Received new rngResult');
-    const validRNGResult = _collectRNGResult(rngResult);
+    const validRNGResult = await _collectRNGResult(rngResult);
 
     if (_.isObject(validRNGResult) && !_.isEmpty(validRNGResult)) {
       queueRNGResult.push(validRNGResult);
@@ -127,18 +127,6 @@ async function _insertRNGResult(rngResult, client) {
   const insertRNGResultValues = [];
 
   for (const user of rngResult.users) {
-    if (user.userId) {
-      try {
-        const dbUser = await userService.getUserById(user.userId);
-        user.userBrand = dbUser.brandId;
-        user.userType = user.userType || dbUser.type;
-      } catch (err) {
-        /* do nothing */
-      }
-    }
-    user.userBrand = user.userBrand || 'unknown';
-    user.userType = user.userType || 'unknown';
-
     const {
       userId, userType, userBrand, sessionStatus,
       totalBetAmount, totalWinAmount, totalWinloss, totalNormalWinAmount,
@@ -163,7 +151,7 @@ async function _insertRNGResult(rngResult, client) {
   return await client.query(insertRNGResultQuery);
 }
 
-function _collectRNGResult(gameresult) {
+async function _collectRNGResult(gameresult) {
   gameresult = gameresult || {};
   gameresult.logInfo = gameresult.logInfo || {};
   gameresult.logInfo.result = gameresult.logInfo.result || {};
@@ -175,6 +163,7 @@ function _collectRNGResult(gameresult) {
   let users = [];
 
   for (const playerLog of gameresult.logInfo.result.playerLogs) {
+    const userId = playerLog.playerId;
     const totalBetAmount = playerLog.totalBet;
     const totalWinAmount = playerLog.totalWin;
     const totalJpWinAmount = playerLog.jackpotWinAmount || 0;
@@ -195,7 +184,7 @@ function _collectRNGResult(gameresult) {
 
     if (!_.isEmpty(gameresult.logInfo.result.jackpotInfo)) {
       for (const jpInfo of gameresult.logInfo.result.jackpotInfo) {
-        const plInfo = (jpInfo.playerInfos || []).find(item => item.playerId === playerLog.playerId);
+        const plInfo = (jpInfo.playerInfos || []).find(item => item.playerId === userId);
         if (_.isObject(plInfo) && !_.isEmpty(plInfo)) {
           totalJpWinIds.push(jpInfo.jackpotId);
           totalJpWinGateIds.push(jpInfo.gateType);
@@ -213,19 +202,24 @@ function _collectRNGResult(gameresult) {
       }
     }
 
-    users.push({
-      userId            : playerLog.playerId,
-      userType          : (playerLog.playerType) ? playerLog.playerType.toLowerCase() : '',
-      sessionStatus,
-      betInfo,
-      totalBetAmount,
-      totalWinAmount,
-      totalWinloss,
-      totalNormalWinAmount,
-      totalJpWinAmount,
-      totalJpWinIds,
-      totalJpWinGateIds,
-    });
+    const userInfo = await userService.populateBasicUser({ userId });
+
+    if (userInfo.userType !== 'bot') {
+      users.push({
+        userId,
+        userType          : userInfo.userType,
+        userBrand         : userInfo.userBrand,
+        sessionStatus,
+        betInfo,
+        totalBetAmount,
+        totalWinAmount,
+        totalWinloss,
+        totalNormalWinAmount,
+        totalJpWinAmount,
+        totalJpWinIds,
+        totalJpWinGateIds,
+      });
+    }
   }
 
   return {

@@ -15,12 +15,13 @@ const kafkaOptions = {
   migrateHLC: false,
   migrateRolling: true
 };
+let consumerGroup;
 let msgHandler = {};
 
 function start({ subscribeGroupId, subscribeHandler, serviceIds = [] }) {
   msgHandler = subscribeHandler;
   kafkaOptions.groupId = subscribeGroupId || kafkaOptions.groupId;
-  const consumerGroup = new kafka.ConsumerGroup(kafkaOptions, config.SOURCE_KAFKA_TOPIC);
+  consumerGroup = new kafka.ConsumerGroup(kafkaOptions, config.SOURCE_KAFKA_TOPIC);
 
   consumerGroup.on('message', function (message) {
     const gameresult = _getGameResult(message);
@@ -56,12 +57,6 @@ function _getGameResult(message) {
 
   try {
     gameresult = JSON.parse(message.value);
-  } catch (err) {
-    return error('Invalid message. Cannot parse message to object: ', message.value);
-  }
-
-  try {
-    gameresult = JSON.parse(gameresult.GameResult);
   } catch (err) {
     return error('Invalid message. Cannot parse message to object: ', message.value);
   }

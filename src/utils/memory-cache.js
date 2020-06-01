@@ -3,7 +3,7 @@ const HashMap = require('hashmap');
 
 class MemoryCache {
   constructor(maxSize) {
-    this.MAX_SIZE = maxSize || 1000;
+    this.MAX_SIZE = maxSize || 2000;
     this.queue = new Queue();
     this.hashMap = new HashMap();
   }

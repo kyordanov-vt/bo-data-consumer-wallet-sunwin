@@ -30,7 +30,8 @@ CREATE TABLE IF NOT EXISTS slot_result_detail (
   total_win_amount      decimal,
   win_amount            decimal,
   remaining_free_spins  int,
-  remaining_bonus_spins int
+  remaining_bonus_spins int,
+  extra_data            json
 );
 
 CREATE INDEX index_slot_service_id ON slot_result(service_id);

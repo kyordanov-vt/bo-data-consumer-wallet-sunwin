@@ -20,9 +20,9 @@ const FISH_TABLE_TYPE_MAPPING = {
  * @param gameresult {Object} The gameresult object
  */
 function processData(gameresult) {
-  process.nextTick(() => {
+  process.nextTick(async () => {
     log(`Received new fishResult ${JSON.stringify(gameresult)}`);
-    const validFishResult = _collectFishResult(gameresult);
+    const validFishResult = await _collectFishResult(gameresult);
 
     if (_.isObject(validFishResult) && !_.isEmpty(validFishResult)) {
       queueFishResult.push(validFishResult);
@@ -107,21 +107,6 @@ async function _startThreadProcessData() {
 async function _pgQueryBatchUpdate(arrFishResult, client, onClientReleased) {
   log(`Handling fishResult ${JSON.stringify(arrFishResult)}`);
 
-  for (const fishResult of arrFishResult) {
-    if (fishResult.userId) {
-      try {
-        const user = await userService.getUserById(fishResult.userId);
-        fishResult.userBrand = user.brandId;
-        fishResult.userType = fishResult.userType || user.type;
-      } catch (err) {
-        /* do nothing */
-      }
-    }
-
-    fishResult.userBrand = fishResult.userBrand || 'unknown';
-    fishResult.userType = fishResult.userType || 'unknown';
-  }
-
   try {
     await client.query('BEGIN');
     await _insertFishResult(arrFishResult, client);
@@ -171,10 +156,12 @@ async function _insertFishResult(arrFishResult, client) {
   return await client.query(insertFishResultDetailQuery);
 }
 
-function _collectFishResult(gameresult) {
+async function _collectFishResult(gameresult) {
   gameresult = gameresult || {};
   gameresult.logInfo = gameresult.logInfo || {};
   gameresult.logInfo.result = gameresult.logInfo.result || {};
+
+  await userService.populateBasicUser(gameresult);
 
   if (_ignoreFishResult(gameresult)) {
     return null;
@@ -214,7 +201,8 @@ function _collectFishResult(gameresult) {
     timestamp            : gameresult.timeUTC,
     ticketId             : gameresult.logInfo.result.ticketId2,
     userId               : gameresult.userId,
-    userType             : gameresult.userType ? gameresult.userType.toLowerCase() : '',
+    userType             : gameresult.userType,
+    userBrand            : gameresult.userBrand,
     betId                : gameresult.logInfo.result.betId || -1,
     fishId               : gameresult.logInfo.result.fishID,
     bulletId             : gameresult.logInfo.result.bulletID2,
@@ -244,8 +232,7 @@ function _ignoreFishResult(gameresult) {
   const isIgnoreSkillEffect = (ignoredSkillEffects.find(ise => skillEffect.startsWith(ise)) || '').length > 0 && winAmount <= 0;
 
   /* user type */
-  const userType = gameresult.userType ? gameresult.userType.toLowerCase() : '';
-  const isIgnoreUserType = userType === 'bot';
+  const isIgnoreUserType = gameresult.userType === 'bot';
 
   return isIgnoreSkillEffect || isIgnoreUserType;
 }

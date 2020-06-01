@@ -1,0 +1,57 @@
+CREATE TABLE IF NOT EXISTS slot_result_primary (
+  session_id                   varchar(50) NOT NULL PRIMARY KEY,
+  service_id                   varchar(4) NOT NULL,
+  session_timestamp            bigint,
+  session_timestamp_in_date    bigint,
+  session_status               varchar(50),
+  user_id                      varchar(50) NOT NULL,
+  user_type                    varchar(50),
+  user_brand                   varchar(50),
+  bet_id                       varchar(50),
+  total_bet_amount             decimal,
+  total_win_amount             decimal,
+  total_winloss                decimal,
+  total_normal_win_amount      decimal,
+  total_free_win_amount        decimal,
+  total_bonus_win_amount       decimal,
+  total_jp_win_amount          decimal,
+  total_jp_win_ids             text[]
+);
+
+CREATE TABLE slot_result_202005 (
+    CHECK (session_timestamp >= 1588291200000 AND session_timestamp <= 1590969599999)
+) INHERITS (slot_result_primary);
+
+CREATE TABLE slot_result_202006 (
+    CHECK (session_timestamp >= 1590969600000 AND session_timestamp <= 1593561599999)
+) INHERITS (slot_result_primary);
+
+CREATE INDEX index_slot_result_202006_service_id ON slot_result_202006(service_id);
+CREATE INDEX index_slot_result_202006_session_id ON slot_result_202006(session_id);
+CREATE INDEX index_slot_result_202006_session_timestamp ON slot_result_202006(session_timestamp);
+CREATE INDEX index_slot_result_202006_session_timestamp_in_date ON slot_result_202006(session_timestamp_in_date);
+CREATE INDEX index_slot_result_202006_session_status ON slot_result_202006(session_status);
+CREATE INDEX index_slot_result_202006_user_id ON slot_result_202006(user_id);
+CREATE INDEX index_slot_result_202006_user_type ON slot_result_202006(user_type);
+CREATE INDEX index_slot_result_202006_user_brand ON slot_result_202006(user_brand);
+CREATE INDEX index_slot_result_202006_bet_id ON slot_result_202006(bet_id);
+CREATE INDEX index_slot_result_202006_total_winloss ON slot_result_202006(total_winloss);
+CREATE INDEX index_slot_result_202006_total_jp_win_amount ON slot_result_202006(total_jp_win_amount);
+
+CREATE OR REPLACE FUNCTION func_slot_result_primary_insert()
+RETURNS TRIGGER AS $$
+BEGIN
+	IF (NEW.session_timestamp >= 1588291200000 AND NEW.session_timestamp <= 1590969599999) THEN INSERT INTO slot_result_202005 VALUES (NEW.*);
+    ELSIF (NEW.session_timestamp >= 1590969600000 AND NEW.session_timestamp <= 1593561599999) THEN INSERT INTO slot_result_202006 VALUES (NEW.*);
+    ELSE RAISE EXCEPTION 'Date out of range.  Fix the func_slot_result_primary_insert() function!';
+    END IF;
+    RETURN NULL;
+END;
+$$
+LANGUAGE plpgsql;
+
+CREATE TRIGGER trigger_slot_result_primary_insert
+    BEFORE INSERT ON slot_result_primary
+    FOR EACH ROW EXECUTE PROCEDURE func_slot_result_primary_insert();
+
+SET constraint_exclusion = on;

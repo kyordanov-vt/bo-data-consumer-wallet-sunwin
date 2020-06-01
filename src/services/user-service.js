@@ -6,6 +6,7 @@ const memoryCacheInstance = new MemoryCache(3000);
 
 module.exports = {
   getUserById,
+  populateBasicUser,
 };
 
 async function getUserById(userId) {
@@ -35,4 +36,23 @@ async function getUserById(userId) {
       message: 'Error when getting the user info.',
     };
   }
+}
+
+async function populateBasicUser(gameresult) {
+  const userId = gameresult.userId;
+
+  if (userId) {
+    try {
+      const user = await userService.getUserById(userId);
+      gameresult.userBrand = user.brandId;
+      gameresult.userType = user.type;
+    } catch (err) {
+      /* do nothing */
+    }
+  }
+
+  gameresult.userBrand = (gameresult.userBrand || 'unknown').toLowerCase();
+  gameresult.userType = (gameresult.userType || 'unknown').toLowerCase();
+
+  return gameresult;
 }

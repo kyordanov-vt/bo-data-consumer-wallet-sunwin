@@ -57,9 +57,9 @@ const SLOT_ACTION = {
  * @param slotResult {Object} The slot gameresult object
  */
 function processData(slotResult) {
-  process.nextTick(() => {
+  process.nextTick(async () => {
     log('Received new slotResult');
-    const validSlotResult = _collectSlotResult(slotResult);
+    const validSlotResult = await _collectSlotResult(slotResult);
 
     if (_.isObject(validSlotResult) && !_.isEmpty(validSlotResult)) {
       queueSlotResult.push(validSlotResult);
@@ -142,21 +142,6 @@ async function _startThreadProcessData() {
  */
 async function _pgQueryBatchUpdate(arrSlotResult, client) {
   log(`Handling slotResult ${JSON.stringify(arrSlotResult)}`);
-
-  for (const slotResult of arrSlotResult) {
-    if (slotResult.userId) {
-      try {
-        const user = await userService.getUserById(slotResult.userId);
-        slotResult.userBrand = user.brandId;
-        slotResult.userType = slotResult.userType || user.type;
-      } catch (err) {
-        /* do nothing */
-      }
-    }
-
-    slotResult.userBrand = slotResult.userBrand || 'unknown';
-    slotResult.userType = slotResult.userType || 'unknown';
-  }
 
   try {
     await client.query('BEGIN');
@@ -243,11 +228,13 @@ async function _insertSlotResultDetail(arrSlotResult, client) {
   return await client.query(insertSlotResultDetailQuery);
 }
 
-function _collectSlotResult(gameresult) {
+async function _collectSlotResult(gameresult) {
   gameresult = gameresult || {};
   gameresult.logInfo = gameresult.logInfo || {};
   gameresult.logInfo.result = gameresult.logInfo.result || {};
   gameresult.logInfo.result.extraData = gameresult.logInfo.result.extraData || {};
+
+  await userService.populateBasicUser(gameresult);
 
   if (_ignoreSlotResult(gameresult)) {
     return null;
@@ -308,7 +295,8 @@ function _collectSlotResult(gameresult) {
     remainingFreeSpins   : gameresult.logInfo.result.freeGameRemain,
     remainingBonusSpins  : gameresult.logInfo.result.bonusGameRemain,
     userId               : gameresult.userId,
-    userType             : gameresult.userType ? gameresult.userType.toLowerCase() : '',
+    userType             : gameresult.userType,
+    userBrand            : gameresult.userBrand,
     betId                : gameresult.logInfo.result.betId,
     totalBetAmount,
     totalWinAmount,
@@ -329,8 +317,7 @@ function _collectSlotResult(gameresult) {
  * @param gameresult
  */
 function _ignoreSlotResult(gameresult) {
-  const userType = gameresult.userType ? gameresult.userType.toLowerCase() : '';
-  return userType === 'bot';
+  return gameresult.userType === 'bot';
 }
 
 function log(msg) {
