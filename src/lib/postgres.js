@@ -6,7 +6,7 @@ const pool = new Pool({
 
   // maximum number of clients the pool should contain
   // by default this is set to 10.
-  max: 20,
+  max: 50,
 
   // number of milliseconds a client must sit idle in the pool and not be checked out
   // before it is disconnected from the backend and discarded

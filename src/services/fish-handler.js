@@ -2,7 +2,7 @@ const _ = require('lodash');
 const format = require('pg-format');
 const pgPool = require('../lib/postgres');
 const userService = require('./user-service');
-const PG_MAX_RUNING_CONNECTION = 8;
+const PG_MAX_RUNING_CONNECTION = 10;
 const NB_PROCESS_MSG = 5;
 const queueFishResult = [];
 let isThreadProcessDataRunning = false;
@@ -15,21 +15,22 @@ const FISH_TABLE_TYPE_MAPPING = {
 };
 
 /**
- * Handle the fish gameresult
+ * Handle the gameresult
  *
- * @param fishResult {Object} The fish gameresult object
+ * @param gameresult {Object} The gameresult object
  */
-function processData(fishResult) {
-  console.log('-------------------');
-  log(`Received new fishResult ${JSON.stringify(fishResult)}`);
-  const validFishResult = _collectFishResult(fishResult);
+function processData(gameresult) {
+  process.nextTick(() => {
+    log(`Received new fishResult ${JSON.stringify(gameresult)}`);
+    const validFishResult = _collectFishResult(gameresult);
 
-  if (_.isObject(validFishResult) && !_.isEmpty(validFishResult)) {
-    queueFishResult.push(validFishResult);
-    _startThreadProcessData();
-  } else {
-    log(`Skip fish data.`);
-  }
+    if (_.isObject(validFishResult) && !_.isEmpty(validFishResult)) {
+      queueFishResult.push(validFishResult);
+      _startThreadProcessData();
+    } else {
+      log(`Skip fish data.`);
+    }
+  });
 }
 
 /**

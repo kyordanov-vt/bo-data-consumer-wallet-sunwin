@@ -57,16 +57,17 @@ const SLOT_ACTION = {
  * @param slotResult {Object} The slot gameresult object
  */
 function processData(slotResult) {
-  console.log('-------------------');
-  log('Received new slotResult');
-  const validSlotResult = _collectSlotResult(slotResult);
+  process.nextTick(() => {
+    log('Received new slotResult');
+    const validSlotResult = _collectSlotResult(slotResult);
 
-  if (_.isObject(validSlotResult) && !_.isEmpty(validSlotResult)) {
-    queueSlotResult.push(validSlotResult);
-    _startThreadProcessData();
-  } else {
-    error(`Skip slot data.`);
-  }
+    if (_.isObject(validSlotResult) && !_.isEmpty(validSlotResult)) {
+      queueSlotResult.push(validSlotResult);
+      _startThreadProcessData();
+    } else {
+      error(`Skip slot data.`);
+    }
+  });
 }
 
 /**

@@ -3,6 +3,9 @@ const {
   SOURCE_KAFKA_TOPIC,
   POSTGRES_URL,
   PG_USER_URL,
+  FISH_SERVER_PORT,
+  RNG_SERVER_PORT,
+  SLOT_SERVER_PORT,
 } = process.env;
 
 module.exports = {
@@ -10,4 +13,7 @@ module.exports = {
   SOURCE_KAFKA_TOPIC,
   POSTGRES_URL,
   PG_USER_URL,
+  FISH_SERVER_PORT,
+  RNG_SERVER_PORT,
+  SLOT_SERVER_PORT,
 };

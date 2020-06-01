@@ -2,7 +2,7 @@ const _ = require('lodash');
 const format = require('pg-format');
 const pgPool = require('../lib/postgres');
 const userService = require('./user-service');
-const PG_MAX_RUNING_CONNECTION = 8;
+const PG_MAX_RUNING_CONNECTION = 10;
 const queueRNGResult = [];
 let isThreadProcessDataRunning = false;
 let pgNbOfRunningConnection = 0;
@@ -13,16 +13,17 @@ let pgNbOfRunningConnection = 0;
  * @param rngResult {Object} The rng gameresult object
  */
 function processData(rngResult) {
-  console.log('-------------------');
-  log('Received new rngResult');
-  const validRNGResult = _collectRNGResult(rngResult);
+  process.nextTick(() => {
+    log('Received new rngResult');
+    const validRNGResult = _collectRNGResult(rngResult);
 
-  if (_.isObject(validRNGResult) && !_.isEmpty(validRNGResult)) {
-    queueRNGResult.push(validRNGResult);
-    _startThreadProcessData();
-  } else {
-    log(`Skip rng data.`);
-  }
+    if (_.isObject(validRNGResult) && !_.isEmpty(validRNGResult)) {
+      queueRNGResult.push(validRNGResult);
+      _startThreadProcessData();
+    } else {
+      log(`Skip rng data.`);
+    }
+  });
 }
 
 /**

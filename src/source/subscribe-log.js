@@ -1,8 +1,7 @@
 const kafka = require('kafka-node');
 const config = require('../config');
-const trackingGameResult = require('../services/tracking-game-result');
 
-var options = {
+const kafkaOptions = {
   kafkaHost: config.SOURCE_KAFKA_HOST,
   batch: undefined,
   ssl: true,
@@ -16,10 +15,13 @@ var options = {
   migrateHLC: false,
   migrateRolling: true
 };
+let msgHandler = {};
 
-const consumerGroup = new kafka.ConsumerGroup(options, config.SOURCE_KAFKA_TOPIC);
+function start({ subscribeGroupId, subscribeHandler, serviceIds = [] }) {
+  msgHandler = subscribeHandler;
+  kafkaOptions.groupId = subscribeGroupId || kafkaOptions.groupId;
+  const consumerGroup = new kafka.ConsumerGroup(kafkaOptions, config.SOURCE_KAFKA_TOPIC);
 
-function start() {
   consumerGroup.on('message', function (message) {
     if (!message || !message.value) {
       return error('Get error messsage from Kafka.', message);
@@ -33,18 +35,19 @@ function start() {
       return error('Invalid message. Cannot parse message to object: ', message.value);
     }
 
-    setTimeout(function () {
-      trackingGameResult.processData(gameresult);
-    }, 0);
+    const msgServiceId = gameresult.service;
+    if (~serviceIds.indexOf(serviceId => msgServiceId.startsWith(serviceId))) {
+      msgHandler.processData(gameresult);
+    }
   });
+
   log('Service started...');
 }
 
 function stop(cb) {
-  consumerGroup.pause();
   error('Consumer stopped.');
-
-  trackingGameResult.stop(cb);
+  consumerGroup.pause();
+  msgHandler.stop(cb);
 }
 
 module.exports = {
