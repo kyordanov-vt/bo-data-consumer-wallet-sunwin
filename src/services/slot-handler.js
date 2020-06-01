@@ -189,7 +189,7 @@ async function _insertOrUpdateSlotResult(arrSlotResult, client) {
 
     const query =
       `
-      UPDATE slot_result
+      UPDATE slot_result_primary
             SET
               session_status='${sessionStatus}',
               total_win_amount='${totalWinAmount}',
@@ -200,7 +200,7 @@ async function _insertOrUpdateSlotResult(arrSlotResult, client) {
               total_jp_win_amount='${totalJpWinAmount}',
               total_jp_win_ids='${format('{%s}', totalJpWinIds)}'
             WHERE session_id='${sessionId}';
-      INSERT INTO slot_result (service_id, session_id, session_timestamp, session_timestamp_in_date, session_status,
+      INSERT INTO slot_result_primary (service_id, session_id, session_timestamp, session_timestamp_in_date, session_status,
                               user_id, user_type, user_brand, bet_id, total_bet_amount,
                               total_win_amount, total_winloss, total_normal_win_amount,
                               total_free_win_amount, total_bonus_win_amount, total_jp_win_amount, total_jp_win_ids)
@@ -208,7 +208,7 @@ async function _insertOrUpdateSlotResult(arrSlotResult, client) {
                     '${userId}', '${userType}', '${userBrand}', '${betId}', ${totalBetAmount},
                     ${totalWinAmount}, ${totalWinloss}, ${totalNormalWinAmount},
                     ${totalFreeWinAmount}, ${totalBonusWinAmount}, ${totalJpWinAmount}, '${format('{%s}', totalJpWinIds)}'
-            WHERE NOT EXISTS (SELECT 1 FROM slot_result WHERE session_id='${sessionId}');
+            WHERE NOT EXISTS (SELECT 1 FROM slot_result_primary WHERE session_id='${sessionId}');
       `;
 
     await client.query(query);
@@ -245,6 +245,10 @@ function _collectSlotResult(gameresult) {
   gameresult.logInfo = gameresult.logInfo || {};
   gameresult.logInfo.result = gameresult.logInfo.result || {};
   gameresult.logInfo.result.extraData = gameresult.logInfo.result.extraData || {};
+
+  if (_ignoreSlotResult(gameresult)) {
+    return null;
+  }
 
   const totalBetAmount = gameresult.logInfo.result.betAmt;
   const totalWinAmount = gameresult.logInfo.result.totalWinAmount;
@@ -313,6 +317,16 @@ function _collectSlotResult(gameresult) {
     totalJpWinIds,
     isFinished           : gameresult.logInfo.result.isFinish,
   };
+}
+
+/**
+ * Ignore if user type = bot
+ *
+ * @param gameresult
+ */
+function _ignoreSlotResult(gameresult) {
+  const userType = gameresult.userType ? gameresult.userType.toLowerCase() : '';
+  return userType === 'bot';
 }
 
 function log(msg) {

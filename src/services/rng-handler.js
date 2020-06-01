@@ -165,7 +165,7 @@ function _collectRNGResult(gameresult) {
   gameresult.logInfo = gameresult.logInfo || {};
   gameresult.logInfo.result = gameresult.logInfo.result || {};
 
-  if (!_.isArray(gameresult.logInfo.result.playerLogs) || _.isEmpty(gameresult.logInfo.result.playerLogs)) {
+  if (_ignoreRNGResult(gameresult)) {
     return null;
   }
 
@@ -233,6 +233,18 @@ function _collectRNGResult(gameresult) {
     sessionResult     : (gameresult.logInfo.result.gameResult || []).map(item => item.id),
     users,
   };
+}
+
+/**
+ * Ignore if
+ *  - playerLogs is empty
+ *  - user type = bot
+ *
+ * @param gameresult
+ */
+function _ignoreRNGResult(gameresult) {
+  const userType = gameresult.userType ? gameresult.userType.toLowerCase() : '';
+  return userType === 'bot' || !_.isArray(gameresult.logInfo.result.playerLogs) || _.isEmpty(gameresult.logInfo.result.playerLogs);
 }
 
 function log(msg) {
