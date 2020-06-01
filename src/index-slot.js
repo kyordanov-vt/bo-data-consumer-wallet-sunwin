@@ -1,6 +1,6 @@
 require('dotenv').config();
 const subscribeLog = require('./source/subscribe-log');
-const slotHandler = require('../services/slot-handler');
+const slotHandler = require('./services/slot-handler');
 const config = require('./config');
 require('./lib/logger')();
 require('./lib/server')({

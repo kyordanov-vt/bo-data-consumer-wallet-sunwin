@@ -1,6 +1,6 @@
 require('dotenv').config();
 const subscribeLog = require('./source/subscribe-log');
-const rngHandler = require('../services/rng-handler');
+const rngHandler = require('./services/rng-handler');
 const config = require('./config');
 require('./lib/logger')();
 require('./lib/server')({

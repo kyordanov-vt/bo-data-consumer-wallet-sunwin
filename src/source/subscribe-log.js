@@ -23,21 +23,13 @@ function start({ subscribeGroupId, subscribeHandler, serviceIds = [] }) {
   const consumerGroup = new kafka.ConsumerGroup(kafkaOptions, config.SOURCE_KAFKA_TOPIC);
 
   consumerGroup.on('message', function (message) {
-    if (!message || !message.value) {
-      return error('Get error messsage from Kafka.', message);
-    }
+    const gameresult = _getGameResult(message);
 
-    let gameresult;
-
-    try {
-      gameresult = JSON.parse(message.value);
-    } catch (err) {
-      return error('Invalid message. Cannot parse message to object: ', message.value);
-    }
-
-    const msgServiceId = gameresult.service;
-    if (~serviceIds.indexOf(serviceId => msgServiceId.startsWith(serviceId))) {
-      msgHandler.processData(gameresult);
+    if (gameresult) {
+      const msgServiceId = gameresult.service || '';
+      if (serviceIds.find(serviceId => msgServiceId.startsWith(serviceId))) {
+        msgHandler.processData(gameresult);
+      }
     }
   });
 
@@ -54,6 +46,28 @@ module.exports = {
   start,
   stop,
 };
+
+function _getGameResult(message) {
+  let gameresult = null;
+
+  if (!message || !message.value) {
+    return error('Get error messsage from Kafka.', message);
+  }
+
+  try {
+    gameresult = JSON.parse(message.value);
+  } catch (err) {
+    return error('Invalid message. Cannot parse message to object: ', message.value);
+  }
+
+  try {
+    gameresult = JSON.parse(gameresult.GameResult);
+  } catch (err) {
+    return error('Invalid message. Cannot parse message to object: ', message.value);
+  }
+
+  return gameresult;
+}
 
 function log(msg) {
   console.log(`[Consumer] ${msg}`);
