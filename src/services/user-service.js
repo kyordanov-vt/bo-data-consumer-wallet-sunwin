@@ -43,7 +43,7 @@ async function populateBasicUser(gameresult) {
 
   if (userId) {
     try {
-      const user = await userService.getUserById(userId);
+      const user = await getUserById(userId);
       gameresult.userBrand = user.brandId;
       gameresult.userType = user.type;
     } catch (err) {
