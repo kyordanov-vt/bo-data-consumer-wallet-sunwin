@@ -111,12 +111,14 @@ async function _pgQueryBatchUpdate(arrFishResult, client, onClientReleased) {
       try {
         const user = await userService.getUserById(fishResult.userId);
         fishResult.userBrand = user.brandId;
+        fishResult.userType = fishResult.userType || user.type;
       } catch (err) {
         /* do nothing */
       }
     }
 
     fishResult.userBrand = fishResult.userBrand || 'unknown';
+    fishResult.userType = fishResult.userType || 'unknown';
   }
 
   try {

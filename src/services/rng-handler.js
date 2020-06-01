@@ -130,11 +130,13 @@ async function _insertRNGResult(rngResult, client) {
       try {
         const dbUser = await userService.getUserById(user.userId);
         user.userBrand = dbUser.brandId;
+        user.userType = user.userType || dbUser.type;
       } catch (err) {
         /* do nothing */
       }
     }
     user.userBrand = user.userBrand || 'unknown';
+    user.userType = user.userType || 'unknown';
 
     const {
       userId, userType, userBrand, sessionStatus,

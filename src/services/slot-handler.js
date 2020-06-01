@@ -147,12 +147,14 @@ async function _pgQueryBatchUpdate(arrSlotResult, client) {
       try {
         const user = await userService.getUserById(slotResult.userId);
         slotResult.userBrand = user.brandId;
+        slotResult.userType = slotResult.userType || user.type;
       } catch (err) {
         /* do nothing */
       }
     }
 
     slotResult.userBrand = slotResult.userBrand || 'unknown';
+    slotResult.userType = slotResult.userType || 'unknown';
   }
 
   try {
@@ -223,18 +225,18 @@ async function _insertSlotResultDetail(arrSlotResult, client) {
   for (const slotResult of arrSlotResult) {
     let {
       sessionId, mode, timestamp, matrixFormat, matrixName, matrixResult,
-      matrix, totalWinAmount, winAmount, remainingFreeSpins, remainingBonusSpins
+      matrix, totalWinAmount, winAmount, remainingFreeSpins, remainingBonusSpins, extraData
     } = slotResult;
 
     insertSlotResultValues.push([
       sessionId, mode, timestamp, format('{%s}', matrixFormat), format('{%s}', matrixName), format('{%s}', matrixResult),
-      format('{%s}', matrix), totalWinAmount, winAmount, remainingFreeSpins, remainingBonusSpins
+      format('{%s}', matrix), totalWinAmount, winAmount, remainingFreeSpins, remainingBonusSpins, JSON.stringify(extraData)
     ]);
   }
 
   const insertSlotResultDetailQuery =
     format(`INSERT INTO slot_result_detail(session_id, mode, timestamp, matrix_format, matrix_name, matrix_result,
-      matrix, total_win_amount, win_amount, remaining_free_spins, remaining_bonus_spins)
+      matrix, total_win_amount, win_amount, remaining_free_spins, remaining_bonus_spins, extra_data)
     VALUES %L`, insertSlotResultValues);
 
   return await client.query(insertSlotResultDetailQuery);
@@ -316,6 +318,7 @@ function _collectSlotResult(gameresult) {
     totalJpWinAmount,
     totalJpWinIds,
     isFinished           : gameresult.logInfo.result.isFinish,
+    extraData            : gameresult.logInfo.result.extraData,
   };
 }
 
