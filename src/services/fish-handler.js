@@ -147,7 +147,7 @@ async function _insertFishResult(arrFishResult, client) {
   }
 
   const insertFishResultDetailQuery =
-    format(`INSERT INTO fish_result(service_id, session_id, session_timestamp, session_status,
+    format(`INSERT INTO fish_result_primary(service_id, session_id, session_timestamp, session_status,
       user_id, user_type, user_brand, table_id, table_type, bet_ids, total_bet_amount,
       total_win_amount, total_winloss,
       total_jp_win_amount, total_jp_win_ids)

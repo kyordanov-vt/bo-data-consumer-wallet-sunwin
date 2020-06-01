@@ -142,7 +142,7 @@ async function _insertRNGResult(rngResult, client) {
   }
 
   const insertRNGResultQuery =
-    format(`INSERT INTO rng_result(service_id, session_id, session_start_time, session_end_time, session_result, session_status,
+    format(`INSERT INTO rng_result_primary(service_id, session_id, session_start_time, session_end_time, session_result, session_status,
       user_id, user_type, user_brand,
       total_bet_amount, total_win_amount, total_winloss, total_normal_win_amount,
       total_jp_win_amount, total_jp_win_ids, total_jp_win_gate_ids, bet_info)
