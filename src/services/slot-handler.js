@@ -24,7 +24,7 @@ const SLOT_MODE_MATRIX_FIELD_MAPPING = { // the result by code
   'FreeGame'        : 'freeMatrixCode',
   'FreeGameOption'  : 'selectedOption',
   'BonusGame'       : 'bonusMatrix',
-  'LightningGame'   : 'lightningMatrixCode',
+  'LightningGame'   : 'extraData.lightningMatrixCode',
   // 'GambleGame'   // not exists in this action
   // 'PowerUpGame'  // not exists in this action
 };
@@ -32,14 +32,14 @@ const SLOT_MODE_MATRIX_FORMAT_FIELD_MAPPING = { // the format of result
   'NormalGame'      : 'normalGameTableFormat',
   'FreeGame'        : 'freeGameTableFormat',
   'BonusGame'       : 'bonusGameTableFormat',
-  'LightningGame'   : 'lightningMatrixFormat',
+  'LightningGame'   : 'extraData.lightningMatrixFormat',
   // 'GambleGame'   // not exists in this action
   // 'PowerUpGame'  // not exists in this action
 };
 const SLOT_MODE_MATRIX_NAME_FIELD_MAPPING = { // the result by name
   'NormalGame'      : 'normalMatrixName',
   'FreeGame'        : 'freeMatrixName',
-  'LightningGame'   : 'lightningMatrixName',
+  'LightningGame'   : 'extraData.lightningMatrixName',
   'GambleGame'      : 'extraData.sysSelected',
   // 'PowerUpGame'     : '', // TODO ask QC floor 3
   // 'BonusGame'    // not exists in this action
