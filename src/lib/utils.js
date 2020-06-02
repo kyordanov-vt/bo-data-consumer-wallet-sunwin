@@ -23,6 +23,7 @@ function parseToDateColumn(timestamp) {
  *   cont obj = { key: 'value' };  getValueField(obj, ['key']); // output: value
  *   cont obj = { nested: { key: 'value' } };  getValueField(obj, ['nested', 'key']); // output: value
  *
+ * @author HL
  * @param obj
  * @param fieldPath {Array of string}
  */

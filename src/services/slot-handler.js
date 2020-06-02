@@ -23,7 +23,7 @@ const SLOT_MODE_MATRIX_FIELD_MAPPING = { // the result by code
   'NormalGame'      : ['normalMatrixCode'],
   'FreeGame'        : ['freeMatrixCode'],
   'FreeGameOption'  : ['selectedOption'],
-  'BonusGame'       : ['bonusMatrix'],
+  'BonusGame'       : ['bonusMatrix'], // specific TXBX, it's in extraData.bonusMatrixCode
   'LightningGame'   : ['extraData', 'lightningMatrixCode'],
   // 'GambleGame'   // not exists in this action
   // 'PowerUpGame'  // not exists in this action
@@ -39,10 +39,10 @@ const SLOT_MODE_MATRIX_FORMAT_FIELD_MAPPING = { // the format of result
 const SLOT_MODE_MATRIX_NAME_FIELD_MAPPING = { // the result by name
   'NormalGame'      : ['normalMatrixName'],
   'FreeGame'        : ['freeMatrixName'],
+  'BonusGame'       : ['extraData', 'bonusMatrixName'], // not exists in this action, except TXBX
   'LightningGame'   : ['extraData', 'lightningMatrixName'],
   'GambleGame'      : ['extraData', 'sysSelected'],
   // 'PowerUpGame'     : '', // TODO ask QC floor 3
-  // 'BonusGame'    // not exists in this action
 };
 const SLOT_MODE_MATRIX_SELECTION_FIELD_MAPPING = { // the selection matrix of user
   'GambleGame'      : ['extraData', 'userSelected'],
@@ -263,11 +263,7 @@ async function _collectSlotResult(gameresult) {
     winAmount = gameresult.logInfo.result.normalWinAmount;
   }
 
-  let matrixResult = utils.getValueField(gameresult.logInfo.result, SLOT_MODE_MATRIX_FIELD_MAPPING[gameresult.action]) || [];
-  /* action: FreeGameOption, matrixResult is a number type */
-  if (!_.isArray(matrixResult)) {
-    matrixResult = [matrixResult];
-  }
+  let matrixResult = getMatrixResult(gameresult);
 
   let matrixName = utils.getValueField(gameresult.logInfo.result, SLOT_MODE_MATRIX_NAME_FIELD_MAPPING[gameresult.action]) || [];
   if (!_.isArray(matrixName)) { /* action: GambleGame, matrixName is a string type */
@@ -319,6 +315,21 @@ async function _collectSlotResult(gameresult) {
  */
 function _ignoreSlotResult(gameresult) {
   return false;
+}
+
+function getMatrixResult(gameresult) {
+  let matrixResult = utils.getValueField(gameresult.logInfo.result, SLOT_MODE_MATRIX_FIELD_MAPPING[gameresult.action]) || [];
+
+  /* specific TXBX */
+  if (gameresult.internal === '9994') {
+    matrixResult = gameresult.logInfo.result.extraData.bonusMatrixCode;
+  }
+
+  if (!_.isArray(matrixResult)) { /* action: FreeGameOption, matrixResult is a number type */
+    matrixResult = [matrixResult];
+  }
+
+  return matrixResult;
 }
 
 function log(msg) {
