@@ -204,22 +204,20 @@ async function _collectRNGResult(gameresult) {
 
     const userInfo = await userService.populateBasicUser({ userId });
 
-    if (userInfo.userType !== 'bot') {
-      users.push({
-        userId,
-        userType          : userInfo.userType,
-        userBrand         : userInfo.userBrand,
-        sessionStatus,
-        betInfo,
-        totalBetAmount,
-        totalWinAmount,
-        totalWinloss,
-        totalNormalWinAmount,
-        totalJpWinAmount,
-        totalJpWinIds,
-        totalJpWinGateIds,
-      });
-    }
+    users.push({
+      userId,
+      userType          : userInfo.userType,
+      userBrand         : userInfo.userBrand,
+      sessionStatus,
+      betInfo,
+      totalBetAmount,
+      totalWinAmount,
+      totalWinloss,
+      totalNormalWinAmount,
+      totalJpWinAmount,
+      totalJpWinIds,
+      totalJpWinGateIds,
+    });
   }
 
   return {
@@ -235,13 +233,13 @@ async function _collectRNGResult(gameresult) {
 /**
  * Ignore if
  *  - playerLogs is empty
- *  - user type = bot
+ *  - ...
  *
  * @param gameresult
  */
 function _ignoreRNGResult(gameresult) {
   const userType = gameresult.userType ? gameresult.userType.toLowerCase() : '';
-  return userType === 'bot' || !_.isArray(gameresult.logInfo.result.playerLogs) || _.isEmpty(gameresult.logInfo.result.playerLogs);
+  return !_.isArray(gameresult.logInfo.result.playerLogs) || _.isEmpty(gameresult.logInfo.result.playerLogs);
 }
 
 function log(msg) {

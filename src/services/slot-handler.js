@@ -312,12 +312,13 @@ async function _collectSlotResult(gameresult) {
 }
 
 /**
- * Ignore if user type = bot
+ * Ignore if
+ *  - nothing for now
  *
  * @param gameresult
  */
 function _ignoreSlotResult(gameresult) {
-  return gameresult.userType === 'bot';
+  return false;
 }
 
 function log(msg) {

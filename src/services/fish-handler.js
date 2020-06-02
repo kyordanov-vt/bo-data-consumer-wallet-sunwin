@@ -219,7 +219,7 @@ async function _collectFishResult(gameresult) {
 /**
  * Ignore if
  *  - skill effect = lazer or boom AND winAmount <= 0
- *  - user type = bot
+ *  - ...
  *
  * @param gameresult
  */
@@ -230,11 +230,7 @@ function _ignoreFishResult(gameresult) {
   let skillEffect = gameresult.logInfo.result.skillEffect;
   skillEffect = _.isString(skillEffect) ? skillEffect.toLowerCase() : '';
   const isIgnoreSkillEffect = (ignoredSkillEffects.find(ise => skillEffect.startsWith(ise)) || '').length > 0 && winAmount <= 0;
-
-  /* user type */
-  const isIgnoreUserType = gameresult.userType === 'bot';
-
-  return isIgnoreSkillEffect || isIgnoreUserType;
+  return isIgnoreSkillEffect;
 }
 
 function log(msg) {
