@@ -20,32 +20,32 @@ const SLOT_MODE_MAPPING = {
   'PowerUpGame'     : 'power_up',
 };
 const SLOT_MODE_MATRIX_FIELD_MAPPING = { // the result by code
-  'NormalGame'      : 'normalMatrixCode',
-  'FreeGame'        : 'freeMatrixCode',
-  'FreeGameOption'  : 'selectedOption',
-  'BonusGame'       : 'bonusMatrix',
-  'LightningGame'   : 'extraData.lightningMatrixCode',
+  'NormalGame'      : ['normalMatrixCode'],
+  'FreeGame'        : ['freeMatrixCode'],
+  'FreeGameOption'  : ['selectedOption'],
+  'BonusGame'       : ['bonusMatrix'],
+  'LightningGame'   : ['extraData', 'lightningMatrixCode'],
   // 'GambleGame'   // not exists in this action
   // 'PowerUpGame'  // not exists in this action
 };
 const SLOT_MODE_MATRIX_FORMAT_FIELD_MAPPING = { // the format of result
-  'NormalGame'      : 'normalGameTableFormat',
-  'FreeGame'        : 'freeGameTableFormat',
-  'BonusGame'       : 'bonusGameTableFormat',
-  'LightningGame'   : 'extraData.lightningMatrixFormat',
+  'NormalGame'      : ['normalGameTableFormat'],
+  'FreeGame'        : ['freeGameTableFormat'],
+  'BonusGame'       : ['bonusGameTableFormat'],
+  'LightningGame'   : ['extraData', 'lightningMatrixFormat'],
   // 'GambleGame'   // not exists in this action
   // 'PowerUpGame'  // not exists in this action
 };
 const SLOT_MODE_MATRIX_NAME_FIELD_MAPPING = { // the result by name
-  'NormalGame'      : 'normalMatrixName',
-  'FreeGame'        : 'freeMatrixName',
-  'LightningGame'   : 'extraData.lightningMatrixName',
-  'GambleGame'      : 'extraData.sysSelected',
+  'NormalGame'      : ['normalMatrixName'],
+  'FreeGame'        : ['freeMatrixName'],
+  'LightningGame'   : ['extraData', 'lightningMatrixName'],
+  'GambleGame'      : ['extraData', 'sysSelected'],
   // 'PowerUpGame'     : '', // TODO ask QC floor 3
   // 'BonusGame'    // not exists in this action
 };
 const SLOT_MODE_MATRIX_SELECTION_FIELD_MAPPING = { // the selection matrix of user
-  'GambleGame'      : 'extraData.userSelected',
+  'GambleGame'      : ['extraData', 'userSelected'],
 };
 const SLOT_ACTION = {
   NORMAL_GAME: 'NormalGame'
@@ -58,12 +58,12 @@ const SLOT_ACTION = {
  */
 function processData(slotResult) {
   process.nextTick(async () => {
+    log(`Received new slotResult ${JSON.stringify(slotResult)}`);
     const validSlotResult = await _collectSlotResult(slotResult);
 
     if (_.isObject(validSlotResult) && !_.isEmpty(validSlotResult)) {
-      log(`Received new slotResult ${JSON.stringify(slotResult)}`);
       queueSlotResult.push(validSlotResult);
-      _startThreadProcessData();
+      // _startThreadProcessData();
     } else {
       // error(`Skip slot data.`);
     }
@@ -263,18 +263,18 @@ async function _collectSlotResult(gameresult) {
     winAmount = gameresult.logInfo.result.normalWinAmount;
   }
 
-  let matrixResult = gameresult.logInfo.result[SLOT_MODE_MATRIX_FIELD_MAPPING[gameresult.action]] || [];
+  let matrixResult = utils.getValueField(gameresult.logInfo.result, SLOT_MODE_MATRIX_FIELD_MAPPING[gameresult.action]) || [];
   /* action: FreeGameOption, matrixResult is a number type */
   if (!_.isArray(matrixResult)) {
     matrixResult = [matrixResult];
   }
 
-  let matrixName = gameresult.logInfo.result[SLOT_MODE_MATRIX_NAME_FIELD_MAPPING[gameresult.action]] || [];
+  let matrixName = utils.getValueField(gameresult.logInfo.result, SLOT_MODE_MATRIX_NAME_FIELD_MAPPING[gameresult.action]) || [];
   if (!_.isArray(matrixName)) { /* action: GambleGame, matrixName is a string type */
     matrixName = [matrixName];
   }
 
-  let matrix = gameresult.logInfo.result[SLOT_MODE_MATRIX_SELECTION_FIELD_MAPPING[gameresult.action]] || [];
+  let matrix = utils.getValueField(gameresult.logInfo.result, SLOT_MODE_MATRIX_SELECTION_FIELD_MAPPING[gameresult.action]) || [];
   if (!_.isArray(matrix)) { /* action: GambleGame, matrix is a string type */
     matrix = [matrix];
   }
@@ -286,7 +286,7 @@ async function _collectSlotResult(gameresult) {
     timestamp            : gameresult.timeUTC,
     timestampInDate      : utils.parseToDateColumn(gameresult.timeUTC),
     mode                 : SLOT_MODE_MAPPING[gameresult.action] || 'unknown',
-    matrixFormat         : gameresult.logInfo.result[SLOT_MODE_MATRIX_FORMAT_FIELD_MAPPING[gameresult.action]] || [],
+    matrixFormat         : utils.getValueField(gameresult.logInfo.result, SLOT_MODE_MATRIX_FORMAT_FIELD_MAPPING[gameresult.action]) || [],
     matrixName,
     matrixResult,
     matrix,

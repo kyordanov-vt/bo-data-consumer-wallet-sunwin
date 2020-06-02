@@ -14,10 +14,10 @@ let pgNbOfRunningConnection = 0;
  */
 function processData(rngResult) {
   process.nextTick(async () => {
+    log(`Received new rngResult ${JSON.stringify(rngResult)}`);
     const validRNGResult = await _collectRNGResult(rngResult);
 
     if (_.isObject(validRNGResult) && !_.isEmpty(validRNGResult)) {
-      log(`Received new rngResult ${JSON.stringify(rngResult)}`);
       queueRNGResult.push(validRNGResult);
       _startThreadProcessData();
     } else {

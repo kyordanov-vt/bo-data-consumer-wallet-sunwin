@@ -21,10 +21,10 @@ const FISH_TABLE_TYPE_MAPPING = {
  */
 function processData(gameresult) {
   process.nextTick(async () => {
+    log(`Received new fishResult ${JSON.stringify(gameresult)}`);
     const validFishResult = await _collectFishResult(gameresult);
 
     if (_.isObject(validFishResult) && !_.isEmpty(validFishResult)) {
-      log(`Received new fishResult ${JSON.stringify(gameresult)}`);
       queueFishResult.push(validFishResult);
       _startThreadProcessData();
     } else {
