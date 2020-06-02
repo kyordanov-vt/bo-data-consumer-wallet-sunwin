@@ -58,14 +58,14 @@ const SLOT_ACTION = {
  */
 function processData(slotResult) {
   process.nextTick(async () => {
-    log('Received new slotResult');
     const validSlotResult = await _collectSlotResult(slotResult);
 
     if (_.isObject(validSlotResult) && !_.isEmpty(validSlotResult)) {
+      log(`Received new slotResult ${JSON.stringify(slotResult)}`);
       queueSlotResult.push(validSlotResult);
       _startThreadProcessData();
     } else {
-      error(`Skip slot data.`);
+      // error(`Skip slot data.`);
     }
   });
 }

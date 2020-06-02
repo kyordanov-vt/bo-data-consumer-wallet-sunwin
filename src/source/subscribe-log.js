@@ -57,6 +57,7 @@ function _getGameResult(message) {
 
   try {
     gameresult = JSON.parse(message.value);
+    gameresult = gameresult.GameResult;
   } catch (err) {
     return error('Invalid message. Cannot parse message to object: ', message.value);
   }
