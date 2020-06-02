@@ -63,7 +63,7 @@ function processData(slotResult) {
 
     if (_.isObject(validSlotResult) && !_.isEmpty(validSlotResult)) {
       queueSlotResult.push(validSlotResult);
-      // _startThreadProcessData();
+      _startThreadProcessData();
     } else {
       // error(`Skip slot data.`);
     }
