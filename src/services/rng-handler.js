@@ -228,7 +228,9 @@ async function _collectRNGResult(gameresult) {
       sessionResult = sessionResult.concat(item.cards || item.id);
     }
   } else if (gameresult.logInfo.result.crBanker && gameresult.logInfo.result.crPlayer) { // baccarat
-    sessionResult = [gameresult.logInfo.result.crBanker, gameresult.logInfo.result.crPlayer];
+    sessionResult = sessionResult
+                      .concat(gameresult.logInfo.result.crBanker.cards)
+                      .concat(gameresult.logInfo.result.crPlayer.cards);
   }
 
   return {
