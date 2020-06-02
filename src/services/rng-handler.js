@@ -220,12 +220,23 @@ async function _collectRNGResult(gameresult) {
     });
   }
 
+  let sessionResult = [];
+  if (gameresult.logInfo.result.gameResult) {
+    // LLQP: cards
+    // others: id
+    for (const item of gameresult.logInfo.result.gameResult) {
+      sessionResult = sessionResult.concat(item.cards || item.id);
+    }
+  } else if (gameresult.logInfo.result.crBanker && gameresult.logInfo.result.crPlayer) { // baccarat
+    sessionResult = [gameresult.logInfo.result.crBanker, gameresult.logInfo.result.crPlayer];
+  }
+
   return {
     serviceId         : gameresult.internal,
     sessionId         : gameresult.logInfo.result.gameNum,
     sessionStartTime  : gameresult.logInfo.result.startTime,
     sessionEndTime    : gameresult.logInfo.result.endTime,
-    sessionResult     : (gameresult.logInfo.result.gameResult || []).map(item => item.id),
+    sessionResult,
     users,
   };
 }
