@@ -8,7 +8,8 @@ const NB_PROCESS_MSG = 20;
 const queueSlotResult = [];
 let isThreadProcessDataRunning = false;
 let pgNbOfRunningConnection = 0;
-let forceStop = false;
+let forceProcess = false;
+let threadProcessDataInterval;
 
 const SLOT_MODE_MAPPING = {
   'NormalGame'      : 'normal',
@@ -64,6 +65,7 @@ function processData(slotResult) {
     if (_.isObject(validSlotResult) && !_.isEmpty(validSlotResult)) {
       queueSlotResult.push(validSlotResult);
       _startThreadProcessData();
+      _startThreadProcessDataInterval();
     } else {
       // error(`Skip slot data.`);
     }
@@ -78,12 +80,12 @@ function processData(slotResult) {
  * @param cb
  */
 function stop(cb) {
-  forceStop = true;
+  forceProcess = true;
   _startThreadProcessData();
-  setTimeout(() => { checkStatusHandler(cb); }, 0);
+  setTimeout(() => { _checkStatusHandler(cb); }, 0);
 }
 
-function checkStatusHandler(cb) {
+function _checkStatusHandler(cb) {
   if (_.isEmpty(queueSlotResult) && pgNbOfRunningConnection === 0) {
     error('Slot stopped');
     if (_.isFunction(cb)) {
@@ -91,7 +93,7 @@ function checkStatusHandler(cb) {
     }
   } else {
     error(`Remaining data [length=${queueSlotResult.length}]`);
-    setTimeout(() => { checkStatusHandler(cb); }, 2000);
+    setTimeout(() => { _checkStatusHandler(cb); }, 2000);
   }
 }
 
@@ -108,7 +110,7 @@ async function _startThreadProcessData() {
     log('Start thread process data');
     isThreadProcessDataRunning = true;
 
-    while(!_.isEmpty(queueSlotResult) && (queueSlotResult.length >= NB_PROCESS_MSG || forceStop) && pgNbOfRunningConnection < PG_MAX_RUNING_CONNECTION) {
+    while(!_.isEmpty(queueSlotResult) && (queueSlotResult.length >= NB_PROCESS_MSG || forceProcess) && pgNbOfRunningConnection < PG_MAX_RUNING_CONNECTION) {
       let client;
 
       try {
@@ -330,6 +332,26 @@ function getMatrixResult(gameresult) {
   }
 
   return matrixResult;
+}
+
+/**
+ * Start an interval after 2seconds since received the latest data (ignore previous data)
+ * For each 2 seconds, force process data until the list data is empty
+ */
+function _startThreadProcessDataInterval() {
+  if (threadProcessDataInterval) {
+    clearInterval(threadProcessDataInterval);
+  }
+
+  threadProcessDataInterval = setInterval(() => {
+    if (queueSlotResult.length === 0) {
+      clearInterval(threadProcessDataInterval);
+    } else {
+      forceProcess = true;
+      _startThreadProcessData();
+      forceProcess = false;
+    }
+  }, 2000);
 }
 
 function log(msg) {

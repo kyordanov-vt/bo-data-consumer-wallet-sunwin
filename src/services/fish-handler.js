@@ -7,7 +7,8 @@ const NB_PROCESS_MSG = 5;
 const queueFishResult = [];
 let isThreadProcessDataRunning = false;
 let pgNbOfRunningConnection = 0;
-let forceStop = false;
+let forceProcess = false;
+let threadProcessDataInterval;
 
 const FISH_TABLE_TYPE_MAPPING = {
   1: 'normal',
@@ -27,6 +28,7 @@ function processData(gameresult) {
     if (_.isObject(validFishResult) && !_.isEmpty(validFishResult)) {
       queueFishResult.push(validFishResult);
       _startThreadProcessData();
+      _startThreadProcessDataInterval();
     } else {
       // log(`Skip fish data.`);
     }
@@ -41,12 +43,12 @@ function processData(gameresult) {
  * @param cb
  */
 function stop(cb) {
-  forceStop = true;
+  forceProcess = true;
   _startThreadProcessData();
-  setTimeout(() => { checkStatusHandler(cb); }, 0);
+  setTimeout(() => { _checkStatusHandler(cb); }, 0);
 }
 
-function checkStatusHandler(cb) {
+function _checkStatusHandler(cb) {
   if (_.isEmpty(queueFishResult) && pgNbOfRunningConnection === 0) {
     error('Fish stopped');
     if (_.isFunction(cb)) {
@@ -54,7 +56,7 @@ function checkStatusHandler(cb) {
     }
   } else {
     error(`Remaining data [length=${queueFishResult.length}]`);
-    setTimeout(() => { checkStatusHandler(cb); }, 2000);
+    setTimeout(() => { _checkStatusHandler(cb); }, 2000);
   }
 }
 
@@ -71,7 +73,7 @@ async function _startThreadProcessData() {
     log('Start thread process data');
     isThreadProcessDataRunning = true;
 
-    while(!_.isEmpty(queueFishResult) && (queueFishResult.length >= NB_PROCESS_MSG || forceStop) && pgNbOfRunningConnection < PG_MAX_RUNING_CONNECTION) {
+    while(!_.isEmpty(queueFishResult) && (queueFishResult.length >= NB_PROCESS_MSG || forceProcess) && pgNbOfRunningConnection < PG_MAX_RUNING_CONNECTION) {
       let client;
 
       try {
@@ -231,6 +233,26 @@ function _ignoreFishResult(gameresult) {
   skillEffect = _.isString(skillEffect) ? skillEffect.toLowerCase() : '';
   const isIgnoreSkillEffect = (ignoredSkillEffects.find(ise => skillEffect.startsWith(ise)) || '').length > 0 && winAmount <= 0;
   return isIgnoreSkillEffect;
+}
+
+/**
+ * Start an interval after 2seconds since received the latest data (ignore previous data)
+ * For each 2 seconds, force process data until the list data is empty
+ */
+function _startThreadProcessDataInterval() {
+  if (threadProcessDataInterval) {
+    clearInterval(threadProcessDataInterval);
+  }
+
+  threadProcessDataInterval = setInterval(() => {
+    if (queueFishResult.length === 0) {
+      clearInterval(threadProcessDataInterval);
+    } else {
+      forceProcess = true;
+      _startThreadProcessData();
+      forceProcess = false;
+    }
+  }, 2000);
 }
 
 function log(msg) {
