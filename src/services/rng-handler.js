@@ -227,10 +227,10 @@ async function _collectRNGResult(gameresult) {
     for (const item of gameresult.logInfo.result.gameResult) {
       sessionResult = sessionResult.concat(item.cards || item.id);
     }
-  } else if (gameresult.logInfo.result.crBanker && gameresult.logInfo.result.crPlayer) { // baccarat
+  } else if (gameresult.logInfo.result.crBankerObj && gameresult.logInfo.result.crPlayerObj) { // baccarat
     sessionResult = sessionResult
-                      .concat(gameresult.logInfo.result.crBanker.cards)
-                      .concat(gameresult.logInfo.result.crPlayer.cards);
+                      .concat(gameresult.logInfo.result.crBankerObj.cards)
+                      .concat(gameresult.logInfo.result.crPlayerObj.cards);
   }
 
   return {
