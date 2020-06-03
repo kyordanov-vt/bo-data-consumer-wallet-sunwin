@@ -116,7 +116,7 @@ async function _pgQueryBatchUpdate(arrFishResult, client, onClientReleased) {
     log(`Successfully handle the fish result.`);
   } catch (err) {
     error(`Error when handling the fish result. Rollback.`);
-    error(`Error data: ${JSON.stringify(fishResult)}`);
+    error(`Error data: ${JSON.stringify(arrFishResult)}`);
     error(err);
     await client.query('ROLLBACK');
   } finally {
@@ -135,24 +135,22 @@ async function _insertFishResult(arrFishResult, client) {
 
   for (const fishResult of arrFishResult) {
     const {
-      serviceId, sessionId, timestamp, sessionStatus,
-      userId, userType, userBrand, tableId, tableType, betId, betAmount, winAmount, winloss,
-      jpWinAmount, jpWinIds
+      serviceId, sessionId, timestamp, sessionStatus, sessionType,
+      userId, userType, userBrand, tableId, tableType, ticketId, betIds, fishId, bulletIds,
+      betAmount, winAmount, winloss, jpWinAmount, jpWinIds
     } = fishResult;
 
     insertFishResultValues.push([
-      serviceId, sessionId, timestamp, sessionStatus,
-      userId, userType, userBrand, tableId, tableType, format('{%s}', [betId]), betAmount,
-      winAmount, winloss,
-      jpWinAmount, format('{%s}', jpWinIds)
+      serviceId, sessionId, timestamp, sessionStatus, sessionType,
+      userId, userType, userBrand, tableId, tableType, ticketId, format('{%s}', betIds), format('{%s}', [fishId]), format('{%s}', bulletIds),
+      betAmount, winAmount, winloss, jpWinAmount, format('{%s}', jpWinIds)
     ]);
   }
 
   const insertFishResultDetailQuery =
-    format(`INSERT INTO fish_result_primary(service_id, session_id, session_timestamp, session_status,
-      user_id, user_type, user_brand, table_id, table_type, bet_ids, total_bet_amount,
-      total_win_amount, total_winloss,
-      total_jp_win_amount, total_jp_win_ids)
+    format(`INSERT INTO fish_result_primary(service_id, session_id, session_timestamp, session_status, session_type,
+      user_id, user_type, user_brand, table_id, table_type, ticket_id, bet_ids, fish_ids, bullet_ids,
+      total_bet_amount, total_win_amount, total_winloss, total_jp_win_amount, total_jp_win_ids)
     VALUES %L`, insertFishResultValues);
 
   return await client.query(insertFishResultDetailQuery);
@@ -173,9 +171,13 @@ async function _collectFishResult(gameresult) {
   let betAmount = gameresult.logInfo.result.betAmt || gameresult.logInfo.result.totalGoldUserFire || 0;
   let winAmount = gameresult.logInfo.result.winAmount || gameresult.logInfo.result.totalGoldWin || 0;
   let winloss = (winAmount - betAmount) || 0;
-  let tableType = FISH_TABLE_TYPE_MAPPING[gameresult.logInfo.result.gameServerKind] || 'Unknown';
+  let tableType = '';
   let jpWinAmount = 0;
   let jpWinIds = [];
+  let betIds = [];
+  let bulletIds = [];
+  let fishId;
+  let sessionType;
 
   if (gameresult.logInfo.result.status) {
     sessionStatus = gameresult.logInfo.result.status.toLowerCase();
@@ -186,7 +188,22 @@ async function _collectFishResult(gameresult) {
   }
 
   if (gameresult.requestType === 'DragonBallInfo') {
+    sessionType = 'dragon';
     tableType = 'vip';
+    fishId = gameresult.logInfo.result.idBoss;
+    // TODO betIds, bulletIds, not supported yet by the FISH team
+  } else {
+    sessionType = _getSkillEffect(gameresult);
+    tableType = FISH_TABLE_TYPE_MAPPING[gameresult.logInfo.result.gameServerKind] || 'Unknown';
+    fishId = gameresult.logInfo.result.fishID;
+
+    if (gameresult.logInfo.result.betId) {
+      betIds.push(gameresult.logInfo.result.betId);
+    }
+
+    if (gameresult.logInfo.result.bulletID2) {
+      bulletIds.push(gameresult.logInfo.result.bulletID2);
+    }
   }
 
   if (!_.isEmpty(gameresult.logInfo.result.jackpotInfo)) {
@@ -200,14 +217,15 @@ async function _collectFishResult(gameresult) {
     serviceId            : gameresult.internal,
     sessionId            : gameresult.playSessionId,
     sessionStatus,
+    sessionType,
     timestamp            : gameresult.timeUTC,
     ticketId             : gameresult.logInfo.result.ticketId2,
     userId               : gameresult.userId,
     userType             : gameresult.userType,
     userBrand            : gameresult.userBrand,
-    betId                : gameresult.logInfo.result.betId || -1,
-    fishId               : gameresult.logInfo.result.fishID,
-    bulletId             : gameresult.logInfo.result.bulletID2,
+    betIds,
+    fishId,
+    bulletIds,
     betAmount,
     winAmount,
     winloss,
@@ -226,13 +244,27 @@ async function _collectFishResult(gameresult) {
  * @param gameresult
  */
 function _ignoreFishResult(gameresult) {
-  /* skill effect */
   const ignoredSkillEffects = [ 'lazer', 'boom' ];
   const winAmount = gameresult.logInfo.result.winAmount || 0;
+  const skillEffect = _getSkillEffect(gameresult);
+  const isIgnoreSkillEffect = (ignoredSkillEffects.find(ise => skillEffect === ise) || '').length > 0 && winAmount <= 0;
+  return isIgnoreSkillEffect;
+}
+
+function _getSkillEffect(gameresult) {
+  let skillEffectCode = '';
   let skillEffect = gameresult.logInfo.result.skillEffect;
   skillEffect = _.isString(skillEffect) ? skillEffect.toLowerCase() : '';
-  const isIgnoreSkillEffect = (ignoredSkillEffects.find(ise => skillEffect.startsWith(ise)) || '').length > 0 && winAmount <= 0;
-  return isIgnoreSkillEffect;
+
+  if (skillEffect) {
+    if (skillEffect.startsWith('lazer')) {
+      skillEffectCode = 'lazer';
+    } else if (skillEffect.startsWith('boom')) {
+      skillEffectCode = 'boom';
+    }
+  }
+
+  return skillEffectCode;
 }
 
 /**
