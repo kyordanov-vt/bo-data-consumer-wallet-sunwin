@@ -212,18 +212,18 @@ async function _insertSlotResultDetail(arrSlotResult, client) {
 
   for (const slotResult of arrSlotResult) {
     let {
-      sessionId, mode, timestamp, matrixFormat, matrixName, matrixResult,
+      sessionId, serviceId, mode, timestamp, matrixFormat, matrixName, matrixResult,
       matrix, totalWinAmount, winAmount, remainingFreeSpins, remainingBonusSpins, extraData
     } = slotResult;
 
     insertSlotResultValues.push([
-      sessionId, mode, timestamp, format('{%s}', matrixFormat), format('{%s}', matrixName), format('{%s}', matrixResult),
+      sessionId, serviceId, mode, timestamp, format('{%s}', matrixFormat), format('{%s}', matrixName), format('{%s}', matrixResult),
       format('{%s}', matrix), totalWinAmount, winAmount, remainingFreeSpins, remainingBonusSpins, JSON.stringify(extraData)
     ]);
   }
 
   const insertSlotResultDetailQuery =
-    format(`INSERT INTO slot_result_detail(session_id, mode, timestamp, matrix_format, matrix_name, matrix_result,
+    format(`INSERT INTO slot_result_detail(session_id, service_id, mode, timestamp, matrix_format, matrix_name, matrix_result,
       matrix, total_win_amount, win_amount, remaining_free_spins, remaining_bonus_spins, extra_data)
     VALUES %L`, insertSlotResultValues);
 
