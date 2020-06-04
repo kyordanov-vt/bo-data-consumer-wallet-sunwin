@@ -4,7 +4,7 @@ CREATE TABLE IF NOT EXISTS slot_result_primary (
   session_timestamp            bigint,
   session_timestamp_in_date    bigint,
   session_status               varchar(50),
-  user_id                      varchar(50) NOT NULL,
+  user_id                      varchar(50),
   user_type                    varchar(50),
   user_brand                   varchar(50),
   bet_id                       varchar(50),

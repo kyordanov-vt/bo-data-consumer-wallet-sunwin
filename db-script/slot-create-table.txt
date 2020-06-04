@@ -4,7 +4,7 @@ CREATE TABLE IF NOT EXISTS slot_result (
   session_timestamp            bigint,
   session_timestamp_in_date    bigint,
   session_status               varchar(50),
-  user_id                      varchar(50) NOT NULL,
+  user_id                      varchar(50),
   user_type                    varchar(50),
   user_brand                   varchar(50),
   bet_id                       varchar(50),
@@ -21,7 +21,8 @@ CREATE TABLE IF NOT EXISTS slot_result (
 CREATE TABLE IF NOT EXISTS slot_result_detail (
   id                    SERIAL PRIMARY KEY,
   session_id            varchar(50) NOT NULL,
-  mode                  varchar(50) NOT NULL,
+  service_id            varchar(4) NOT NULL,
+  mode                  varchar(50),
   timestamp             bigint,
   matrix_format         text[],
   matrix_name           text[],
