@@ -184,10 +184,14 @@ async function _collectRNGResult(gameresult) {
 
     if (!_.isEmpty(gameresult.logInfo.result.jackpotInfo)) {
       for (const jpInfo of gameresult.logInfo.result.jackpotInfo) {
-        const plInfo = (jpInfo.playerInfos || []).find(item => item.playerId === userId);
-        if (_.isObject(plInfo) && !_.isEmpty(plInfo)) {
+        if (_.isArray(jpInfo.playerInfos)) {
+          const plInfo = jpInfo.playerInfos.find(item => item.playerId === userId);
+          if (_.isObject(plInfo) && !_.isEmpty(plInfo)) {
+            totalJpWinIds.push(jpInfo.jackpotId);
+            totalJpWinGateIds.push(jpInfo.gateType);
+          }
+        }  else if (jpInfo.userId && jpInfo.userId === userId) {
           totalJpWinIds.push(jpInfo.jackpotId);
-          totalJpWinGateIds.push(jpInfo.gateType);
         }
       }
     }
