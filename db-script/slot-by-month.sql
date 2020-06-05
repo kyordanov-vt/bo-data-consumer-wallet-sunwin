@@ -18,10 +18,6 @@ CREATE TABLE IF NOT EXISTS slot_result_primary (
   total_jp_win_ids             text[]
 );
 
-CREATE TABLE slot_result_202005 (
-    CHECK (session_timestamp >= 1588291200000 AND session_timestamp <= 1590969599999)
-) INHERITS (slot_result_primary);
-
 CREATE TABLE slot_result_202006 (
     CHECK (session_timestamp >= 1590969600000 AND session_timestamp <= 1593561599999)
 ) INHERITS (slot_result_primary);
@@ -41,10 +37,7 @@ CREATE INDEX index_slot_result_202006_total_jp_win_amount ON slot_result_202006(
 CREATE OR REPLACE FUNCTION func_slot_result_primary_insert()
 RETURNS TRIGGER AS $$
 BEGIN
-	IF (NEW.session_timestamp >= 1588291200000 AND NEW.session_timestamp <= 1590969599999) THEN INSERT INTO slot_result_202005 VALUES (NEW.*);
-    ELSIF (NEW.session_timestamp >= 1590969600000 AND NEW.session_timestamp <= 1593561599999) THEN INSERT INTO slot_result_202006 VALUES (NEW.*);
-    ELSE RAISE EXCEPTION 'Date out of range.  Fix the func_slot_result_primary_insert() function!';
-    END IF;
+	INSERT INTO slot_result_202006 VALUES (NEW.*);
     RETURN NULL;
 END;
 $$
