@@ -134,7 +134,7 @@ async function _insertRNGResult(rngResult, client) {
     } = user;
 
     insertRNGResultValues.push([
-      serviceId, sessionId, sessionStartTime, sessionEndTime, format('{%s}', sessionResult), sessionStatus,
+      serviceId, sessionId, sessionStartTime, sessionEndTime, JSON.stringify(sessionResult), sessionStatus,
       userId, userType, userBrand,
       totalBetAmount, totalWinAmount, totalWinloss, totalNormalWinAmount,
       totalJpWinAmount, format('{%s}', totalJpWinIds), format('{%s}', totalJpWinGateIds), JSON.stringify(betInfo)
@@ -226,15 +226,16 @@ async function _collectRNGResult(gameresult) {
 
   let sessionResult = [];
   if (gameresult.logInfo.result.gameResult) {
-    // LLQP: cards
-    // others: id
-    for (const item of gameresult.logInfo.result.gameResult) {
-      sessionResult = sessionResult.concat(item.cards || item.id);
-    }
+    sessionResult = gameresult.logInfo.result.gameResult;
   } else if (gameresult.logInfo.result.crBankerObj && gameresult.logInfo.result.crPlayerObj) { // baccarat
-    sessionResult = sessionResult
-                      .concat(gameresult.logInfo.result.crBankerObj.cards)
-                      .concat(gameresult.logInfo.result.crPlayerObj.cards);
+    sessionResult.push({
+      ...gameresult.logInfo.result.crBankerObj,
+      name: 'banker'
+    });
+    sessionResult.push({
+      ...gameresult.logInfo.result.crPlayerObj,
+      name: 'player'
+    });
   }
 
   return {
