@@ -167,7 +167,7 @@ async function _collectFishResult(gameresult) {
     return null;
   }
 
-  let sessionStatus = 'Unknown';
+  let sessionStatus = 'unknown';
   let betAmount = gameresult.logInfo.result.betAmt || gameresult.logInfo.result.totalGoldUserFire || 0;
   let winAmount = gameresult.logInfo.result.winAmount || gameresult.logInfo.result.totalGoldWin || 0;
   let winloss = (winAmount - betAmount) || 0;
@@ -178,6 +178,7 @@ async function _collectFishResult(gameresult) {
   let bulletIds = [];
   let fishId;
   let sessionType;
+  let ticketId;
 
   if (gameresult.logInfo.result.status) {
     sessionStatus = gameresult.logInfo.result.status.toLowerCase();
@@ -188,13 +189,15 @@ async function _collectFishResult(gameresult) {
   }
 
   if (gameresult.requestType === 'DragonBallInfo') {
+    ticketId = 'unknown';
     sessionType = 'dragon';
     tableType = 'vip';
     fishId = gameresult.logInfo.result.idBoss;
     // TODO betIds, bulletIds, not supported yet by the FISH team
   } else {
-    sessionType = _getSkillEffect(gameresult);
-    tableType = FISH_TABLE_TYPE_MAPPING[gameresult.logInfo.result.gameServerKind] || 'Unknown';
+    ticketId = gameresult.logInfo.result.ticketId2;
+    sessionType = _getSkillEffect(gameresult) || 'command';
+    tableType = FISH_TABLE_TYPE_MAPPING[gameresult.logInfo.result.gameServerKind] || 'unknown';
     fishId = gameresult.logInfo.result.fishID;
 
     if (gameresult.logInfo.result.betId) {
@@ -219,7 +222,7 @@ async function _collectFishResult(gameresult) {
     sessionStatus,
     sessionType,
     timestamp            : gameresult.timeUTC,
-    ticketId             : gameresult.logInfo.result.ticketId2,
+    ticketId,
     userId               : gameresult.userId,
     userType             : gameresult.userType,
     userBrand            : gameresult.userBrand,
@@ -229,7 +232,7 @@ async function _collectFishResult(gameresult) {
     betAmount,
     winAmount,
     winloss,
-    tableId              : gameresult.logInfo.result.desk || 'Unknown',
+    tableId              : gameresult.logInfo.result.desk || 'unknown',
     tableType,
     jpWinAmount,
     jpWinIds,
