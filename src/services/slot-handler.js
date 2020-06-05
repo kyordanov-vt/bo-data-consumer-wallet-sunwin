@@ -223,7 +223,7 @@ async function _insertSlotResultDetail(arrSlotResult, client) {
   }
 
   const insertSlotResultDetailQuery =
-    format(`INSERT INTO slot_result_detail(session_id, service_id, mode, timestamp, matrix_format, matrix_name, matrix_result,
+    format(`INSERT INTO slot_result_detail_primary(session_id, service_id, mode, timestamp, matrix_format, matrix_name, matrix_result,
       matrix, total_win_amount, win_amount, remaining_free_spins, remaining_bonus_spins, extra_data)
     VALUES %L`, insertSlotResultValues);
 
