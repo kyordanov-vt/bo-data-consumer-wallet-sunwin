@@ -130,14 +130,14 @@ async function _insertRNGResult(rngResult, client) {
     const {
       userId, userType, userBrand, sessionStatus,
       totalBetAmount, totalWinAmount, totalWinloss, totalNormalWinAmount,
-      totalJpWinAmount, totalJpWinIds, totalJpWinGateIds, betInfo
+      totalJpWinAmount, totalJpWinIds, totalJpWinGateIds, betInfo, metadata
     } = user;
 
     insertRNGResultValues.push([
       serviceId, sessionId, sessionStartTime, sessionEndTime, JSON.stringify(sessionResult), sessionStatus,
       userId, userType, userBrand,
       totalBetAmount, totalWinAmount, totalWinloss, totalNormalWinAmount,
-      totalJpWinAmount, format('{%s}', totalJpWinIds), format('{%s}', totalJpWinGateIds), JSON.stringify(betInfo)
+      totalJpWinAmount, format('{%s}', totalJpWinIds), format('{%s}', totalJpWinGateIds), JSON.stringify(betInfo), JSON.stringify(metadata)
     ]);
   }
 
@@ -145,7 +145,7 @@ async function _insertRNGResult(rngResult, client) {
     format(`INSERT INTO rng_result_primary(service_id, session_id, session_start_time, session_end_time, session_result, session_status,
       user_id, user_type, user_brand,
       total_bet_amount, total_win_amount, total_winloss, total_normal_win_amount,
-      total_jp_win_amount, total_jp_win_ids, total_jp_win_gate_ids, bet_info)
+      total_jp_win_amount, total_jp_win_ids, total_jp_win_gate_ids, bet_info, metadata)
     VALUES %L`, insertRNGResultValues);
 
   return await client.query(insertRNGResultQuery);
@@ -160,6 +160,7 @@ async function _collectRNGResult(gameresult) {
     return null;
   }
 
+  const serviceId = gameresult.internal;
   let users = [];
 
   for (const playerLog of gameresult.logInfo.result.playerLogs) {
@@ -181,6 +182,7 @@ async function _collectRNGResult(gameresult) {
     };
     let totalJpWinIds = [];
     let totalJpWinGateIds = [];
+    let metadata = {};
 
     if (!_.isEmpty(gameresult.logInfo.result.jackpotInfo)) {
       for (const jpInfo of gameresult.logInfo.result.jackpotInfo) {
@@ -206,6 +208,15 @@ async function _collectRNGResult(gameresult) {
       }
     }
 
+    /* metadata */
+    if (serviceId === '5998') { // baucua
+      metadata = {
+        beginSeqJp : playerLog.beginSeqJp,
+        endSeqJp   : playerLog.endSeqJp,
+        jpTn       : gameresult.logInfo.result.jpTn,
+      };
+    }
+
     const userInfo = await userService.populateBasicUser({ userId });
 
     users.push({
@@ -221,6 +232,7 @@ async function _collectRNGResult(gameresult) {
       totalJpWinAmount,
       totalJpWinIds,
       totalJpWinGateIds,
+      metadata,
     });
   }
 
@@ -239,7 +251,7 @@ async function _collectRNGResult(gameresult) {
   }
 
   return {
-    serviceId         : gameresult.internal,
+    serviceId,
     sessionId         : gameresult.logInfo.result.gameNum,
     sessionStartTime  : gameresult.logInfo.result.startTime,
     sessionEndTime    : gameresult.logInfo.result.endTime,

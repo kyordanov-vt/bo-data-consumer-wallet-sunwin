@@ -16,7 +16,8 @@ CREATE TABLE IF NOT EXISTS rng_result_primary (
   total_jp_win_amount     decimal,
   total_jp_win_ids        text[],
   total_jp_win_gate_ids   text[],
-  bet_info                json
+  bet_info                json,
+  metadata                json
 );
 
 CREATE TABLE rng_result_202006 (
