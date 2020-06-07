@@ -40,6 +40,7 @@ function _startThreadProcessDataLazerBoom(validFishResult) {
       firstFishResult.winloss += fistResult.winloss;
       firstFishResult.fishIds = firstFishResult.fishIds.concat(fistResult.fishIds);
     }
+    queueFishResultLazerBoomMap[bulletId].queue = [];
 
     queueFishResult.push(firstFishResult);
     _startThreadProcessData();
@@ -215,7 +216,7 @@ async function _collectFishResult(gameresult) {
   let bulletIds = [];
   let fishIds = [];
   let ticketId;
-  const sessionType = gameresult.sessionType;
+  const sessionType = _getSessionType(gameresult);
 
   if (sessionType === FISH_SESSION_TYPE.DRAGON) {
     sessionStatus = winloss > 0   ? 'win'  : sessionStatus;
