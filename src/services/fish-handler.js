@@ -5,6 +5,7 @@ const userService = require('./user-service');
 const PG_MAX_RUNING_CONNECTION = 10;
 const NB_PROCESS_MSG = 5;
 const queueFishResult = [];
+const queueFishResultLazerBoomMap = {};
 let isThreadProcessDataRunning = false;
 let pgNbOfRunningConnection = 0;
 let forceProcess = false;
@@ -14,6 +15,37 @@ const FISH_TABLE_TYPE_MAPPING = {
   1: 'normal',
   3: 'vip',
 };
+const FISH_SESSION_TYPE = {
+  LAZER   : 'lazer',
+  BOOM    : 'boom',
+  DRAGON  : 'dragon',
+};
+
+function _startThreadProcessDataLazerBoom(validFishResult) {
+  /* lazer/boom, there is one bullet id */
+  const bulletId = validFishResult.bulletIds[0];
+
+  queueFishResultLazerBoomMap[bulletId] = queueFishResultLazerBoomMap[bulletId] || {};
+  queueFishResultLazerBoomMap[bulletId].queue = queueFishResultLazerBoomMap[bulletId].queue || [];
+  queueFishResultLazerBoomMap[bulletId].queue.push(validFishResult);
+
+  if (queueFishResultLazerBoomMap[bulletId].thread) {
+    clearTimeout(queueFishResultLazerBoomMap[bulletId].thread);
+  }
+
+  queueFishResultLazerBoomMap[bulletId].thread = setTimeout(() => {
+    const firstFishResult = queueFishResultLazerBoomMap[bulletId].queue.shift();
+    for (const fistResult of queueFishResultLazerBoomMap[bulletId].queue) {
+      firstFishResult.winAmount += fistResult.winAmount;
+      firstFishResult.winloss += fistResult.winloss;
+      firstFishResult.fishIds = firstFishResult.fishIds.concat(fistResult.fishIds);
+    }
+
+    queueFishResult.push(firstFishResult);
+    _startThreadProcessData();
+    _startThreadProcessDataInterval();
+  }, 2000);
+}
 
 /**
  * Handle the gameresult
@@ -26,9 +58,14 @@ function processData(gameresult) {
     const validFishResult = await _collectFishResult(gameresult);
 
     if (_.isObject(validFishResult) && !_.isEmpty(validFishResult)) {
-      queueFishResult.push(validFishResult);
-      _startThreadProcessData();
-      _startThreadProcessDataInterval();
+      if (validFishResult.sessionType === FISH_SESSION_TYPE.LAZER ||
+        validFishResult.sessionType === FISH_SESSION_TYPE.BOOM) {
+        _startThreadProcessDataLazerBoom(validFishResult);
+      } else {
+        queueFishResult.push(validFishResult);
+        _startThreadProcessData();
+        _startThreadProcessDataInterval();
+      }
     } else {
       // log(`Skip fish data.`);
     }
@@ -136,13 +173,13 @@ async function _insertFishResult(arrFishResult, client) {
   for (const fishResult of arrFishResult) {
     const {
       serviceId, sessionId, timestamp, sessionStatus, sessionType,
-      userId, userType, userBrand, tableId, tableType, ticketId, betIds, fishId, bulletIds,
+      userId, userType, userBrand, tableId, tableType, ticketId, betIds, fishIds, bulletIds,
       betAmount, winAmount, winloss, jpWinAmount, jpWinIds
     } = fishResult;
 
     insertFishResultValues.push([
       serviceId, sessionId, timestamp, sessionStatus, sessionType,
-      userId, userType, userBrand, tableId, tableType, ticketId, format('{%s}', betIds), format('{%s}', [fishId]), format('{%s}', bulletIds),
+      userId, userType, userBrand, tableId, tableType, ticketId, format('{%s}', betIds), format('{%s}', fishIds), format('{%s}', bulletIds),
       betAmount, winAmount, winloss, jpWinAmount, format('{%s}', jpWinIds)
     ]);
   }
@@ -176,29 +213,23 @@ async function _collectFishResult(gameresult) {
   let jpWinIds = [];
   let betIds = [];
   let bulletIds = [];
-  let fishId;
-  let sessionType;
+  let fishIds = [];
   let ticketId;
+  const sessionType = gameresult.sessionType;
 
-  if (gameresult.logInfo.result.status) {
-    sessionStatus = gameresult.logInfo.result.status.toLowerCase();
-  } else {
+  if (sessionType === FISH_SESSION_TYPE.DRAGON) {
     sessionStatus = winloss > 0   ? 'win'  : sessionStatus;
     sessionStatus = winloss < 0   ? 'lose' : sessionStatus;
     sessionStatus = winloss === 0 ? 'draw' : sessionStatus;
-  }
-
-  if (gameresult.requestType === 'DragonBallInfo') {
     ticketId = 'unknown';
-    sessionType = 'dragon';
     tableType = 'vip';
-    fishId = gameresult.logInfo.result.idBoss;
+    fishIds = [gameresult.logInfo.result.idBoss];
     // TODO betIds, bulletIds, not supported yet by the FISH team
   } else {
+    sessionStatus = gameresult.logInfo.result.status.toLowerCase();
     ticketId = gameresult.logInfo.result.ticketId2;
-    sessionType = _getSkillEffect(gameresult) || 'command';
     tableType = FISH_TABLE_TYPE_MAPPING[gameresult.logInfo.result.gameServerKind] || 'unknown';
-    fishId = gameresult.logInfo.result.fishID;
+    fishIds = [gameresult.logInfo.result.fishID];
 
     if (gameresult.logInfo.result.betId) {
       betIds.push(gameresult.logInfo.result.betId);
@@ -209,6 +240,7 @@ async function _collectFishResult(gameresult) {
     }
   }
 
+  /* jackpot */
   if (!_.isEmpty(gameresult.logInfo.result.jackpotInfo)) {
     for (const jpInfo of gameresult.logInfo.result.jackpotInfo) {
       jpWinAmount += jpInfo.jackpotAmount;
@@ -227,7 +259,7 @@ async function _collectFishResult(gameresult) {
     userType             : gameresult.userType,
     userBrand            : gameresult.userBrand,
     betIds,
-    fishId,
+    fishIds,
     bulletIds,
     betAmount,
     winAmount,
@@ -247,27 +279,31 @@ async function _collectFishResult(gameresult) {
  * @param gameresult
  */
 function _ignoreFishResult(gameresult) {
-  const ignoredSkillEffects = [ 'lazer', 'boom' ];
   const winAmount = gameresult.logInfo.result.winAmount || 0;
-  const skillEffect = _getSkillEffect(gameresult);
-  const isIgnoreSkillEffect = (ignoredSkillEffects.find(ise => skillEffect === ise) || '').length > 0 && winAmount <= 0;
-  return isIgnoreSkillEffect;
+  const sessionType = _getSessionType(gameresult);
+  return (sessionType === FISH_SESSION_TYPE.LAZER || sessionType === FISH_SESSION_TYPE.BOOM) && winAmount <= 0;
 }
 
-function _getSkillEffect(gameresult) {
-  let skillEffectCode = '';
+function _getSessionType(gameresult) {
+  let sessionType = '';
   let skillEffect = gameresult.logInfo.result.skillEffect;
   skillEffect = _.isString(skillEffect) ? skillEffect.toLowerCase() : '';
 
   if (skillEffect) {
-    if (skillEffect.startsWith('lazer')) {
-      skillEffectCode = 'lazer';
-    } else if (skillEffect.startsWith('boom')) {
-      skillEffectCode = 'boom';
+    if (skillEffect.startsWith(FISH_SESSION_TYPE.LAZER)) {
+      sessionType = FISH_SESSION_TYPE.LAZER;
+    } else if (skillEffect.startsWith(FISH_SESSION_TYPE.BOOM)) {
+      sessionType = FISH_SESSION_TYPE.BOOM;
+    } else {
+      sessionType = skillEffect;
     }
+  } else if (gameresult.requestType === 'DragonBallInfo') {
+    sessionType = FISH_SESSION_TYPE.DRAGON;
+  } else {
+    sessionType = gameresult.requestType.toLowerCase();
   }
 
-  return skillEffectCode;
+  return sessionType;
 }
 
 /**
