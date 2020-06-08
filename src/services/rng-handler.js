@@ -236,26 +236,12 @@ async function _collectRNGResult(gameresult) {
     });
   }
 
-  let sessionResult = [];
-  if (gameresult.logInfo.result.gameResult) {
-    sessionResult = gameresult.logInfo.result.gameResult;
-  } else if (gameresult.logInfo.result.crBankerObj && gameresult.logInfo.result.crPlayerObj) { // baccarat
-    sessionResult.push({
-      ...gameresult.logInfo.result.crBankerObj,
-      name: 'banker'
-    });
-    sessionResult.push({
-      ...gameresult.logInfo.result.crPlayerObj,
-      name: 'player'
-    });
-  }
-
   return {
     serviceId,
     sessionId         : gameresult.logInfo.result.gameNum,
     sessionStartTime  : gameresult.logInfo.result.startTime,
     sessionEndTime    : gameresult.logInfo.result.endTime,
-    sessionResult,
+    sessionResult     : gameresult.logInfo.result.gameResultObj,
     users,
   };
 }
