@@ -6,6 +6,7 @@ const PG_MAX_RUNING_CONNECTION = 10;
 const NB_PROCESS_MSG = 5;
 const queueFishResult = [];
 const queueFishResultLazerBoomMap = {};
+const queueFishResultDragonMap = {};
 let isThreadProcessDataRunning = false;
 let pgNbOfRunningConnection = 0;
 let forceProcess = false;
@@ -21,33 +22,6 @@ const FISH_SESSION_TYPE = {
   DRAGON  : 'dragon',
 };
 
-function _startThreadProcessDataLazerBoom(validFishResult) {
-  /* lazer/boom, there is one bullet id */
-  const bulletId = validFishResult.bulletIds[0];
-
-  queueFishResultLazerBoomMap[bulletId] = queueFishResultLazerBoomMap[bulletId] || {};
-  queueFishResultLazerBoomMap[bulletId].queue = queueFishResultLazerBoomMap[bulletId].queue || [];
-  queueFishResultLazerBoomMap[bulletId].queue.push(validFishResult);
-
-  if (queueFishResultLazerBoomMap[bulletId].thread) {
-    clearTimeout(queueFishResultLazerBoomMap[bulletId].thread);
-  }
-
-  queueFishResultLazerBoomMap[bulletId].thread = setTimeout(() => {
-    const firstFishResult = queueFishResultLazerBoomMap[bulletId].queue.shift();
-    for (const fistResult of queueFishResultLazerBoomMap[bulletId].queue) {
-      firstFishResult.winAmount += fistResult.winAmount;
-      firstFishResult.winloss += fistResult.winloss;
-      firstFishResult.fishIds = firstFishResult.fishIds.concat(fistResult.fishIds);
-    }
-    queueFishResultLazerBoomMap[bulletId].queue = [];
-
-    queueFishResult.push(firstFishResult);
-    _startThreadProcessData();
-    _startThreadProcessDataInterval();
-  }, 2000);
-}
-
 /**
  * Handle the gameresult
  *
@@ -62,6 +36,8 @@ function processData(gameresult) {
       if (validFishResult.sessionType === FISH_SESSION_TYPE.LAZER ||
         validFishResult.sessionType === FISH_SESSION_TYPE.BOOM) {
         _startThreadProcessDataLazerBoom(validFishResult);
+      } else if (validFishResult.sessionType === FISH_SESSION_TYPE.DRAGON) {
+        _startThreadProcessDataDragon(validFishResult);
       } else {
         queueFishResult.push(validFishResult);
         _startThreadProcessData();
@@ -209,36 +185,36 @@ async function _collectFishResult(gameresult) {
   let betAmount = gameresult.logInfo.result.betAmt || gameresult.logInfo.result.totalGoldUserFire || 0;
   let winAmount = gameresult.logInfo.result.winAmount || gameresult.logInfo.result.totalGoldWin || 0;
   let winloss = (winAmount - betAmount) || 0;
-  let tableType = '';
+  let tableType = FISH_TABLE_TYPE_MAPPING[gameresult.logInfo.result.gameServerKind] || 'unknown';
   let jpWinAmount = 0;
   let jpWinIds = [];
   let betIds = [];
   let bulletIds = [];
-  let fishIds = [];
-  let ticketId;
+  let fishIds = [gameresult.logInfo.result.fishID || gameresult.logInfo.result.idBoss];
+  let ticketId = gameresult.logInfo.result.ticketId2 || 'unknown';
   const sessionType = _getSessionType(gameresult);
 
-  if (sessionType === FISH_SESSION_TYPE.DRAGON) {
+  /* session status */
+  if (gameresult.logInfo.result.status) {
+    sessionStatus = gameresult.logInfo.result.status.toLowerCase();
+  } else {
     sessionStatus = winloss > 0   ? 'win'  : sessionStatus;
     sessionStatus = winloss < 0   ? 'lose' : sessionStatus;
     sessionStatus = winloss === 0 ? 'draw' : sessionStatus;
-    ticketId = 'unknown';
+  }
+
+  /* bet id */
+  if (gameresult.logInfo.result.betId) {
+    betIds.push(gameresult.logInfo.result.betId);
+  }
+
+  /* bullet id */
+  if (gameresult.logInfo.result.bulletID2) {
+    bulletIds.push(gameresult.logInfo.result.bulletID2);
+  }
+
+  if (sessionType === FISH_SESSION_TYPE.DRAGON) {
     tableType = 'vip';
-    fishIds = [gameresult.logInfo.result.idBoss];
-    // TODO betIds, bulletIds, not supported yet by the FISH team
-  } else {
-    sessionStatus = gameresult.logInfo.result.status.toLowerCase();
-    ticketId = gameresult.logInfo.result.ticketId2;
-    tableType = FISH_TABLE_TYPE_MAPPING[gameresult.logInfo.result.gameServerKind] || 'unknown';
-    fishIds = [gameresult.logInfo.result.fishID];
-
-    if (gameresult.logInfo.result.betId) {
-      betIds.push(gameresult.logInfo.result.betId);
-    }
-
-    if (gameresult.logInfo.result.bulletID2) {
-      bulletIds.push(gameresult.logInfo.result.bulletID2);
-    }
   }
 
   /* jackpot */
@@ -269,6 +245,7 @@ async function _collectFishResult(gameresult) {
     tableType,
     jpWinAmount,
     jpWinIds,
+    dragonRound          : gameresult.logInfo.result.dragonRound
   };
 }
 
@@ -298,7 +275,7 @@ function _getSessionType(gameresult) {
     } else {
       sessionType = skillEffect;
     }
-  } else if (gameresult.requestType === 'DragonBallInfo') {
+  } else if (gameresult.requestType === 'DragonBallInfo' || gameresult.logInfo.result.fishKind === 32) {
     sessionType = FISH_SESSION_TYPE.DRAGON;
   } else {
     sessionType = gameresult.requestType.toLowerCase();
@@ -324,6 +301,59 @@ function _startThreadProcessDataInterval() {
       _startThreadProcessData();
       forceProcess = false;
     }
+  }, 2000);
+}
+
+function _startThreadProcessDataLazerBoom(validFishResult) {
+  /* lazer/boom, there is one bullet id */
+  const bulletId = validFishResult.bulletIds[0];
+
+  queueFishResultLazerBoomMap[bulletId] = queueFishResultLazerBoomMap[bulletId] || {};
+  queueFishResultLazerBoomMap[bulletId].queue = queueFishResultLazerBoomMap[bulletId].queue || [];
+  queueFishResultLazerBoomMap[bulletId].queue.push(validFishResult);
+
+  if (queueFishResultLazerBoomMap[bulletId].thread) {
+    clearTimeout(queueFishResultLazerBoomMap[bulletId].thread);
+  }
+
+  queueFishResultLazerBoomMap[bulletId].thread = setTimeout(() => {
+    const firstFishResult = queueFishResultLazerBoomMap[bulletId].queue.shift();
+    for (const fistResult of queueFishResultLazerBoomMap[bulletId].queue) {
+      firstFishResult.winAmount += fistResult.winAmount;
+      firstFishResult.winloss += fistResult.winloss;
+      firstFishResult.fishIds = firstFishResult.fishIds.concat(fistResult.fishIds);
+    }
+    queueFishResultLazerBoomMap[bulletId].queue = [];
+
+    queueFishResult.push(firstFishResult);
+    _startThreadProcessData();
+    _startThreadProcessDataInterval();
+  }, 2000);
+}
+
+function _startThreadProcessDataDragon(validFishResult) {
+  /* dragon, the same dragonRound */
+  const dragonRound = validFishResult.dragonRound;
+
+  queueFishResultDragonMap[dragonRound] = queueFishResultDragonMap[dragonRound] || {};
+  queueFishResultDragonMap[dragonRound].queue = queueFishResultDragonMap[dragonRound].queue || [];
+  queueFishResultDragonMap[dragonRound].queue.push(validFishResult);
+
+  if (queueFishResultDragonMap[dragonRound].thread) {
+    clearTimeout(queueFishResultDragonMap[dragonRound].thread);
+  }
+
+  queueFishResultDragonMap[dragonRound].thread = setTimeout(() => {
+    const lastFishResult = queueFishResultDragonMap[dragonRound].queue.pop();
+    for (const fistResult of queueFishResultDragonMap[dragonRound].queue) {
+      lastFishResult.betIds = lastFishResult.betIds.concat(fistResult.betIds);
+      lastFishResult.bulletIds = lastFishResult.bulletIds.concat(fistResult.bulletIds);
+    }
+    queueFishResultDragonMap[dragonRound].queue = [];
+
+    queueFishResult.push(lastFishResult);
+    _startThreadProcessData();
+    _startThreadProcessDataInterval();
   }, 2000);
 }
 
