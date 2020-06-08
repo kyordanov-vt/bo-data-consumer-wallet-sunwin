@@ -193,6 +193,7 @@ async function _collectFishResult(gameresult) {
   let fishIds = [gameresult.logInfo.result.fishID || gameresult.logInfo.result.idBoss];
   let ticketId = gameresult.logInfo.result.ticketId2 || 'unknown';
   const sessionType = _getSessionType(gameresult);
+  let isFinishedDragon = false;
 
   /* session status */
   if (gameresult.logInfo.result.status) {
@@ -213,8 +214,12 @@ async function _collectFishResult(gameresult) {
     bulletIds.push(gameresult.logInfo.result.bulletID2);
   }
 
+  /* dragon */
   if (sessionType === FISH_SESSION_TYPE.DRAGON) {
     tableType = 'vip';
+  }
+  if (gameresult.requestType === 'DragonBallInfo') {
+    isFinishedDragon = true;
   }
 
   /* jackpot */
@@ -245,7 +250,8 @@ async function _collectFishResult(gameresult) {
     tableType,
     jpWinAmount,
     jpWinIds,
-    dragonRound          : gameresult.logInfo.result.dragonRound
+    dragonRound          : gameresult.logInfo.result.dragonRound,
+    isFinishedDragon,
   };
 }
 
@@ -339,14 +345,12 @@ function _startThreadProcessDataDragon(validFishResult) {
   queueFishResultDragonMap[dragonRound].queue = queueFishResultDragonMap[dragonRound].queue || [];
   queueFishResultDragonMap[dragonRound].queue.push(validFishResult);
 
-  if (queueFishResultDragonMap[dragonRound].thread) {
-    clearTimeout(queueFishResultDragonMap[dragonRound].thread);
-  }
-
-  queueFishResultDragonMap[dragonRound].thread = setTimeout(() => {
+  if (validFishResult.isFinishedDragon) {
     const lastFishResult = queueFishResultDragonMap[dragonRound].queue.pop();
     for (const fistResult of queueFishResultDragonMap[dragonRound].queue) {
-      lastFishResult.betIds = lastFishResult.betIds.concat(fistResult.betIds);
+      if (!_.isEmpty(fistResult.betIds) && !lastFishResult.betIds.includes(fistResult.betIds[0])) {
+        lastFishResult.betIds.push(fistResult.betIds[0]);
+      }
       lastFishResult.bulletIds = lastFishResult.bulletIds.concat(fistResult.bulletIds);
     }
     queueFishResultDragonMap[dragonRound].queue = [];
@@ -354,7 +358,7 @@ function _startThreadProcessDataDragon(validFishResult) {
     queueFishResult.push(lastFishResult);
     _startThreadProcessData();
     _startThreadProcessDataInterval();
-  }, 2000);
+  }
 }
 
 function log(msg) {
