@@ -118,7 +118,7 @@ async function _pgQueryBatchUpdate(rngResult, client, onClientReleased) {
 
 async function _insertRNGResult(rngResult, client) {
   const {
-    serviceId, sessionId, sessionStartTime, sessionEndTime, sessionResult
+    serviceCategory, serviceId, sessionId, sessionStartTime, sessionEndTime, sessionResult
   } = rngResult;
 
   const insertRNGResultValues = [];
@@ -131,7 +131,7 @@ async function _insertRNGResult(rngResult, client) {
     } = user;
 
     insertRNGResultValues.push([
-      serviceId, sessionId, sessionStartTime, sessionEndTime, JSON.stringify(sessionResult), sessionStatus,
+      serviceCategory, serviceId, sessionId, sessionStartTime, sessionEndTime, JSON.stringify(sessionResult), sessionStatus,
       userId, userType, userBrand,
       totalBetAmount, totalWinAmount, totalWinloss, totalNormalWinAmount,
       totalJpWinAmount, format('{%s}', totalJpWinIds), format('{%s}', totalJpWinGateIds), JSON.stringify(betInfo), JSON.stringify(metadata)
@@ -139,7 +139,7 @@ async function _insertRNGResult(rngResult, client) {
   }
 
   const insertRNGResultQuery =
-    format(`INSERT INTO rng_result_primary(service_id, session_id, session_start_time, session_end_time, session_result, session_status,
+    format(`INSERT INTO rng_result_primary(service_category, service_id, session_id, session_start_time, session_end_time, session_result, session_status,
       user_id, user_type, user_brand,
       total_bet_amount, total_win_amount, total_winloss, total_normal_win_amount,
       total_jp_win_amount, total_jp_win_ids, total_jp_win_gate_ids, bet_info, metadata)
@@ -234,6 +234,7 @@ async function _collectRNGResult(gameresult) {
   }
 
   return {
+    serviceCategory   : gameresult.service,
     serviceId,
     sessionId         : gameresult.logInfo.result.gameNum,
     sessionStartTime  : gameresult.logInfo.result.startTime,

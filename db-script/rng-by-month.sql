@@ -1,5 +1,6 @@
 CREATE TABLE IF NOT EXISTS rng_result_primary (
   id                      SERIAL PRIMARY KEY,
+  service_category        varchar(20),
   service_id              varchar(4) NOT NULL,
   session_id              varchar(50) NOT NULL,
   session_start_time      bigint,
