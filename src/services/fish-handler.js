@@ -124,15 +124,12 @@ async function _pgQueryBatchUpdate(arrFishResult, client, onClientReleased) {
   log(`Handling fishResult ${JSON.stringify(arrFishResult)}`);
 
   try {
-    await client.query('BEGIN');
     await _insertFishResult(arrFishResult, client);
-    await client.query('COMMIT');
     log(`Successfully handle the fish result.`);
   } catch (err) {
-    error(`Error when handling the fish result. Rollback.`);
+    error(`Error when handling the fish result.`);
     error(`Error data: ${JSON.stringify(arrFishResult)}`);
     error(err);
-    await client.query('ROLLBACK');
   } finally {
     client.release();
 

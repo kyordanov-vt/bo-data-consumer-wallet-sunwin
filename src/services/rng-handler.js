@@ -99,15 +99,12 @@ async function _pgQueryBatchUpdate(rngResult, client, onClientReleased) {
   log(`Handling rngResult ${JSON.stringify(rngResult)}`);
 
   try {
-    await client.query('BEGIN');
     await _insertRNGResult(rngResult, client);
-    await client.query('COMMIT');
     log(`Successfully handle the rng result.`);
   } catch (err) {
-    error(`Error when handling the rng result. Rollback.`);
+    error(`Error when handling the rng result.`);
     error(`Error data: ${JSON.stringify(rngResult)}`);
     error(err);
-    await client.query('ROLLBACK');
   } finally {
     client.release();
 
