@@ -20,15 +20,6 @@ const SLOT_MODE_MAPPING = {
   'LightningGame'   : 'lightning',
   'PowerUpGame'     : 'power_up',
 };
-const SLOT_MODE_MATRIX_FIELD_MAPPING = { // the result by code
-  'NormalGame'      : ['normalMatrixCode'],
-  'FreeGame'        : ['freeMatrixCode'],
-  'FreeGameOption'  : ['selectedOption'],
-  'BonusGame'       : ['bonusMatrix'], // specific TXBX, it's in extraData.bonusMatrixCode
-  'LightningGame'   : ['extraData', 'lightningMatrixCode'],
-  // 'GambleGame'   // not exists in this action
-  // 'PowerUpGame'  // not exists in this action
-};
 const SLOT_MODE_MATRIX_FORMAT_FIELD_MAPPING = { // the format of result
   'NormalGame'      : ['normalGameTableFormat'],
   'FreeGame'        : ['freeGameTableFormat'],
@@ -37,19 +28,14 @@ const SLOT_MODE_MATRIX_FORMAT_FIELD_MAPPING = { // the format of result
   // 'GambleGame'   // not exists in this action
   // 'PowerUpGame'  // not exists in this action
 };
-const SLOT_MODE_MATRIX_NAME_FIELD_MAPPING = { // the result by name
-  'NormalGame'      : ['normalMatrixName'],
-  'FreeGame'        : ['freeMatrixName'],
-  'BonusGame'       : ['extraData', 'bonusMatrixName'], // not exists in this action, except TXBX
-  'LightningGame'   : ['extraData', 'lightningMatrixName'],
-  'GambleGame'      : ['extraData', 'sysSelected'],
-  // 'PowerUpGame'     : '', // TODO ask QC floor 3
-};
-const SLOT_MODE_MATRIX_SELECTION_FIELD_MAPPING = { // the selection matrix of user
-  'GambleGame'      : ['extraData', 'userSelected'],
-};
 const SLOT_ACTION = {
-  NORMAL_GAME: 'NormalGame'
+  NORMAL      : 'NormalGame',
+  FREE        : 'FreeGame',
+  FREE_OPTION : 'FreeGameOption',
+  BONUS       : 'BonusGame',
+  GAMBLE      : 'GambleGame',
+  LIGHTNING   : 'LightningGame',
+  POWER_UP    : 'PowerUpGame',
 };
 
 /**
@@ -246,6 +232,7 @@ async function _collectSlotResult(gameresult) {
   let totalJpWinAmount = 0;
   let totalJpWinIds = [];
 
+  /* jackpot */
   if (!_.isEmpty(gameresult.logInfo.result.jackpotInfo)) {
     for (const jpInfo of gameresult.logInfo.result.jackpotInfo) {
       totalJpWinAmount += jpInfo.jackpotAmount;
@@ -253,21 +240,10 @@ async function _collectSlotResult(gameresult) {
     }
   }
 
+  /* last win amount */
   let winAmount = gameresult.logInfo.result.lastWinAmount;
-  if (SLOT_ACTION.NORMAL_GAME === gameresult.action) {
+  if (SLOT_ACTION.NORMAL === gameresult.action) {
     winAmount = gameresult.logInfo.result.normalWinAmount;
-  }
-
-  let matrixResult = getMatrixResult(gameresult);
-
-  let matrixName = utils.getValueField(gameresult.logInfo.result, SLOT_MODE_MATRIX_NAME_FIELD_MAPPING[gameresult.action]) || [];
-  if (!_.isArray(matrixName)) { /* action: GambleGame, matrixName is a string type */
-    matrixName = [matrixName];
-  }
-
-  let matrix = utils.getValueField(gameresult.logInfo.result, SLOT_MODE_MATRIX_SELECTION_FIELD_MAPPING[gameresult.action]) || [];
-  if (!_.isArray(matrix)) { /* action: GambleGame, matrix is a string type */
-    matrix = [matrix];
   }
 
   return {
@@ -278,9 +254,9 @@ async function _collectSlotResult(gameresult) {
     timestampInDate      : utils.parseToDateColumn(gameresult.timeUTC),
     mode                 : SLOT_MODE_MAPPING[gameresult.action] || 'unknown',
     matrixFormat         : utils.getValueField(gameresult.logInfo.result, SLOT_MODE_MATRIX_FORMAT_FIELD_MAPPING[gameresult.action]) || [],
-    matrixName,
-    matrixResult,
-    matrix,
+    matrixName           : _getMatrixName(gameresult),
+    matrixResult         : _getMatrixCode(gameresult),
+    matrix               : _getMatrixByUser(gameresult),
     totalWinAmount       : gameresult.logInfo.result.totalWinAmount,
     winAmount,
     remainingFreeSpins   : gameresult.logInfo.result.freeGameRemain,
@@ -312,19 +288,114 @@ function _ignoreSlotResult(gameresult) {
   return false;
 }
 
-function getMatrixResult(gameresult) {
-  let matrixResult = utils.getValueField(gameresult.logInfo.result, SLOT_MODE_MATRIX_FIELD_MAPPING[gameresult.action]) || [];
+function _getMatrixByUser(gameresult) {
+  let matrixByUser = [];
 
-  /* specific TXBX */
-  if (gameresult.internal === '9994') {
-    matrixResult = gameresult.logInfo.result.extraData.bonusMatrixCode;
+  switch (gameresult.action) {
+    case SLOT_ACTION.NORMAL: {
+      break;
+    }
+    case SLOT_ACTION.FREE: {
+      break;
+    }
+    case SLOT_ACTION.FREE_OPTION: {
+      break;
+    }
+    case SLOT_ACTION.BONUS: {
+      break;
+    }
+    case SLOT_ACTION.LIGHTNING: {
+      break;
+    }
+    case SLOT_ACTION.GAMBLE: {
+      matrixByUser = [gameresult.logInfo.result.extraData.userSelected];
+      break;
+    }
+    case SLOT_ACTION.POWER_UP: {
+      break;
+    }
   }
 
-  if (!_.isArray(matrixResult)) { /* action: FreeGameOption, matrixResult is a number type */
-    matrixResult = [matrixResult];
+  return matrixByUser;
+}
+
+function _getMatrixCode(gameresult) {
+  let matrixCodeResult = [];
+
+  switch (gameresult.action) {
+    case SLOT_ACTION.NORMAL: {
+      matrixCodeResult = gameresult.logInfo.result.normalMatrixCode;
+      break;
+    }
+    case SLOT_ACTION.FREE: {
+      matrixCodeResult = gameresult.logInfo.result.freeMatrixCode;
+      break;
+    }
+    case SLOT_ACTION.FREE_OPTION: {
+      matrixCodeResult = [gameresult.logInfo.result.selectedOption];
+      break;
+    }
+    case SLOT_ACTION.BONUS: {
+      matrixCodeResult = gameresult.logInfo.result.bonusMatrixCode || gameresult.logInfo.result.bonusMatrix;
+
+      /* specific TXBX */
+      if (gameresult.internal === '9994') {
+        matrixCodeResult = gameresult.logInfo.result.extraData.bonusMatrixCode;
+      }
+      break;
+    }
+    case SLOT_ACTION.LIGHTNING: {
+      matrixCodeResult = gameresult.logInfo.result.extraData.lightningMatrixCode;
+      break;
+    }
+    case SLOT_ACTION.GAMBLE: {
+      // not exists in this action
+      break;
+    }
+    case SLOT_ACTION.POWER_UP: {
+      // not exists in this action
+      break;
+    }
   }
 
-  return matrixResult;
+  return matrixCodeResult;
+}
+
+function _getMatrixName(gameresult) {
+  let matrixNameResult = [];
+
+  switch (gameresult.action) {
+    case SLOT_ACTION.NORMAL: {
+      matrixNameResult = gameresult.logInfo.result.normalMatrixName;
+      break;
+    }
+    case SLOT_ACTION.FREE: {
+      matrixNameResult = gameresult.logInfo.result.freeMatrixName;
+      break;
+    }
+    case SLOT_ACTION.FREE_OPTION: {
+      // not exists in this action
+      break;
+    }
+    case SLOT_ACTION.BONUS: {
+      matrixNameResult = gameresult.logInfo.result.bonusMatrixName || gameresult.logInfo.result.extraData.bonusMatrixName;
+      break;
+    }
+    case SLOT_ACTION.LIGHTNING: {
+      matrixNameResult = gameresult.logInfo.result.extraData.lightningMatrixName;
+      break;
+    }
+    case SLOT_ACTION.GAMBLE: {
+      matrixNameResult = [gameresult.logInfo.result.extraData.sysSelected];
+      break;
+    }
+    case SLOT_ACTION.POWER_UP: {
+      // not exists in this action
+      break;
+    }
+  }
+
+  return matrixNameResult;
 }
 
 /**
