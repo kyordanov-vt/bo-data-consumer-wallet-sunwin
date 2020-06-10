@@ -9,7 +9,7 @@ const kafkaOptions = {
   sessionTimeout: 15000,
   protocol: ['roundrobin'],
   encoding: 'utf8',
-  fromOffset: 'latest',
+  fromOffset: 'earliest',
   commitOffsetsOnFirstJoin: true,
   outOfRangeOffset: 'latest',
   migrateHLC: false,
