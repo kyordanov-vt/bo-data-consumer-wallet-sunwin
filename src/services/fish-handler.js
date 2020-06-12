@@ -336,21 +336,23 @@ function _startThreadProcessDataLazerBoom(validFishResult) {
 
 function _startThreadProcessDataDragon(validFishResult) {
   /* dragon, the same dragonRound */
+  const userId = validFishResult.userId;
   const dragonRound = validFishResult.dragonRound;
+  const queueFishResultDragonMapKey = `${userId}_${dragonRound}`;
 
-  queueFishResultDragonMap[dragonRound] = queueFishResultDragonMap[dragonRound] || {};
-  queueFishResultDragonMap[dragonRound].queue = queueFishResultDragonMap[dragonRound].queue || [];
-  queueFishResultDragonMap[dragonRound].queue.push(validFishResult);
+  queueFishResultDragonMap[queueFishResultDragonMapKey] = queueFishResultDragonMap[queueFishResultDragonMapKey] || {};
+  queueFishResultDragonMap[queueFishResultDragonMapKey].queue = queueFishResultDragonMap[queueFishResultDragonMapKey].queue || [];
+  queueFishResultDragonMap[queueFishResultDragonMapKey].queue.push(validFishResult);
 
   if (validFishResult.isFinishedDragon) {
-    const lastFishResult = queueFishResultDragonMap[dragonRound].queue.pop();
-    for (const fistResult of queueFishResultDragonMap[dragonRound].queue) {
+    const lastFishResult = queueFishResultDragonMap[queueFishResultDragonMapKey].queue.pop();
+    for (const fistResult of queueFishResultDragonMap[queueFishResultDragonMapKey].queue) {
       if (!_.isEmpty(fistResult.betIds) && !lastFishResult.betIds.includes(fistResult.betIds[0])) {
         lastFishResult.betIds.push(fistResult.betIds[0]);
       }
       lastFishResult.bulletIds = lastFishResult.bulletIds.concat(fistResult.bulletIds);
     }
-    queueFishResultDragonMap[dragonRound].queue = [];
+    queueFishResultDragonMap[queueFishResultDragonMapKey].queue = [];
 
     queueFishResult.push(lastFishResult);
     _startThreadProcessData();

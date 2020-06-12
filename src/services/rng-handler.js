@@ -7,6 +7,13 @@ const queueRNGResult = [];
 let isThreadProcessDataRunning = false;
 let pgNbOfRunningConnection = 0;
 
+const CARD_CODE_ID_MAP = {
+  'AH': 0,  '2H': 1,  '3H': 2,  '4H': 3,  '5H': 4,  '6H': 5,  '7H': 6,  '8H': 7,  '9H': 8,  'MH': 9,  'JH': 10, 'QH': 11, 'KH': 12,
+  'AD': 13, '2D': 14, '3D': 15, '4D': 16, '5D': 17, '6D': 18, '7D': 19, '8D': 20, '9D': 21, 'MD': 22, 'JD': 23, 'QD': 24, 'KD': 25,
+  'AC': 26, '2C': 27, '3C': 28, '4C': 29, '5C': 30, '6C': 31, '7C': 32, '8C': 33, '9C': 34, 'MC': 35, 'JC': 36, 'QC': 37, 'KC': 38,
+  'AS': 39, '2S': 40, '3S': 41, '4S': 42, '5S': 43, '6S': 44, '7S': 45, '8S': 46, '9S': 47, 'MS': 48, 'JS': 49, 'QS': 50, 'KS': 51,
+};
+
 /**
  * Handle the rng gameresult
  *
@@ -152,6 +159,7 @@ async function _collectRNGResult(gameresult) {
   gameresult = gameresult || {};
   gameresult.logInfo = gameresult.logInfo || {};
   gameresult.logInfo.result = gameresult.logInfo.result || {};
+  gameresult.logInfo.result.history = gameresult.logInfo.result.history || {};
 
   if (_ignoreRNGResult(gameresult)) {
     return null;
@@ -233,6 +241,48 @@ async function _collectRNGResult(gameresult) {
     });
   }
 
+  let sessionResult = {};
+
+  if (gameresult.logInfo.result.gameResultObj) {
+    sessionResult = gameresult.logInfo.result.gameResultObj;
+  } else {
+    if (serviceId === '5998') { // baucua
+      if (_.isArray(gameresult.logInfo.result.history.symboList)) {
+        sessionResult.facesList = gameresult.logInfo.result.history.symboList.map(symbo => symbo.code);
+      }
+
+      sessionResult.facesList = sessionResult.facesList || [];
+    } else if (serviceId === '3999') { // llqp
+      sessionResult.mainGates = gameresult.logInfo.result.history.mainGates;
+    } else if (serviceId === '3997') { // baccarat
+      const crBanker = gameresult.logInfo.result.crBanker;
+      const crPlayer = gameresult.logInfo.result.crPlayer;
+
+      sessionResult.bCodes = crBanker
+                               .substring(crBanker.indexOf('['), crBanker.indexOf(']'))
+                               .replace(/\s/g, '')
+                               .split(',');
+      sessionResult.bIds = sessionResult.bCodes.map(code => CARD_CODE_ID_MAP[code]);
+      sessionResult.bScore = gameresult.logInfo.result.history.bankerScore;
+      sessionResult.pCodes = crPlayer
+                               .substring(crPlayer.indexOf('['), crPlayer.indexOf(']'))
+                               .replace(/\s/g, '')
+                               .split(',');
+      sessionResult.pIds = sessionResult.pCodes.map(code => CARD_CODE_ID_MAP[code]);
+      sessionResult.pScore = gameresult.logInfo.result.history.playerScore;
+    } else if (serviceId === '3998' || serviceId === '3996') { // sicbo, sicbo phoenix
+      if (_.isArray(gameresult.logInfo.result.gameResult)) {
+        sessionResult.facesList = gameresult.logInfo.result.gameResult.map(symbo => symbo.code);
+      }
+
+      sessionResult.facesList = sessionResult.facesList || [];
+      sessionResult.resultType = gameresult.logInfo.result.history.resultType;
+      sessionResult.score = gameresult.logInfo.result.history.score;
+    } else {
+      /* do nothing */
+    }
+  }
+
   return {
     serviceCategory   : gameresult.service,
     serviceId,
@@ -240,7 +290,7 @@ async function _collectRNGResult(gameresult) {
     gameNum           : gameresult.logInfo.result.gameNum,
     sessionStartTime  : gameresult.logInfo.result.startTime,
     sessionEndTime    : gameresult.logInfo.result.endTime,
-    sessionResult     : gameresult.logInfo.result.gameResultObj,
+    sessionResult,
     users,
   };
 }

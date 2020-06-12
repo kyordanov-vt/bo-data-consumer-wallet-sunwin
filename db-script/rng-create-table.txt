@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS rng_result (
   session_end_time        bigint,
   session_result          json,
   session_status          varchar(50),
-  user_id                 varchar(50) NOT NULL,
+  user_id                 varchar(50),
   user_type               varchar(50),
   user_brand              varchar(50),
   total_bet_amount        decimal,
