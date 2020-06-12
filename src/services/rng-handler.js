@@ -247,8 +247,8 @@ async function _collectRNGResult(gameresult) {
     sessionResult = gameresult.logInfo.result.gameResultObj;
   } else {
     if (serviceId === '5998') { // baucua
-      if (_.isArray(gameresult.logInfo.result.history.symboList)) {
-        sessionResult.facesList = gameresult.logInfo.result.history.symboList.map(symbo => symbo.code);
+      if (_.isArray(gameresult.logInfo.result.history.symbolList)) {
+        sessionResult.facesList = gameresult.logInfo.result.history.symbolList.map(symbol => symbol.code);
       }
 
       sessionResult.facesList = sessionResult.facesList || [];

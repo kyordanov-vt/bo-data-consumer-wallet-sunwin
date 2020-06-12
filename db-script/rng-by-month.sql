@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS rng_result_primary (
   session_end_time        bigint,
   session_result          json,
   session_status          varchar(50),
+  game_num                varchar(50),
   user_id                 varchar(50),
   user_type               varchar(50),
   user_brand              varchar(50),
@@ -30,6 +31,7 @@ CREATE INDEX index_rng_result_202006_session_id ON rng_result_202006(session_id)
 CREATE INDEX index_rng_result_202006_session_start_time ON rng_result_202006(session_start_time);
 CREATE INDEX index_rng_result_202006_session_end_time ON rng_result_202006(session_end_time);
 CREATE INDEX index_rng_result_202006_session_status ON rng_result_202006(session_status);
+CREATE INDEX index_rng_result_202006_game_num ON rng_result_202006(game_num);
 CREATE INDEX index_rng_result_202006_user_id ON rng_result_202006(user_id);
 CREATE INDEX index_rng_result_202006_user_type ON rng_result_202006(user_type);
 CREATE INDEX index_rng_result_202006_user_brand ON rng_result_202006(user_brand);
