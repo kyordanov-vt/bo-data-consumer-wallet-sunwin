@@ -213,6 +213,7 @@ async function _collectSlotResult(gameresult) {
   gameresult.logInfo = gameresult.logInfo || {};
   gameresult.logInfo.result = gameresult.logInfo.result || {};
   gameresult.logInfo.result.extraData = gameresult.logInfo.result.extraData || {};
+  let betId
 
   await userService.populateBasicUser(gameresult);
 
@@ -220,8 +221,13 @@ async function _collectSlotResult(gameresult) {
     return null;
   }
 
-  const extraBet = gameresult.logInfo.result.extraData.extraBet || '0';
-  let betId = parseInt(extraBet) + parseInt(gameresult.logInfo.result.betId)
+  let extraBet = gameresult.logInfo.result.extraData.extraBet;
+  if(extraBet) {
+    extraBet = extraBet.split(";")[0];
+    betId = (parseInt(extraBet) + parseInt(gameresult.logInfo.result.betId)).toString();
+  } else  {
+    betId = gameresult.logInfo.result.betId;
+  }
 
   const totalBetAmount = gameresult.logInfo.result.betAmt;
   const totalWinAmount = gameresult.logInfo.result.totalWinAmount;
@@ -266,7 +272,7 @@ async function _collectSlotResult(gameresult) {
     userId               : gameresult.userId,
     userType             : gameresult.userType,
     userBrand            : gameresult.userBrand,
-    betId                : betId.toString(),
+    betId                : betId,
     totalBetAmount,
     totalWinAmount,
     totalWinloss,
