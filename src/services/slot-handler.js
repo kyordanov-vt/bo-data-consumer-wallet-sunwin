@@ -47,7 +47,6 @@ function processData(slotResult) {
   process.nextTick(async () => {
     log(`Received new slotResult ${JSON.stringify(slotResult)}`);
     const validSlotResult = await _collectSlotResult(slotResult);
-
     if (_.isObject(validSlotResult) && !_.isEmpty(validSlotResult)) {
       queueSlotResult.push(validSlotResult);
       _startThreadProcessData();
@@ -221,6 +220,9 @@ async function _collectSlotResult(gameresult) {
     return null;
   }
 
+  const extraBet = gameresult.logInfo.result.extraData.extraBet || '0';
+  let betId = parseInt(extraBet) + parseInt(gameresult.logInfo.result.betId)
+
   const totalBetAmount = gameresult.logInfo.result.betAmt;
   const totalWinAmount = gameresult.logInfo.result.totalWinAmount;
   const totalWinloss = totalWinAmount - totalBetAmount;
@@ -264,7 +266,7 @@ async function _collectSlotResult(gameresult) {
     userId               : gameresult.userId,
     userType             : gameresult.userType,
     userBrand            : gameresult.userBrand,
-    betId                : gameresult.logInfo.result.betId,
+    betId                : betId.toString(),
     totalBetAmount,
     totalWinAmount,
     totalWinloss,
