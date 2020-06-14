@@ -18,67 +18,78 @@ CREATE TABLE IF NOT EXISTS slot_result_primary (
   total_jp_win_ids             text[]
 );
 
-CREATE TABLE slot_result_202006 (
-    CHECK (session_timestamp >= 1590969600000 AND session_timestamp <= 1593561599999)
-) INHERITS (slot_result_primary);
-
-CREATE INDEX index_slot_result_202006_service_id ON slot_result_202006(service_id);
-CREATE INDEX index_slot_result_202006_session_id ON slot_result_202006(session_id);
-CREATE INDEX index_slot_result_202006_session_timestamp ON slot_result_202006(session_timestamp);
-CREATE INDEX index_slot_result_202006_session_timestamp_in_date ON slot_result_202006(session_timestamp_in_date);
-CREATE INDEX index_slot_result_202006_session_status ON slot_result_202006(session_status);
-CREATE INDEX index_slot_result_202006_user_id ON slot_result_202006(user_id);
-CREATE INDEX index_slot_result_202006_user_type ON slot_result_202006(user_type);
-CREATE INDEX index_slot_result_202006_user_brand ON slot_result_202006(user_brand);
-CREATE INDEX index_slot_result_202006_bet_id ON slot_result_202006(bet_id);
-CREATE INDEX index_slot_result_202006_total_winloss ON slot_result_202006(total_winloss);
-CREATE INDEX index_slot_result_202006_total_jp_win_amount ON slot_result_202006(total_jp_win_amount);
-
 CREATE OR REPLACE FUNCTION func_slot_result_primary_insert()
 RETURNS TRIGGER AS $$
+DECLARE
+  partition_name TEXT;
+  start_of_month TEXT;
+  start_of_next_month TEXT;
 BEGIN
+  partition_name := 'slot_result_' || to_char(to_timestamp(NEW.session_timestamp/1000) at time zone 'Etc/UTC','YYYYMM');
+  start_of_month := to_char(to_timestamp(NEW.session_timestamp/1000) at time zone 'Etc/UTC', 'YYYY-MM') || '-01 00:00:00';
+  start_of_next_month := to_char(to_timestamp(NEW.session_timestamp/1000) at time zone 'Etc/UTC' + interval '1 month', 'YYYY-MM') || '-01 00:00:00';
+
+  IF NOT EXISTS
+    (SELECT 1
+      FROM   information_schema.tables
+      WHERE  table_name = partition_name)
+  THEN
+    RAISE NOTICE 'A partition has been created %', partition_name;
+
+    EXECUTE format(
+      E'CREATE TABLE %I (
+          CHECK ( session_timestamp >= EXTRACT(EPOCH FROM TIMESTAMP ''%s'') * 1000 AND session_timestamp < EXTRACT(EPOCH FROM TIMESTAMP ''%s'') * 1000)
+        ) INHERITS (slot_result_primary)', partition_name, start_of_month, start_of_next_month);
+    EXECUTE 'CREATE INDEX index_' || partition_name || '_service_id ON '                || partition_name || '(service_id)';
+    EXECUTE 'CREATE UNIQUE INDEX index_' || partition_name || '_session_id ON '                || partition_name || '(session_id)';
+    EXECUTE 'CREATE INDEX index_' || partition_name || '_session_timestamp ON '         || partition_name || '(session_timestamp)';
+    EXECUTE 'CREATE INDEX index_' || partition_name || '_session_timestamp_in_date ON ' || partition_name || '(session_timestamp_in_date)';
+    EXECUTE 'CREATE INDEX index_' || partition_name || '_session_status ON '            || partition_name || '(session_status)';
+    EXECUTE 'CREATE INDEX index_' || partition_name || '_user_id ON '                   || partition_name || '(user_id)';
+    EXECUTE 'CREATE INDEX index_' || partition_name || '_user_type ON '                 || partition_name || '(user_type)';
+    EXECUTE 'CREATE INDEX index_' || partition_name || '_user_brand ON '                || partition_name || '(user_brand)';
+    EXECUTE 'CREATE INDEX index_' || partition_name || '_bet_id ON '                    || partition_name || '(bet_id)';
+    EXECUTE 'CREATE INDEX index_' || partition_name || '_total_winloss ON '             || partition_name || '(total_winloss)';
+    EXECUTE 'CREATE INDEX index_' || partition_name || '_total_jp_win_amount ON '       || partition_name || '(total_jp_win_amount)';
+  END IF;
+
   -- Insert or update the summary row with the new values.
   <<insert_update>>
   LOOP
-    UPDATE slot_result_202006
-      SET
-      session_status=NEW.session_status,
-      total_win_amount=NEW.total_win_amount,
-      total_winloss=NEW.total_winloss,
-      total_normal_win_amount=NEW.total_normal_win_amount,
-      total_free_win_amount=NEW.total_free_win_amount,
-      total_bonus_win_amount=NEW.total_bonus_win_amount,
-      total_jp_win_amount=NEW.total_jp_win_amount,
-      total_jp_win_ids=NEW.total_jp_win_ids
-      WHERE session_id=NEW.session_id;
-
-    EXIT insert_update WHEN found;
-
-    BEGIN
-      INSERT INTO slot_result_202006 (service_id, session_id, session_timestamp, session_timestamp_in_date, session_status,
-                              user_id, user_type, user_brand, bet_id, total_bet_amount,
-                              total_win_amount, total_winloss, total_normal_win_amount,
-                              total_free_win_amount, total_bonus_win_amount, total_jp_win_amount, total_jp_win_ids)
-        SELECT NEW.service_id, NEW.session_id, NEW.session_timestamp, NEW.session_timestamp_in_date, NEW.session_status,
-                NEW.user_id, NEW.user_type, NEW.user_brand, NEW.bet_id, NEW.total_bet_amount,
-                NEW.total_win_amount, NEW.total_winloss, NEW.total_normal_win_amount,
-                NEW.total_free_win_amount, NEW.total_bonus_win_amount, NEW.total_jp_win_amount, NEW.total_jp_win_ids
-        WHERE NOT EXISTS (SELECT 1 FROM slot_result_202006 WHERE session_id=NEW.session_id);
-
-      EXIT insert_update;
-    EXCEPTION
-      WHEN UNIQUE_VIOLATION THEN
-        -- do nothing
-    END;
+    EXECUTE
+      format(
+        'INSERT INTO %I (service_id, session_id, session_timestamp, session_timestamp_in_date, session_status,
+                        user_id, user_type, user_brand, bet_id, total_bet_amount,
+                        total_win_amount, total_winloss, total_normal_win_amount,
+                        total_free_win_amount, total_bonus_win_amount, total_jp_win_amount, total_jp_win_ids)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
+        ON CONFLICT (session_id) DO UPDATE
+        SET session_status=$18,
+            total_win_amount=$19,
+            total_winloss=$20,
+            total_normal_win_amount=$21,
+            total_free_win_amount=$22,
+            total_bonus_win_amount=$23,
+            total_jp_win_amount=$24,
+            total_jp_win_ids=$25;' , partition_name)
+      using NEW.service_id, NEW.session_id, NEW.session_timestamp, NEW.session_timestamp_in_date, NEW.session_status,
+            NEW.user_id, NEW.user_type, NEW.user_brand, NEW.bet_id, NEW.total_bet_amount,
+            NEW.total_win_amount, NEW.total_winloss, NEW.total_normal_win_amount,
+            NEW.total_free_win_amount, NEW.total_bonus_win_amount, NEW.total_jp_win_amount, NEW.total_jp_win_ids,
+            NEW.session_status, NEW.total_win_amount, NEW.total_winloss,
+            NEW.total_normal_win_amount, NEW.total_free_win_amount, NEW.total_bonus_win_amount,
+            NEW.total_jp_win_amount, NEW.total_jp_win_ids;
+    EXIT insert_update;
   END LOOP insert_update;
 
   RETURN NULL;
-END;
+END
 $$
-LANGUAGE plpgsql;
+LANGUAGE plpgsql
+PARALLEL UNSAFE;
 
 CREATE TRIGGER trigger_slot_result_primary_insert
   BEFORE INSERT ON slot_result_primary
   FOR EACH ROW EXECUTE PROCEDURE func_slot_result_primary_insert();
 
-SET constraint_exclusion = on;
+SET enable_partition_pruning = on;

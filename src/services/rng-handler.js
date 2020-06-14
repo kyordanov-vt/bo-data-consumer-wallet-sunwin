@@ -259,13 +259,13 @@ async function _collectRNGResult(gameresult) {
       const crPlayer = gameresult.logInfo.result.crPlayer;
 
       sessionResult.bCodes = crBanker
-                               .substring(crBanker.indexOf('['), crBanker.indexOf(']'))
+                               .substring(crBanker.indexOf('[') + 1, crBanker.indexOf(']'))
                                .replace(/\s/g, '')
                                .split(',');
       sessionResult.bIds = sessionResult.bCodes.map(code => CARD_CODE_ID_MAP[code]);
       sessionResult.bScore = gameresult.logInfo.result.history.bankerScore;
       sessionResult.pCodes = crPlayer
-                               .substring(crPlayer.indexOf('['), crPlayer.indexOf(']'))
+                               .substring(crPlayer.indexOf('[') + 1, crPlayer.indexOf(']'))
                                .replace(/\s/g, '')
                                .split(',');
       sessionResult.pIds = sessionResult.pCodes.map(code => CARD_CODE_ID_MAP[code]);

@@ -52,7 +52,7 @@ function _getGameResult(message) {
   let gameresult = null;
 
   if (!message || !message.value) {
-    return error('Get error messsage from Kafka.', message);
+    return error(`Get error messsage from Kafka. ${JSON.stringify(message)}`);
   }
 
   try {
@@ -62,7 +62,7 @@ function _getGameResult(message) {
       gameresult = gameresult.GameResult;
     }
   } catch (err) {
-    return error('Invalid message. Cannot parse message to object: ', message.value);
+    return error(`Invalid message. Cannot parse message to object: ${message.value}`);
   }
 
   return gameresult;
