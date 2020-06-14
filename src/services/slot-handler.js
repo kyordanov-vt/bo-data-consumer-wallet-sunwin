@@ -325,7 +325,7 @@ function _getMatrixByUser(gameresult) {
     }
   }
 
-  return matrixByUser || [];
+  return (matrixByUser || []).map(item => !_.isEmpty(item));
 }
 
 function _getMatrixCode(gameresult) {
@@ -367,7 +367,7 @@ function _getMatrixCode(gameresult) {
     }
   }
 
-  return matrixCodeResult || [];
+  return (matrixCodeResult || []).map(item => !_.isEmpty(item));
 }
 
 function _getMatrixName(gameresult) {
@@ -404,7 +404,7 @@ function _getMatrixName(gameresult) {
     }
   }
 
-  return matrixNameResult || [];
+  return (matrixNameResult || []).map(item => !_.isEmpty(item));
 }
 
 /**
