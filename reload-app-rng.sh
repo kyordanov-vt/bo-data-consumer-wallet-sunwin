@@ -3,4 +3,4 @@
 # stop consumer & tracking game result
 # then pm2 auto reload app
 # config file .env RNG_SERVER_PORT
-curl http://localhost:3001/reload
+curl http://localhost:3010/reload
