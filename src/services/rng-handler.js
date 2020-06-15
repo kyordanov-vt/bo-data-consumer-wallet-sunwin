@@ -303,8 +303,12 @@ async function _collectRNGResult(gameresult) {
  * @param gameresult
  */
 function _ignoreRNGResult(gameresult) {
+  const userId = gameresult.userId ? gameresult.userId.toLowerCase() : '';
   const userType = gameresult.userType ? gameresult.userType.toLowerCase() : '';
-  return !_.isArray(gameresult.logInfo.result.playerLogs) || _.isEmpty(gameresult.logInfo.result.playerLogs);
+  return !_.isArray(gameresult.logInfo.result.playerLogs) ||
+         _.isEmpty(gameresult.logInfo.result.playerLogs) ||
+         (userId && userId.includes('botslot')) ||
+         userType === 'bot';
 }
 
 function log(msg) {
