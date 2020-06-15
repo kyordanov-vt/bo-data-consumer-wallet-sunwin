@@ -281,7 +281,7 @@ function _getSessionType(gameresult) {
   } else if (gameresult.requestType === 'DragonBallInfo' || gameresult.logInfo.result.fishKind === 32) {
     sessionType = FISH_SESSION_TYPE.DRAGON;
   } else {
-    sessionType = gameresult.requestType.toLowerCase();
+    sessionType = 'bullet';
   }
 
   return sessionType;
