@@ -167,6 +167,15 @@ async function _insertFishResult(arrFishResult, client) {
   return await client.query(insertFishResultDetailQuery);
 }
 
+/**
+ *
+ * @param gameresult
+ * @param gameresult.logInfo
+ * @param gameresult.logInfo.result
+ * @param gameresult.logInfo.result.betAmt            [Bullet] Bet amount
+ * @param gameresult.logInfo.result.skillBetAmt       [Lazer/Boom] Bet amount
+ * @param gameresult.logInfo.result.totalGoldUserFire [Dragon] Total bet amount
+ */
 async function _collectFishResult(gameresult) {
   gameresult = gameresult || {};
   gameresult.logInfo = gameresult.logInfo || {};
@@ -179,7 +188,7 @@ async function _collectFishResult(gameresult) {
   }
 
   let sessionStatus = 'unknown';
-  let betAmount = gameresult.logInfo.result.betAmt || gameresult.logInfo.result.totalGoldUserFire || 0;
+  let betAmount = gameresult.logInfo.result.betAmt || gameresult.logInfo.result.skillBetAmt || gameresult.logInfo.result.totalGoldUserFire || 0;
   let winAmount = gameresult.logInfo.result.winAmount || gameresult.logInfo.result.totalGoldWin || 0;
   let winloss = (winAmount - betAmount) || 0;
   let tableType = FISH_TABLE_TYPE_MAPPING[gameresult.logInfo.result.gameServerKind] || 'unknown';
