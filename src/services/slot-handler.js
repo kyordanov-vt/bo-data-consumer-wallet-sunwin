@@ -294,7 +294,9 @@ async function _collectSlotResult(gameresult) {
  * @param gameresult
  */
 function _ignoreSlotResult(gameresult) {
-  return false;
+  const userId = gameresult.userId ? gameresult.userId.toLowerCase() : '';
+  const userType = gameresult.userType ? gameresult.userType.toLowerCase() : '';
+  return (userId && userId.includes('botslot')) || (userType === 'bot');
 }
 
 function _getMatrixByUser(gameresult) {
