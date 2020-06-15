@@ -3,7 +3,7 @@ const format = require('pg-format');
 const utils = require('../lib/utils');
 const pgPool = require('../lib/postgres');
 const userService = require('./user-service');
-const PG_MAX_RUNING_CONNECTION = 20;
+const PG_MAX_RUNING_CONNECTION = 1; // TODO FIXME trigger insert parallel, problem: deadlock detected
 const NB_PROCESS_MSG = 50;
 const queueSlotResult = [];
 let isThreadProcessDataRunning = false;
@@ -140,7 +140,7 @@ async function _pgQueryBatchUpdate(arrSlotResult, client, onClientReleased) {
   } catch (err) {
     error(`Error when handling the slot result.`);
     error(`Error data: ${JSON.stringify(arrSlotResult)}`);
-    error(err);
+    console.error(JSON.stringify(err));
   } finally {
     client.release();
 

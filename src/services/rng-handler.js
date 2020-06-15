@@ -111,7 +111,7 @@ async function _pgQueryBatchUpdate(rngResult, client, onClientReleased) {
   } catch (err) {
     error(`Error when handling the rng result.`);
     error(`Error data: ${JSON.stringify(rngResult)}`);
-    error(err);
+    console.error(JSON.stringify(err));
   } finally {
     client.release();
 

@@ -129,7 +129,7 @@ async function _pgQueryBatchUpdate(arrFishResult, client, onClientReleased) {
   } catch (err) {
     error(`Error when handling the fish result.`);
     error(`Error data: ${JSON.stringify(arrFishResult)}`);
-    error(err);
+    console.error(JSON.stringify(err));
   } finally {
     client.release();
 
