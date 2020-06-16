@@ -148,20 +148,20 @@ async function _insertFishResult(arrFishResult, client) {
     const {
       serviceId, sessionId, timestamp, sessionStatus, sessionType,
       userId, userType, userBrand, tableId, tableType, ticketId, betIds, fishIds, bulletIds,
-      betAmount, winAmount, winloss, jpWinAmount, jpWinIds
+      betAmount, winAmount, winloss, winFishIds, jpWinAmount, jpWinIds
     } = fishResult;
 
     insertFishResultValues.push([
       serviceId, sessionId, timestamp, sessionStatus, sessionType,
       userId, userType, userBrand, tableId, tableType, ticketId, format('{%s}', betIds), format('{%s}', fishIds), format('{%s}', bulletIds),
-      betAmount, winAmount, winloss, jpWinAmount, format('{%s}', jpWinIds)
+      betAmount, winAmount, winloss, format('{%s}', winFishIds), jpWinAmount, format('{%s}', jpWinIds)
     ]);
   }
 
   const insertFishResultDetailQuery =
     format(`INSERT INTO fish_result_primary(service_id, session_id, session_timestamp, session_status, session_type,
       user_id, user_type, user_brand, table_id, table_type, ticket_id, bet_ids, fish_ids, bullet_ids,
-      total_bet_amount, total_win_amount, total_winloss, total_jp_win_amount, total_jp_win_ids)
+      total_bet_amount, total_win_amount, total_winloss, win_fish_ids, total_jp_win_amount, total_jp_win_ids)
     VALUES %L`, insertFishResultValues);
 
   return await client.query(insertFishResultDetailQuery);
@@ -197,6 +197,7 @@ async function _collectFishResult(gameresult) {
   let betIds = [];
   let bulletIds = [];
   let fishIds = [];
+  let winFishIds = [];
   let ticketId = gameresult.logInfo.result.ticketId2 || 'unknown';
   const sessionType = _getSessionType(gameresult);
   let isFinishedDragon = false;
@@ -226,17 +227,24 @@ async function _collectFishResult(gameresult) {
     fishIds = [32];
   } else {
     fishIds = [gameresult.logInfo.result.fishKind];
+
+    /* winFishIds */
+    if (winAmount > 0) {
+      winFishIds = fishIds;
+    }
   }
   if (gameresult.requestType === 'DragonBallInfo') {
     isFinishedDragon = true;
   }
 
-  /* jackpot */
+  /* jackpot -> only dragon */
   if (!_.isEmpty(gameresult.logInfo.result.jackpotInfo)) {
     for (const jpInfo of gameresult.logInfo.result.jackpotInfo) {
       jpWinAmount += jpInfo.jackpotAmount;
       jpWinIds.push(jpInfo.jackpotId);
     }
+
+    winFishIds = fishIds;
   }
 
   return {
@@ -251,6 +259,7 @@ async function _collectFishResult(gameresult) {
     userBrand            : gameresult.userBrand,
     betIds,
     fishIds,
+    winFishIds,
     bulletIds,
     betAmount,
     winAmount,
@@ -266,15 +275,12 @@ async function _collectFishResult(gameresult) {
 
 /**
  * Ignore if
- *  - skill effect = lazer or boom AND winAmount <= 0
  *  - ...
  *
  * @param gameresult
  */
 function _ignoreFishResult(gameresult) {
-  const winAmount = gameresult.logInfo.result.winAmount || 0;
-  const sessionType = _getSessionType(gameresult);
-  return (sessionType === FISH_SESSION_TYPE.LAZER || sessionType === FISH_SESSION_TYPE.BOOM) && winAmount <= 0;
+  return false;
 }
 
 function _getSessionType(gameresult) {
@@ -337,6 +343,7 @@ function _startThreadProcessDataLazerBoom(validFishResult) {
       firstFishResult.winAmount += fistResult.winAmount;
       firstFishResult.winloss += fistResult.winloss;
       firstFishResult.fishIds = firstFishResult.fishIds.concat(fistResult.fishIds);
+      firstFishResult.winFishIds = firstFishResult.winFishIds.concat(fistResult.winFishIds);
     }
     queueFishResultLazerBoomMap[bulletId].queue = [];
 
