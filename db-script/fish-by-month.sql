@@ -64,14 +64,14 @@ BEGIN
                             user_id, user_type, user_brand,
                             table_id, table_type,
                             ticket_id, bet_ids, fish_ids, bullet_ids,
-                            total_bet_amount, total_win_amount, total_winloss, total_jp_win_amount, total_jp_win_ids)
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19)'
+                            total_bet_amount, total_win_amount, total_winloss, win_fish_ids, total_jp_win_amount, total_jp_win_ids)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20)'
             , partition_name)
           using NEW.service_id, NEW.session_id, NEW.session_timestamp, NEW.session_status, NEW.session_type,
                 NEW.user_id, NEW.user_type, NEW.user_brand,
                 NEW.table_id, NEW.table_type,
                 NEW.ticket_id, NEW.bet_ids, NEW.fish_ids, NEW.bullet_ids,
-                NEW.total_bet_amount, NEW.total_win_amount, NEW.total_winloss, NEW.total_jp_win_amount, NEW.total_jp_win_ids;
+                NEW.total_bet_amount, NEW.total_win_amount, NEW.total_winloss, NEW.win_fish_ids, NEW.total_jp_win_amount, NEW.total_jp_win_ids;
   RETURN NULL;
 END
 $$
