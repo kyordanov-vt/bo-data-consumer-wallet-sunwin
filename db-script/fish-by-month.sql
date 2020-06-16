@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS fish_result_primary (
   ticket_id               varchar(50),
   bet_ids                 text[],
   fish_ids                text[],
+  win_fish_ids            text[],
   bullet_ids              text[],
   total_bet_amount        decimal,
   total_win_amount        decimal,
