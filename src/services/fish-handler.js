@@ -196,7 +196,7 @@ async function _collectFishResult(gameresult) {
   let jpWinIds = [];
   let betIds = [];
   let bulletIds = [];
-  let fishIds = [gameresult.logInfo.result.fishID || gameresult.logInfo.result.idBoss];
+  let fishIds = [];
   let ticketId = gameresult.logInfo.result.ticketId2 || 'unknown';
   const sessionType = _getSessionType(gameresult);
   let isFinishedDragon = false;
@@ -223,6 +223,9 @@ async function _collectFishResult(gameresult) {
   /* dragon */
   if (sessionType === FISH_SESSION_TYPE.DRAGON) {
     tableType = 'vip';
+    fishIds = [32];
+  } else {
+    fishIds = [gameresult.logInfo.result.fishKind];
   }
   if (gameresult.requestType === 'DragonBallInfo') {
     isFinishedDragon = true;
