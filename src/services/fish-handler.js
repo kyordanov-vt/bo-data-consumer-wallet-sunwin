@@ -339,6 +339,7 @@ function _startThreadProcessDataLazerBoom(validFishResult) {
 
   queueFishResultLazerBoomMap[bulletId].thread = setTimeout(() => {
     const firstFishResult = queueFishResultLazerBoomMap[bulletId].queue.shift();
+    firstFishResult.sessionStatus = 'win';
     for (const fistResult of queueFishResultLazerBoomMap[bulletId].queue) {
       firstFishResult.winAmount += fistResult.winAmount;
       firstFishResult.winloss += fistResult.winloss;
