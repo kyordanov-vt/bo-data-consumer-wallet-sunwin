@@ -7,6 +7,8 @@ const {
   RNG_SERVER_PORT,
   SLOT_SERVER_PORT,
   WALLET_SERVER_PORT,
+  FISH_NB_PROCESS_MSG,
+  FISH_MAX_CONNECTION,
 } = process.env;
 
 module.exports = {
@@ -18,4 +20,6 @@ module.exports = {
   RNG_SERVER_PORT,
   SLOT_SERVER_PORT,
   WALLET_SERVER_PORT,
+  FISH_NB_PROCESS_MSG,
+  FISH_MAX_CONNECTION,
 };
