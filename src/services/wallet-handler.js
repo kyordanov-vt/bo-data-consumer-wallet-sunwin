@@ -33,7 +33,7 @@ async function _collectWalletResult(gameResult = {}) {
     session_id: gameData.game_round_id,
     transaction_id: request.transaction_id,
     ref_id: request.reference_id,
-    session_timestamp: gameData.start_time,
+    session_timestamp: gameResult.timeUTC,
     user_id: request.uid,
     bet_description: gameData.game_your_bet,
     bet_amount: request.amount,
