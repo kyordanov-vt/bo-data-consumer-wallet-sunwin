@@ -18,9 +18,13 @@ function error(msg) {
 }
 
 async function _collectWalletResult(gameResult = {}) {
-  const request = gameResult.logInfo.request[0] || {};
-  const gameData =
-    (gameResult.logInfo.request[0] && gameResult.logInfo.request[0].data) || {};
+  const request =
+    (gameResult.logInfo &&
+      gameResult.logInfo.request &&
+      gameResult.logInfo.request.length > 0 &&
+      gameResult.logInfo.request[0]) ||
+    {};
+  const gameData = request.data || {};
 
   return {
     service_id: gameData.game_id && gameData.game_id.split("_")[1],
@@ -43,7 +47,7 @@ async function _collectWalletResult(gameResult = {}) {
 /**
  * Make query database to insert/update data
  *
- * @param rngResult {Object}
+ * @param WalletResult {Object}
  */
 async function _pgQueryBatchUpdate(walletResult, client, onClientReleased) {
   log(`Handling wallet Result ${JSON.stringify(walletResult)}`);
@@ -155,7 +159,7 @@ function processData(walletResult) {
       queueWalletResult.push(validWalletResult);
       _startThreadProcessData();
     } else {
-      // log(`Skip rng data.`);
+      // log(`Skip Wallet data.`);
     }
   });
 }

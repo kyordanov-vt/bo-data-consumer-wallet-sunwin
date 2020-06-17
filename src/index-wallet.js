@@ -9,7 +9,7 @@ require("./lib/server")({
 });
 
 subscribeLog.start({
-  subscribeGroupId: "subscribe-tracking-rng-result-local",
+  subscribeGroupId: "subscribe-tracking-wallet-report",
   subscribeHandler: walletHandler,
   serviceIds: ["ktek_wallet"],
 });
