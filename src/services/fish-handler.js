@@ -187,6 +187,7 @@ async function _collectFishResult(gameresult) {
     return null;
   }
 
+  let serviceId = gameresult.internal || '';
   let sessionStatus = 'unknown';
   let betAmount = gameresult.logInfo.result.betAmt || gameresult.logInfo.result.skillBetAmt || gameresult.logInfo.result.totalGoldUserFire || 0;
   let winAmount = gameresult.logInfo.result.winAmount || gameresult.logInfo.result.totalGoldWin || 0;
@@ -201,6 +202,11 @@ async function _collectFishResult(gameresult) {
   let ticketId = gameresult.logInfo.result.ticketId2 || 'unknown';
   const sessionType = _getSessionType(gameresult);
   let isFinishedDragon = false;
+
+  /* service id */
+  if (serviceId.toString() === '19999') { // hotfix for game
+    serviceId = '1999';
+  }
 
   /* session status */
   if (gameresult.logInfo.result.status) {
@@ -248,7 +254,7 @@ async function _collectFishResult(gameresult) {
   }
 
   return {
-    serviceId            : gameresult.internal,
+    serviceId,
     sessionId            : gameresult.playSessionId,
     sessionStatus,
     sessionType,
