@@ -4,12 +4,12 @@ const walletHandler = require("./services/wallet-handler");
 const config = require("./config");
 require("./lib/logger")();
 require("./lib/server")({
-  serverPort: config.RNG_SERVER_PORT,
+  serverPort: config.WALLET_SERVER_PORT,
   subscribeLog,
 });
 
 subscribeLog.start({
-  subscribeGroupId: "subscribe-tracking-rng-result",
+  subscribeGroupId: "subscribe-tracking-rng-result-local",
   subscribeHandler: walletHandler,
-  serviceIds: ["ktrng_3", "ktmn_5998"],
+  serviceIds: ["ktek_wallet"],
 });

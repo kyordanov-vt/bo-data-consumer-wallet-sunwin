@@ -2,10 +2,144 @@ const _ = require("lodash");
 const format = require("pg-format");
 const pgPool = require("../lib/postgres");
 const userService = require("./user-service");
-const PG_MAX_RUNING_CONNECTION = 10;
+const PG_MAX_RUNNING_CONNECTION = 10;
 const queueWalletResult = [];
+const NB_PROCESS_MSG = 10;
+
 let isThreadProcessDataRunning = false;
 let pgNbOfRunningConnection = 0;
+
+function log(msg) {
+  console.log(`[Wallet INFO] ${msg}`);
+}
+
+function error(msg) {
+  console.error(`[Wallet ERROR] ${msg}`);
+}
+
+async function _collectWalletResult(gameResult = {}) {
+  const request = gameResult.logInfo.request[0] || {};
+  const gameData =
+    (gameResult.logInfo.request[0] && gameResult.logInfo.request[0].data) || {};
+
+  return {
+    service_id: gameData.game_id && gameData.game_id.split("_")[1],
+    service_category: gameData.game_id && gameData.game_id.split("_")[0],
+    ticket_id: gameData.game_ticket_id,
+    session_id: gameData.game_round_id,
+    transaction_id: request.transaction_id,
+    ref_id: request.reference_id,
+    session_timestamp: gameData.start_time,
+    user_id: request.uid,
+    bet_description: gameData.game_your_bet,
+    bet_amount: request.amount,
+    winloss: gameData.game_winlost,
+    tax: gameData.game_tax,
+    session_action: request.action,
+    session_status: gameResult.logInfo && gameResult.logInfo.response,
+  };
+}
+
+/**
+ * Make query database to insert/update data
+ *
+ * @param rngResult {Object}
+ */
+async function _pgQueryBatchUpdate(walletResult, client, onClientReleased) {
+  log(`Handling wallet Result ${JSON.stringify(walletResult)}`);
+
+  try {
+    await _insertWalletResult(walletResult, client);
+    log(`Successfully handle the wallet result.`);
+  } catch (err) {
+    error(`Error when handling the wallet result.`);
+    error(`Error data: ${JSON.stringify(walletResult)}`);
+    error(err);
+  } finally {
+    client.release();
+
+    if (_.isFunction(onClientReleased)) {
+      onClientReleased();
+    }
+  }
+
+  return true;
+}
+
+async function _insertWalletResult(walletResult, client) {
+  const insertSlotResultValues = [];
+
+  walletResult.forEach((item) => {
+    insertSlotResultValues.push([
+      item.service_id,
+      item.service_category,
+      item.ticket_id,
+      item.session_id,
+      item.transaction_id,
+      item.ref_id,
+      item.session_timestamp,
+      item.user_id,
+      item.bet_description,
+      item.bet_amount,
+      item.winloss,
+      item.tax,
+      item.session_action,
+      item.session_status,
+    ]);
+  });
+
+  const insertWalletResultQuery = format(
+    `INSERT INTO wallet_primary(service_id, service_category, ticket_id, session_id, transaction_id, 
+    ref_id, session_timestamp, user_id, bet_description, bet_amount, winloss, tax, session_action, session_status) VALUES %L`,
+    insertSlotResultValues
+  );
+
+  return await client.query(insertWalletResultQuery);
+}
+
+/**
+ * Start a thread to process data
+ */
+async function _startThreadProcessData() {
+  if (!isThreadProcessDataRunning) {
+    log("Start thread process data");
+    isThreadProcessDataRunning = true;
+
+    while (
+      !_.isEmpty(queueWalletResult) &&
+      queueWalletResult.length >= NB_PROCESS_MSG &&
+      pgNbOfRunningConnection < PG_MAX_RUNNING_CONNECTION
+    ) {
+      let client;
+
+      try {
+        client = await pgPool.connect();
+        pgNbOfRunningConnection++;
+      } catch (err) {
+        error(err);
+      }
+
+      if (client) {
+        /* run async -> not await */
+        log(`Remaining data [length=${queueWalletResult.length}]`);
+        _pgQueryBatchUpdate(
+          queueWalletResult.splice(0, NB_PROCESS_MSG),
+          client,
+          () => {
+            // a client connection is just released, then continue to analyze/process these remaining data in queue
+            pgNbOfRunningConnection--;
+            _startThreadProcessData();
+          }
+        );
+      }
+    }
+
+    isThreadProcessDataRunning = false;
+    log("Stop thread process data");
+  }
+
+  return true;
+}
 
 /**
  * Handle the wallet gameresult
@@ -15,10 +149,10 @@ let pgNbOfRunningConnection = 0;
 function processData(walletResult) {
   process.nextTick(async () => {
     log(`Received new Wallet Result ${JSON.stringify(walletResult)}`);
-    const validWalletResult = await _collectRNGResult(walletResult);
+    const validWalletResult = await _collectWalletResult(walletResult);
 
-    if (_.isObject(validRNGResult) && !_.isEmpty(validRNGResult)) {
-      queueWalletResult.push(validRNGResult);
+    if (_.isObject(validWalletResult) && !_.isEmpty(validWalletResult)) {
+      queueWalletResult.push(validWalletResult);
       _startThreadProcessData();
     } else {
       // log(`Skip rng data.`);
@@ -26,101 +160,6 @@ function processData(walletResult) {
   });
 }
 
-async function _collectRNGResult(gameresult) {
-  gameresult = gameresult || {};
-  gameresult.logInfo = gameresult.logInfo || {};
-  gameresult.logInfo.result = gameresult.logInfo.result || {};
-
-  if (_ignoreRNGResult(gameresult)) {
-    return null;
-  }
-
-  const serviceId = gameresult.internal;
-  let users = [];
-
-  for (const playerLog of gameresult.logInfo.result.playerLogs) {
-    const userId = playerLog.playerId;
-    const totalBetAmount = playerLog.totalBet;
-    const totalWinAmount = playerLog.totalWin;
-    const totalJpWinAmount = playerLog.jackpotWinAmount || 0;
-    const totalWinloss = totalWinAmount - totalBetAmount;
-    const totalNormalWinAmount = totalWinAmount - totalJpWinAmount;
-    let sessionStatus = "unknown";
-    sessionStatus = totalWinloss > 0 ? "win" : sessionStatus;
-    sessionStatus = totalWinloss < 0 ? "lose" : sessionStatus;
-    sessionStatus = totalWinloss === 0 ? "draw" : sessionStatus;
-
-    let betInfo = {
-      betStartTime: playerLog.betStartTime,
-      betEndTime: playerLog.betEndTime,
-      betGates: [],
-    };
-    let totalJpWinIds = [];
-    let totalJpWinGateIds = [];
-    let metadata = {};
-
-    if (!_.isEmpty(gameresult.logInfo.result.jackpotInfo)) {
-      for (const jpInfo of gameresult.logInfo.result.jackpotInfo) {
-        if (_.isArray(jpInfo.playerInfos)) {
-          const plInfo = jpInfo.playerInfos.find(
-            (item) => item.playerId === userId
-          );
-          if (_.isObject(plInfo) && !_.isEmpty(plInfo)) {
-            totalJpWinIds.push(jpInfo.jackpotId);
-            totalJpWinGateIds.push(jpInfo.gateType);
-          }
-        } else if (jpInfo.userId && jpInfo.userId === userId) {
-          totalJpWinIds.push(jpInfo.jackpotId);
-        }
-      }
-    }
-
-    if (!_.isEmpty(playerLog.betInfos)) {
-      for (const bi of playerLog.betInfos) {
-        betInfo.betGates.push({
-          gateId: bi.gate,
-          betAmount: bi.moneyBet,
-          winAmount: bi.moneyWin,
-        });
-      }
-    }
-
-    /* metadata */
-    if (serviceId === "5998") {
-      // baucua
-      metadata = {
-        beginSeqJp: playerLog.beginSeqJp,
-        endSeqJp: playerLog.endSeqJp,
-        jpTn: gameresult.logInfo.result.jpTn,
-      };
-    }
-
-    const userInfo = await userService.populateBasicUser({ userId });
-
-    users.push({
-      userId,
-      userType: userInfo.userType,
-      userBrand: userInfo.userBrand,
-      sessionStatus,
-      betInfo,
-      totalBetAmount,
-      totalWinAmount,
-      totalWinloss,
-      totalNormalWinAmount,
-      totalJpWinAmount,
-      totalJpWinIds,
-      totalJpWinGateIds,
-      metadata,
-    });
-  }
-
-  return {
-    serviceCategory: gameresult.service,
-    serviceId,
-    sessionId: gameresult.logInfo.result.gameNum,
-    sessionStartTime: gameresult.logInfo.result.startTime,
-    sessionEndTime: gameresult.logInfo.result.endTime,
-    sessionResult: gameresult.logInfo.result.gameResultObj,
-    users,
-  };
-}
+module.exports = {
+  processData,
+};
