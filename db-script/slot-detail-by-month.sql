@@ -35,7 +35,7 @@ BEGIN
 
     EXECUTE format(
       E'CREATE TABLE %I (
-          CHECK ( timestamp >= EXTRACT(EPOCH FROM TIMESTAMP ''%s'') * 1000 AND timestamp < EXTRACT(EPOCH FROM TIMESTAMP ''%s'') * 1000)
+          CHECK ( timestamp >= EXTRACT(EPOCH FROM TIMESTAMP ''%s'')::bigint * 1000 AND timestamp < EXTRACT(EPOCH FROM TIMESTAMP ''%s'')::bigint * 1000)
         ) INHERITS (slot_result_detail_primary)', partition_name, start_of_month, start_of_next_month);
     EXECUTE 'CREATE INDEX index_' || partition_name || '_service_id ON ' || partition_name || '(session_id);';
   END IF;

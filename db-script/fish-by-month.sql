@@ -26,12 +26,12 @@ CREATE OR REPLACE FUNCTION func_fish_result_primary_insert()
 RETURNS TRIGGER AS $$
 DECLARE
   partition_name TEXT;
-  start_of_month TEXT;
-  start_of_next_month TEXT;
+  start_time TEXT;
+  end_time TEXT;
 BEGIN
-  partition_name := 'fish_result_' || to_char(to_timestamp(NEW.session_timestamp/1000) at time zone 'Etc/UTC','YYYYMM');
-  start_of_month := to_char(to_timestamp(NEW.session_timestamp/1000) at time zone 'Etc/UTC', 'YYYY-MM') || '-01 00:00:00';
-  start_of_next_month := to_char(to_timestamp(NEW.session_timestamp/1000) at time zone 'Etc/UTC' + interval '1 month', 'YYYY-MM') || '-01 00:00:00';
+  partition_name := 'fish_result_' || to_char(to_timestamp(NEW.session_timestamp/1000) at time zone 'Etc/UTC', 'YYYYMMDD');
+  start_time := to_char(to_timestamp(NEW.session_timestamp/1000) at time zone 'Etc/UTC', 'YYYY-MM-DD') || ' 00:00:00';
+  end_time := to_char(to_timestamp(NEW.session_timestamp/1000) at time zone 'Etc/UTC' + interval '1 day', 'YYYY-MM-DD') || ' 00:00:00';
 
   IF NOT EXISTS
     (SELECT 1
@@ -42,8 +42,8 @@ BEGIN
 
     EXECUTE format(
       E'CREATE TABLE %I (
-          CHECK ( session_timestamp >= EXTRACT(EPOCH FROM TIMESTAMP ''%s'') * 1000 AND session_timestamp < EXTRACT(EPOCH FROM TIMESTAMP ''%s'') * 1000)
-        ) INHERITS (fish_result_primary)', partition_name, start_of_month, start_of_next_month);
+          CHECK ( session_timestamp >= EXTRACT(EPOCH FROM TIMESTAMP ''%s'')::bigint * 1000 AND session_timestamp < EXTRACT(EPOCH FROM TIMESTAMP ''%s'')::bigint * 1000)
+        ) INHERITS (fish_result_primary)', partition_name, start_time, end_time);
     EXECUTE 'CREATE INDEX index_' || partition_name || '_service_id ON '          || partition_name || '(service_id)';
     EXECUTE 'CREATE INDEX index_' || partition_name || '_session_id ON '          || partition_name || '(session_id)';
     EXECUTE 'CREATE INDEX index_' || partition_name || '_session_timestamp ON '   || partition_name || '(session_timestamp)';
@@ -75,7 +75,8 @@ BEGIN
   RETURN NULL;
 END
 $$
-LANGUAGE plpgsql;
+LANGUAGE plpgsql
+PARALLEL SAFE;
 
 CREATE TRIGGER trigger_fish_result_primary_insert
   BEFORE INSERT ON fish_result_primary
