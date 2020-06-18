@@ -100,7 +100,7 @@ async function _startThreadProcessData() {
 
       if (client) {
         /* run async -> not await */
-        log(`Remaining data [length=${queueFishResult.length}]`);
+        error(`Remaining data [length=${queueFishResult.length}]`);
         _pgQueryBatchUpdate(queueFishResult.splice(0, NB_PROCESS_MSG), client, () => {
           // a client connection is just released, then continue to analyze/process these remaining data in queue
           pgNbOfRunningConnection--;
@@ -165,7 +165,7 @@ async function _insertFishResult(arrFishResult, client) {
       total_bet_amount, total_win_amount, total_winloss, win_fish_ids, total_jp_win_amount, total_jp_win_ids)
     VALUES %L`, insertFishResultValues);
 
-  return await client.query(insertFishResultDetailQuery);
+  return client.query(insertFishResultDetailQuery);
 }
 
 /**
