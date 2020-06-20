@@ -11,5 +11,6 @@ require('./lib/server')({
 subscribeLog.start({
   subscribeGroupId : 'subscribe-tracking-fish-result',
   subscribeHandler : fishHandler,
+  subscribeMaxMsg  : config.FISH_MAX_NB_MSG,
   serviceIds       : [ 'ktf_1' ]
 });

@@ -46,6 +46,7 @@ const SLOT_ACTION = {
 function processData(slotResult) {
   process.nextTick(async () => {
     log(`Received new slotResult ${JSON.stringify(slotResult)}`);
+    error(`Remaining data [length=${queueSlotResult.length}]`);
     const validSlotResult = await _collectSlotResult(slotResult);
     if (_.isObject(validSlotResult) && !_.isEmpty(validSlotResult)) {
       queueSlotResult.push(validSlotResult);
@@ -106,8 +107,8 @@ async function _startThreadProcessData() {
       }
 
       if (client) {
-        log(`Remaining data [length=${queueSlotResult.length}]`);
         _pgQueryBatchUpdate(queueSlotResult.splice(0, NB_PROCESS_MSG), client, () => {
+          error(`Remaining data [length=${queueSlotResult.length}]`);
           // a client connection is just released, then continue to analyze/process these remaining data in queue
           pgNbOfRunningConnection--;
           _startThreadProcessData();

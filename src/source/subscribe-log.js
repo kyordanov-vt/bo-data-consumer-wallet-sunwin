@@ -17,13 +17,17 @@ const kafkaOptions = {
 };
 let consumerGroup;
 let msgHandler = {};
+let maxNbOfMessages;
 
-function start({ subscribeGroupId, subscribeHandler, serviceIds = [] }) {
+function start({ subscribeGroupId, subscribeHandler, serviceIds = [], subscribeMaxMsg = 1000 }) {
+  maxNbOfMessages = subscribeMaxMsg;
   msgHandler = subscribeHandler;
   kafkaOptions.groupId = subscribeGroupId || kafkaOptions.groupId;
   consumerGroup = new kafka.ConsumerGroup(kafkaOptions, config.SOURCE_KAFKA_TOPIC);
 
   consumerGroup.on('message', function (message) {
+    _checkNbOfMessages();
+
     const gameresult = _getGameResult(message);
 
     if (gameresult) {
@@ -38,8 +42,7 @@ function start({ subscribeGroupId, subscribeHandler, serviceIds = [] }) {
 }
 
 function stop(cb) {
-  error('Consumer stopped.');
-  consumerGroup.pause();
+  _pauseConsumer();
   msgHandler.stop(cb);
 }
 
@@ -47,6 +50,26 @@ module.exports = {
   start,
   stop,
 };
+
+function _checkNbOfMessages() {
+  const nbOfMessages = msgHandler.getNbOfMessages();
+  if (nbOfMessages > maxNbOfMessages) {
+    _pauseConsumer();
+    setTimeout(_checkNbOfMessages, 30 * 1000);
+  } else {
+    _resumeConsumer();
+  }
+}
+
+function _resumeConsumer() {
+  error('Consumer resumed.');
+  consumerGroup.resume();
+}
+
+function _pauseConsumer() {
+  error('Consumer paused.');
+  consumerGroup.pause();
+}
 
 function _getGameResult(message) {
   let gameresult = null;

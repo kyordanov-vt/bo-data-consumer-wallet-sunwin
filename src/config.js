@@ -9,6 +9,7 @@ const {
   WALLET_SERVER_PORT,
   FISH_NB_PROCESS_MSG,
   FISH_MAX_CONNECTION,
+  FISH_MAX_NB_MSG,
 } = process.env;
 
 module.exports = {
@@ -22,4 +23,5 @@ module.exports = {
   WALLET_SERVER_PORT,
   FISH_NB_PROCESS_MSG,
   FISH_MAX_CONNECTION,
+  FISH_MAX_NB_MSG,
 };
