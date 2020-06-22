@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS wallet_primary (
     game_gain               decimal,
     tax                     decimal,
     session_action          varchar(20),
+    session_action_option   varchar(20),
     session_status          json,
     game_reserve            decimal,
     net_turnover            decimal

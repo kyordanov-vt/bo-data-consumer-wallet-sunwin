@@ -42,6 +42,7 @@ async function _collectWalletResult(gameResult = {}) {
     game_gain: gameData.game_gain,
     tax: gameData.game_tax,
     session_action: request.action,
+    session_action_option: request.option,
     session_status: gameResult.logInfo && gameResult.logInfo.response,
     game_reserve: gameData.game_reserve,
     net_turnover: gameData.net_turnover
@@ -94,6 +95,7 @@ async function _insertWalletResult(walletResult, client) {
       item.game_gain,
       item.tax,
       item.session_action,
+      item.session_action_option,
       item.session_status,
       item.game_reserve,
       item.net_turnover,
@@ -102,7 +104,7 @@ async function _insertWalletResult(walletResult, client) {
 
   const insertWalletResultQuery = format(
     `INSERT INTO wallet_primary(service_id, service_category, ticket_id, session_id, transaction_id, 
-    ref_id, session_timestamp, user_id, bet_description, amount, bet_amount, winloss, game_gain, tax, session_action, session_status, game_reserve, net_turnover) VALUES %L`,
+    ref_id, session_timestamp, user_id, bet_description, amount, bet_amount, winloss, game_gain, tax, session_action, session_action_option, session_status, game_reserve, net_turnover) VALUES %L`,
     insertSlotResultValues
   );
 
