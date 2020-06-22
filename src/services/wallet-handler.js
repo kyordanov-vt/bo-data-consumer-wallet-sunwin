@@ -36,11 +36,15 @@ async function _collectWalletResult(gameResult = {}) {
     session_timestamp: gameResult.timeUTC,
     user_id: request.uid,
     bet_description: gameData.game_your_bet,
-    bet_amount: request.amount,
+    amount: request.amount,
+    bet_amount: request.game_stake,
     winloss: gameData.game_winlost,
+    game_gain: gameData.game_gain,
     tax: gameData.game_tax,
     session_action: request.action,
     session_status: gameResult.logInfo && gameResult.logInfo.response,
+    game_reserve: gameData.game_reserve,
+    net_turnover: gameData.net_turnover
   };
 }
 
@@ -84,17 +88,21 @@ async function _insertWalletResult(walletResult, client) {
       item.session_timestamp,
       item.user_id,
       item.bet_description,
+      item.amount,
       item.bet_amount,
       item.winloss,
+      item.game_gain,
       item.tax,
       item.session_action,
       item.session_status,
+      item.game_reserve,
+      item.net_turnover,
     ]);
   });
 
   const insertWalletResultQuery = format(
     `INSERT INTO wallet_primary(service_id, service_category, ticket_id, session_id, transaction_id, 
-    ref_id, session_timestamp, user_id, bet_description, bet_amount, winloss, tax, session_action, session_status) VALUES %L`,
+    ref_id, session_timestamp, user_id, bet_description, amount, bet_amount, winloss, game_gain, tax, session_action, session_status, game_reserve, net_turnover) VALUES %L`,
     insertSlotResultValues
   );
 
