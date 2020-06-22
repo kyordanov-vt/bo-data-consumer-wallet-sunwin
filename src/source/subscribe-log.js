@@ -1,3 +1,4 @@
+const _ = require('lodash');
 const { KafkaConsumer, KafkaProducer } = require('kafka-lib');
 const { ERR_MSG_REASON } = require('./subscribe-constants');
 const logger = require('../lib/logger');
@@ -41,6 +42,7 @@ function start({ subscribeTopics = [], subscribeGroupId, subscribeHandler, servi
         throw 'Error when parsing message';
       }
 
+      messageData.message = gameresult;
       const msgServiceId = gameresult.service || '';
       if (serviceIds.find(serviceId => msgServiceId.startsWith(serviceId))) {
         return msgHandler.processData(gameresult, messageData);
@@ -96,9 +98,21 @@ function _commitMessage(message) {
   kafkaConsumer.commit(message);
 }
 
-function _emitErrorMessage(messages, reason) {
+function _emitErrorMessage(messageList, reason) {
   try {
-    kafkaProducer.send('bo-consumer-err-msg', messages, reason);
+    messageList = messageList.map( (message) => {
+      return {
+        value : JSON.stringify({
+          message: {
+            ...message,
+            rawMsg: message.rawMsg.message,
+          },
+          reason,
+        })
+      }
+    })
+
+    kafkaProducer.send('bo-consumer-err-msg', messageList);
   } catch (err) {
     error(err);
   }

@@ -21,18 +21,19 @@ const CARD_CODE_ID_MAP = {
 /**
  * Handle the rng gameresult
  *
- * @param rngResult {Object} The rng gameresult object
+ * @param gameresult {Object} The rng gameresult object
  */
-async function processData(rngResult, rawMsg) {
-  logger.logDebug(`Received new rngResult %j`, rngResult);
+async function processData(gameresult, rawMsg) {
+  logger.logDebug(`Received new rngResult %j`, gameresult);
   logger.logInfo(`Remaining data [length=%s]`, queueRNGResult.length);
-  const rngResultData = await _collectRNGResult(rngResult, rawMsg);
+  const rngResultData = await _collectRNGResult(gameresult, rawMsg);
+  const rngResult = rngResultData.msg;
 
-  if (_.isObject(rngResultData) && !_.isEmpty(rngResultData)) {
+  if (rngResult.isSkipped) {
+    funcEmitErrorMessage([rngResultData], ERR_MSG_REASON.DATA_SKIPPED);
+  } else {
     queueRNGResult.push(rngResultData);
     _startThreadProcessData();
-  } else {
-    funcEmitErrorMessage(rngResultData, ERR_MSG_REASON.DATA_SKIPPED);
   }
 
   return rngResultData;
@@ -135,7 +136,7 @@ async function _pgQueryBatchUpdate(rngResultData, client, onClientReleased) {
     logger.logError(`Error when handling the rng result.`);
     console.error(err);
     logger.logError(`Error data: %j`, rngResultData);
-    funcEmitErrorMessage(rngResultData, ERR_MSG_REASON.DATA_INVALID);
+    funcEmitErrorMessage([rngResultData], ERR_MSG_REASON.DATA_INVALID);
   } finally {
     client.release();
 
@@ -304,22 +305,19 @@ async function _collectRNGResult(gameresult, rawMsg) {
     }
   }
 
-  if (_.isArray(users) && !_.isEmpty(users)) {
-    return {
-      rawMsg,
-      msg                 : {
-        serviceCategory   : gameresult.service,
-        serviceId,
-        sessionId         : gameresult.playSessionId,
-        gameNum           : gameresult.logInfo.result.gameNum,
-        sessionStartTime  : gameresult.logInfo.result.startTime,
-        sessionEndTime    : gameresult.logInfo.result.endTime,
-        sessionResult,
-        users,
-      },
-      transformVersion  : '1.0',
-    };
-  } else {
-    return null;
-  }
+  return {
+    rawMsg,
+    msg                 : {
+      serviceCategory   : gameresult.service,
+      serviceId,
+      sessionId         : gameresult.playSessionId,
+      gameNum           : gameresult.logInfo.result.gameNum,
+      sessionStartTime  : gameresult.logInfo.result.startTime,
+      sessionEndTime    : gameresult.logInfo.result.endTime,
+      sessionResult,
+      users,
+      isSkipped         : _.isArray(users) && !_.isEmpty(users),
+    },
+    transformVersion  : '1.0',
+  };
 }
