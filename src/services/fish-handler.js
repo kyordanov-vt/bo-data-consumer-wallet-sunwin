@@ -34,8 +34,7 @@ const FISH_SESSION_TYPE = {
  * @param gameresult {Object} The gameresult object
  */
 async function processData(gameresult, rawMsg) {
-  log(`Received new fishResult ${JSON.stringify(gameresult)}`);
-  error(`Remaining data [length=${queueFishResult.length}]`);
+  debug(`Received new fishResult ${JSON.stringify(gameresult)}`);
   const fishResultData = await _collectFishResult(gameresult, rawMsg);
   const validFishResult = fishResultData.msg;
 
@@ -52,6 +51,8 @@ async function processData(gameresult, rawMsg) {
       _startThreadProcessDataInterval();
     }
   }
+
+  info(`Remaining data [length=${queueFishResult.length}]`);
 
   return fishResultData;
 }
@@ -75,12 +76,12 @@ function stop(cb) {
 
 function _checkStatusHandler(cb) {
   if (_.isEmpty(queueFishResult) && pgNbOfRunningConnection === 0) {
-    error('Fish stopped');
+    info('Fish handler stopped');
     if (_.isFunction(cb)) {
       cb();
     }
   } else {
-    error(`Remaining data [length=${queueFishResult.length}]`);
+    info(`Remaining data [length=${queueFishResult.length}]`);
     setTimeout(() => { _checkStatusHandler(cb); }, 2000);
   }
 }
@@ -106,7 +107,7 @@ module.exports = {
  */
 async function _startThreadProcessData() {
   if (!isThreadProcessDataRunning) {
-    log('Start thread process data');
+    debug('Start thread process data');
     isThreadProcessDataRunning = true;
 
     while(!_.isEmpty(queueFishResult) && (queueFishResult.length >= NB_PROCESS_MSG || forceProcess) && pgNbOfRunningConnection < PG_MAX_RUNING_CONNECTION) {
@@ -122,7 +123,7 @@ async function _startThreadProcessData() {
       if (client) {
         /* run async -> not await */
         _pgQueryBatchUpdate(queueFishResult.splice(0, NB_PROCESS_MSG), client, () => {
-          error(`Remaining data [length=${queueFishResult.length}]`);
+          info(`Remaining data [length=${queueFishResult.length}]`);
           // a client connection is just released, then continue to analyze/process these remaining data in queue
           pgNbOfRunningConnection--;
           _startThreadProcessData();
@@ -131,7 +132,7 @@ async function _startThreadProcessData() {
     }
 
     isThreadProcessDataRunning = false;
-    log('Stop thread process data');
+    debug('Stop thread process data');
   }
 
   return true;
@@ -143,12 +144,12 @@ async function _startThreadProcessData() {
  * @param arrFishResult {Array}
  */
 async function _pgQueryBatchUpdate(arrFishResult, client, onClientReleased) {
-  log(`Handling fishResult ${JSON.stringify(arrFishResult)}`);
+  debug(`Handling fishResult ${JSON.stringify(arrFishResult)}`);
 
   try {
     await _insertFishResult(arrFishResult, client);
     funcCommitMessage(arrFishResult[arrFishResult.length - 1].rawMsg);
-    log(`Successfully handle the fish result.`);
+    debug(`Successfully handle the fish result.`);
   } catch (err) {
     error(`Error when handling the fish result.`);
     error(`Error data: ${JSON.stringify(arrFishResult)}`);
@@ -426,10 +427,14 @@ function _startThreadProcessDataDragon(fishResultData) {
   }
 }
 
-function log(msg) {
+function info(msg) {
   logger.logInfo(`[Fish] ${msg}`);
 }
 
 function error(msg) {
   logger.logError(`[Fish] ${msg}`);
+}
+
+function debug(msg) {
+  logger.logDebug(`[Fish] ${msg}`);
 }
