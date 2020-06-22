@@ -21,9 +21,9 @@ class Scheduler {
   }
 
   isScheduler() {
-    const conditionTimer = cron.validate(this.timer);
-    const conditionCB = !this.cb || typeof this.cb !== 'function';
-    if(conditionTimer || conditionCB) {
+    const invalidTimer = !cron.validate(this.timer);
+    const invalidCB = !this.cb || typeof this.cb !== 'function';
+    if(invalidTimer || invalidCB) {
       return false
     }
     return true;
