@@ -1,11 +1,12 @@
 const { KafkaConsumer } = require('kafka-lib');
+const { ERR_MSG_REASON } = require('./subscribe-constants');
 const logger = require('../lib/logger');
 const config = require('../config');
 
 const kafkaOptions = {
   clientId   : 'subscribe-tracking-log-game-worker',
 	brokers    : [config.SOURCE_KAFKA_HOST],
-  groupId    : 'subscribe-tracking-game-result-1',
+  groupId    : 'subscribe-tracking-game-result',
   topics     : [],
   autoCommit : false,
 };
@@ -16,12 +17,15 @@ let maxNbOfMessages;
 function start({ subscribeTopics = [], subscribeGroupId, subscribeHandler, serviceIds = [], subscribeMaxMsg = 1000 }) {
   maxNbOfMessages = subscribeMaxMsg;
   msgHandler = subscribeHandler;
+  msgHandler.setCommitMessage(_commitMessage);
+  msgHandler.setEmitErrorMessage(_emitErrorMessage);
+
   kafkaOptions.groupId = subscribeGroupId || kafkaOptions.groupId;
   kafkaOptions.topics = subscribeTopics.map((topic) => {
     return { topic, fromBeginning: true };
   });
-  kafkaConsumer = new KafkaConsumer(kafkaOptions, logger);
 
+  kafkaConsumer = new KafkaConsumer(kafkaOptions, logger);
   kafkaConsumer.registerHandler((messageList, heartbeat) => {
     logger.logInfo('Number message in batch: %s', messageList.length);
 
@@ -33,13 +37,13 @@ function start({ subscribeTopics = [], subscribeGroupId, subscribeHandler, servi
       const gameresult = _getGameResult(messageData);
 
       if (!gameresult) {
-        // TODO emit to kafka topic to handle error message
+        _emitErrorMessage(messageData, ERR_MSG_REASON.DATA_PARSE_FAILED);
         throw 'Error when parsing message';
       }
 
       const msgServiceId = gameresult.service || '';
       if (serviceIds.find(serviceId => msgServiceId.startsWith(serviceId))) {
-        return msgHandler.processData(gameresult);
+        return msgHandler.processData(gameresult, messageData);
       }
     });
 
@@ -47,7 +51,6 @@ function start({ subscribeTopics = [], subscribeGroupId, subscribeHandler, servi
       return messageList[messageList.length - 1];
     });
   });
-
   kafkaConsumer.start();
 
   log('Service started...');
@@ -84,6 +87,14 @@ function _resumeConsumer() {
 function _pauseConsumer() {
   error('Consumer paused.');
   kafkaConsumer.pause();
+}
+
+function _commitMessage(message) {
+  kafkaConsumer.commit(message);
+}
+
+function _emitErrorMessage(message, reason) {
+  // TODO
 }
 
 function _getGameResult(messageData) {

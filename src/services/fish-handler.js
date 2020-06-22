@@ -5,7 +5,8 @@ const pgPool = require('../lib/postgres');
 const userService = require('./user-service');
 const config = require('../config');
 const logger = require('../lib/logger');
-const PG_MAX_RUNING_CONNECTION = config.FISH_MAX_CONNECTION || 10;
+const { ERR_MSG_REASON } = require('../source/subscribe-constants');
+const PG_MAX_RUNING_CONNECTION = config.FISH_MAX_CONNECTION || 1;
 const NB_PROCESS_MSG = config.FISH_NB_PROCESS_MSG || 50;
 const queueFishResult = [];
 const queueFishResultLazerBoomMap = {};
@@ -14,6 +15,8 @@ let isThreadProcessDataRunning = false;
 let pgNbOfRunningConnection = 0;
 let forceProcess = false;
 let threadProcessDataInterval;
+let funcCommitMessage;
+let funcEmitErrorMessage;
 
 const FISH_TABLE_TYPE_MAPPING = {
   1: 'normal',
@@ -30,31 +33,27 @@ const FISH_SESSION_TYPE = {
  *
  * @param gameresult {Object} The gameresult object
  */
-async function processData(gameresult) {
+async function processData(gameresult, rawMsg) {
   log(`Received new fishResult ${JSON.stringify(gameresult)}`);
   error(`Remaining data [length=${queueFishResult.length}]`);
-  const validFishResult = await _collectFishResult(gameresult);
+  const fishResultData = await _collectFishResult(gameresult, rawMsg);
+  const validFishResult = fishResultData.msg;
 
-  if (_.isObject(validFishResult) && !_.isEmpty(validFishResult)) {
-    if (validFishResult.sessionType === FISH_SESSION_TYPE.LAZER ||
-      validFishResult.sessionType === FISH_SESSION_TYPE.BOOM) {
-      _startThreadProcessDataLazerBoom(validFishResult);
+  if (validFishResult.isSkipped) {
+    funcEmitErrorMessage(fishResultData, ERR_MSG_REASON.DATA_SKIPPED);
+  } else {
+    if (validFishResult.sessionType === FISH_SESSION_TYPE.LAZER || validFishResult.sessionType === FISH_SESSION_TYPE.BOOM) {
+      _startThreadProcessDataLazerBoom(fishResultData);
     } else if (validFishResult.sessionType === FISH_SESSION_TYPE.DRAGON) {
-      _startThreadProcessDataDragon(validFishResult);
+      _startThreadProcessDataDragon(fishResultData);
     } else {
-      queueFishResult.push(validFishResult);
+      queueFishResult.push(fishResultData);
       _startThreadProcessData();
       _startThreadProcessDataInterval();
     }
-  } else {
-    // log(`Skip fish data.`);
   }
 
-  return {
-    rawMsg: gameresult,
-    msg: validFishResult,
-    transformVersion: '0.1',
-  };
+  return fishResultData;
 }
 
 function getNbOfMessages() {
@@ -86,10 +85,20 @@ function _checkStatusHandler(cb) {
   }
 }
 
+function setCommitMessage(func) {
+  funcCommitMessage = func;
+}
+
+function setEmitErrorMessage(func) {
+  funcEmitErrorMessage = func;
+}
+
 module.exports = {
   processData,
   stop,
   getNbOfMessages,
+  setCommitMessage,
+  setEmitErrorMessage,
 };
 
 /**
@@ -138,12 +147,13 @@ async function _pgQueryBatchUpdate(arrFishResult, client, onClientReleased) {
 
   try {
     await _insertFishResult(arrFishResult, client);
+    funcCommitMessage(arrFishResult[arrFishResult.length - 1].rawMsg);
     log(`Successfully handle the fish result.`);
   } catch (err) {
     error(`Error when handling the fish result.`);
     error(`Error data: ${JSON.stringify(arrFishResult)}`);
     console.error(JSON.stringify(err));
-    // TODO emit to another kafka to handle these messages
+    funcEmitErrorMessage(arrFishResult, ERR_MSG_REASON.DATA_INVALID);
   } finally {
     client.release();
 
@@ -169,7 +179,7 @@ async function _insertFishResult(arrFishResult, client) {
       serviceId, sessionId, timestamp, sessionStatus, sessionType,
       userId, userType, userBrand, tableId, tableType, ticketId, betIds, fishIds, bulletIds,
       betAmount, winAmount, winloss, winFishIds, jpWinAmount, jpWinIds
-    } = fishResult;
+    } = fishResult.msg;
     const tablePartitionName = `fish_result_${moment(timestamp).utc().format('YYYYMMDD')}`;
     tableNameAndDataMap[tablePartitionName] = tableNameAndDataMap[tablePartitionName] || [];
     tableNameAndDataMap[tablePartitionName].push([
@@ -201,16 +211,12 @@ async function _insertFishResult(arrFishResult, client) {
  * @param gameresult.logInfo.result.skillBetAmt       [Lazer/Boom] Bet amount
  * @param gameresult.logInfo.result.totalGoldUserFire [Dragon] Total bet amount
  */
-async function _collectFishResult(gameresult) {
+async function _collectFishResult(gameresult, rawMsg) {
   gameresult = gameresult || {};
   gameresult.logInfo = gameresult.logInfo || {};
   gameresult.logInfo.result = gameresult.logInfo.result || {};
 
   await userService.populateBasicUser(gameresult);
-
-  if (_ignoreFishResult(gameresult)) {
-    return null;
-  }
 
   let serviceId = gameresult.internal || '';
   let sessionStatus = 'unknown';
@@ -278,7 +284,7 @@ async function _collectFishResult(gameresult) {
     winFishIds = fishIds;
   }
 
-  return {
+  const validFishResult = {
     serviceId,
     sessionId            : gameresult.playSessionId,
     sessionStatus,
@@ -301,6 +307,13 @@ async function _collectFishResult(gameresult) {
     jpWinIds,
     dragonRound          : gameresult.logInfo.result.dragonRound,
     isFinishedDragon,
+    isSkipped            : _ignoreFishResult(gameresult),
+  };
+
+  return {
+    rawMsg,
+    msg               : validFishResult,
+    transformVersion  : '0.1',
   };
 }
 
@@ -356,36 +369,38 @@ function _startThreadProcessDataInterval() {
   }, 2000);
 }
 
-function _startThreadProcessDataLazerBoom(validFishResult) {
+function _startThreadProcessDataLazerBoom(fishResultData) {
+  const validFishResult = fishResultData.msg;
   /* lazer/boom, there is one bullet id */
   const bulletId = validFishResult.bulletIds[0];
 
   queueFishResultLazerBoomMap[bulletId] = queueFishResultLazerBoomMap[bulletId] || {};
   queueFishResultLazerBoomMap[bulletId].queue = queueFishResultLazerBoomMap[bulletId].queue || [];
-  queueFishResultLazerBoomMap[bulletId].queue.push(validFishResult);
+  queueFishResultLazerBoomMap[bulletId].queue.push(fishResultData);
 
   if (queueFishResultLazerBoomMap[bulletId].thread) {
     clearTimeout(queueFishResultLazerBoomMap[bulletId].thread);
   }
 
   queueFishResultLazerBoomMap[bulletId].thread = setTimeout(() => {
-    const firstFishResult = queueFishResultLazerBoomMap[bulletId].queue.shift();
-    firstFishResult.sessionStatus = 'win';
-    for (const fistResult of queueFishResultLazerBoomMap[bulletId].queue) {
-      firstFishResult.winAmount += fistResult.winAmount;
-      firstFishResult.winloss += fistResult.winloss;
-      firstFishResult.fishIds = firstFishResult.fishIds.concat(fistResult.fishIds);
-      firstFishResult.winFishIds = firstFishResult.winFishIds.concat(fistResult.winFishIds);
+    const firstFishResultData = queueFishResultLazerBoomMap[bulletId].queue.shift();
+    firstFishResultData.msg.sessionStatus = 'win';
+    for (const fishResult of queueFishResultLazerBoomMap[bulletId].queue) {
+      firstFishResultData.msg.winAmount += fishResult.msg.winAmount;
+      firstFishResultData.msg.winloss += fishResult.msg.winloss;
+      firstFishResultData.msg.fishIds = firstFishResultData.msg.fishIds.concat(fishResult.msg.fishIds);
+      firstFishResultData.msg.winFishIds = firstFishResultData.msg.winFishIds.concat(fishResult.msg.winFishIds);
     }
     queueFishResultLazerBoomMap[bulletId].queue = [];
 
-    queueFishResult.push(firstFishResult);
+    queueFishResult.push(firstFishResultData);
     _startThreadProcessData();
     _startThreadProcessDataInterval();
   }, 2000);
 }
 
-function _startThreadProcessDataDragon(validFishResult) {
+function _startThreadProcessDataDragon(fishResultData) {
+  const validFishResult = fishResultData.msg;
   /* dragon, the same dragonRound */
   const userId = validFishResult.userId;
   const dragonRound = validFishResult.dragonRound;
@@ -393,19 +408,19 @@ function _startThreadProcessDataDragon(validFishResult) {
 
   queueFishResultDragonMap[queueFishResultDragonMapKey] = queueFishResultDragonMap[queueFishResultDragonMapKey] || {};
   queueFishResultDragonMap[queueFishResultDragonMapKey].queue = queueFishResultDragonMap[queueFishResultDragonMapKey].queue || [];
-  queueFishResultDragonMap[queueFishResultDragonMapKey].queue.push(validFishResult);
+  queueFishResultDragonMap[queueFishResultDragonMapKey].queue.push(fishResultData);
 
   if (validFishResult.isFinishedDragon) {
-    const lastFishResult = queueFishResultDragonMap[queueFishResultDragonMapKey].queue.pop();
-    for (const fistResult of queueFishResultDragonMap[queueFishResultDragonMapKey].queue) {
-      if (!_.isEmpty(fistResult.betIds) && !lastFishResult.betIds.includes(fistResult.betIds[0])) {
-        lastFishResult.betIds.push(fistResult.betIds[0]);
+    const lastFishResultData = queueFishResultDragonMap[queueFishResultDragonMapKey].queue.pop();
+    for (const fishResult of queueFishResultDragonMap[queueFishResultDragonMapKey].queue) {
+      if (!_.isEmpty(fishResult.msg.betIds) && !lastFishResultData.msg.betIds.includes(fishResult.msg.betIds[0])) {
+        lastFishResultData.msg.betIds.push(fishResult.msg.betIds[0]);
       }
-      lastFishResult.bulletIds = lastFishResult.bulletIds.concat(fistResult.bulletIds);
+      lastFishResultData.msg.bulletIds = lastFishResultData.msg.bulletIds.concat(fishResult.msg.bulletIds);
     }
     queueFishResultDragonMap[queueFishResultDragonMapKey].queue = [];
 
-    queueFishResult.push(lastFishResult);
+    queueFishResult.push(lastFishResultData);
     _startThreadProcessData();
     _startThreadProcessDataInterval();
   }
