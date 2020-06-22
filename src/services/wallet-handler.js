@@ -37,7 +37,7 @@ async function _collectWalletResult(gameResult = {}) {
     user_id: request.uid,
     bet_description: gameData.game_your_bet,
     amount: request.amount,
-    bet_amount: request.game_stake,
+    bet_amount: gameData.game_stake,
     winloss: gameData.game_winlost,
     game_gain: gameData.game_gain,
     tax: gameData.game_tax,
