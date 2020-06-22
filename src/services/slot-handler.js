@@ -3,6 +3,8 @@ const format = require('pg-format');
 const utils = require('../lib/utils');
 const pgPool = require('../lib/postgres');
 const userService = require('./user-service');
+const logger = require('../lib/logger');
+const { ERR_MSG_REASON } = require('../source/subscribe-constants');
 const PG_MAX_RUNING_CONNECTION = 1; // TODO FIXME trigger insert parallel, problem: deadlock detected
 const NB_PROCESS_MSG = 50;
 const queueSlotResult = [];
@@ -10,6 +12,8 @@ let isThreadProcessDataRunning = false;
 let pgNbOfRunningConnection = 0;
 let forceProcess = false;
 let threadProcessDataInterval;
+let funcCommitMessage;
+let funcEmitErrorMessage;
 
 const SLOT_MODE_MAPPING = {
   'NormalGame'      : 'normal',
@@ -43,19 +47,21 @@ const SLOT_ACTION = {
  *
  * @param slotResult {Object} The slot gameresult object
  */
-function processData(slotResult) {
-  process.nextTick(async () => {
-    log(`Received new slotResult ${JSON.stringify(slotResult)}`);
-    error(`Remaining data [length=${queueSlotResult.length}]`);
-    const validSlotResult = await _collectSlotResult(slotResult);
-    if (_.isObject(validSlotResult) && !_.isEmpty(validSlotResult)) {
-      queueSlotResult.push(validSlotResult);
-      _startThreadProcessData();
-      _startThreadProcessDataInterval();
-    } else {
-      // error(`Skip slot data.`);
-    }
-  });
+async function processData(slotResult, rawMsg) {
+  logger.logDebug(`Received new slotResult %j`, slotResult);
+  logger.logInfo(`Remaining data [length=%s]`, queueSlotResult.length);
+  const slotResultData = await _collectSlotResult(slotResult);
+  const validSlotResult = slotResultData.msg;
+
+  if (validSlotResult.isSkipped) {
+    funcEmitErrorMessage(slotResultData, ERR_MSG_REASON.DATA_SKIPPED);
+  } else {
+    queueSlotResult.push(slotResultData);
+    _startThreadProcessData();
+    _startThreadProcessDataInterval();
+  }
+
+  return slotResultData;
 }
 
 /**
@@ -73,19 +79,34 @@ function stop(cb) {
 
 function _checkStatusHandler(cb) {
   if (_.isEmpty(queueSlotResult) && pgNbOfRunningConnection === 0) {
-    error('Slot stopped');
+    logger.logInfo('Slot handler stopped');
     if (_.isFunction(cb)) {
       cb();
     }
   } else {
-    error(`Remaining data [length=${queueSlotResult.length}]`);
+    logger.logInfo(`Remaining data [length=%s]`, queueSlotResult.length);
     setTimeout(() => { _checkStatusHandler(cb); }, 2000);
   }
+}
+
+function getNbOfMessages() {
+  return queueSlotResult.length;
+}
+
+function setCommitMessage(func) {
+  funcCommitMessage = func;
+}
+
+function setEmitErrorMessage(func) {
+  funcEmitErrorMessage = func;
 }
 
 module.exports = {
   processData,
   stop,
+  getNbOfMessages,
+  setCommitMessage,
+  setEmitErrorMessage,
 };
 
 /**
@@ -93,7 +114,7 @@ module.exports = {
  */
 async function _startThreadProcessData() {
   if (!isThreadProcessDataRunning) {
-    log('Start thread process data');
+    logger.logDebug('Start thread process data');
     isThreadProcessDataRunning = true;
 
     while(!_.isEmpty(queueSlotResult) && (queueSlotResult.length >= NB_PROCESS_MSG || forceProcess) && pgNbOfRunningConnection < PG_MAX_RUNING_CONNECTION) {
@@ -103,12 +124,12 @@ async function _startThreadProcessData() {
         client = await pgPool.connect();
         pgNbOfRunningConnection++;
       } catch (err) {
-        error(err);
+        console.error(err);
       }
 
       if (client) {
         _pgQueryBatchUpdate(queueSlotResult.splice(0, NB_PROCESS_MSG), client, () => {
-          error(`Remaining data [length=${queueSlotResult.length}]`);
+          logger.logInfo(`Remaining data [length=%s]`, queueSlotResult.length);
           // a client connection is just released, then continue to analyze/process these remaining data in queue
           pgNbOfRunningConnection--;
           _startThreadProcessData();
@@ -117,7 +138,7 @@ async function _startThreadProcessData() {
     }
 
     isThreadProcessDataRunning = false;
-    log('Stop thread process data');
+    logger.logDebug('Stop thread process data');
   }
 
   return true;
@@ -129,19 +150,17 @@ async function _startThreadProcessData() {
  * @param arrSlotResult {Array}
  */
 async function _pgQueryBatchUpdate(arrSlotResult, client, onClientReleased) {
-  log(`Handling slotResult ${JSON.stringify(arrSlotResult)}`);
+  logger.logDebug(`Handling slotResult %j`, arrSlotResult);
 
   try {
-    log('Creating/Updating data.');
     await _insertOrUpdateSlotResult(arrSlotResult, client);
-
-    log('Creating detail data.');
     await _insertSlotResultDetail(arrSlotResult, client);
-    log(`Successfully handle the slot result.`);
+    funcCommitMessage(arrSlotResult[arrSlotResult.length - 1].rawMsg);
+    logger.logDebug(`Successfully handle the slot result.`);
   } catch (err) {
-    error(`Error when handling the slot result.`);
-    error(`Error data: ${JSON.stringify(arrSlotResult)}`);
-    console.error(JSON.stringify(err));
+    logger.logError(`Error when handling the slot result.`);
+    console.error(err);
+    logger.logError(`Error data: %j`, arrSlotResult);
   } finally {
     client.release();
 
@@ -153,20 +172,20 @@ async function _pgQueryBatchUpdate(arrSlotResult, client, onClientReleased) {
   return true;
 }
 
-async function _insertOrUpdateSlotResult(arrSlotResult, client) {
+async function _insertOrUpdateSlotResult(arrSlotResultData, client) {
   let updateSlotResultMap = new Map();
   const insertSlotResultValues = [];
 
-  for (const slotResult of arrSlotResult) {
-    updateSlotResultMap.set(slotResult.sessionId, slotResult);
+  for (const slotResultData of arrSlotResultData) {
+    updateSlotResultMap.set(slotResultData.msg.sessionId, slotResultData);
   }
 
-  for (const slotResult of updateSlotResultMap.values()) {
+  for (const slotResultData of updateSlotResultMap.values()) {
     const {
       sessionId, serviceId, timestamp, timestampInDate, sessionStatus,
       userId, userType, userBrand, betId, totalBetAmount, totalWinAmount, totalWinloss, totalNormalWinAmount,
       totalFreeWinAmount, totalBonusWinAmount, totalJpWinAmount, totalJpWinIds
-    } = slotResult;
+    } = slotResultData.msg;
 
     insertSlotResultValues.push([
       sessionId, serviceId, timestamp, timestampInDate, sessionStatus,
@@ -209,17 +228,13 @@ async function _insertSlotResultDetail(arrSlotResult, client) {
   return await client.query(insertSlotResultDetailQuery);
 }
 
-async function _collectSlotResult(gameresult) {
+async function _collectSlotResult(gameresult, rawMsg) {
   gameresult = gameresult || {};
   gameresult.logInfo = gameresult.logInfo || {};
   gameresult.logInfo.result = gameresult.logInfo.result || {};
   gameresult.logInfo.result.extraData = gameresult.logInfo.result.extraData || {};
 
   await userService.populateBasicUser(gameresult);
-
-  if (_ignoreSlotResult(gameresult)) {
-    return null;
-  }
 
   let betId = gameresult.logInfo.result.betId;
   let extraBet = gameresult.logInfo.result.extraData.extraBet;
@@ -256,7 +271,7 @@ async function _collectSlotResult(gameresult) {
     winAmount = gameresult.logInfo.result.normalWinAmount;
   }
 
-  return {
+  const validSlotResult = {
     serviceId            : gameresult.internal,
     sessionId            : gameresult.playSessionId,
     sessionStatus        : sessionStatus,
@@ -285,6 +300,13 @@ async function _collectSlotResult(gameresult) {
     totalJpWinIds,
     isFinished           : gameresult.logInfo.result.isFinish,
     extraData            : gameresult.logInfo.result.extraData,
+    isSkipped            : _ignoreSlotResult(gameresult),
+  };
+
+  return {
+    rawMsg,
+    msg               : validSlotResult,
+    transformVersion  : '1.0',
   };
 }
 
@@ -428,12 +450,4 @@ function _startThreadProcessDataInterval() {
       forceProcess = false;
     }
   }, 2000);
-}
-
-function log(msg) {
-  console.log(`[Slot] ${msg}`);
-}
-
-function error(msg) {
-  console.error(`[Slot] ${msg}`);
 }

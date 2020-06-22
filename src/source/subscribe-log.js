@@ -5,7 +5,7 @@ const config = require('../config');
 
 const kafkaOptions = {
   clientId   : 'subscribe-tracking-log-game-worker',
-	brokers    : [config.SOURCE_KAFKA_HOST],
+  brokers    : [config.SOURCE_KAFKA_HOST],
   groupId    : 'subscribe-tracking-game-result',
   topics     : [],
   autoCommit : false,

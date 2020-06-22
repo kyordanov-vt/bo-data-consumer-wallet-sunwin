@@ -2,22 +2,18 @@ const _ = require("lodash");
 const format = require("pg-format");
 const pgPool = require("../lib/postgres");
 const userService = require("./user-service");
+const logger = require('../lib/logger');
+const { ERR_MSG_REASON } = require('../source/subscribe-constants');
 const PG_MAX_RUNNING_CONNECTION = 10;
 const queueWalletResult = [];
 const NB_PROCESS_MSG = 10;
 
 let isThreadProcessDataRunning = false;
 let pgNbOfRunningConnection = 0;
+let funcCommitMessage;
+let funcEmitErrorMessage;
 
-function log(msg) {
-  console.log(`[Wallet INFO] ${msg}`);
-}
-
-function error(msg) {
-  console.error(`[Wallet ERROR] ${msg}`);
-}
-
-async function _collectWalletResult(gameResult = {}) {
+async function _collectWalletResult(gameResult = {}, rawMsg) {
   const request =
     (gameResult.logInfo &&
       gameResult.logInfo.request &&
@@ -26,7 +22,7 @@ async function _collectWalletResult(gameResult = {}) {
     {};
   const gameData = request.data || {};
 
-  return {
+  const validWalletResult = {
     service_id: gameData.game_id && gameData.game_id.split("_")[1],
     service_category: gameData.game_id && gameData.game_id.split("_")[0],
     ticket_id: gameData.game_ticket_id,
@@ -47,6 +43,12 @@ async function _collectWalletResult(gameResult = {}) {
     game_reserve: gameData.game_reserve,
     net_turnover: gameData.net_turnover
   };
+
+  return {
+    rawMsg,
+    msg               : validWalletResult,
+    transformVersion  : '1.0',
+  };
 }
 
 /**
@@ -54,16 +56,18 @@ async function _collectWalletResult(gameResult = {}) {
  *
  * @param WalletResult {Object}
  */
-async function _pgQueryBatchUpdate(walletResult, client, onClientReleased) {
-  log(`Handling wallet Result ${JSON.stringify(walletResult)}`);
+async function _pgQueryBatchUpdate(arrWalletResult, client, onClientReleased) {
+  logger.logDebug(`Handling walletResult %j`, arrWalletResult);
 
   try {
-    await _insertWalletResult(walletResult, client);
-    log(`Successfully handle the wallet result.`);
+    await _insertWalletResult(arrWalletResult, client);
+    funcCommitMessage(arrWalletResult[arrWalletResult.length - 1].rawMsg);
+    logger.logDebug(`Successfully handle the wallet result.`);
   } catch (err) {
-    error(`Error when handling the wallet result.`);
-    error(`Error data: ${JSON.stringify(walletResult)}`);
-    error(err);
+    logger.logError(`Error when handling the wallet result.`);
+    console.error(err);
+    logger.logError(`Error data: %j`, arrWalletResult);
+    funcEmitErrorMessage(arrWalletResult, ERR_MSG_REASON.DATA_INVALID);
   } finally {
     client.release();
 
@@ -103,7 +107,7 @@ async function _insertWalletResult(walletResult, client) {
   });
 
   const insertWalletResultQuery = format(
-    `INSERT INTO wallet_primary(service_id, service_category, ticket_id, session_id, transaction_id, 
+    `INSERT INTO wallet_primary(service_id, service_category, ticket_id, session_id, transaction_id,
     ref_id, session_timestamp, user_id, bet_description, amount, bet_amount, winloss, game_gain, tax, session_action, session_action_option, session_status, game_reserve, net_turnover) VALUES %L`,
     insertSlotResultValues
   );
@@ -116,7 +120,7 @@ async function _insertWalletResult(walletResult, client) {
  */
 async function _startThreadProcessData() {
   if (!isThreadProcessDataRunning) {
-    log("Start thread process data");
+    logger.logDebug('Start thread process data');
     isThreadProcessDataRunning = true;
 
     while (
@@ -130,16 +134,16 @@ async function _startThreadProcessData() {
         client = await pgPool.connect();
         pgNbOfRunningConnection++;
       } catch (err) {
-        error(err);
+        console.error(err);
       }
 
       if (client) {
         /* run async -> not await */
-        log(`Remaining data [length=${queueWalletResult.length}]`);
         _pgQueryBatchUpdate(
           queueWalletResult.splice(0, NB_PROCESS_MSG),
           client,
           () => {
+            logger.logInfo(`Remaining data [length=%s]`, queueWalletResult.length);
             // a client connection is just released, then continue to analyze/process these remaining data in queue
             pgNbOfRunningConnection--;
             _startThreadProcessData();
@@ -149,7 +153,7 @@ async function _startThreadProcessData() {
     }
 
     isThreadProcessDataRunning = false;
-    log("Stop thread process data");
+    logger.logDebug('Stop thread process data');
   }
 
   return true;
@@ -160,20 +164,58 @@ async function _startThreadProcessData() {
  *
  * @param walletResult {Object} The wallet game result object
  */
-function processData(walletResult) {
-  process.nextTick(async () => {
-    log(`Received new Wallet Result ${JSON.stringify(walletResult)}`);
-    const validWalletResult = await _collectWalletResult(walletResult);
+async function processData(walletResult) {
+  logger.logDebug(`Received new walletResult %j`, walletResult);
+  logger.logInfo(`Remaining data [length=%s]`, queueWalletResult.length);
+  const validWalletResult = await _collectWalletResult(walletResult);
 
-    if (_.isObject(validWalletResult) && !_.isEmpty(validWalletResult)) {
-      queueWalletResult.push(validWalletResult);
-      _startThreadProcessData();
-    } else {
-      // log(`Skip Wallet data.`);
+  queueWalletResult.push(validWalletResult);
+  _startThreadProcessData();
+
+  return validWalletResult;
+}
+
+/**
+ * Periodically each 2 seconds, check status of handler
+ *
+ * The queue data is empty and the number of running postgres connection is 0
+ *
+ * @param cb
+ */
+function stop(cb) {
+  forceProcess = true;
+  _startThreadProcessData();
+  setTimeout(() => { _checkStatusHandler(cb); }, 0);
+}
+
+function _checkStatusHandler(cb) {
+  if (_.isEmpty(queueWalletResult) && pgNbOfRunningConnection === 0) {
+    logger.logInfo('Wallet handler stopped');
+    if (_.isFunction(cb)) {
+      cb();
     }
-  });
+  } else {
+    logger.logInfo(`Remaining data [length=%s]`, queueWalletResult.length);
+    setTimeout(() => { _checkStatusHandler(cb); }, 2000);
+  }
+}
+
+function getNbOfMessages() {
+  return queueWalletResult.length;
+}
+
+function setCommitMessage(func) {
+  funcCommitMessage = func;
+}
+
+function setEmitErrorMessage(func) {
+  funcEmitErrorMessage = func;
 }
 
 module.exports = {
   processData,
+  stop,
+  getNbOfMessages,
+  setCommitMessage,
+  setEmitErrorMessage,
 };

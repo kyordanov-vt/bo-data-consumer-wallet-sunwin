@@ -34,7 +34,8 @@ const FISH_SESSION_TYPE = {
  * @param gameresult {Object} The gameresult object
  */
 async function processData(gameresult, rawMsg) {
-  debug(`Received new fishResult ${JSON.stringify(gameresult)}`);
+  logger.logDebug(`Received new fishResult %j`, gameresult);
+  logger.logInfo(`Remaining data [length=%s]`, queueFishResult.length);
   const fishResultData = await _collectFishResult(gameresult, rawMsg);
   const validFishResult = fishResultData.msg;
 
@@ -51,8 +52,6 @@ async function processData(gameresult, rawMsg) {
       _startThreadProcessDataInterval();
     }
   }
-
-  info(`Remaining data [length=${queueFishResult.length}]`);
 
   return fishResultData;
 }
@@ -76,12 +75,12 @@ function stop(cb) {
 
 function _checkStatusHandler(cb) {
   if (_.isEmpty(queueFishResult) && pgNbOfRunningConnection === 0) {
-    info('Fish handler stopped');
+    logger.logInfo('Fish handler stopped');
     if (_.isFunction(cb)) {
       cb();
     }
   } else {
-    info(`Remaining data [length=${queueFishResult.length}]`);
+    logger.logInfo(`Remaining data [length=%s]`, queueFishResult.length);
     setTimeout(() => { _checkStatusHandler(cb); }, 2000);
   }
 }
@@ -107,7 +106,7 @@ module.exports = {
  */
 async function _startThreadProcessData() {
   if (!isThreadProcessDataRunning) {
-    debug('Start thread process data');
+    logger.logDebug('Start thread process data');
     isThreadProcessDataRunning = true;
 
     while(!_.isEmpty(queueFishResult) && (queueFishResult.length >= NB_PROCESS_MSG || forceProcess) && pgNbOfRunningConnection < PG_MAX_RUNING_CONNECTION) {
@@ -117,13 +116,13 @@ async function _startThreadProcessData() {
         client = await pgPool.connect();
         pgNbOfRunningConnection++;
       } catch (err) {
-        error(err);
+        console.error(err);
       }
 
       if (client) {
         /* run async -> not await */
         _pgQueryBatchUpdate(queueFishResult.splice(0, NB_PROCESS_MSG), client, () => {
-          info(`Remaining data [length=${queueFishResult.length}]`);
+          logger.logInfo(`Remaining data [length=%s]`, queueFishResult.length);
           // a client connection is just released, then continue to analyze/process these remaining data in queue
           pgNbOfRunningConnection--;
           _startThreadProcessData();
@@ -132,7 +131,7 @@ async function _startThreadProcessData() {
     }
 
     isThreadProcessDataRunning = false;
-    debug('Stop thread process data');
+    logger.logDebug('Stop thread process data');
   }
 
   return true;
@@ -144,16 +143,16 @@ async function _startThreadProcessData() {
  * @param arrFishResult {Array}
  */
 async function _pgQueryBatchUpdate(arrFishResult, client, onClientReleased) {
-  debug(`Handling fishResult ${JSON.stringify(arrFishResult)}`);
+  logger.logDebug(`Handling fishResult %j`, arrFishResult);
 
   try {
     await _insertFishResult(arrFishResult, client);
     funcCommitMessage(arrFishResult[arrFishResult.length - 1].rawMsg);
-    debug(`Successfully handle the fish result.`);
+    logger.logDebug(`Successfully handle the fish result.`);
   } catch (err) {
-    error(`Error when handling the fish result.`);
-    error(`Error data: ${JSON.stringify(arrFishResult)}`);
-    console.error(JSON.stringify(err));
+    logger.logError(`Error when handling the fish result.`);
+    console.error(err);
+    logger.logError(`Error data: %j`, arrFishResult);
     funcEmitErrorMessage(arrFishResult, ERR_MSG_REASON.DATA_INVALID);
   } finally {
     client.release();
@@ -314,7 +313,7 @@ async function _collectFishResult(gameresult, rawMsg) {
   return {
     rawMsg,
     msg               : validFishResult,
-    transformVersion  : '0.1',
+    transformVersion  : '1.0',
   };
 }
 
@@ -425,16 +424,4 @@ function _startThreadProcessDataDragon(fishResultData) {
     _startThreadProcessData();
     _startThreadProcessDataInterval();
   }
-}
-
-function info(msg) {
-  logger.logInfo(`[Fish] ${msg}`);
-}
-
-function error(msg) {
-  logger.logError(`[Fish] ${msg}`);
-}
-
-function debug(msg) {
-  logger.logDebug(`[Fish] ${msg}`);
 }

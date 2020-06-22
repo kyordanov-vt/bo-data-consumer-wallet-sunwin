@@ -2,10 +2,14 @@ const _ = require('lodash');
 const format = require('pg-format');
 const pgPool = require('../lib/postgres');
 const userService = require('./user-service');
+const logger = require('../lib/logger');
+const { ERR_MSG_REASON } = require('../source/subscribe-constants');
 const PG_MAX_RUNING_CONNECTION = 10;
 const queueRNGResult = [];
 let isThreadProcessDataRunning = false;
 let pgNbOfRunningConnection = 0;
+let funcCommitMessage;
+let funcEmitErrorMessage;
 
 const CARD_CODE_ID_MAP = {
   'AH': 0,  '2H': 1,  '3H': 2,  '4H': 3,  '5H': 4,  '6H': 5,  '7H': 6,  '8H': 7,  '9H': 8,  'MH': 9,  'JH': 10, 'QH': 11, 'KH': 12,
@@ -19,18 +23,19 @@ const CARD_CODE_ID_MAP = {
  *
  * @param rngResult {Object} The rng gameresult object
  */
-function processData(rngResult) {
-  process.nextTick(async () => {
-    log(`Received new rngResult ${JSON.stringify(rngResult)}`);
-    const validRNGResult = await _collectRNGResult(rngResult);
+async function processData(rngResult, rawMsg) {
+  logger.logDebug(`Received new rngResult %j`, rngResult);
+  logger.logInfo(`Remaining data [length=%s]`, queueRNGResult.length);
+  const rngResultData = await _collectRNGResult(rngResult, rawMsg);
 
-    if (_.isObject(validRNGResult) && !_.isEmpty(validRNGResult)) {
-      queueRNGResult.push(validRNGResult);
-      _startThreadProcessData();
-    } else {
-      // log(`Skip rng data.`);
-    }
-  });
+  if (_.isObject(rngResultData) && !_.isEmpty(rngResultData)) {
+    queueRNGResult.push(rngResultData);
+    _startThreadProcessData();
+  } else {
+    funcEmitErrorMessage(rngResultData, ERR_MSG_REASON.DATA_SKIPPED);
+  }
+
+  return rngResultData;
 }
 
 /**
@@ -46,19 +51,34 @@ function stop(cb) {
 
 function checkStatusHandler(cb) {
   if (_.isEmpty(queueRNGResult) && pgNbOfRunningConnection === 0) {
-    error('RNG stopped');
+    logger.logInfo('RNG handler stopped');
     if (_.isFunction(cb)) {
       cb();
     }
   } else {
-    error(`Remaining data [length=${queueRNGResult.length}]`);
+    logger.logInfo(`Remaining data [length=%s]`, queueRNGResult.length);
     setTimeout(() => { checkStatusHandler(cb); }, 2000);
   }
+}
+
+function getNbOfMessages() {
+  return queueRNGResult.length;
+}
+
+function setCommitMessage(func) {
+  funcCommitMessage = func;
+}
+
+function setEmitErrorMessage(func) {
+  funcEmitErrorMessage = func;
 }
 
 module.exports = {
   processData,
   stop,
+  getNbOfMessages,
+  setCommitMessage,
+  setEmitErrorMessage,
 };
 
 /**
@@ -66,7 +86,7 @@ module.exports = {
  */
 async function _startThreadProcessData() {
   if (!isThreadProcessDataRunning) {
-    log('Start thread process data');
+    logger.logDebug('Start thread process data');
     isThreadProcessDataRunning = true;
 
     while(!_.isEmpty(queueRNGResult) && pgNbOfRunningConnection < PG_MAX_RUNING_CONNECTION) {
@@ -76,12 +96,12 @@ async function _startThreadProcessData() {
         client = await pgPool.connect();
         pgNbOfRunningConnection++;
       } catch (err) {
-        error(err);
+        console.error(err);
       }
 
       if (client) {
         /* run async -> not await */
-        log(`Remaining data [length=${queueRNGResult.length}]`);
+        logger.logInfo(`Remaining data [length=%s]`, queueRNGResult.length);
         _pgQueryBatchUpdate(queueRNGResult.shift(), client, () => {
           // a client connection is just released, then continue to analyze/process these remaining data in queue
           pgNbOfRunningConnection--;
@@ -91,7 +111,7 @@ async function _startThreadProcessData() {
     }
 
     isThreadProcessDataRunning = false;
-    log('Stop thread process data');
+    logger.logDebug('Stop thread process data');
   }
 
   return true;
@@ -100,18 +120,22 @@ async function _startThreadProcessData() {
 /**
  * Make query database to insert/update data
  *
- * @param rngResult {Object}
+ * @param rngResultData         {Object}
+ * @param rngResultData.rawMsg  {Object}
+ * @param rngResultData.msg     {Object} The transformed data
  */
-async function _pgQueryBatchUpdate(rngResult, client, onClientReleased) {
-  log(`Handling rngResult ${JSON.stringify(rngResult)}`);
+async function _pgQueryBatchUpdate(rngResultData, client, onClientReleased) {
+  logger.logDebug(`Handling rngResult %j`, rngResultData);
 
   try {
-    await _insertRNGResult(rngResult, client);
-    log(`Successfully handle the rng result.`);
+    await _insertRNGResult(rngResultData, client);
+    funcCommitMessage(rngResultData.rawMsg);
+    logger.logDebug(`Successfully handle the rng result.`);
   } catch (err) {
-    error(`Error when handling the rng result.`);
-    error(`Error data: ${JSON.stringify(rngResult)}`);
-    console.error(JSON.stringify(err));
+    logger.logError(`Error when handling the rng result.`);
+    console.error(err);
+    logger.logError(`Error data: %j`, rngResultData);
+    funcEmitErrorMessage(rngResultData, ERR_MSG_REASON.DATA_INVALID);
   } finally {
     client.release();
 
@@ -123,7 +147,8 @@ async function _pgQueryBatchUpdate(rngResult, client, onClientReleased) {
   return true;
 }
 
-async function _insertRNGResult(rngResult, client) {
+async function _insertRNGResult(rngResultData, client) {
+  const rngResult = rngResultData.msg;
   const {
     serviceCategory, serviceId, sessionId, sessionStartTime, sessionEndTime, sessionResult,gameNum
   } = rngResult;
@@ -155,15 +180,11 @@ async function _insertRNGResult(rngResult, client) {
   return await client.query(insertRNGResultQuery);
 }
 
-async function _collectRNGResult(gameresult) {
+async function _collectRNGResult(gameresult, rawMsg) {
   gameresult = gameresult || {};
   gameresult.logInfo = gameresult.logInfo || {};
   gameresult.logInfo.result = gameresult.logInfo.result || {};
   gameresult.logInfo.result.history = gameresult.logInfo.result.history || {};
-
-  if (_ignoreRNGResult(gameresult)) {
-    return null;
-  }
 
   const serviceId = gameresult.internal;
   let users = [];
@@ -283,38 +304,22 @@ async function _collectRNGResult(gameresult) {
     }
   }
 
-  return {
-    serviceCategory   : gameresult.service,
-    serviceId,
-    sessionId         : gameresult.playSessionId,
-    gameNum           : gameresult.logInfo.result.gameNum,
-    sessionStartTime  : gameresult.logInfo.result.startTime,
-    sessionEndTime    : gameresult.logInfo.result.endTime,
-    sessionResult,
-    users,
-  };
-}
-
-/**
- * Ignore if
- *  - playerLogs is empty
- *  - ...
- *
- * @param gameresult
- */
-function _ignoreRNGResult(gameresult) {
-  const userId = gameresult.userId ? gameresult.userId.toLowerCase() : '';
-  const userType = gameresult.userType ? gameresult.userType.toLowerCase() : '';
-  return !_.isArray(gameresult.logInfo.result.playerLogs) ||
-         _.isEmpty(gameresult.logInfo.result.playerLogs) ||
-         (userId && userId.includes('botslot')) ||
-         userType === 'bot';
-}
-
-function log(msg) {
-  console.log(`[RNG] ${msg}`);
-}
-
-function error(msg) {
-  console.error(`[RNG] ${msg}`);
+  if (_.isArray(users) && !_.isEmpty(users)) {
+    return {
+      rawMsg,
+      msg                 : {
+        serviceCategory   : gameresult.service,
+        serviceId,
+        sessionId         : gameresult.playSessionId,
+        gameNum           : gameresult.logInfo.result.gameNum,
+        sessionStartTime  : gameresult.logInfo.result.startTime,
+        sessionEndTime    : gameresult.logInfo.result.endTime,
+        sessionResult,
+        users,
+      },
+      transformVersion  : '1.0',
+    };
+  } else {
+    return null;
+  }
 }
