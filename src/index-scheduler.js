@@ -10,3 +10,4 @@ const scheduler = new Scheduler({
 });
 
 scheduler.start();
+handler();
