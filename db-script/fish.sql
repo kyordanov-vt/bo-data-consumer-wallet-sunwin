@@ -9,8 +9,8 @@ CREATE FUNCTION create_table_fish_result(create_date TEXT) RETURNS void AS $$
         start_of_next_day TEXT;
     BEGIN
         partition_name := 'fish_result_' || to_char(create_date::date,'YYYYMMDD');
-        start_of_day := to_char(create_date::date , 'YYYY-MM-DD') || '-01 00:00:00';
-        start_of_next_day := to_char(create_date::date + interval '1 day', 'YYYY-MM-DD') || '-01 00:00:00';
+        start_of_day := to_char(create_date::date , 'YYYY-MM-DD') || ' 00:00:00';
+        start_of_next_day := to_char(create_date::date + interval '1 day', 'YYYY-MM-DD') || ' 00:00:00';
 
         IF NOT EXISTS
           (SELECT 1
@@ -22,7 +22,9 @@ CREATE FUNCTION create_table_fish_result(create_date TEXT) RETURNS void AS $$
           RAISE NOTICE 'start_of_next_day %', start_of_next_day;
           
           EXECUTE format(
-            E'CREATE TABLE IF NOT EXISTS %I () INHERITS (fish_result_primary)', partition_name, start_of_day, start_of_next_day);
+            E'CREATE TABLE IF NOT EXISTS %I (
+                CHECK ( session_timestamp >= EXTRACT(EPOCH FROM TIMESTAMP ''%s'') * 1000 AND session_timestamp < EXTRACT(EPOCH FROM TIMESTAMP ''%s'') * 1000)
+              ) INHERITS (fish_result_primary)', partition_name, start_of_day, start_of_next_day);
           EXECUTE 'CREATE INDEX index_' || partition_name || '_service_id ON '          || partition_name || '(service_id)';
           EXECUTE 'CREATE INDEX index_' || partition_name || '_session_id ON '          || partition_name || '(session_id)';
           EXECUTE 'CREATE INDEX index_' || partition_name || '_session_timestamp ON '   || partition_name || '(session_timestamp)';
