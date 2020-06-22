@@ -1,42 +1,54 @@
-const kafka = require('kafka-node');
+const { KafkaConsumer } = require('kafka-lib');
+const logger = require('../lib/logger');
 const config = require('../config');
 
 const kafkaOptions = {
-  kafkaHost: config.SOURCE_KAFKA_HOST,
-  batch: undefined,
-  ssl: true,
-  groupId: 'subscribe-tracking-game-result',
-  sessionTimeout: 15000,
-  protocol: ['roundrobin'],
-  encoding: 'utf8',
-  fromOffset: 'earliest',
-  commitOffsetsOnFirstJoin: true,
-  outOfRangeOffset: 'latest',
-  migrateHLC: false,
-  migrateRolling: true
+  clientId   : 'subscribe-tracking-log-game-worker',
+	brokers    : [config.SOURCE_KAFKA_HOST],
+  groupId    : 'subscribe-tracking-game-result-1',
+  topics     : [],
+  autoCommit : false,
 };
-let consumerGroup;
+let kafkaConsumer;
 let msgHandler = {};
 let maxNbOfMessages;
 
-function start({ subscribeGroupId, subscribeHandler, serviceIds = [], subscribeMaxMsg = 1000 }) {
+function start({ subscribeTopics = [], subscribeGroupId, subscribeHandler, serviceIds = [], subscribeMaxMsg = 1000 }) {
   maxNbOfMessages = subscribeMaxMsg;
   msgHandler = subscribeHandler;
   kafkaOptions.groupId = subscribeGroupId || kafkaOptions.groupId;
-  consumerGroup = new kafka.ConsumerGroup(kafkaOptions, config.SOURCE_KAFKA_TOPIC);
+  kafkaOptions.topics = subscribeTopics.map((topic) => {
+    return { topic, fromBeginning: true };
+  });
+  kafkaConsumer = new KafkaConsumer(kafkaOptions, logger);
 
-  consumerGroup.on('message', function (message) {
-    _checkNbOfMessages();
+  kafkaConsumer.registerHandler((messageList, heartbeat) => {
+    logger.logInfo('Number message in batch: %s', messageList.length);
 
-    const gameresult = _getGameResult(message);
+    _checkAndTurnConsumerStatus();
 
-    if (gameresult) {
+    let transformPromises = messageList.map(messageData => {
+      heartbeat();
+
+      const gameresult = _getGameResult(messageData);
+
+      if (!gameresult) {
+        // TODO emit to kafka topic to handle error message
+        throw 'Error when parsing message';
+      }
+
       const msgServiceId = gameresult.service || '';
       if (serviceIds.find(serviceId => msgServiceId.startsWith(serviceId))) {
-        msgHandler.processData(gameresult);
+        return msgHandler.processData(gameresult);
       }
-    }
+    });
+
+    return Promise.all(transformPromises).then(() => {
+      return messageList[messageList.length - 1];
+    });
   });
+
+  kafkaConsumer.start();
 
   log('Service started...');
 }
@@ -51,11 +63,14 @@ module.exports = {
   stop,
 };
 
-function _checkNbOfMessages() {
+/**
+ * Pause/Resume consumer based on the number of received messages
+ */
+function _checkAndTurnConsumerStatus() {
   const nbOfMessages = msgHandler.getNbOfMessages();
   if (nbOfMessages > maxNbOfMessages) {
     _pauseConsumer();
-    setTimeout(_checkNbOfMessages, 30 * 1000);
+    setTimeout(_checkAndTurnConsumerStatus, 5 * 1000);
   } else {
     _resumeConsumer();
   }
@@ -63,38 +78,38 @@ function _checkNbOfMessages() {
 
 function _resumeConsumer() {
   error('Consumer resumed.');
-  consumerGroup.resume();
+  kafkaConsumer.resume();
 }
 
 function _pauseConsumer() {
   error('Consumer paused.');
-  consumerGroup.pause();
+  kafkaConsumer.pause();
 }
 
-function _getGameResult(message) {
+function _getGameResult(messageData) {
   let gameresult = null;
 
-  if (!message || !message.value) {
-    return error(`Get error messsage from Kafka. ${JSON.stringify(message)}`);
+  if (!messageData || !messageData.message) {
+    return error(`Get error messsage from Kafka. ${JSON.stringify(messageData)}`);
   }
 
   try {
-    gameresult = JSON.parse(message.value);
+    gameresult = JSON.parse(messageData.message);
 
     if (gameresult.GameResult) {
       gameresult = gameresult.GameResult;
     }
   } catch (err) {
-    return error(`Invalid message. Cannot parse message to object: ${message.value}`);
+    return error(`Invalid message. Cannot parse message to object: ${messageData.message}`);
   }
 
   return gameresult;
 }
 
 function log(msg) {
-  console.log(`[Consumer] ${msg}`);
+  logger.logInfo(`[Consumer] ${msg}`);
 }
 
 function error(msg) {
-  console.error(`[Consumer] ${msg}`);
+  logger.logError(`[Consumer] ${msg}`);
 }

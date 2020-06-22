@@ -18,6 +18,7 @@
     "moment": "^2.26.0",
     "pg": "^8.0.3",
     "pg-format": "^1.0.4",
-    "queue-fifo": "^0.2.6"
+    "queue-fifo": "^0.2.6",
+    "winston": "^3.3.1"
   }
 }

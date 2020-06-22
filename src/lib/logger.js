@@ -1,13 +1,43 @@
-const moment = require('moment');
+const winston = require('winston');
+const config = require('../config');
+const { combine, timestamp, label, printf, splat } = winston.format;
 
-module.exports = () => {
-  let log = console.log;
-  console.log = function (message, ...optionalParams) {
-    log(moment().format('YYYY-MM-DD HH:mm:ss:SSS'), ':', message, ...optionalParams);
-  }
+const LOG_LEVEL_SCORE = {
+  error: 0,
+  info: 1,
+  debug: 2
+}
 
-  let errorLog = console.error;
-  console.error = function (message, ...optionalParams) {
-    errorLog(moment().format('YYYY-MM-DD HH:mm:ss:SSS'), ':', message, ...optionalParams);
+const myFormat = printf(({ level, message, label, timestamp }) => {
+  return `[${level}] ${timestamp}: ${message}`;
+});
+
+const logger = new winston.createLogger({
+  level: config.LOG_LEVEL,
+  format: combine(
+    splat(),
+    timestamp(),
+    myFormat
+  ),
+  transports: [
+    new winston.transports.Console({ 'timestamp': true, 'level': config.LOG_LEVEL })
+  ]
+});
+
+let seft = module.exports = exports = {
+  logError: (...message) => {
+    if (seft.canLog('error'))
+      logger.error(...message);
+  },
+  logInfo: (...message) => {
+    if (seft.canLog('info'))
+      logger.info(...message);
+  },
+  logDebug: (...message) => {
+    if (seft.canLog('debug'))
+      logger.debug(...message);
+  },
+  canLog: (mode) => {
+    return LOG_LEVEL_SCORE[logger.level] >= LOG_LEVEL_SCORE[mode];
   }
 };

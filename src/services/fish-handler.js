@@ -4,6 +4,7 @@ const moment = require('moment');
 const pgPool = require('../lib/postgres');
 const userService = require('./user-service');
 const config = require('../config');
+const logger = require('../lib/logger');
 const PG_MAX_RUNING_CONNECTION = config.FISH_MAX_CONNECTION || 10;
 const NB_PROCESS_MSG = config.FISH_NB_PROCESS_MSG || 50;
 const queueFishResult = [];
@@ -29,27 +30,31 @@ const FISH_SESSION_TYPE = {
  *
  * @param gameresult {Object} The gameresult object
  */
-function processData(gameresult) {
-  process.nextTick(async () => {
-    log(`Received new fishResult ${JSON.stringify(gameresult)}`);
-    error(`Remaining data [length=${queueFishResult.length}]`);
-    const validFishResult = await _collectFishResult(gameresult);
+async function processData(gameresult) {
+  log(`Received new fishResult ${JSON.stringify(gameresult)}`);
+  error(`Remaining data [length=${queueFishResult.length}]`);
+  const validFishResult = await _collectFishResult(gameresult);
 
-    if (_.isObject(validFishResult) && !_.isEmpty(validFishResult)) {
-      if (validFishResult.sessionType === FISH_SESSION_TYPE.LAZER ||
-        validFishResult.sessionType === FISH_SESSION_TYPE.BOOM) {
-        _startThreadProcessDataLazerBoom(validFishResult);
-      } else if (validFishResult.sessionType === FISH_SESSION_TYPE.DRAGON) {
-        _startThreadProcessDataDragon(validFishResult);
-      } else {
-        queueFishResult.push(validFishResult);
-        _startThreadProcessData();
-        _startThreadProcessDataInterval();
-      }
+  if (_.isObject(validFishResult) && !_.isEmpty(validFishResult)) {
+    if (validFishResult.sessionType === FISH_SESSION_TYPE.LAZER ||
+      validFishResult.sessionType === FISH_SESSION_TYPE.BOOM) {
+      _startThreadProcessDataLazerBoom(validFishResult);
+    } else if (validFishResult.sessionType === FISH_SESSION_TYPE.DRAGON) {
+      _startThreadProcessDataDragon(validFishResult);
     } else {
-      // log(`Skip fish data.`);
+      queueFishResult.push(validFishResult);
+      _startThreadProcessData();
+      _startThreadProcessDataInterval();
     }
-  });
+  } else {
+    // log(`Skip fish data.`);
+  }
+
+  return {
+    rawMsg: gameresult,
+    msg: validFishResult,
+    transformVersion: '0.1',
+  };
 }
 
 function getNbOfMessages() {
@@ -138,6 +143,7 @@ async function _pgQueryBatchUpdate(arrFishResult, client, onClientReleased) {
     error(`Error when handling the fish result.`);
     error(`Error data: ${JSON.stringify(arrFishResult)}`);
     console.error(JSON.stringify(err));
+    // TODO emit to another kafka to handle these messages
   } finally {
     client.release();
 
@@ -180,7 +186,7 @@ async function _insertFishResult(arrFishResult, client) {
         user_id, user_type, user_brand, table_id, table_type, ticket_id, bet_ids, fish_ids, bullet_ids,
         total_bet_amount, total_win_amount, total_winloss, win_fish_ids, total_jp_win_amount, total_jp_win_ids)
       VALUES %L`, insertFishResultValues);
-    client.query(insertFishResultDetailQuery);
+    await client.query(insertFishResultDetailQuery);
   }
 
   return true;
@@ -406,9 +412,9 @@ function _startThreadProcessDataDragon(validFishResult) {
 }
 
 function log(msg) {
-  console.log(`[Fish] ${msg}`);
+  logger.logInfo(`[Fish] ${msg}`);
 }
 
 function error(msg) {
-  console.error(`[Fish] ${msg}`);
+  logger.logError(`[Fish] ${msg}`);
 }
