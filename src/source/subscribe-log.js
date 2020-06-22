@@ -1,4 +1,4 @@
-const { KafkaConsumer } = require('kafka-lib');
+const { KafkaConsumer, KafkaProducer } = require('kafka-lib');
 const { ERR_MSG_REASON } = require('./subscribe-constants');
 const logger = require('../lib/logger');
 const config = require('../config');
@@ -10,7 +10,7 @@ const kafkaOptions = {
   topics     : [],
   autoCommit : false,
 };
-let kafkaConsumer;
+let kafkaConsumer, kafkaProducer;
 let msgHandler = {};
 let maxNbOfMessages;
 
@@ -53,6 +53,9 @@ function start({ subscribeTopics = [], subscribeGroupId, subscribeHandler, servi
   });
   kafkaConsumer.start();
 
+  kafkaProducer = new KafkaProducer(kafkaOptions, logger);
+  kafkaProducer.start();
+
   log('Service started...');
 }
 
@@ -93,8 +96,12 @@ function _commitMessage(message) {
   kafkaConsumer.commit(message);
 }
 
-function _emitErrorMessage(message, reason) {
-  // TODO
+function _emitErrorMessage(messages, reason) {
+  try {
+    kafkaProducer.send('bo-consumer-err-msg', messages, reason);
+  } catch (err) {
+    error(err);
+  }
 }
 
 function _getGameResult(messageData) {
