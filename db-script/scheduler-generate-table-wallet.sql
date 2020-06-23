@@ -83,16 +83,19 @@ CREATE FUNCTION generate_table_wallet_ticket() RETURNS void AS $$
         next_week TEXT;
         last_week TEXT;
         last_2_week TEXT;
+        last_3_week TEXT;
     BEGIN
         current_week := date_trunc('week', CURRENT_TIMESTAMP at time zone 'Asia/Ho_Chi_Minh');
         next_week := date_trunc('week', CURRENT_TIMESTAMP at time zone 'Asia/Ho_Chi_Minh' + interval '1 week');
         last_week := date_trunc('week', CURRENT_TIMESTAMP at time zone 'Asia/Ho_Chi_Minh' + interval '-1 week');
         last_2_week := date_trunc('week', CURRENT_TIMESTAMP at time zone 'Asia/Ho_Chi_Minh' + interval '-2 week');
+        last_3_week := date_trunc('week', CURRENT_TIMESTAMP at time zone 'Asia/Ho_Chi_Minh' + interval '-3 week');
 
         PERFORM create_table_wallet_ticket_primary();
         PERFORM create_table_wallet_ticket_partition(current_week);
         PERFORM create_table_wallet_ticket_partition(next_week);
         PERFORM create_table_wallet_ticket_partition(last_week);
         PERFORM create_table_wallet_ticket_partition(last_2_week);
+        PERFORM create_table_wallet_ticket_partition(last_3_week);
     END;
 $$ LANGUAGE plpgsql;
