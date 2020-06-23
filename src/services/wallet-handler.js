@@ -5,9 +5,9 @@ const pgPool = require('../lib/postgres');
 const userService = require('./user-service');
 const logger = require('../lib/logger');
 const { ERR_MSG_REASON } = require('../source/subscribe-constants');
-const PG_MAX_RUNNING_CONNECTION = 10;
 const queueWalletResult = [];
-const NB_PROCESS_MSG = 10;
+const PG_MAX_RUNNING_CONNECTION = config.WALLET_MAX_CONNECTION || 10;
+const NB_PROCESS_MSG = config.WALLET_NB_PROCESS_MSG || 50;
 
 let forceProcess = false;
 let threadProcessDataInterval;

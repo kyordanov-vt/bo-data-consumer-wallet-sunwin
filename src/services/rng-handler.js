@@ -4,7 +4,7 @@ const pgPool = require('../lib/postgres');
 const userService = require('./user-service');
 const logger = require('../lib/logger');
 const { ERR_MSG_REASON } = require('../source/subscribe-constants');
-const PG_MAX_RUNING_CONNECTION = 10;
+const PG_MAX_RUNNING_CONNECTION = 10;
 const queueRNGResult = [];
 let isThreadProcessDataRunning = false;
 let pgNbOfRunningConnection = 0;
@@ -89,7 +89,7 @@ async function _startThreadProcessData() {
     logger.logDebug('Start thread process data');
     isThreadProcessDataRunning = true;
 
-    while(!_.isEmpty(queueRNGResult) && pgNbOfRunningConnection < PG_MAX_RUNING_CONNECTION) {
+    while(!_.isEmpty(queueRNGResult) && pgNbOfRunningConnection < PG_MAX_RUNNING_CONNECTION) {
       let client;
 
       try {

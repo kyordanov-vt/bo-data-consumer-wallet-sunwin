@@ -5,7 +5,7 @@ const pgPool = require('../lib/postgres');
 const userService = require('./user-service');
 const logger = require('../lib/logger');
 const { ERR_MSG_REASON } = require('../source/subscribe-constants');
-const PG_MAX_RUNING_CONNECTION = 1; // TODO FIXME trigger insert parallel, problem: deadlock detected
+const PG_MAX_RUNNING_CONNECTION = 1; // TODO FIXME trigger insert parallel, problem: deadlock detected
 const NB_PROCESS_MSG = 50;
 const queueSlotResult = [];
 let isThreadProcessDataRunning = false;
@@ -116,7 +116,7 @@ async function _startThreadProcessData() {
     logger.logDebug('Start thread process data');
     isThreadProcessDataRunning = true;
 
-    while(!_.isEmpty(queueSlotResult) && (queueSlotResult.length >= NB_PROCESS_MSG || forceProcess) && pgNbOfRunningConnection < PG_MAX_RUNING_CONNECTION) {
+    while(!_.isEmpty(queueSlotResult) && (queueSlotResult.length >= NB_PROCESS_MSG || forceProcess) && pgNbOfRunningConnection < PG_MAX_RUNNING_CONNECTION) {
       let client;
 
       try {

@@ -11,5 +11,6 @@ subscribeLog.start({
   subscribeTopics  : config.SOURCE_KAFKA_WALLET_TOPICS,
   subscribeGroupId : 'subscribe-tracking-wallet-report',
   subscribeHandler : walletHandler,
+  subscribeMaxMsg  : config.WALLET_MAX_NB_MSG,
   serviceIds       : ['ktek_wallet'],
 });

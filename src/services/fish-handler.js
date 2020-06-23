@@ -6,7 +6,7 @@ const userService = require('./user-service');
 const config = require('../config');
 const logger = require('../lib/logger');
 const { ERR_MSG_REASON } = require('../source/subscribe-constants');
-const PG_MAX_RUNING_CONNECTION = config.FISH_MAX_CONNECTION || 1;
+const PG_MAX_RUNNING_CONNECTION = config.FISH_MAX_CONNECTION || 1;
 const NB_PROCESS_MSG = config.FISH_NB_PROCESS_MSG || 50;
 const queueFishResult = [];
 const queueFishResultLazerBoomMap = {};
@@ -108,7 +108,7 @@ async function _startThreadProcessData() {
     logger.logDebug('Start thread process data');
     isThreadProcessDataRunning = true;
 
-    while(!_.isEmpty(queueFishResult) && (queueFishResult.length >= NB_PROCESS_MSG || forceProcess) && pgNbOfRunningConnection < PG_MAX_RUNING_CONNECTION) {
+    while(!_.isEmpty(queueFishResult) && (queueFishResult.length >= NB_PROCESS_MSG || forceProcess) && pgNbOfRunningConnection < PG_MAX_RUNNING_CONNECTION) {
       let client;
 
       try {
