@@ -164,10 +164,10 @@ async function _startThreadProcessData() {
  *
  * @param walletResult {Object} The wallet game result object
  */
-async function processData(walletResult) {
+async function processData(walletResult, rawMsg) {
   logger.logDebug(`Received new walletResult %j`, walletResult);
   logger.logInfo(`Remaining data [length=%s]`, queueWalletResult.length);
-  const validWalletResult = await _collectWalletResult(walletResult);
+  const validWalletResult = await _collectWalletResult(walletResult, rawMsg);
 
   queueWalletResult.push(validWalletResult);
   _startThreadProcessData();
