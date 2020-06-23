@@ -22,6 +22,7 @@ async function _collectWalletResult(gameResult = {}, rawMsg) {
       gameResult.logInfo.request[0]) ||
     {};
   const gameData = request.data || {};
+  gameResult.userId = gameResult.userId || request.uid;
 
   await userService.populateBasicUser(gameResult);
 

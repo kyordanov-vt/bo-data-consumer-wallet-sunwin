@@ -85,13 +85,17 @@ function _checkAndTurnConsumerStatus() {
 }
 
 function _resumeConsumer() {
-  error('Consumer resumed.');
-  kafkaConsumer.resume();
+  if (!kafkaConsumer.isRuning()) {
+    error('Consumer resumed.');
+    kafkaConsumer.resume();
+  }
 }
 
 function _pauseConsumer() {
-  error('Consumer paused.');
-  kafkaConsumer.pause();
+  if (kafkaConsumer.isRuning()) {
+    error('Consumer paused.');
+    kafkaConsumer.pause();
+  }
 }
 
 function _commitMessage(message) {
