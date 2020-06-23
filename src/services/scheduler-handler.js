@@ -1,5 +1,7 @@
 const fs = require('fs-extra');
 const pgPool = require('../lib/postgres');
+const telegram = require('../lib/telegram');
+const {TELEGRAM_USER_ID} = require('../config');
 
 const PROJECT_ABSOLUTE_PATH = process.env.PWD;
 const CREATE_FUNCTION_SQL = [
@@ -20,6 +22,8 @@ const handler = async () => {
     console.log('Auto trigger create table successfully.');
   } catch (err) {
     console.error(err);
+    const message = encodeURI('Error when auto create table');
+    telegram.sendMessage(TELEGRAM_USER_ID, message);
   } finally {
     if (pgClient) {
       pgClient.release();
