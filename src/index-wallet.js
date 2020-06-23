@@ -9,7 +9,7 @@ require('./lib/server')({
 
 subscribeLog.start({
   subscribeTopics  : config.SOURCE_KAFKA_WALLET_TOPICS,
-  subscribeGroupId : 'subscribe-tracking-wallet-report',
+  subscribeGroupId : 'subscribe-tracking-wallet-report-2',
   subscribeHandler : walletHandler,
   subscribeMaxMsg  : config.WALLET_MAX_NB_MSG,
   serviceIds       : ['ktek_wallet'],
