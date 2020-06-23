@@ -16,11 +16,15 @@ let msgHandler = {};
 let maxNbOfMessages;
 let forceStop = false;
 
-function start({ subscribeTopics = [], subscribeGroupId, subscribeHandler, serviceIds = [], subscribeMaxMsg = 1000 }) {
+let boRetryTopic;
+
+function start({ subscribeTopics = [], subscribeGroupId, subscribeHandler, serviceIds = [], subscribeMaxMsg = 1000 , retryTopic = 'bo-retry'}) {
   maxNbOfMessages = subscribeMaxMsg;
   msgHandler = subscribeHandler;
   msgHandler.setCommitMessage(_commitMessage);
   msgHandler.setEmitErrorMessage(_emitErrorMessage);
+
+  boRetryTopic = retryTopic;
 
   kafkaOptions.groupId = subscribeGroupId || kafkaOptions.groupId;
   kafkaOptions.topics = subscribeTopics.map((topic) => {
@@ -118,7 +122,7 @@ function _emitErrorMessage(messageList, reason) {
       }
     })
 
-    kafkaProducer.send('bo-consumer-err-msg', messageList);
+    kafkaProducer.send(boRetryTopic, messageList);
   } catch (err) {
     error(err);
   }
