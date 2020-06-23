@@ -3,6 +3,7 @@ const format = require('pg-format');
 const moment = require('moment');
 const pgPool = require('../lib/postgres');
 const userService = require('./user-service');
+const config = require('../config');
 const logger = require('../lib/logger');
 const { ERR_MSG_REASON } = require('../source/subscribe-constants');
 const queueWalletResult = [];
