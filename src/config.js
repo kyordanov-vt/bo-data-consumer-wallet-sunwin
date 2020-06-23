@@ -1,6 +1,7 @@
 const fs = require('fs-extra');
 
 const {
+  LOG_LEVEL,
   SOURCE_KAFKA_HOST,
   SOURCE_KAFKA_FISH_TOPICS,
   SOURCE_KAFKA_RNG_TOPICS,
@@ -27,6 +28,7 @@ const SQL_SCRIPT = {
 }
 
 module.exports = {
+  LOG_LEVEL,
   SOURCE_KAFKA_HOST,
   SOURCE_KAFKA_FISH_TOPICS    : SOURCE_KAFKA_FISH_TOPICS.split(';'),
   SOURCE_KAFKA_RNG_TOPICS     : SOURCE_KAFKA_RNG_TOPICS.split(';'),
