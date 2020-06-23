@@ -4,9 +4,9 @@ const pgPool = require('../lib/postgres');
 const PROJECT_ABSOLUTE_PATH = process.env.PWD;
 const CREATE_FUNCTION_SQL = [
   fs.readFileSync(`${PROJECT_ABSOLUTE_PATH}/db-script/scheduler-generate-table-fish.sql`).toString(),
-  fs.readFileSync(`${PROJECT_ABSOLUTE_PATH}/db-script/scheduler-generate-table-rng.sql`).toString(),
-  fs.readFileSync(`${PROJECT_ABSOLUTE_PATH}/db-script/scheduler-generate-table-slot.sql`).toString(),
-  fs.readFileSync(`${PROJECT_ABSOLUTE_PATH}/db-script/scheduler-generate-table-slot-detail.sql`).toString(),
+  // fs.readFileSync(`${PROJECT_ABSOLUTE_PATH}/db-script/scheduler-generate-table-rng.sql`).toString(),
+  // fs.readFileSync(`${PROJECT_ABSOLUTE_PATH}/db-script/scheduler-generate-table-slot.sql`).toString(),
+  // fs.readFileSync(`${PROJECT_ABSOLUTE_PATH}/db-script/scheduler-generate-table-slot-detail.sql`).toString(),
   fs.readFileSync(`${PROJECT_ABSOLUTE_PATH}/db-script/scheduler-generate-table-wallet.sql`).toString(),
   fs.readFileSync(`${PROJECT_ABSOLUTE_PATH}/db-script/scheduler-generate-table.sql`).toString(),
 ];
