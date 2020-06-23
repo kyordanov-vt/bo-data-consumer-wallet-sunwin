@@ -1,7 +1,8 @@
-const _ = require("lodash");
-const format = require("pg-format");
-const pgPool = require("../lib/postgres");
-const userService = require("./user-service");
+const _ = require('lodash');
+const format = require('pg-format');
+const moment = require('moment');
+const pgPool = require('../lib/postgres');
+const userService = require('./user-service');
 const logger = require('../lib/logger');
 const { ERR_MSG_REASON } = require('../source/subscribe-constants');
 const PG_MAX_RUNNING_CONNECTION = 10;
@@ -22,26 +23,33 @@ async function _collectWalletResult(gameResult = {}, rawMsg) {
     {};
   const gameData = request.data || {};
 
+  await userService.populateBasicUser(gameResult);
+
   const validWalletResult = {
-    service_id: gameData.game_id && gameData.game_id.split("_")[1],
-    service_category: gameData.game_id && gameData.game_id.split("_")[0],
+    service_id: gameData.game_id && gameData.game_id.split('_')[1],
+    service_category: gameData.game_id && gameData.game_id.split('_')[0],
     ticket_id: gameData.game_ticket_id,
-    session_id: gameData.game_round_id,
+    game_round_id: gameData.game_round_id,
     transaction_id: request.transaction_id,
     ref_id: request.reference_id,
     session_timestamp: gameResult.timeUTC,
     user_id: request.uid,
-    bet_description: gameData.game_your_bet,
+    user_type: gameResult.userType,
+    user_brand: gameResult.userBrand,
+    game_your_bet: gameData.game_your_bet,
     amount: request.amount,
-    bet_amount: gameData.game_stake,
+    game_stake: gameData.game_stake,
     winloss: gameData.game_winlost,
     game_gain: gameData.game_gain,
     tax: gameData.game_tax,
-    session_action: request.action,
-    session_action_option: request.option,
-    session_status: gameResult.logInfo && gameResult.logInfo.response,
+    action: request.action,
+    action_option: request.option,
+    response: gameResult.logInfo && gameResult.logInfo.response,
     game_reserve: gameData.game_reserve,
-    net_turnover: gameData.net_turnover
+    net_turnover: gameData.net_turnover,
+    current_result: gameData.current_result,
+    game_ticket_status: gameData.game_ticket_status,
+    is_add_on_game: gameData.is_add_on_game,
   };
 
   return {
@@ -80,39 +88,54 @@ async function _pgQueryBatchUpdate(arrWalletResult, client, onClientReleased) {
 }
 
 async function _insertWalletResult(walletResult, client) {
-  const insertSlotResultValues = [];
+  let promises = [];
+  let tableNameAndDataMap = {};
 
   walletResult.forEach((item) => {
-    insertSlotResultValues.push([
+    item = item.msg;
+
+    const tablePartitionName = `wallet_ticket_${moment(item.session_timestamp).utc().add(7, 'hours').format('YYYYWW')}`;
+    tableNameAndDataMap[tablePartitionName] = tableNameAndDataMap[tablePartitionName] || [];
+    tableNameAndDataMap[tablePartitionName].push([
       item.service_id,
       item.service_category,
       item.ticket_id,
-      item.session_id,
+      item.game_round_id,
       item.transaction_id,
       item.ref_id,
       item.session_timestamp,
       item.user_id,
-      item.bet_description,
+      item.user_type,
+      item.user_brand,
+      item.game_your_bet,
       item.amount,
-      item.bet_amount,
+      item.game_stake,
       item.winloss,
       item.game_gain,
       item.tax,
-      item.session_action,
-      item.session_action_option,
-      item.session_status,
+      item.action,
+      item.action_option,
+      item.response,
       item.game_reserve,
       item.net_turnover,
+      item.current_result,
+      item.game_ticket_status,
+      item.is_add_on_game,
     ]);
   });
 
-  const insertWalletResultQuery = format(
-    `INSERT INTO wallet_primary(service_id, service_category, ticket_id, session_id, transaction_id,
-    ref_id, session_timestamp, user_id, bet_description, amount, bet_amount, winloss, game_gain, tax, session_action, session_action_option, session_status, game_reserve, net_turnover) VALUES %L`,
-    insertSlotResultValues
-  );
+  for (let tableName in tableNameAndDataMap) {
+    const insertSlotResultValues = tableNameAndDataMap[tableName];
+    const insertWalletResultQuery = format(
+      `INSERT INTO ${tableName}(service_id, service_category, ticket_id, game_round_id, transaction_id,
+      ref_id, session_timestamp, user_id, user_type, user_brand, game_your_bet, amount, game_stake, winloss, game_gain, tax, action, action_option,
+      response, game_reserve, net_turnover, current_result, game_ticket_status, is_add_on_game) VALUES %L`,
+      insertSlotResultValues
+    );
+    promises.push(client.query(insertWalletResultQuery));
+  }
 
-  return await client.query(insertWalletResultQuery);
+  return Promise.all(promises);
 }
 
 /**
@@ -166,7 +189,6 @@ async function _startThreadProcessData() {
  */
 async function processData(walletResult, rawMsg) {
   logger.logDebug(`Received new walletResult %j`, walletResult);
-  logger.logInfo(`Remaining data [length=%s]`, queueWalletResult.length);
   const validWalletResult = await _collectWalletResult(walletResult, rawMsg);
 
   queueWalletResult.push(validWalletResult);

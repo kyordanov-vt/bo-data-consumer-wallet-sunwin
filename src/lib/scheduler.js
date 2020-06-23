@@ -1,10 +1,10 @@
 const cron = require('node-cron');
 
 class Scheduler {
-  constructor({timer = '', cb = '', options = {}}) {
+  constructor({ timer = '', cb = '', options = {} }) {
     this.timer = timer;
     this.cb = cb;
-    this.options = {scheduled: false, ...options};
+    this.options = { scheduled: false, ...options };
     this.init();
   }
 
@@ -12,18 +12,18 @@ class Scheduler {
     try {
       const { timer, cb, options } = this,
         isScheduler = this.isScheduler();
-      if(isScheduler) {
+      if (isScheduler) {
         this.task = cron.schedule(timer, cb, options);
       }
-    } catch(err) {
-      console.log(err)
+    } catch (err) {
+      console.error(err)
     }
   }
 
   isScheduler() {
     const invalidTimer = !cron.validate(this.timer);
     const invalidCB = !this.cb || typeof this.cb !== 'function';
-    if(invalidTimer || invalidCB) {
+    if (invalidTimer || invalidCB) {
       return false
     }
     return true;
@@ -31,21 +31,21 @@ class Scheduler {
 
   start() {
     const isScheduler = this.isScheduler();
-    if(isScheduler) {
+    if (isScheduler) {
       try {
         this.task.start();
-      } catch(err) {
+      } catch (err) {
         this.handleError(err)
       }
     }
   }
-  
+
   stop() {
     const isScheduler = this.isScheduler();
-    if(isScheduler) {
+    if (isScheduler) {
       try {
         this.task.stop();
-      } catch(err) {
+      } catch (err) {
         this.handleError(err)
       }
     }
@@ -53,17 +53,17 @@ class Scheduler {
 
   destroy() {
     const isScheduler = this.isScheduler();
-    if(isScheduler) {
+    if (isScheduler) {
       try {
         this.task.destroy();
-      } catch(err) {
+      } catch (err) {
         this.handleError(err)
       }
     }
   }
 
   handleError(err) {
-    console.log(err)
+    console.error(err)
   }
 }
 

@@ -35,7 +35,6 @@ const FISH_SESSION_TYPE = {
  */
 async function processData(gameresult, rawMsg) {
   logger.logDebug(`Received new fishResult %j`, gameresult);
-  logger.logInfo(`Remaining data [length=%s]`, queueFishResult.length);
   const fishResultData = await _collectFishResult(gameresult, rawMsg);
   const validFishResult = fishResultData.msg;
 
@@ -166,6 +165,7 @@ async function _pgQueryBatchUpdate(arrFishResult, client, onClientReleased) {
 }
 
 async function _insertFishResult(arrFishResult, client) {
+  let promises = [];
   /*
    * sample
    *   {
@@ -196,10 +196,10 @@ async function _insertFishResult(arrFishResult, client) {
         user_id, user_type, user_brand, table_id, table_type, ticket_id, bet_ids, fish_ids, bullet_ids,
         total_bet_amount, total_win_amount, total_winloss, win_fish_ids, total_jp_win_amount, total_jp_win_ids)
       VALUES %L`, insertFishResultValues);
-    await client.query(insertFishResultDetailQuery);
+      promises.push(client.query(insertFishResultDetailQuery));
   }
 
-  return true;
+  return Promise.all(promises);
 }
 
 /**

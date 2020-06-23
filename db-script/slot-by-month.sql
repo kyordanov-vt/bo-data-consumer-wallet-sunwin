@@ -1,23 +1,3 @@
-CREATE TABLE IF NOT EXISTS slot_result_primary (
-  session_id                   varchar(50) NOT NULL PRIMARY KEY,
-  service_id                   varchar(4) NOT NULL,
-  session_timestamp            bigint,
-  session_timestamp_in_date    bigint,
-  session_status               varchar(50),
-  user_id                      varchar(50),
-  user_type                    varchar(50),
-  user_brand                   varchar(50),
-  bet_id                       varchar(50),
-  total_bet_amount             decimal,
-  total_win_amount             decimal,
-  total_winloss                decimal,
-  total_normal_win_amount      decimal,
-  total_free_win_amount        decimal,
-  total_bonus_win_amount       decimal,
-  total_jp_win_amount          decimal,
-  total_jp_win_ids             text[]
-);
-
 CREATE OR REPLACE FUNCTION func_slot_result_primary_insert()
 RETURNS TRIGGER AS $$
 DECLARE

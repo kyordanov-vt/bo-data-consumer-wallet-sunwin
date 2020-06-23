@@ -1,7 +1,36 @@
 DROP FUNCTION IF EXISTS generate_table_slot_result();
-DROP FUNCTION IF EXISTS create_table_slot_result(TEXT);
+DROP FUNCTION IF EXISTS create_table_slot_result_primary();
+DROP FUNCTION IF EXISTS create_table_slot_result_partition(TEXT);
 
-CREATE FUNCTION create_table_slot_result(create_date TEXT) RETURNS void AS $$
+-- Create table primary
+CREATE FUNCTION create_table_slot_result_primary() RETURNS void AS $$
+    BEGIN
+        CREATE TABLE IF NOT EXISTS slot_result_primary (
+            session_id                   varchar(50) NOT NULL PRIMARY KEY,
+            service_id                   varchar(4) NOT NULL,
+            session_timestamp            bigint,
+            session_timestamp_in_date    bigint,
+            session_status               varchar(50),
+            user_id                      varchar(50),
+            user_type                    varchar(50),
+            user_brand                   varchar(50),
+            bet_id                       varchar(50),
+            total_bet_amount             decimal,
+            total_win_amount             decimal,
+            total_winloss                decimal,
+            total_normal_win_amount      decimal,
+            total_free_win_amount        decimal,
+            total_bonus_win_amount       decimal,
+            total_jp_win_amount          decimal,
+            total_jp_win_ids             text[]
+        );
+
+        SET enable_partition_pruning = on;
+    END;
+$$ LANGUAGE plpgsql;
+
+-- Create table partition
+CREATE FUNCTION create_table_slot_result_partition(create_date TEXT) RETURNS void AS $$
     #variable_conflict use_variable
     DECLARE
         partition_name TEXT;
@@ -20,7 +49,7 @@ CREATE FUNCTION create_table_slot_result(create_date TEXT) RETURNS void AS $$
           RAISE NOTICE 'A partition has been created %', partition_name;
           RAISE NOTICE 'start_of_month %', start_of_month;
           RAISE NOTICE 'start_of_next_month %', start_of_next_month;
-          
+
           EXECUTE format(
             E'CREATE TABLE IF NOT EXISTS %I (
                 CHECK ( session_timestamp >= EXTRACT(EPOCH FROM TIMESTAMP ''%s'') * 1000 AND session_timestamp < EXTRACT(EPOCH FROM TIMESTAMP ''%s'') * 1000)
@@ -40,6 +69,7 @@ CREATE FUNCTION create_table_slot_result(create_date TEXT) RETURNS void AS $$
     END;
 $$ LANGUAGE plpgsql;
 
+-- Wrapper function to execute create table primary/partition
 CREATE FUNCTION generate_table_slot_result() RETURNS void AS $$
     #variable_conflict use_variable
     DECLARE
@@ -47,12 +77,13 @@ CREATE FUNCTION generate_table_slot_result() RETURNS void AS $$
         next_month TEXT;
         last_month TEXT;
     BEGIN
-        current_month := CURRENT_TIMESTAMP at time zone 'Etc/UTC';
-        next_month := CURRENT_TIMESTAMP at time zone 'Etc/UTC' + interval '1 month';
-        last_month := CURRENT_TIMESTAMP at time zone 'Etc/UTC' + interval '-1 month';
-        
-        PERFORM create_table_slot_result(current_month);
-        PERFORM create_table_slot_result(next_month);
-        PERFORM create_table_slot_result(last_month);        
+        current_month := CURRENT_TIMESTAMP at time zone 'Asia/Ho_Chi_Minh';
+        next_month := CURRENT_TIMESTAMP at time zone 'Asia/Ho_Chi_Minh' + interval '1 month';
+        last_month := CURRENT_TIMESTAMP at time zone 'Asia/Ho_Chi_Minh' + interval '-1 month';
+
+        PERFORM create_table_slot_result_primary();
+        PERFORM create_table_slot_result_partition(current_month);
+        PERFORM create_table_slot_result_partition(next_month);
+        PERFORM create_table_slot_result_partition(last_month);
     END;
 $$ LANGUAGE plpgsql;

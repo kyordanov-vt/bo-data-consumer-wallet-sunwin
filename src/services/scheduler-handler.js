@@ -1,21 +1,30 @@
-require('../lib/logger')();
 const fs = require('fs-extra');
-const { SQL_SCRIPT } = require('../config');
 const pgPool = require('../lib/postgres');
+
+const PROJECT_ABSOLUTE_PATH = process.env.PWD;
+const CREATE_FUNCTION_SQL = [
+  fs.readFileSync(`${PROJECT_ABSOLUTE_PATH}/db-script/scheduler-generate-table-fish.sql`).toString(),
+  fs.readFileSync(`${PROJECT_ABSOLUTE_PATH}/db-script/scheduler-generate-table-rng.sql`).toString(),
+  fs.readFileSync(`${PROJECT_ABSOLUTE_PATH}/db-script/scheduler-generate-table-slot.sql`).toString(),
+  fs.readFileSync(`${PROJECT_ABSOLUTE_PATH}/db-script/scheduler-generate-table-slot-detail.sql`).toString(),
+  fs.readFileSync(`${PROJECT_ABSOLUTE_PATH}/db-script/scheduler-generate-table-wallet.sql`).toString(),
+  fs.readFileSync(`${PROJECT_ABSOLUTE_PATH}/db-script/scheduler-generate-table.sql`).toString(),
+];
+
 const handler = async () => {
-  const commonScript = fs.readFileSync(`${process.env.PWD}/db-script/common.sql`);
+  let pgClient;
+
   try {
-    const client = await pgPool.connect();
-    for(const key in SQL_SCRIPT) {
-      client.query(SQL_SCRIPT[key]);
-    }
-    await client.query(commonScript.toString());
-    console.log('auto trigger create table successfully')
-    client.release();
+    const pgClient = await pgPool.connect();
+    await pgClient.query(CREATE_FUNCTION_SQL.join(''));
+    console.log('Auto trigger create table successfully.');
   } catch (err) {
-    client.release();
+    console.error(err);
+  } finally {
+    if (pgClient) {
+      pgClient.release();
+    }
   }
 }
-
 
 module.exports = handler;

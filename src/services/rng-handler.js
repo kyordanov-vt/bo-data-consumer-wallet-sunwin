@@ -25,7 +25,6 @@ const CARD_CODE_ID_MAP = {
  */
 async function processData(gameresult, rawMsg) {
   logger.logDebug(`Received new rngResult %j`, gameresult);
-  logger.logInfo(`Remaining data [length=%s]`, queueRNGResult.length);
   const rngResultData = await _collectRNGResult(gameresult, rawMsg);
   const rngResult = rngResultData.msg;
 

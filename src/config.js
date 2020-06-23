@@ -1,5 +1,3 @@
-const fs = require('fs-extra');
-
 const {
   LOG_LEVEL,
   SOURCE_KAFKA_HOST,
@@ -17,15 +15,7 @@ const {
   FISH_MAX_CONNECTION,
   FISH_MAX_NB_MSG,
   CREATE_TABLE_SCHEDULER_TIMER,
-  PWD
 } = process.env;
-
-const SQL_SCRIPT = {
-  FISH: fs.readFileSync(`${PWD}/db-script/fish.sql`).toString(),
-  RNG: fs.readFileSync(`${PWD}/db-script/rng.sql`).toString(),
-  SLOT: fs.readFileSync(`${PWD}/db-script/slot.sql`).toString(),
-  SLOT_DETAIL: fs.readFileSync(`${PWD}/db-script/slot-detail.sql`).toString(),
-}
 
 module.exports = {
   LOG_LEVEL,
@@ -43,6 +33,5 @@ module.exports = {
   FISH_NB_PROCESS_MSG,
   FISH_MAX_CONNECTION,
   FISH_MAX_NB_MSG,
-  SQL_SCRIPT,
   CREATE_TABLE_SCHEDULER_TIMER
 };

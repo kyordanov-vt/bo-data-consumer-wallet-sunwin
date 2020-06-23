@@ -49,7 +49,6 @@ const SLOT_ACTION = {
  */
 async function processData(slotResult, rawMsg) {
   logger.logDebug(`Received new slotResult %j`, slotResult);
-  logger.logInfo(`Remaining data [length=%s]`, queueSlotResult.length);
   const slotResultData = await _collectSlotResult(slotResult);
   const validSlotResult = slotResultData.msg;
 
