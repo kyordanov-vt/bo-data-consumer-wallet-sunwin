@@ -53,7 +53,7 @@ async function processData(slotResult, rawMsg) {
   const validSlotResult = slotResultData.msg;
 
   if (validSlotResult.isSkipped) {
-    funcEmitErrorMessage(slotResultData, ERR_MSG_REASON.DATA_SKIPPED);
+    funcEmitErrorMessage([slotResultData], ERR_MSG_REASON.DATA_SKIPPED);
   } else {
     queueSlotResult.push(slotResultData);
     _startThreadProcessData();

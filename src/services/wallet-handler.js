@@ -9,6 +9,8 @@ const PG_MAX_RUNNING_CONNECTION = 10;
 const queueWalletResult = [];
 const NB_PROCESS_MSG = 10;
 
+let forceProcess = false;
+let threadProcessDataInterval;
 let isThreadProcessDataRunning = false;
 let pgNbOfRunningConnection = 0;
 let funcCommitMessage;
@@ -51,6 +53,7 @@ async function _collectWalletResult(gameResult = {}, rawMsg) {
     current_result: gameData.current_result,
     game_ticket_status: gameData.game_ticket_status,
     is_add_on_game: gameData.is_add_on_game,
+    isSkipped: _ignoreWalletResult(gameResult),
   };
 
   return {
@@ -149,7 +152,7 @@ async function _startThreadProcessData() {
 
     while (
       !_.isEmpty(queueWalletResult) &&
-      queueWalletResult.length >= NB_PROCESS_MSG &&
+      (queueWalletResult.length >= NB_PROCESS_MSG || forceProcess) &&
       pgNbOfRunningConnection < PG_MAX_RUNNING_CONNECTION
     ) {
       let client;
@@ -190,10 +193,16 @@ async function _startThreadProcessData() {
  */
 async function processData(walletResult, rawMsg) {
   logger.logDebug(`Received new walletResult %j`, walletResult);
-  const validWalletResult = await _collectWalletResult(walletResult, rawMsg);
+  const validWalletData = await _collectWalletResult(walletResult, rawMsg);
+  const validWalletResult = validWalletData.msg;
 
-  queueWalletResult.push(validWalletResult);
-  _startThreadProcessData();
+  if (validWalletResult.isSkipped) {
+    funcEmitErrorMessage([validWalletData], ERR_MSG_REASON.DATA_SKIPPED);
+  } else {
+    queueWalletResult.push(validWalletData);
+    _startThreadProcessData();
+    _startThreadProcessDataInterval();
+  }
 
   return validWalletResult;
 }
@@ -242,3 +251,34 @@ module.exports = {
   setCommitMessage,
   setEmitErrorMessage,
 };
+
+/**
+ * Start an interval after 2seconds since received the latest data (ignore previous data)
+ * For each 2 seconds, force process data until the list data is empty
+ */
+function _startThreadProcessDataInterval() {
+  if (threadProcessDataInterval) {
+    clearInterval(threadProcessDataInterval);
+  }
+
+  threadProcessDataInterval = setInterval(() => {
+    if (queueWalletResult.length === 0) {
+      clearInterval(threadProcessDataInterval);
+    } else {
+      forceProcess = true;
+      _startThreadProcessData();
+      forceProcess = false;
+    }
+  }, 2000);
+}
+
+/**
+ * Ignore if
+ *  - user type = BOT
+ *
+ * @param gameresult
+ */
+function _ignoreWalletResult(gameresult) {
+  const userType = gameresult.userType ? gameresult.userType.toLowerCase() : '';
+  return userType === 'bot';
+}

@@ -8,7 +8,10 @@ module.exports = ({ serverPort, subscribeLog }) => {
     subscribeLog.stop(() => {
       console.error('Successfully reload app.');
       res.send('Successfully reload app.');
-      process.exit();
+
+      setTimeout(() => {
+        process.exit();
+      }, 2000);
     });
   })
 

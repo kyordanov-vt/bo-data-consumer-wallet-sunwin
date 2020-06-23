@@ -14,6 +14,7 @@ const kafkaOptions = {
 let kafkaConsumer, kafkaProducer;
 let msgHandler = {};
 let maxNbOfMessages;
+let forceStop = false;
 
 function start({ subscribeTopics = [], subscribeGroupId, subscribeHandler, serviceIds = [], subscribeMaxMsg = 1000 }) {
   maxNbOfMessages = subscribeMaxMsg;
@@ -62,6 +63,7 @@ function start({ subscribeTopics = [], subscribeGroupId, subscribeHandler, servi
 }
 
 function stop(cb) {
+  forceStop = true;
   _pauseConsumer();
   msgHandler.stop(cb);
 }
@@ -85,7 +87,7 @@ function _checkAndTurnConsumerStatus() {
 }
 
 function _resumeConsumer() {
-  if (!kafkaConsumer.isRuning()) {
+  if (!kafkaConsumer.isRuning() && !forceStop) {
     error('Consumer resumed.');
     kafkaConsumer.resume();
   }
