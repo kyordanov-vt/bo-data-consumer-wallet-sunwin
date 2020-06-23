@@ -83,7 +83,7 @@ CREATE FUNCTION generate_table_fish_result() RETURNS void AS $$
     BEGIN
         PERFORM create_table_fish_result_primary();
 
-        FOR iterator in -21 .. 7
+        FOR iterator in -7 .. 21
         LOOP
             RAISE NOTICE 'iterator %', iterator;
             create_date := CURRENT_TIMESTAMP at time zone 'Asia/Ho_Chi_Minh' + -iterator * interval '1 day';
