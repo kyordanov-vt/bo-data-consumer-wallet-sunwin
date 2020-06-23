@@ -180,7 +180,7 @@ async function _insertFishResult(arrFishResult, client) {
       userId, userType, userBrand, tableId, tableType, ticketId, betIds, fishIds, bulletIds,
       betAmount, winAmount, winloss, winFishIds, jpWinAmount, jpWinIds
     } = fishResult.msg;
-    const tablePartitionName = `fish_result_${moment(timestamp).utc().format('YYYYMMDD')}`;
+    const tablePartitionName = `fish_result_${moment(timestamp).utc().add(7, 'hours').format('YYYYMMDD')}`;
     tableNameAndDataMap[tablePartitionName] = tableNameAndDataMap[tablePartitionName] || [];
     tableNameAndDataMap[tablePartitionName].push([
       serviceId, sessionId, timestamp, sessionStatus, sessionType,

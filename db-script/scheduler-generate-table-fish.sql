@@ -42,8 +42,8 @@ CREATE FUNCTION create_table_fish_result_partition(create_date TEXT) RETURNS voi
         start_of_next_day TEXT;
     BEGIN
         partition_name := 'fish_result_' || to_char(create_date::date, 'YYYYMMDD');
-        start_of_day := to_char(create_date::date , 'YYYY-MM-DD') || ' 00:00:00';
-        start_of_next_day := to_char(create_date::date + interval '1 day', 'YYYY-MM-DD') || ' 00:00:00';
+        start_of_day := to_char(create_date::date + interval '-7 hour', 'YYYY-MM-DD HH24:MI:SS');
+        start_of_next_day := to_char(create_date::date + interval '1 day -7 hour', 'YYYY-MM-DD HH24:MI:SS');
 
         IF NOT EXISTS
           (SELECT 1
