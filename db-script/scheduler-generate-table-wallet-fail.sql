@@ -71,6 +71,8 @@ CREATE FUNCTION create_table_wallet_ticket_fail_partition(create_date TEXT) RETU
             EXECUTE 'CREATE INDEX index_' || partition_name || '_ticket_id ON '           || partition_name || '(ticket_id)';
             EXECUTE 'CREATE INDEX index_' || partition_name || '_ref_id ON '              || partition_name || '(ref_id)';
             EXECUTE 'CREATE INDEX index_' || partition_name || '_transaction_id ON '      || partition_name || '(transaction_id)';
+            EXECUTE 'CREATE INDEX index_' || partition_name || '_game_ticket_status ON '  || partition_name || '(game_ticket_status)';
+            EXECUTE 'CREATE INDEX index_' || partition_name || '_winloss ON '             || partition_name || '(winloss)';
         END IF;
     END;
 $$ LANGUAGE plpgsql;
