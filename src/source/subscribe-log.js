@@ -18,7 +18,7 @@ let forceStop = false;
 
 let boRetryTopic;
 
-function start({ subscribeTopics = [], subscribeGroupId, subscribeHandler, serviceIds = [], subscribeMaxMsg = 1000 , retryTopic = 'bo-retry'}) {
+function start({ subscribeTopics = [], subscribeGroupId, subscribeHandler, serviceIds = [], subscribeMaxMsg = 1000, retryTopic = 'bo-retry'}) {
   maxNbOfMessages = subscribeMaxMsg;
   msgHandler = subscribeHandler;
   msgHandler.setCommitMessage(_commitMessage);

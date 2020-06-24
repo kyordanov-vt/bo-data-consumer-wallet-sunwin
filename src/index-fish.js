@@ -13,5 +13,5 @@ subscribeLog.start({
   subscribeHandler : fishHandler,
   subscribeMaxMsg  : config.FISH_MAX_NB_MSG,
   serviceIds       : [ 'ktf_1' ],
-  retryTopic       : 'bo-wallet-retry'
+  retryTopic       : 'bo-fish-retry',
 });

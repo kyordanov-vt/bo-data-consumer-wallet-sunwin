@@ -7,7 +7,7 @@ CREATE FUNCTION create_table_fish_result_primary() RETURNS void AS $$
     BEGIN
         CREATE TABLE IF NOT EXISTS fish_result_primary (
             id                      SERIAL PRIMARY KEY,
-            service_id              varchar(4),
+            service_id              varchar(8),
             session_id              varchar(50),
             session_timestamp       bigint,
             session_status          varchar(50),

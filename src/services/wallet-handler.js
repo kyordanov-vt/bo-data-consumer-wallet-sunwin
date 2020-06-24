@@ -54,6 +54,7 @@ async function _collectWalletResult(gameResult = {}, rawMsg) {
     current_result: gameData.current_result,
     game_ticket_status: gameData.game_ticket_status,
     is_add_on_game: gameData.is_add_on_game,
+    responseStatus: gameResult.logInfo && gameResult.logInfo.status,
     isSkipped: _ignoreWalletResult(gameResult),
   };
 
@@ -98,8 +99,9 @@ async function _insertWalletResult(walletResult, client) {
 
   walletResult.forEach((item) => {
     item = item.msg;
-
-    const tablePartitionName = `wallet_ticket_${moment(item.session_timestamp).utc().add(7, 'hours').format('YYYYWW')}`;
+    const suffixFail = (item.responseStatus && item.responseStatus.toLowerCase() === 'success') ? '' : '_fail';
+    const suffixTime = moment(item.session_timestamp).utc().add(7, 'hours').format('YYYYWW');
+    const tablePartitionName = `wallet_ticket${suffixFail}_${suffixTime}`;
     tableNameAndDataMap[tablePartitionName] = tableNameAndDataMap[tablePartitionName] || [];
     tableNameAndDataMap[tablePartitionName].push([
       item.service_id,

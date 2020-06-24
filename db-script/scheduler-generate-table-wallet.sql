@@ -46,13 +46,13 @@ CREATE FUNCTION create_table_wallet_ticket_partition(create_date TEXT) RETURNS v
         start_of_next_week TEXT;
     BEGIN
         partition_name := 'wallet_ticket_' || to_char(create_date::date, 'YYYYIW');
-        start_of_week := to_char(create_date::date  + interval '-7 hour', 'YYYY-MM-DD HH24:MI:SS');
+        start_of_week := to_char(create_date::date + interval '-7 hour', 'YYYY-MM-DD HH24:MI:SS');
         start_of_next_week := to_char(create_date::date + interval '1 week -7 hour', 'YYYY-MM-DD HH24:MI:SS');
 
         IF NOT EXISTS
-          (SELECT 1
-            FROM   information_schema.tables
-            WHERE  table_name = partition_name)
+            (SELECT 1
+                FROM   information_schema.tables
+                WHERE  table_name = partition_name)
         THEN
             RAISE NOTICE 'A partition has been created %', partition_name;
             RAISE NOTICE 'start_of_week %', start_of_week;

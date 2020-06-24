@@ -9,7 +9,8 @@ require('./lib/server')({
 
 subscribeLog.start({
   subscribeTopics  : config.SOURCE_KAFKA_RNG_TOPICS,
-  subscribeGroupId : 'subscribe-tracking-rng-result',
+  subscribeGroupId : 'subscribe-tracking-rng-result-2',
   subscribeHandler : rngHandler,
-  serviceIds       : [ 'ktrng_3', 'ktmn_5998' ]
+  serviceIds       : [ 'ktrng_3', 'ktmn_5998' ],
+  retryTopic       : 'bo-rng-retry',
 });

@@ -6,8 +6,8 @@ DROP FUNCTION IF EXISTS create_table_slot_result_partition(TEXT);
 CREATE FUNCTION create_table_slot_result_primary() RETURNS void AS $$
     BEGIN
         CREATE TABLE IF NOT EXISTS slot_result_primary (
-            session_id                   varchar(50) NOT NULL PRIMARY KEY,
-            service_id                   varchar(4) NOT NULL,
+            session_id                   varchar(50) PRIMARY KEY,
+            service_id                   varchar(8),
             session_timestamp            bigint,
             session_timestamp_in_date    bigint,
             session_status               varchar(50),
@@ -34,12 +34,12 @@ CREATE FUNCTION create_table_slot_result_partition(create_date TEXT) RETURNS voi
     #variable_conflict use_variable
     DECLARE
         partition_name TEXT;
-        start_of_month TEXT;
-        start_of_next_month TEXT;
+        start_of_day TEXT;
+        start_of_next_day TEXT;
     BEGIN
-        partition_name := 'slot_result_' || to_char(create_date::date,'YYYYMM');
-        start_of_month := to_char(create_date::date , 'YYYY-MM') || '-01 00:00:00';
-        start_of_next_month := to_char(create_date::date + interval '1 month', 'YYYY-MM') || '-01 00:00:00';
+        partition_name := 'slot_result_' || to_char(create_date::date, 'YYYYMMDD');
+        start_of_day := to_char(create_date::date + interval '-7 hour', 'YYYY-MM-DD HH24:MI:SS');
+        start_of_next_day := to_char(create_date::date + interval '1 day -7 hour', 'YYYY-MM-DD HH24:MI:SS');
 
         IF NOT EXISTS
           (SELECT 1
@@ -47,15 +47,15 @@ CREATE FUNCTION create_table_slot_result_partition(create_date TEXT) RETURNS voi
             WHERE  table_name = partition_name)
         THEN
           RAISE NOTICE 'A partition has been created %', partition_name;
-          RAISE NOTICE 'start_of_month %', start_of_month;
-          RAISE NOTICE 'start_of_next_month %', start_of_next_month;
+          RAISE NOTICE 'start_of_day %', start_of_day;
+          RAISE NOTICE 'start_of_next_day %', start_of_next_day;
 
           EXECUTE format(
             E'CREATE TABLE IF NOT EXISTS %I (
-                CHECK ( session_timestamp >= EXTRACT(EPOCH FROM TIMESTAMP ''%s'') * 1000 AND session_timestamp < EXTRACT(EPOCH FROM TIMESTAMP ''%s'') * 1000)
-              ) INHERITS (slot_result_primary)', partition_name, start_of_month, start_of_next_month);
+                CHECK ( session_timestamp >= EXTRACT(EPOCH FROM TIMESTAMP ''%s'')::bigint * 1000 AND session_timestamp < EXTRACT(EPOCH FROM TIMESTAMP ''%s'')::bigint * 1000)
+              ) INHERITS (slot_result_primary)', partition_name, start_of_day, start_of_next_day);
           EXECUTE 'CREATE INDEX index_' || partition_name || '_service_id ON '                || partition_name || '(service_id)';
-          EXECUTE 'CREATE UNIQUE INDEX index_' || partition_name || '_session_id ON '                || partition_name || '(session_id)';
+          EXECUTE 'CREATE UNIQUE INDEX index_' || partition_name || '_session_id ON '         || partition_name || '(session_id)';
           EXECUTE 'CREATE INDEX index_' || partition_name || '_session_timestamp ON '         || partition_name || '(session_timestamp)';
           EXECUTE 'CREATE INDEX index_' || partition_name || '_session_timestamp_in_date ON ' || partition_name || '(session_timestamp_in_date)';
           EXECUTE 'CREATE INDEX index_' || partition_name || '_session_status ON '            || partition_name || '(session_status)';
@@ -73,17 +73,16 @@ $$ LANGUAGE plpgsql;
 CREATE FUNCTION generate_table_slot_result() RETURNS void AS $$
     #variable_conflict use_variable
     DECLARE
-        current_month TEXT;
-        next_month TEXT;
-        last_month TEXT;
+        create_date TEXT;
     BEGIN
-        current_month := CURRENT_TIMESTAMP at time zone 'Asia/Ho_Chi_Minh';
-        next_month := CURRENT_TIMESTAMP at time zone 'Asia/Ho_Chi_Minh' + interval '1 month';
-        last_month := CURRENT_TIMESTAMP at time zone 'Asia/Ho_Chi_Minh' + interval '-1 month';
-
         PERFORM create_table_slot_result_primary();
-        PERFORM create_table_slot_result_partition(current_month);
-        PERFORM create_table_slot_result_partition(next_month);
-        PERFORM create_table_slot_result_partition(last_month);
+
+        FOR iterator in -7 .. 21
+        LOOP
+            RAISE NOTICE 'iterator %', iterator;
+            create_date := CURRENT_TIMESTAMP at time zone 'Asia/Ho_Chi_Minh' + -iterator * interval '1 day';
+            RAISE NOTICE 'create_date %', create_date;
+            PERFORM create_table_slot_result_partition(create_date);
+        END LOOP;
     END;
 $$ LANGUAGE plpgsql;

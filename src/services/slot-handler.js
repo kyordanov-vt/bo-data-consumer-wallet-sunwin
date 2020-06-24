@@ -1,12 +1,14 @@
 const _ = require('lodash');
 const format = require('pg-format');
+const moment = require('moment');
 const utils = require('../lib/utils');
 const pgPool = require('../lib/postgres');
 const userService = require('./user-service');
 const logger = require('../lib/logger');
 const { ERR_MSG_REASON } = require('../source/subscribe-constants');
+const config = require('../config');
 const PG_MAX_RUNNING_CONNECTION = 1; // TODO FIXME trigger insert parallel, problem: deadlock detected
-const NB_PROCESS_MSG = 50;
+const NB_PROCESS_MSG = config.SLOT_NB_PROCESS_MSG || 50;
 const queueSlotResult = [];
 let isThreadProcessDataRunning = false;
 let pgNbOfRunningConnection = 0;
@@ -49,7 +51,7 @@ const SLOT_ACTION = {
  */
 async function processData(slotResult, rawMsg) {
   logger.logDebug(`Received new slotResult %j`, slotResult);
-  const slotResultData = await _collectSlotResult(slotResult);
+  const slotResultData = await _collectSlotResult(slotResult, rawMsg);
   const validSlotResult = slotResultData.msg;
 
   if (validSlotResult.isSkipped) {
@@ -172,59 +174,110 @@ async function _pgQueryBatchUpdate(arrSlotResult, client, onClientReleased) {
 }
 
 async function _insertOrUpdateSlotResult(arrSlotResultData, client) {
+  /*
+   * sample
+   *   {
+   *      'slot_result_20200621': []
+   *   }
+   */
+  let tableNameAndDataMap = {};
   let updateSlotResultMap = new Map();
-  const insertSlotResultValues = [];
+  let promises = [];
 
   for (const slotResultData of arrSlotResultData) {
     updateSlotResultMap.set(slotResultData.msg.sessionId, slotResultData);
   }
 
   for (const slotResultData of updateSlotResultMap.values()) {
-    const {
-      sessionId, serviceId, timestamp, timestampInDate, sessionStatus,
-      userId, userType, userBrand, betId, totalBetAmount, totalWinAmount, totalWinloss, totalNormalWinAmount,
-      totalFreeWinAmount, totalBonusWinAmount, totalJpWinAmount, totalJpWinIds
-    } = slotResultData.msg;
-
-    insertSlotResultValues.push([
-      sessionId, serviceId, timestamp, timestampInDate, sessionStatus,
-      userId, userType, userBrand, betId, totalBetAmount,
-      totalWinAmount, totalWinloss, totalNormalWinAmount,
-      totalFreeWinAmount, totalBonusWinAmount, totalJpWinAmount, format('{%s}', totalJpWinIds)
+    const slotResult = slotResultData.msg;
+    const tablePartitionName = `slot_result_${moment(slotResult.timestamp).utc().add(7, 'hours').format('YYYYMMDD')}`;
+    tableNameAndDataMap[tablePartitionName] = tableNameAndDataMap[tablePartitionName] || [];
+    tableNameAndDataMap[tablePartitionName].push([
+      slotResult.sessionId,
+      slotResult.serviceId,
+      slotResult.timestamp,
+      slotResult.timestampInDate,
+      slotResult.sessionStatus,
+      slotResult.userId,
+      slotResult.userType,
+      slotResult.userBrand,
+      slotResult.betId,
+      slotResult.totalBetAmount,
+      slotResult.totalWinAmount,
+      slotResult.totalWinloss,
+      slotResult.totalNormalWinAmount,
+      slotResult.totalFreeWinAmount,
+      slotResult.totalBonusWinAmount,
+      slotResult.totalJpWinAmount,
+      format('{%s}', slotResult.totalJpWinIds),
     ]);
   }
 
-  const insertSlotResultDetailQuery =
-    format(`INSERT INTO slot_result_primary (session_id, service_id, session_timestamp, session_timestamp_in_date, session_status,
-      user_id, user_type, user_brand, bet_id, total_bet_amount,
-      total_win_amount, total_winloss, total_normal_win_amount,
-      total_free_win_amount, total_bonus_win_amount, total_jp_win_amount, total_jp_win_ids)
-    VALUES %L`, insertSlotResultValues);
+  for (let tableName in tableNameAndDataMap) {
+    const insertSlotResultValues = tableNameAndDataMap[tableName];
+    const insertSlotResultDetailQuery =
+      format(`INSERT INTO ${tableName}(session_id, service_id, session_timestamp, session_timestamp_in_date, session_status,
+        user_id, user_type, user_brand, bet_id, total_bet_amount,
+        total_win_amount, total_winloss, total_normal_win_amount,
+        total_free_win_amount, total_bonus_win_amount, total_jp_win_amount, total_jp_win_ids)
+      VALUES %L
+      ON CONFLICT (session_id) DO UPDATE
+      SET session_status=excluded.session_status,
+          total_win_amount=excluded.total_win_amount,
+          total_winloss=excluded.total_winloss,
+          total_normal_win_amount=excluded.total_normal_win_amount,
+          total_free_win_amount=excluded.total_free_win_amount,
+          total_bonus_win_amount=excluded.total_bonus_win_amount,
+          total_jp_win_amount=excluded.total_jp_win_amount,
+          total_jp_win_ids=excluded.total_jp_win_ids
+      `, insertSlotResultValues);
+    promises.push(client.query(insertSlotResultDetailQuery));
+  }
 
-  return await client.query(insertSlotResultDetailQuery);
+  return Promise.all(promises);
 }
 
-async function _insertSlotResultDetail(arrSlotResult, client) {
-  const insertSlotResultValues = [];
+async function _insertSlotResultDetail(arrSlotResultData, client) {
+  let promises = [];
+  /*
+   * sample
+   *   {
+   *      'slot_result_detail_20200621': []
+   *   }
+   */
+  let tableNameAndDataMap = {};
 
-  for (const slotResult of arrSlotResult) {
-    let {
-      sessionId, serviceId, mode, timestamp, matrixFormat, matrixName, matrixResult,
-      matrix, totalWinAmount, winAmount, remainingFreeSpins, remainingBonusSpins, extraData
-    } = slotResult;
-
-    insertSlotResultValues.push([
-      sessionId, serviceId, mode, timestamp, format('{%s}', matrixFormat), format('{%s}', matrixName), format('{%s}', matrixResult),
-      format('{%s}', matrix), totalWinAmount, winAmount, remainingFreeSpins, remainingBonusSpins, JSON.stringify(extraData)
+  for (const slotResultData of arrSlotResultData) {
+    const slotResult = slotResultData.msg;
+    const tablePartitionName = `slot_result_detail_${moment(slotResult.timestamp).utc().add(7, 'hours').format('YYYYMMDD')}`;
+    tableNameAndDataMap[tablePartitionName] = tableNameAndDataMap[tablePartitionName] || [];
+    tableNameAndDataMap[tablePartitionName].push([
+      slotResult.sessionId,
+      slotResult.serviceId,
+      slotResult.mode,
+      slotResult.timestamp,
+      format('{%s}', slotResult.matrixFormat),
+      format('{%s}', slotResult.matrixName),
+      format('{%s}', slotResult.matrixResult),
+      format('{%s}', slotResult.matrix),
+      slotResult.totalWinAmount,
+      slotResult.winAmount,
+      slotResult.remainingFreeSpins,
+      slotResult.remainingBonusSpins,
+      slotResult.extraData
     ]);
   }
 
-  const insertSlotResultDetailQuery =
-    format(`INSERT INTO slot_result_detail_primary(session_id, service_id, mode, timestamp, matrix_format, matrix_name, matrix_result,
-      matrix, total_win_amount, win_amount, remaining_free_spins, remaining_bonus_spins, extra_data)
-    VALUES %L`, insertSlotResultValues);
+  for (let tableName in tableNameAndDataMap) {
+    const insertSlotResultValues = tableNameAndDataMap[tableName];
+    const insertSlotResultDetailQuery =
+      format(`INSERT INTO ${tableName}(session_id, service_id, mode, timestamp, matrix_format, matrix_name, matrix_result,
+        matrix, total_win_amount, win_amount, remaining_free_spins, remaining_bonus_spins, extra_data)
+      VALUES %L`, insertSlotResultValues);
+    promises.push(client.query(insertSlotResultDetailQuery));
+  }
 
-  return await client.query(insertSlotResultDetailQuery);
+  return Promise.all(promises);
 }
 
 async function _collectSlotResult(gameresult, rawMsg) {

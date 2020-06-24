@@ -164,7 +164,7 @@ async function _pgQueryBatchUpdate(arrFishResult, client, onClientReleased) {
   return true;
 }
 
-async function _insertFishResult(arrFishResult, client) {
+async function _insertFishResult(arrFishResultData, client) {
   let promises = [];
   /*
    * sample
@@ -174,18 +174,31 @@ async function _insertFishResult(arrFishResult, client) {
    */
   let tableNameAndDataMap = {};
 
-  for (const fishResult of arrFishResult) {
-    const {
-      serviceId, sessionId, timestamp, sessionStatus, sessionType,
-      userId, userType, userBrand, tableId, tableType, ticketId, betIds, fishIds, bulletIds,
-      betAmount, winAmount, winloss, winFishIds, jpWinAmount, jpWinIds
-    } = fishResult.msg;
-    const tablePartitionName = `fish_result_${moment(timestamp).utc().add(7, 'hours').format('YYYYMMDD')}`;
+  for (const fishResultData of arrFishResultData) {
+    const fishResult = fishResultData.msg;
+    const tablePartitionName = `fish_result_${moment(fishResult.timestamp).utc().add(7, 'hours').format('YYYYMMDD')}`;
     tableNameAndDataMap[tablePartitionName] = tableNameAndDataMap[tablePartitionName] || [];
     tableNameAndDataMap[tablePartitionName].push([
-      serviceId, sessionId, timestamp, sessionStatus, sessionType,
-      userId, userType, userBrand, tableId, tableType, ticketId, format('{%s}', betIds), format('{%s}', fishIds), format('{%s}', bulletIds),
-      betAmount, winAmount, winloss, format('{%s}', winFishIds), jpWinAmount, format('{%s}', jpWinIds)
+      fishResult.serviceId,
+      fishResult.sessionId,
+      fishResult.timestamp,
+      fishResult.sessionStatus,
+      fishResult.sessionType,
+      fishResult.userId,
+      fishResult.userType,
+      fishResult.userBrand,
+      fishResult.tableId,
+      fishResult.tableType,
+      fishResult.ticketId,
+      format('{%s}', fishResult.betIds),
+      format('{%s}', fishResult.fishIds),
+      format('{%s}', fishResult.bulletIds),
+      fishResult.betAmount,
+      fishResult.winAmount,
+      fishResult.winloss,
+      format('{%s}', fishResult.winFishIds),
+      fishResult.jpWinAmount,
+      format('{%s}', fishResult.jpWinIds)
     ]);
   }
 

@@ -1,10 +1,12 @@
 const _ = require('lodash');
 const format = require('pg-format');
+const moment = require('moment');
 const pgPool = require('../lib/postgres');
 const userService = require('./user-service');
 const logger = require('../lib/logger');
 const { ERR_MSG_REASON } = require('../source/subscribe-constants');
-const PG_MAX_RUNNING_CONNECTION = 10;
+const config = require('../config');
+const PG_MAX_RUNNING_CONNECTION = config.RNG_MAX_CONNECTION || 10;
 const queueRNGResult = [];
 let isThreadProcessDataRunning = false;
 let pgNbOfRunningConnection = 0;
@@ -148,36 +150,56 @@ async function _pgQueryBatchUpdate(rngResultData, client, onClientReleased) {
 }
 
 async function _insertRNGResult(rngResultData, client) {
-  const rngResult = rngResultData.msg;
-  const {
-    serviceCategory, serviceId, sessionId, sessionStartTime, sessionEndTime, sessionResult,gameNum
-  } = rngResult;
+  let promises = [];
+  /*
+   * sample
+   *   {
+   *      'rng_result_20200621': []
+   *   }
+   */
+  let tableNameAndDataMap = {};
 
-  const insertRNGResultValues = [];
+  const rngResult = rngResultData.msg;
 
   for (const user of rngResult.users) {
-    const {
-      userId, userType, userBrand, sessionStatus,
-      totalBetAmount, totalWinAmount, totalWinloss, totalNormalWinAmount,
-      totalJpWinAmount, totalJpWinIds, totalJpWinGateIds, betInfo, metadata
-    } = user;
-
-    insertRNGResultValues.push([
-      serviceCategory, serviceId, sessionId, gameNum, sessionStartTime, sessionEndTime, JSON.stringify(sessionResult), sessionStatus,
-      userId, userType, userBrand,
-      totalBetAmount, totalWinAmount, totalWinloss, totalNormalWinAmount,
-      totalJpWinAmount, format('{%s}', totalJpWinIds), format('{%s}', totalJpWinGateIds), JSON.stringify(betInfo), JSON.stringify(metadata)
+    const tablePartitionName = `rng_result_${moment(rngResult.sessionEndTime).utc().add(7, 'hours').format('YYYYWW')}`;
+    tableNameAndDataMap[tablePartitionName] = tableNameAndDataMap[tablePartitionName] || [];
+    tableNameAndDataMap[tablePartitionName].push([
+      rngResult.serviceCategory,
+      rngResult.serviceId,
+      rngResult.sessionId,
+      rngResult.gameNum,
+      rngResult.sessionStartTime,
+      rngResult.sessionEndTime,
+      rngResult.sessionResult,
+      user.sessionStatus,
+      user.userId,
+      user.userType,
+      user.userBrand,
+      user.totalBetAmount,
+      user.totalWinAmount,
+      user.totalWinloss,
+      user.totalNormalWinAmount,
+      user.totalJpWinAmount,
+      format('{%s}', user.totalJpWinIds),
+      format('{%s}', user.totalJpWinGateIds),
+      user.betInfo,
+      user.metadata,
     ]);
   }
+  for (let tableName in tableNameAndDataMap) {
+    const insertRNGResultValues = tableNameAndDataMap[tableName];
+    const insertRNGResultQuery =
+      format(`INSERT INTO ${tableName}(service_category, service_id, session_id, game_num, session_start_time, session_end_time, session_result, session_status,
+        user_id, user_type, user_brand,
+        total_bet_amount, total_win_amount, total_winloss, total_normal_win_amount,
+        total_jp_win_amount, total_jp_win_ids, total_jp_win_gate_ids, bet_info, metadata)
+      VALUES %L`, insertRNGResultValues);
 
-  const insertRNGResultQuery =
-    format(`INSERT INTO rng_result_primary(service_category, service_id, session_id, game_num, session_start_time, session_end_time, session_result, session_status,
-      user_id, user_type, user_brand,
-      total_bet_amount, total_win_amount, total_winloss, total_normal_win_amount,
-      total_jp_win_amount, total_jp_win_ids, total_jp_win_gate_ids, bet_info, metadata)
-    VALUES %L`, insertRNGResultValues);
+    promises.push(client.query(insertRNGResultQuery));
+  }
 
-  return await client.query(insertRNGResultQuery);
+  return Promise.all(promises);
 }
 
 async function _collectRNGResult(gameresult, rawMsg) {
@@ -315,7 +337,7 @@ async function _collectRNGResult(gameresult, rawMsg) {
       sessionEndTime    : gameresult.logInfo.result.endTime,
       sessionResult,
       users,
-      isSkipped         : _.isArray(users) && !_.isEmpty(users),
+      isSkipped         : !_.isArray(users) || _.isEmpty(users),
     },
     transformVersion  : '1.0',
   };

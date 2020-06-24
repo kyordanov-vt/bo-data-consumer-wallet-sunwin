@@ -13,5 +13,5 @@ subscribeLog.start({
   subscribeHandler : walletHandler,
   subscribeMaxMsg  : config.WALLET_MAX_NB_MSG,
   serviceIds       : ['ktek_wallet'],
-  retryTopic       : 'bo-wallet-retry'
+  retryTopic       : 'bo-wallet-retry',
 });
