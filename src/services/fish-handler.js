@@ -167,13 +167,13 @@ async function _batchUpdate(arrFishResult) {
       logger.logDebug('Insert result success.');
     }
 
-    funcCommitMessage(arrWalletResult[arrWalletResult.length - 1].rawMsg);
+    funcCommitMessage(arrFishResult[arrFishResult.length - 1].rawMsg);
     logger.logDebug(`Successfully handle the wallet result.`);
   } catch (err) {
-    logger.logError(`Error when handling the wallet result.`);
+    logger.logError(`Error when handling the fish result.`);
     console.error(err);
-    logger.logError(`Error data: %j`, arrWalletResult);
-    funcEmitErrorMessage(arrWalletResult, ERR_MSG_REASON.DATA_INVALID);
+    logger.logError(`Error data: %j`, arrFishResult);
+    funcEmitErrorMessage(arrFishResult, ERR_MSG_REASON.DATA_INVALID);
   } finally {
     //
   }
