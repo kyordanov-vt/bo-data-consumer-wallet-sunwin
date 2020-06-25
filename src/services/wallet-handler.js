@@ -67,6 +67,20 @@ async function _collectWalletResult(gameResult = {}, rawMsg) {
   };
 }
 
+const TIME_FRAME_FORMAT = {
+  DAY : 'YYYYMMDD',
+  WEEK : 'YYYYw',
+  MONTH : 'YYYYMM'
+};
+
+const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.WEEK;
+
+const INDEX_PREFIX = 'wallet-ticket-';
+
+function getIndexName(timestamp) {
+  return INDEX_PREFIX + moment(timestamp).format(INDEX_TIME_FRAME_FORMAT);
+}
+
 /**
  * Make query database to insert/update data
  *
@@ -77,11 +91,11 @@ async function _batchUpdate(arrWalletResult) {
 
   try {
     let response = await esClient.bulk({
-      index : 'wallet-ticket-write',
+      index : '',
       type : 'log',
       body : arrWalletResult.flatMap( (result) => {
           return [
-            { "create": {"_id" : result.msg.transaction_id}},
+            { "index" : { "_index" : getIndexName(result.msg.session_timestamp), "_id" : result.msg.transaction_id}},
             result.msg
           ]
       })
