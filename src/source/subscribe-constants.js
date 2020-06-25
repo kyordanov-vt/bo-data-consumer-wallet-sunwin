@@ -4,5 +4,11 @@ module.exports = {
     DATA_INVALID      : 'data_invalid',
     DATA_SKIPPED      : 'data_skipped',
     SERVER            : 'server'
-  }
+  },
+
+  TIME_FRAME_FORMAT : {
+    DAY : 'YYYYMMDD',
+    WEEK : 'YYYYw',
+    MONTH : 'YYYYMM'
+  };
 };

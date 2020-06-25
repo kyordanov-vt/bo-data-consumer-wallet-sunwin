@@ -1,5 +1,5 @@
 const _ = require('lodash');
-const format = require('pg-format');
+// const format = require('pg-format');
 const moment = require('moment');
 const userService = require('./user-service');
 const config = require('../config');
@@ -7,7 +7,7 @@ const logger = require('../lib/logger');
 
 const esClient = require('../lib/elastic').getESClient();
 
-const { ERR_MSG_REASON } = require('../source/subscribe-constants');
+const { ERR_MSG_REASON, TIME_FRAME_FORMAT } = require('../source/subscribe-constants');
 const queueWalletResult = [];
 const PG_MAX_RUNNING_CONNECTION = config.WALLET_MAX_CONNECTION || 10;
 const NB_PROCESS_MSG = config.WALLET_NB_PROCESS_MSG || 50;
@@ -66,12 +66,6 @@ async function _collectWalletResult(gameResult = {}, rawMsg) {
     transformVersion  : '1.0',
   };
 }
-
-const TIME_FRAME_FORMAT = {
-  DAY : 'YYYYMMDD',
-  WEEK : 'YYYYw',
-  MONTH : 'YYYYMM'
-};
 
 const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.WEEK;
 
@@ -140,8 +134,9 @@ async function _startThreadProcessData() {
         pgNbOfRunningConnection++;
 
         _batchUpdate(queueWalletResult.splice(0, NB_PROCESS_MSG))
-        .then( () => {
+        .finally( () => {
           pgNbOfRunningConnection--;
+          _startThreadProcessData();
         })
        
       } catch (err) {
