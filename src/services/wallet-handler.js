@@ -1,10 +1,12 @@
 const _ = require('lodash');
 const format = require('pg-format');
 const moment = require('moment');
-const pgPool = require('../lib/postgres');
 const userService = require('./user-service');
 const config = require('../config');
 const logger = require('../lib/logger');
+
+const esClient = require('../lib/elastic').getESClient();
+
 const { ERR_MSG_REASON } = require('../source/subscribe-constants');
 const queueWalletResult = [];
 const PG_MAX_RUNNING_CONNECTION = config.WALLET_MAX_CONNECTION || 10;
@@ -70,11 +72,28 @@ async function _collectWalletResult(gameResult = {}, rawMsg) {
  *
  * @param WalletResult {Object}
  */
-async function _pgQueryBatchUpdate(arrWalletResult, client, onClientReleased) {
+async function _batchUpdate(arrWalletResult) {
   logger.logDebug(`Handling walletResult %j`, arrWalletResult);
 
   try {
-    await _insertWalletResult(arrWalletResult, client);
+    let response = await esClient.bulk({
+      index : 'wallet-ticket-write',
+      type : 'log',
+      body : arrWalletResult.flatMap( (result) => {
+          return [
+            { "create": {"_id" : result.msg.transaction_id}},
+            result.msg
+          ]
+      })
+    })
+
+    if (response.body.errors) {
+      logger.logError('Insert result fail: %j', response.body);
+      // TODO handle message fail.
+    } else {
+      logger.logDebug('Insert result success.');
+    }
+
     funcCommitMessage(arrWalletResult[arrWalletResult.length - 1].rawMsg);
     logger.logDebug(`Successfully handle the wallet result.`);
   } catch (err) {
@@ -83,67 +102,12 @@ async function _pgQueryBatchUpdate(arrWalletResult, client, onClientReleased) {
     logger.logError(`Error data: %j`, arrWalletResult);
     funcEmitErrorMessage(arrWalletResult, ERR_MSG_REASON.DATA_INVALID);
   } finally {
-    client.release();
-
-    if (_.isFunction(onClientReleased)) {
-      onClientReleased();
-    }
+    //
   }
 
   return true;
 }
 
-async function _insertWalletResult(walletResult, client) {
-  let promises = [];
-  let tableNameAndDataMap = {};
-
-  walletResult.forEach((item) => {
-    item = item.msg;
-    const suffixFail = (item.responseStatus && item.responseStatus.toLowerCase() === 'success') ? '' : '_fail';
-    const suffixTime = moment(item.session_timestamp).utc().add(7, 'hours').format('YYYYWW');
-    const tablePartitionName = `wallet_ticket${suffixFail}_${suffixTime}`;
-    tableNameAndDataMap[tablePartitionName] = tableNameAndDataMap[tablePartitionName] || [];
-    tableNameAndDataMap[tablePartitionName].push([
-      item.service_id,
-      item.service_category,
-      item.ticket_id,
-      item.game_round_id,
-      item.transaction_id,
-      item.ref_id,
-      item.session_timestamp,
-      item.user_id,
-      item.user_type,
-      item.user_brand,
-      item.game_your_bet,
-      item.amount,
-      item.game_stake,
-      item.winloss,
-      item.game_gain,
-      item.tax,
-      item.action,
-      item.action_option,
-      item.response,
-      item.game_reserve,
-      item.net_turnover,
-      item.current_result,
-      item.game_ticket_status,
-      item.is_add_on_game,
-    ]);
-  });
-
-  for (let tableName in tableNameAndDataMap) {
-    const insertSlotResultValues = tableNameAndDataMap[tableName];
-    const insertWalletResultQuery = format(
-      `INSERT INTO ${tableName}(service_id, service_category, ticket_id, game_round_id, transaction_id,
-      ref_id, session_timestamp, user_id, user_type, user_brand, game_your_bet, amount, game_stake, winloss, game_gain, tax, action, action_option,
-      response, game_reserve, net_turnover, current_result, game_ticket_status, is_add_on_game) VALUES %L`,
-      insertSlotResultValues
-    );
-    promises.push(client.query(insertWalletResultQuery));
-  }
-
-  return Promise.all(promises);
-}
 
 /**
  * Start a thread to process data
@@ -158,34 +122,21 @@ async function _startThreadProcessData() {
       (queueWalletResult.length >= NB_PROCESS_MSG || forceProcess) &&
       pgNbOfRunningConnection < PG_MAX_RUNNING_CONNECTION
     ) {
-      let client;
-
       try {
-        client = await pgPool.connect();
         pgNbOfRunningConnection++;
+
+        _batchUpdate(queueWalletResult.splice(0, NB_PROCESS_MSG))
+        .then( () => {
+          pgNbOfRunningConnection--;
+        })
+       
       } catch (err) {
         console.error(err);
       }
-
-      if (client) {
-        /* run async -> not await */
-        _pgQueryBatchUpdate(
-          queueWalletResult.splice(0, NB_PROCESS_MSG),
-          client,
-          () => {
-            logger.logInfo(`Remaining data [length=%s]`, queueWalletResult.length);
-            // a client connection is just released, then continue to analyze/process these remaining data in queue
-            pgNbOfRunningConnection--;
-            _startThreadProcessData();
-          }
-        );
-      }
     }
-
     isThreadProcessDataRunning = false;
     logger.logDebug('Stop thread process data');
   }
-
   return true;
 }
 
