@@ -128,6 +128,7 @@ async function _startThreadProcessData() {
           pgNbOfRunningConnection--;
           _startThreadProcessData();
         })
+        logger.logInfo(`Remaining data [length=%s]`, queueFishResult.length);
       } catch (err) {
         console.error(err);
       }
