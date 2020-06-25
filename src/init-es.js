@@ -44,7 +44,7 @@ async function initEs(templateName, indexTemplatePattern, indexName, searchAlias
 /**
  * Init wallet
  */
-// initEs('wallet-ticket-template', 'wallet-ticket-*', 'wallet-ticket-000001', 'wallet-ticket-read', 'wallet-ticket-write');
+initEs('wallet-ticket-template', 'wallet-ticket-*', 'wallet-ticket-000001', 'wallet-ticket-read', 'wallet-ticket-write');
 
 
 
