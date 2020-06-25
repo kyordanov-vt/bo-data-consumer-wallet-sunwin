@@ -1,11 +1,14 @@
 const _ = require('lodash');
-const format = require('pg-format');
+// const format = require('pg-format');
 const moment = require('moment');
-const pgPool = require('../lib/postgres');
+// const pgPool = require('../lib/postgres');
 const userService = require('./user-service');
 const config = require('../config');
 const logger = require('../lib/logger');
-const { ERR_MSG_REASON } = require('../source/subscribe-constants');
+
+const esClient = require('../lib/elastic').getESClient();
+
+const { ERR_MSG_REASON, TIME_FRAME_FORMAT } = require('../source/subscribe-constants');
 const PG_MAX_RUNNING_CONNECTION = config.FISH_MAX_CONNECTION || 1;
 const NB_PROCESS_MSG = config.FISH_NB_PROCESS_MSG || 50;
 const queueFishResult = [];
@@ -27,6 +30,14 @@ const FISH_SESSION_TYPE = {
   BOOM    : 'boom',
   DRAGON  : 'dragon',
 };
+
+const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.DAY;
+
+const INDEX_PREFIX = 'fish-result-';
+
+function getIndexName(timestamp) {
+  return INDEX_PREFIX + moment(timestamp).format(INDEX_TIME_FRAME_FORMAT);
+}
 
 /**
  * Handle the gameresult
@@ -109,23 +120,16 @@ async function _startThreadProcessData() {
     isThreadProcessDataRunning = true;
 
     while(!_.isEmpty(queueFishResult) && (queueFishResult.length >= NB_PROCESS_MSG || forceProcess) && pgNbOfRunningConnection < PG_MAX_RUNNING_CONNECTION) {
-      let client;
-
       try {
-        client = await pgPool.connect();
         pgNbOfRunningConnection++;
-      } catch (err) {
-        console.error(err);
-      }
-
-      if (client) {
         /* run async -> not await */
-        _pgQueryBatchUpdate(queueFishResult.splice(0, NB_PROCESS_MSG), client, () => {
-          logger.logInfo(`Remaining data [length=%s]`, queueFishResult.length);
-          // a client connection is just released, then continue to analyze/process these remaining data in queue
+        _batchUpdate(queueFishResult.splice(0, NB_PROCESS_MSG))
+        .finally (() => {
           pgNbOfRunningConnection--;
           _startThreadProcessData();
-        });
+        })
+      } catch (err) {
+        console.error(err);
       }
     }
 
@@ -141,79 +145,42 @@ async function _startThreadProcessData() {
  *
  * @param arrFishResult {Array}
  */
-async function _pgQueryBatchUpdate(arrFishResult, client, onClientReleased) {
-  logger.logDebug(`Handling fishResult %j`, arrFishResult);
+async function _batchUpdate(arrFishResult) {
+  logger.logDebug(`Handling FishResult %j`, arrFishResult);
 
   try {
-    await _insertFishResult(arrFishResult, client);
-    funcCommitMessage(arrFishResult[arrFishResult.length - 1].rawMsg);
-    logger.logDebug(`Successfully handle the fish result.`);
-  } catch (err) {
-    logger.logError(`Error when handling the fish result.`);
-    console.error(err);
-    logger.logError(`Error data: %j`, arrFishResult);
-    funcEmitErrorMessage(arrFishResult, ERR_MSG_REASON.DATA_INVALID);
-  } finally {
-    client.release();
+    let response = await esClient.bulk({
+      index : '',
+      type : 'log',
+      body : arrFishResult.flatMap( (result) => {
+          return [
+            { "index" : { "_index" : getIndexName(result.msg.timestamp)}},
+            result.msg
+          ]
+      })
+    })
 
-    if (_.isFunction(onClientReleased)) {
-      onClientReleased();
+    if (response.body.errors) {
+      logger.logError('Insert result fail: %j', response.body);
+      // TODO handle message fail.
+    } else {
+      logger.logDebug('Insert result success.');
     }
+
+    funcCommitMessage(arrWalletResult[arrWalletResult.length - 1].rawMsg);
+    logger.logDebug(`Successfully handle the wallet result.`);
+  } catch (err) {
+    logger.logError(`Error when handling the wallet result.`);
+    console.error(err);
+    logger.logError(`Error data: %j`, arrWalletResult);
+    funcEmitErrorMessage(arrWalletResult, ERR_MSG_REASON.DATA_INVALID);
+  } finally {
+    //
   }
 
   return true;
 }
 
-async function _insertFishResult(arrFishResultData, client) {
-  let promises = [];
-  /*
-   * sample
-   *   {
-   *      'fish_result_20200621': []
-   *   }
-   */
-  let tableNameAndDataMap = {};
-
-  for (const fishResultData of arrFishResultData) {
-    const fishResult = fishResultData.msg;
-    const tablePartitionName = `fish_result_${moment(fishResult.timestamp).utc().add(7, 'hours').format('YYYYMMDD')}`;
-    tableNameAndDataMap[tablePartitionName] = tableNameAndDataMap[tablePartitionName] || [];
-    tableNameAndDataMap[tablePartitionName].push([
-      fishResult.serviceId,
-      fishResult.sessionId,
-      fishResult.timestamp,
-      fishResult.sessionStatus,
-      fishResult.sessionType,
-      fishResult.userId,
-      fishResult.userType,
-      fishResult.userBrand,
-      fishResult.tableId,
-      fishResult.tableType,
-      fishResult.ticketId,
-      format('{%s}', fishResult.betIds),
-      format('{%s}', fishResult.fishIds),
-      format('{%s}', fishResult.bulletIds),
-      fishResult.betAmount,
-      fishResult.winAmount,
-      fishResult.winloss,
-      format('{%s}', fishResult.winFishIds),
-      fishResult.jpWinAmount,
-      format('{%s}', fishResult.jpWinIds)
-    ]);
-  }
-
-  for (let tableName in tableNameAndDataMap) {
-    const insertFishResultValues = tableNameAndDataMap[tableName];
-    const insertFishResultDetailQuery =
-      format(`INSERT INTO ${tableName}(service_id, session_id, session_timestamp, session_status, session_type,
-        user_id, user_type, user_brand, table_id, table_type, ticket_id, bet_ids, fish_ids, bullet_ids,
-        total_bet_amount, total_win_amount, total_winloss, win_fish_ids, total_jp_win_amount, total_jp_win_ids)
-      VALUES %L`, insertFishResultValues);
-      promises.push(client.query(insertFishResultDetailQuery));
-  }
-
-  return Promise.all(promises);
-}
 
 /**
  *

@@ -10,5 +10,5 @@ module.exports = {
     DAY : 'YYYYMMDD',
     WEEK : 'YYYYw',
     MONTH : 'YYYYMM'
-  };
+  }
 };
