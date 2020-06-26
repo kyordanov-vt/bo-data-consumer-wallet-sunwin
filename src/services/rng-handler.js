@@ -2,6 +2,9 @@ const _ = require('lodash');
 const moment = require('moment');
 // const format = require('pg-format');
 // const pgPool = require('../lib/postgres');
+
+const esClient = require('../lib/elastic').getESClient();
+
 const userService = require('./user-service');
 const logger = require('../lib/logger');
 const { ERR_MSG_REASON, TIME_FRAME_FORMAT } = require('../source/subscribe-constants');
