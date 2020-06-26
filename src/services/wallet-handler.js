@@ -175,7 +175,7 @@ async function processData(walletResult, rawMsg) {
   const validWalletResult = validWalletData.msg;
 
   if (validWalletResult.isSkipped) {
-    funcEmitErrorMessage([validWalletData], ERR_MSG_REASON.DATA_SKIPPED);
+    // funcEmitErrorMessage([validWalletData], ERR_MSG_REASON.DATA_SKIPPED);
   } else {
     queueWalletResult.push(validWalletData);
     _startThreadProcessData();

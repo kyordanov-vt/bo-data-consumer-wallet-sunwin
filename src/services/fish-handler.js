@@ -50,7 +50,7 @@ async function processData(gameresult, rawMsg) {
   const validFishResult = fishResultData.msg;
 
   if (validFishResult.isSkipped) {
-    funcEmitErrorMessage([fishResultData], ERR_MSG_REASON.DATA_SKIPPED);
+    // funcEmitErrorMessage([fishResultData], ERR_MSG_REASON.DATA_SKIPPED);
   } else {
     if (validFishResult.sessionType === FISH_SESSION_TYPE.LAZER || validFishResult.sessionType === FISH_SESSION_TYPE.BOOM) {
       _startThreadProcessDataLazerBoom(fishResultData);
