@@ -97,7 +97,16 @@ async function _batchUpdate(arrWalletResult) {
 
     if (response.body.errors) {
       logger.logError('Insert result fail: %j', response.body);
-      // TODO handle message fail.
+      response.body.items.forEach( (item, idx) => { // item = {status, error : {type, reason}}
+        if (item.error) {
+          if (item.error.type == 'es_rejected_execution_exception') { // over queue capacity, retry message
+            arrWalletResult[idx].numberRetry = arrWalletResult[idx].numberRetry ? arrWalletResult[idx].numberRetry++ : 1;
+            queueWalletResult.unshift(arrWalletResult[idx]);
+          } else { // other error will be push to service retry.
+            funcEmitErrorMessage([arrWalletResult[idx]], ERR_MSG_REASON.DATA_INVALID);
+          }
+        }
+      });
     } else {
       logger.logDebug('Insert result success.');
     }
@@ -108,7 +117,11 @@ async function _batchUpdate(arrWalletResult) {
     logger.logError(`Error when handling the wallet result.`);
     console.error(err);
     logger.logError(`Error data: %j`, arrWalletResult);
-    funcEmitErrorMessage(arrWalletResult, ERR_MSG_REASON.DATA_INVALID);
+
+    arrWalletResult.reverse();
+    arrWalletResult.forEach( (result) => {
+      queueWalletResult.unshift(result);
+    })
   } finally {
     //
   }

@@ -163,7 +163,16 @@ async function _batchUpdate(arrFishResult) {
 
     if (response.body.errors) {
       logger.logError('Insert result fail: %j', response.body);
-      // TODO handle message fail.
+      response.body.items.forEach( (item, idx) => { // item = {status, error : {type, reason}}
+        if (item.error) {
+          if (item.error.type == 'es_rejected_execution_exception') { // over queue capacity, retry message
+            arrFishResult[idx].numberRetry = arrFishResult[idx].numberRetry ? arrFishResult[idx].numberRetry++ : 1;
+            queueFishResult.unshift(arrFishResult[idx]);
+          } else { // other error will be push to service retry.
+            funcEmitErrorMessage([arrFishResult[idx]], ERR_MSG_REASON.DATA_INVALID);
+          }
+        }
+      });
     } else {
       logger.logDebug('Insert result success.');
     }
@@ -174,7 +183,11 @@ async function _batchUpdate(arrFishResult) {
     logger.logError(`Error when handling the fish result.`);
     console.error(err);
     logger.logError(`Error data: %j`, arrFishResult);
-    funcEmitErrorMessage(arrFishResult, ERR_MSG_REASON.DATA_INVALID);
+
+    arrFishResult.reverse();
+    arrFishResult.forEach( (result) => {
+      queueFishResult.unshift(result);
+    })
   } finally {
     //
   }
