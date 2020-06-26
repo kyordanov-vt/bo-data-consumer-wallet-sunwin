@@ -1,11 +1,12 @@
 const _ = require('lodash');
-const format = require('pg-format');
 const moment = require('moment');
-const pgPool = require('../lib/postgres');
+// const format = require('pg-format');
+// const pgPool = require('../lib/postgres');
 const userService = require('./user-service');
 const logger = require('../lib/logger');
-const { ERR_MSG_REASON } = require('../source/subscribe-constants');
+const { ERR_MSG_REASON, TIME_FRAME_FORMAT } = require('../source/subscribe-constants');
 const config = require('../config');
+const NB_PROCESS_MSG = 50;
 const PG_MAX_RUNNING_CONNECTION = config.RNG_MAX_CONNECTION || 10;
 const queueRNGResult = [];
 let isThreadProcessDataRunning = false;
@@ -20,6 +21,14 @@ const CARD_CODE_ID_MAP = {
   'AS': 39, '2S': 40, '3S': 41, '4S': 42, '5S': 43, '6S': 44, '7S': 45, '8S': 46, '9S': 47, 'MS': 48, 'JS': 49, 'QS': 50, 'KS': 51,
 };
 
+const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.DAY;
+
+const INDEX_PREFIX = 'rng-result-';
+
+function getIndexName(timestamp) {
+  return INDEX_PREFIX + moment(timestamp).format(INDEX_TIME_FRAME_FORMAT);
+}
+
 /**
  * Handle the rng gameresult
  *
@@ -27,17 +36,16 @@ const CARD_CODE_ID_MAP = {
  */
 async function processData(gameresult, rawMsg) {
   logger.logDebug(`Received new rngResult %j`, gameresult);
-  const rngResultData = await _collectRNGResult(gameresult, rawMsg);
-  const rngResult = rngResultData.msg;
+  const rngResultDataList = await _collectRNGResult(gameresult, rawMsg);
 
-  if (rngResult.isSkipped) {
-    funcEmitErrorMessage([rngResultData], ERR_MSG_REASON.DATA_SKIPPED);
-  } else {
-    queueRNGResult.push(rngResultData);
+  if (!_.isEmpty(rngResultDataList)) {
+    rngResultDataList.forEach( ( rngResultData) => {
+      queueRNGResult.push(rngResultData);
+    })
     _startThreadProcessData();
   }
 
-  return rngResultData;
+  return rngResultDataList;
 }
 
 /**
@@ -92,23 +100,18 @@ async function _startThreadProcessData() {
     isThreadProcessDataRunning = true;
 
     while(!_.isEmpty(queueRNGResult) && pgNbOfRunningConnection < PG_MAX_RUNNING_CONNECTION) {
-      let client;
-
       try {
-        client = await pgPool.connect();
         pgNbOfRunningConnection++;
-      } catch (err) {
-        console.error(err);
-      }
-
-      if (client) {
         /* run async -> not await */
-        logger.logInfo(`Remaining data [length=%s]`, queueRNGResult.length);
-        _pgQueryBatchUpdate(queueRNGResult.shift(), client, () => {
-          // a client connection is just released, then continue to analyze/process these remaining data in queue
+        _batchUpdate(queueRNGResult.splice(0, NB_PROCESS_MSG))
+        .finally (() => {
           pgNbOfRunningConnection--;
           _startThreadProcessData();
-        });
+        })
+        logger.logInfo(`Remaining data [length=%s]`, queueRNGResult.length);
+
+      } catch (err) {
+        console.error(err);
       }
     }
 
@@ -122,84 +125,57 @@ async function _startThreadProcessData() {
 /**
  * Make query database to insert/update data
  *
- * @param rngResultData         {Object}
- * @param rngResultData.rawMsg  {Object}
- * @param rngResultData.msg     {Object} The transformed data
+ * @param arrRngResult  {Array}
  */
-async function _pgQueryBatchUpdate(rngResultData, client, onClientReleased) {
-  logger.logDebug(`Handling rngResult %j`, rngResultData);
-
+async function _batchUpdate(arrRngResult) {
+  logger.logDebug(`Handling rngResult %j`, arrRngResult);
+  
   try {
-    await _insertRNGResult(rngResultData, client);
-    funcCommitMessage(rngResultData.rawMsg);
+    let response = await esClient.bulk({
+      index : '',
+      type : 'log',
+      body : arrRngResult.flatMap( (result) => {
+          return [
+            { "index" : { "_index" : getIndexName(result.msg.sessionEndTime)}},
+            result.msg
+          ]
+      })
+    })
+
+    if (response.body.errors) {
+      let remainingMessageBeforeCollected = queueRNGResult.length;
+      response.body.items.forEach( (item, idx) => { // item = { index : {status, error : {type, reason}}}
+        if (item.index && item.index.error) {
+          if (item.index.error.type == 'es_rejected_execution_exception') { // over queue capacity, retry message
+            arrRngResult[idx].numberRetry = arrRngResult[idx].numberRetry ? arrRngResult[idx].numberRetry++ : 1;
+            queueRNGResult.unshift(arrRngResult[idx]);
+          } else { // other error will be push to service retry.
+            funcEmitErrorMessage([arrRngResult[idx]], ERR_MSG_REASON.DATA_INVALID);
+          }
+        }
+      });
+      let remainingMessageAfterCollected = queueRNGResult.length;
+      logger.logError('Insert result fail. Collect data to retry. Remaining message before collect [%s], after collect [%s]', remainingMessageBeforeCollected, remainingMessageAfterCollected );
+    } else {
+      logger.logDebug('Insert result success.');
+    }
+
+    funcCommitMessage(arrRngResult[arrRngResult.length - 1].rawMsg);
     logger.logDebug(`Successfully handle the rng result.`);
   } catch (err) {
     logger.logError(`Error when handling the rng result.`);
     console.error(err);
-    logger.logError(`Error data: %j`, rngResultData);
-    funcEmitErrorMessage([rngResultData], ERR_MSG_REASON.DATA_INVALID);
+    logger.logError(`Error data: %j`, arrRngResult);
+
+    arrRngResult.reverse();
+    arrRngResult.forEach( (result) => {
+      queueRNGResult.unshift(result);
+    })
   } finally {
-    client.release();
-
-    if (_.isFunction(onClientReleased)) {
-      onClientReleased();
-    }
+    //
   }
-
+  
   return true;
-}
-
-async function _insertRNGResult(rngResultData, client) {
-  let promises = [];
-  /*
-   * sample
-   *   {
-   *      'rng_result_20200621': []
-   *   }
-   */
-  let tableNameAndDataMap = {};
-
-  const rngResult = rngResultData.msg;
-
-  for (const user of rngResult.users) {
-    const tablePartitionName = `rng_result_${moment(rngResult.sessionEndTime).utc().add(7, 'hours').format('YYYYWW')}`;
-    tableNameAndDataMap[tablePartitionName] = tableNameAndDataMap[tablePartitionName] || [];
-    tableNameAndDataMap[tablePartitionName].push([
-      rngResult.serviceCategory,
-      rngResult.serviceId,
-      rngResult.sessionId,
-      rngResult.gameNum,
-      rngResult.sessionStartTime,
-      rngResult.sessionEndTime,
-      rngResult.sessionResult,
-      user.sessionStatus,
-      user.userId,
-      user.userType,
-      user.userBrand,
-      user.totalBetAmount,
-      user.totalWinAmount,
-      user.totalWinloss,
-      user.totalNormalWinAmount,
-      user.totalJpWinAmount,
-      format('{%s}', user.totalJpWinIds),
-      format('{%s}', user.totalJpWinGateIds),
-      user.betInfo,
-      user.metadata,
-    ]);
-  }
-  for (let tableName in tableNameAndDataMap) {
-    const insertRNGResultValues = tableNameAndDataMap[tableName];
-    const insertRNGResultQuery =
-      format(`INSERT INTO ${tableName}(service_category, service_id, session_id, game_num, session_start_time, session_end_time, session_result, session_status,
-        user_id, user_type, user_brand,
-        total_bet_amount, total_win_amount, total_winloss, total_normal_win_amount,
-        total_jp_win_amount, total_jp_win_ids, total_jp_win_gate_ids, bet_info, metadata)
-      VALUES %L`, insertRNGResultValues);
-
-    promises.push(client.query(insertRNGResultQuery));
-  }
-
-  return Promise.all(promises);
 }
 
 async function _collectRNGResult(gameresult, rawMsg) {
@@ -325,20 +301,21 @@ async function _collectRNGResult(gameresult, rawMsg) {
       /* do nothing */
     }
   }
-
-  return {
-    rawMsg,
-    msg                 : {
-      serviceCategory   : gameresult.service,
-      serviceId,
-      sessionId         : gameresult.playSessionId,
-      gameNum           : gameresult.logInfo.result.gameNum,
-      sessionStartTime  : gameresult.logInfo.result.startTime,
-      sessionEndTime    : gameresult.logInfo.result.endTime,
-      sessionResult,
-      users,
-      isSkipped         : !_.isArray(users) || _.isEmpty(users),
-    },
-    transformVersion  : '1.0',
-  };
+  
+  return users.map( (user) => {
+    return {
+      rawMsg,
+      msg : {
+        ...user,
+        serviceCategory   : gameresult.service,
+        serviceId,
+        sessionId         : gameresult.playSessionId,
+        gameNum           : gameresult.logInfo.result.gameNum,
+        sessionStartTime  : gameresult.logInfo.result.startTime,
+        sessionEndTime    : gameresult.logInfo.result.endTime,
+        sessionResult
+      },
+      transformVersion  : '1.0',
+    }
+  })
 }
