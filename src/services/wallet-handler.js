@@ -75,6 +75,25 @@ function getIndexName(timestamp) {
   return INDEX_PREFIX + moment(timestamp).format(INDEX_TIME_FRAME_FORMAT);
 }
 
+function buildBulkCommand(walletResult) {
+  if (walletResult.action == 'BET' && walletResult.amount == walletResult.game_stake) { // first bet
+    return [
+      { "index" : { "_index" : getIndexName(walletResult.session_timestamp), "_id" : walletResult.ticket_id}},
+      walletResult
+    ]
+  } else if (walletResult.action == 'BET' && walletResult.amount != walletResult.game_stake) { // more bet
+    return [
+      { "update" : {"_index" : getIndexName(walletResult.session_timestamp), "_id" : walletResult.ticket_id }},
+      { "doc" : walletResult}
+    ]
+  } else {
+    return [
+      { "index" : { "_index" : getIndexName(walletResult.session_timestamp), "_id" : walletResult.transaction_id}},
+      walletResult
+    ]
+  }
+}
+
 /**
  * Make query database to insert/update data
  *
@@ -88,18 +107,17 @@ async function _batchUpdate(arrWalletResult) {
       index : '',
       type : 'log',
       body : arrWalletResult.flatMap( (result) => {
-          return [
-            { "index" : { "_index" : getIndexName(result.msg.session_timestamp), "_id" : result.msg.transaction_id}},
-            result.msg
-          ]
+          return buildBulkCommand(result.msg);
       })
     })
 
     if (response.body.errors) {
       let remainingMessageBeforeCollected = arrWalletResult.length;
       response.body.items.forEach( (item, idx) => { // item = { index : {status, error : {type, reason}}}
-        if (item.index && item.index.error) {
-          if (item.index.error.type == 'es_rejected_execution_exception') { // over queue capacity, retry message
+        let command = item.index || item.update;
+
+        if (command && command.error) {
+          if (command.error.type == 'es_rejected_execution_exception') { // over queue capacity, retry message
             arrWalletResult[idx].numberRetry = arrWalletResult[idx].numberRetry ? arrWalletResult[idx].numberRetry++ : 1;
             queueWalletResult.unshift(arrWalletResult[idx]);
           } else { // other error will be push to service retry.
