@@ -97,9 +97,9 @@ async function _batchUpdate(arrWalletResult) {
 
     if (response.body.errors) {
       let remainingMessageBeforeCollected = arrWalletResult.length;
-      response.body.items.forEach( (item, idx) => { // item = {status, error : {type, reason}}
-        if (item.error) {
-          if (item.error.type == 'es_rejected_execution_exception') { // over queue capacity, retry message
+      response.body.items.forEach( (item, idx) => { // item = { index : {status, error : {type, reason}}}
+        if (item.index && item.index.error) {
+          if (item.index.error.type == 'es_rejected_execution_exception') { // over queue capacity, retry message
             arrWalletResult[idx].numberRetry = arrWalletResult[idx].numberRetry ? arrWalletResult[idx].numberRetry++ : 1;
             queueWalletResult.unshift(arrWalletResult[idx]);
           } else { // other error will be push to service retry.
