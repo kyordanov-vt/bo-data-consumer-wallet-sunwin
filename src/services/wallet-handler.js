@@ -70,25 +70,30 @@ async function _collectWalletResult(gameResult = {}, rawMsg) {
 const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.WEEK;
 
 const INDEX_PREFIX = 'wallet-ticket-';
+const INDEX_FAIL_PREFIX = 'wallet-ticket-fail-';
 
-function getIndexName(timestamp) {
-  return INDEX_PREFIX + moment(timestamp).format(INDEX_TIME_FRAME_FORMAT);
+function getIndexName(walletResult) {
+  if (walletResult.responseStatus == 'success') {
+    return INDEX_PREFIX + moment(walletResult.session_timestamp).format(INDEX_TIME_FRAME_FORMAT);
+  } else {
+    return INDEX_FAIL_PREFIX + moment(walletResult.session_timestamp).format(INDEX_TIME_FRAME_FORMAT);
+  }
 }
 
 function buildBulkCommand(walletResult) {
   if (walletResult.action == 'BET' && walletResult.amount == walletResult.game_stake) { // first bet
     return [
-      { "index" : { "_index" : getIndexName(walletResult.session_timestamp), "_id" : walletResult.ticket_id}},
+      { "index" : { "_index" : getIndexName(walletResult), "_id" : walletResult.ticket_id}},
       walletResult
     ]
   } else if (walletResult.action == 'BET' && walletResult.amount != walletResult.game_stake) { // more bet
     return [
-      { "update" : {"_index" : getIndexName(walletResult.session_timestamp), "_id" : walletResult.ticket_id }},
+      { "update" : {"_index" : getIndexName(walletResult), "_id" : walletResult.ticket_id }},
       { "doc" : walletResult}
     ]
   } else {
     return [
-      { "index" : { "_index" : getIndexName(walletResult.session_timestamp), "_id" : walletResult.transaction_id}},
+      { "index" : { "_index" : getIndexName(walletResult), "_id" : walletResult.transaction_id}},
       walletResult
     ]
   }
