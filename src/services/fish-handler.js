@@ -162,7 +162,7 @@ async function _batchUpdate(arrFishResult) {
     })
 
     if (response.body.errors) {
-      logger.logError('Insert result fail: %j', response.body);
+      let remainingMessageBeforeCollected = queueFishResult.length;
       response.body.items.forEach( (item, idx) => { // item = {status, error : {type, reason}}
         if (item.error) {
           if (item.error.type == 'es_rejected_execution_exception') { // over queue capacity, retry message
@@ -173,6 +173,8 @@ async function _batchUpdate(arrFishResult) {
           }
         }
       });
+      let remainingMessageAfterCollected = queueFishResult.length;
+      logger.logError('Insert result fail. Collect data to retry. Remaining message before collect [%s], after collect [%s]', remainingMessageBeforeCollected, remainingMessageAfterCollected );
     } else {
       logger.logDebug('Insert result success.');
     }
