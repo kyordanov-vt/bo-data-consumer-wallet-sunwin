@@ -33,6 +33,26 @@ async function _collectWalletResult(gameResult = {}, rawMsg) {
 
   await userService.populateBasicUser(gameResult);
 
+  /*
+      Special rule for wallet.
+  */
+
+  // 1. BET: set winlost = 0, gain = 0.
+  if (ACTION_IGNORE_WINLOSS.includes(request.action)) {
+    gameData.game_winlost = 0;
+    gameData.game_gain = 0;
+  }
+
+  // 2. Replace stake by net turnover if it exist
+  if (gameData.hasOwnProperty('net_turnover') && parseInt(gameData.net_turnover) > parseInt(gameData.game_stake)) {
+    gameData.game_stake = gameData.net_turnover;
+  }
+  
+  // 3. Reserve: show due amount in game your bet.
+  if (request.action === 'RESERVE' && gameResult.logInfo && gameResult.logInfo.response && gameResult.logInfo.response.hasOwnProperty('dues_amount')){ 
+    gameData.game_your_bet += `. Dues amount: ${gameResult.logInfo.response.dues_amount}`;
+  }
+
   const validWalletResult = {
     service_id: gameData.game_id && gameData.game_id.split('_')[1],
     service_category: gameData.game_id && gameData.game_id.split('_')[0],
@@ -47,8 +67,8 @@ async function _collectWalletResult(gameResult = {}, rawMsg) {
     game_your_bet: gameData.game_your_bet,
     amount: request.amount,
     game_stake: gameData.game_stake,
-    winloss: ACTION_IGNORE_WINLOSS.includes(request.action) ? 0 : gameData.game_winlost,
-    game_gain: ACTION_IGNORE_WINLOSS.includes(request.action) ? 0 : gameData.game_gain,
+    winloss: gameData.game_winlost,
+    game_gain: gameData.game_gain,
     tax: gameData.game_tax,
     action: request.action,
     action_option: request.option,
