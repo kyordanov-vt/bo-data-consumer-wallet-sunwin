@@ -19,6 +19,8 @@ let pgNbOfRunningConnection = 0;
 let funcCommitMessage;
 let funcEmitErrorMessage;
 
+const ACTION_IGNORE_WINLOSS = ['BET'];
+
 async function _collectWalletResult(gameResult = {}, rawMsg) {
   const request =
     (gameResult.logInfo &&
@@ -45,8 +47,8 @@ async function _collectWalletResult(gameResult = {}, rawMsg) {
     game_your_bet: gameData.game_your_bet,
     amount: request.amount,
     game_stake: gameData.game_stake,
-    winloss: gameData.game_winlost,
-    game_gain: gameData.game_gain,
+    winloss: ACTION_IGNORE_WINLOSS.includes(request.action) ? 0 : gameData.game_winlost,
+    game_gain: ACTION_IGNORE_WINLOSS.includes(request.action) ? 0 : gameData.game_gain,
     tax: gameData.game_tax,
     action: request.action,
     action_option: request.option,
