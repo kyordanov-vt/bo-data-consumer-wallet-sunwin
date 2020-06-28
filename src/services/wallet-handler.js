@@ -104,7 +104,7 @@ function getIndexName(walletResult) {
 
 function buildBulkCommand(walletResult) {
   return [
-    { "update" : {"_index" : getIndexName(walletResult), "_id" : walletResult.ticket_id }},
+    { "update" : {"_index" : getIndexName(walletResult), "_id" : walletResult.ticket_id || walletResult.transaction_id }},
     { "doc" : walletResult, "doc_as_upsert" : true}
   ]
 }
