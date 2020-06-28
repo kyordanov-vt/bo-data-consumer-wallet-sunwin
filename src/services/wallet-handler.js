@@ -103,22 +103,10 @@ function getIndexName(walletResult) {
 }
 
 function buildBulkCommand(walletResult) {
-  if (walletResult.action == 'BET' && walletResult.amount == walletResult.game_stake) { // first bet
-    return [
-      { "index" : { "_index" : getIndexName(walletResult), "_id" : walletResult.ticket_id}},
-      walletResult
-    ]
-  } else if (walletResult.action == 'BET' && walletResult.amount != walletResult.game_stake) { // more bet
-    return [
-      { "update" : {"_index" : getIndexName(walletResult), "_id" : walletResult.ticket_id }},
-      { "doc" : walletResult}
-    ]
-  } else {
-    return [
-      { "index" : { "_index" : getIndexName(walletResult), "_id" : walletResult.transaction_id}},
-      walletResult
-    ]
-  }
+  return [
+    { "update" : {"_index" : getIndexName(walletResult), "_id" : walletResult.ticket_id }},
+    { "doc" : walletResult, "doc_as_upsert" : true}
+  ]
 }
 
 /**
