@@ -8,7 +8,7 @@ module.exports = {
 
   TIME_FRAME_FORMAT : {
     DAY : 'YYYYMMDD',
-    WEEK : 'YYYYw',
+    WEEK : 'YYYYWW',
     MONTH : 'YYYYMM'
   }
 };
