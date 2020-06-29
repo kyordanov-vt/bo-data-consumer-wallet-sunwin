@@ -53,6 +53,14 @@ async function _collectWalletResult(gameResult = {}, rawMsg) {
     gameData.game_your_bet += `. Dues amount: ${gameResult.logInfo.response.dues_amount}`;
   }
 
+  // 4. Reserve: set ticket ID = ''. TODO: remove later, hard for game now.
+  if (request.action === 'RESERVE'){
+    gameData.ticket_id = '';
+    gameData.game_stake = 0;
+    gameData.game_winlost = 0;
+    gameData.game_gain = 0;
+  }
+
   const validWalletResult = {
     service_id: gameData.game_id && gameData.game_id.split('_')[1],
     service_category: gameData.game_id && gameData.game_id.split('_')[0],
