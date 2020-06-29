@@ -247,7 +247,7 @@ async function _insertOrUpdateSlotResult(arrSlotResultData) {
         if (command && command.error) {
           if (command.error.type == 'es_rejected_execution_exception') { // over queue capacity, retry message
             arrSlotResultData[idx].numberRetry = arrSlotResultData[idx].numberRetry ? arrSlotResultData[idx].numberRetry++ : 1;
-            queueWalletResult.unshift(arrSlotResultData[idx]);
+            queueSlotResult.unshift(arrSlotResultData[idx]);
           } else { // other error will be push to service retry.
             funcEmitErrorMessage([arrSlotResultData[idx]], ERR_MSG_REASON.DATA_INVALID);
           }
@@ -291,7 +291,7 @@ async function _insertSlotResultDetail(arrSlotResultData) {
         if (command && command.error) {
           if (command.error.type == 'es_rejected_execution_exception') { // over queue capacity, retry message
             arrSlotResultData[idx].numberRetry = arrSlotResultData[idx].numberRetry ? arrSlotResultData[idx].numberRetry++ : 1;
-            queueWalletResult.unshift(arrSlotResultData[idx]);
+            queueSlotResult.unshift(arrSlotResultData[idx]);
           } else { // other error will be push to service retry.
             funcEmitErrorMessage([arrSlotResultData[idx]], ERR_MSG_REASON.DATA_INVALID);
           }
