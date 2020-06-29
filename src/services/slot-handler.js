@@ -1,11 +1,12 @@
 const _ = require('lodash');
-const format = require('pg-format');
 const moment = require('moment');
 const utils = require('../lib/utils');
-const pgPool = require('../lib/postgres');
 const userService = require('./user-service');
 const logger = require('../lib/logger');
-const { ERR_MSG_REASON } = require('../source/subscribe-constants');
+
+const esClient = require('../lib/elastic').getESClient();
+
+const { ERR_MSG_REASON, TIME_FRAME_FORMAT } = require('../source/subscribe-constants');
 const config = require('../config');
 const PG_MAX_RUNNING_CONNECTION = 1; // TODO FIXME trigger insert parallel, problem: deadlock detected
 const NB_PROCESS_MSG = config.SLOT_NB_PROCESS_MSG || 50;
@@ -43,6 +44,66 @@ const SLOT_ACTION = {
   LIGHTNING   : 'LightningGame',
   POWER_UP    : 'PowerUpGame',
 };
+
+const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.DAY;
+
+const SLOT_RESULT_INDEX_PREFIX = 'slot-result-';
+const SLOT_DETAIL_RESULT_INDEX_PREFIX = 'slot-detail-result-';
+
+function getSlotResultIndexName(slotResult) {
+  return SLOT_RESULT_INDEX_PREFIX + moment(slotResult.timestamp).format(INDEX_TIME_FRAME_FORMAT);
+}
+
+function buildSlotResultBulkCommand(slotResult) {
+  return [
+    { "index" : {"_index" : getSlotResultIndexName(slotResult), "_id" : slotResult.sessionId}},
+    {
+      sessionId : slotResult.sessionId,
+      serviceId : slotResult.serviceId,
+      timestamp : slotResult.timestamp,
+      timestampInDate : slotResult.timestampInDate,
+      sessionStatus : slotResult.sessionStatus,
+      userId : slotResult.userId,
+      userType : slotResult.userType,
+      userBrand : slotResult.userBrand,
+      betId : slotResult.betId,
+      totalBetAmount : slotResult.totalBetAmount,
+      totalWinAmount : slotResult.totalWinAmount,
+      totalWinloss : slotResult.totalWinloss,
+      totalNormalWinAmount : slotResult.totalNormalWinAmount,
+      totalFreeWinAmount : slotResult.totalFreeWinAmount,
+      totalBonusWinAmount : slotResult.totalBonusWinAmount,
+      totalJpWinAmount : slotResult.totalJpWinAmount,
+      totalJpWinIds : slotResult.totalJpWinIds
+    }
+  ]
+}
+
+function getSlotDetailIndexName(slotResult) {
+  return SLOT_DETAIL_RESULT_INDEX_PREFIX + moment(slotResult.timestamp).format(INDEX_TIME_FRAME_FORMAT);
+}
+
+function buildSlotDetailBulkCommand(slotResult) {
+  return [
+    { "index" : {"_index" : getSlotDetailIndexName(slotResult), "_id" : slotResult.commandId}},
+    {
+      sessionId : slotResult.sessionId,
+      serviceId : slotResult.serviceId,
+      commandId : slotResult.commandId,
+      mode : slotResult.mode,
+      timestamp : slotResult.timestamp,
+      matrixFormat : slotResult.matrixFormat,
+      matrixName : slotResult.matrixName,
+      matrixResult : slotResult.matrixResult,
+      matrix : slotResult.matrix,
+      totalWinAmount : slotResult.totalWinAmount,
+      winAmount : slotResult.winAmount,
+      remainingFreeSpins : slotResult.remainingFreeSpins,
+      remainingBonusSpins : slotResult.remainingBonusSpins,
+      extraData : slotResult.extraData
+    }
+  ]
+}
 
 /**
  * Handle the slot gameresult
@@ -119,25 +180,19 @@ async function _startThreadProcessData() {
     isThreadProcessDataRunning = true;
 
     while(!_.isEmpty(queueSlotResult) && (queueSlotResult.length >= NB_PROCESS_MSG || forceProcess) && pgNbOfRunningConnection < PG_MAX_RUNNING_CONNECTION) {
-      let client;
-
       try {
-        client = await pgPool.connect();
         pgNbOfRunningConnection++;
+
+        _batchUpdate(queueSlotResult.splice(0, NB_PROCESS_MSG))
+        .finally( () => {
+          pgNbOfRunningConnection--;
+          _startThreadProcessData();
+        })
+        logger.logInfo(`Remaining data [length=%s]`, queueSlotResult.length);
       } catch (err) {
         console.error(err);
       }
-
-      if (client) {
-        _pgQueryBatchUpdate(queueSlotResult.splice(0, NB_PROCESS_MSG), client, () => {
-          logger.logInfo(`Remaining data [length=%s]`, queueSlotResult.length);
-          // a client connection is just released, then continue to analyze/process these remaining data in queue
-          pgNbOfRunningConnection--;
-          _startThreadProcessData();
-        });
-      }
     }
-
     isThreadProcessDataRunning = false;
     logger.logDebug('Stop thread process data');
   }
@@ -150,134 +205,113 @@ async function _startThreadProcessData() {
  *
  * @param arrSlotResult {Array}
  */
-async function _pgQueryBatchUpdate(arrSlotResult, client, onClientReleased) {
+async function _batchUpdate(arrSlotResult) {
   logger.logDebug(`Handling slotResult %j`, arrSlotResult);
 
   try {
-    await _insertOrUpdateSlotResult(arrSlotResult, client);
-    await _insertSlotResultDetail(arrSlotResult, client);
+    await _insertOrUpdateSlotResult(arrSlotResult);
+    await _insertSlotResultDetail(arrSlotResult);
     funcCommitMessage(arrSlotResult[arrSlotResult.length - 1].rawMsg);
     logger.logDebug(`Successfully handle the slot result.`);
   } catch (err) {
     logger.logError(`Error when handling the slot result.`);
     console.error(err);
     logger.logError(`Error data: %j`, arrSlotResult);
-  } finally {
-    client.release();
 
-    if (_.isFunction(onClientReleased)) {
-      onClientReleased();
-    }
+    arrSlotResult.reverse();
+    arrSlotResult.forEach( (result) => {
+      result.numberRetry = result.numberRetry ? result.numberRetry++ : 1;
+      queueSlotResult.unshift(result);
+    })
   }
 
   return true;
 }
 
-async function _insertOrUpdateSlotResult(arrSlotResultData, client) {
-  /*
-   * sample
-   *   {
-   *      'slot_result_20200621': []
-   *   }
-   */
-  let tableNameAndDataMap = {};
-  let updateSlotResultMap = new Map();
-  let promises = [];
+async function _insertOrUpdateSlotResult(arrSlotResultData) {
+  try { 
+    let response = await esClient.bulk({
+      index : '',
+      type : 'log',
+      body : arrSlotResultData.flatMap( (result) => {
+          return buildSlotResultBulkCommand(result.msg);
+      })
+    })
 
-  for (const slotResultData of arrSlotResultData) {
-    updateSlotResultMap.set(slotResultData.msg.sessionId, slotResultData);
+    if (response.body.errors) {
+      let remainingMessageBeforeCollected = arrSlotResultData.length;
+      response.body.items.forEach( (item, idx) => { // item = { index : {status, error : {type, reason}}}
+        let command = item.index || item.update;
+
+        if (command && command.error) {
+          if (command.error.type == 'es_rejected_execution_exception') { // over queue capacity, retry message
+            arrSlotResultData[idx].numberRetry = arrSlotResultData[idx].numberRetry ? arrSlotResultData[idx].numberRetry++ : 1;
+            queueWalletResult.unshift(arrSlotResultData[idx]);
+          } else { // other error will be push to service retry.
+            funcEmitErrorMessage([arrSlotResultData[idx]], ERR_MSG_REASON.DATA_INVALID);
+          }
+        }
+      });
+      let remainingMessageAfterCollected = arrSlotResultData.length;
+      logger.logError('Insert result fail. Collect data to retry. Remaining message before collect [%s], after collect [%s]', remainingMessageBeforeCollected, remainingMessageAfterCollected );
+    } else {
+      logger.logDebug('Insert result success.');
+    }
+  } catch (err) {
+    logger.logError(`Error when handling the wallet result.`);
+    console.error(err);
+    logger.logError(`Error data: %j`, arrSlotResultData);
+
+    arrSlotResultData.reverse();
+    arrSlotResultData.forEach( (result) => {
+      result.numberRetry = result.numberRetry ? result.numberRetry++ : 1;
+      queueSlotResult.unshift(result);
+    })
   }
-
-  for (const slotResultData of updateSlotResultMap.values()) {
-    const slotResult = slotResultData.msg;
-    const tablePartitionName = `slot_result_${moment(slotResult.timestamp).utc().add(7, 'hours').format('YYYYMMDD')}`;
-    tableNameAndDataMap[tablePartitionName] = tableNameAndDataMap[tablePartitionName] || [];
-    tableNameAndDataMap[tablePartitionName].push([
-      slotResult.sessionId,
-      slotResult.serviceId,
-      slotResult.timestamp,
-      slotResult.timestampInDate,
-      slotResult.sessionStatus,
-      slotResult.userId,
-      slotResult.userType,
-      slotResult.userBrand,
-      slotResult.betId,
-      slotResult.totalBetAmount,
-      slotResult.totalWinAmount,
-      slotResult.totalWinloss,
-      slotResult.totalNormalWinAmount,
-      slotResult.totalFreeWinAmount,
-      slotResult.totalBonusWinAmount,
-      slotResult.totalJpWinAmount,
-      format('{%s}', slotResult.totalJpWinIds),
-    ]);
-  }
-
-  for (let tableName in tableNameAndDataMap) {
-    const insertSlotResultValues = tableNameAndDataMap[tableName];
-    const insertSlotResultDetailQuery =
-      format(`INSERT INTO ${tableName}(session_id, service_id, session_timestamp, session_timestamp_in_date, session_status,
-        user_id, user_type, user_brand, bet_id, total_bet_amount,
-        total_win_amount, total_winloss, total_normal_win_amount,
-        total_free_win_amount, total_bonus_win_amount, total_jp_win_amount, total_jp_win_ids)
-      VALUES %L
-      ON CONFLICT (session_id) DO UPDATE
-      SET session_status=excluded.session_status,
-          total_win_amount=excluded.total_win_amount,
-          total_winloss=excluded.total_winloss,
-          total_normal_win_amount=excluded.total_normal_win_amount,
-          total_free_win_amount=excluded.total_free_win_amount,
-          total_bonus_win_amount=excluded.total_bonus_win_amount,
-          total_jp_win_amount=excluded.total_jp_win_amount,
-          total_jp_win_ids=excluded.total_jp_win_ids
-      `, insertSlotResultValues);
-    promises.push(client.query(insertSlotResultDetailQuery));
-  }
-
-  return Promise.all(promises);
+  return true;
 }
 
-async function _insertSlotResultDetail(arrSlotResultData, client) {
-  let promises = [];
-  /*
-   * sample
-   *   {
-   *      'slot_result_detail_20200621': []
-   *   }
-   */
-  let tableNameAndDataMap = {};
+async function _insertSlotResultDetail(arrSlotResultData) {
+  try { 
+    let response = await esClient.bulk({
+      index : '',
+      type : 'log',
+      body : arrSlotResultData.flatMap( (result) => {
+          return buildSlotDetailBulkCommand(result.msg);
+      })
+    })
 
-  for (const slotResultData of arrSlotResultData) {
-    const slotResult = slotResultData.msg;
-    const tablePartitionName = `slot_result_detail_${moment(slotResult.timestamp).utc().add(7, 'hours').format('YYYYMMDD')}`;
-    tableNameAndDataMap[tablePartitionName] = tableNameAndDataMap[tablePartitionName] || [];
-    tableNameAndDataMap[tablePartitionName].push([
-      slotResult.sessionId,
-      slotResult.serviceId,
-      slotResult.mode,
-      slotResult.timestamp,
-      format('{%s}', slotResult.matrixFormat),
-      format('{%s}', slotResult.matrixName),
-      format('{%s}', slotResult.matrixResult),
-      format('{%s}', slotResult.matrix),
-      slotResult.totalWinAmount,
-      slotResult.winAmount,
-      slotResult.remainingFreeSpins,
-      slotResult.remainingBonusSpins,
-      slotResult.extraData
-    ]);
+    if (response.body.errors) {
+      let remainingMessageBeforeCollected = arrSlotResultData.length;
+      response.body.items.forEach( (item, idx) => { // item = { index : {status, error : {type, reason}}}
+        let command = item.index || item.update;
+
+        if (command && command.error) {
+          if (command.error.type == 'es_rejected_execution_exception') { // over queue capacity, retry message
+            arrSlotResultData[idx].numberRetry = arrSlotResultData[idx].numberRetry ? arrSlotResultData[idx].numberRetry++ : 1;
+            queueWalletResult.unshift(arrSlotResultData[idx]);
+          } else { // other error will be push to service retry.
+            funcEmitErrorMessage([arrSlotResultData[idx]], ERR_MSG_REASON.DATA_INVALID);
+          }
+        }
+      });
+      let remainingMessageAfterCollected = arrSlotResultData.length;
+      logger.logError('Insert result fail. Collect data to retry. Remaining message before collect [%s], after collect [%s]', remainingMessageBeforeCollected, remainingMessageAfterCollected );
+    } else {
+      logger.logDebug('Insert result success.');
+    }
+  } catch (err) {
+    logger.logError(`Error when handling the wallet result.`);
+    console.error(err);
+    logger.logError(`Error data: %j`, arrSlotResultData);
+
+    arrSlotResultData.reverse();
+    arrSlotResultData.forEach( (result) => {
+      result.numberRetry = result.numberRetry ? result.numberRetry++ : 1;
+      queueSlotResult.unshift(result);
+    })
   }
-
-  for (let tableName in tableNameAndDataMap) {
-    const insertSlotResultValues = tableNameAndDataMap[tableName];
-    const insertSlotResultDetailQuery =
-      format(`INSERT INTO ${tableName}(session_id, service_id, mode, timestamp, matrix_format, matrix_name, matrix_result,
-        matrix, total_win_amount, win_amount, remaining_free_spins, remaining_bonus_spins, extra_data)
-      VALUES %L`, insertSlotResultValues);
-    promises.push(client.query(insertSlotResultDetailQuery));
-  }
-
-  return Promise.all(promises);
+  return true;
 }
 
 async function _collectSlotResult(gameresult, rawMsg) {
@@ -352,6 +386,7 @@ async function _collectSlotResult(gameresult, rawMsg) {
     totalJpWinIds,
     isFinished           : gameresult.logInfo.result.isFinish,
     extraData            : gameresult.logInfo.result.extraData,
+    commandId            : gameresult.logInfo.result.commandId,
     isSkipped            : _ignoreSlotResult(gameresult),
   };
 

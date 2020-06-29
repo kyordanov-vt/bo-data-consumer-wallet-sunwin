@@ -9,7 +9,7 @@ require('./lib/server')({
 
 subscribeLog.start({
   subscribeTopics  : config.SOURCE_KAFKA_SLOT_TOPICS,
-  subscribeGroupId : 'subscribe-tracking-slot-result-2',
+  subscribeGroupId : 'subscribe-tracking-slot-result-es-1',
   subscribeHandler : slotHandler,
   subscribeMaxMsg  : config.SLOT_MAX_NB_MSG,
   serviceIds       : [ 'kts_9', 'ktmn_5999' ],
