@@ -44,4 +44,9 @@ initEs('fish-result-template', 'fish-result-*', 'fish-result', fishMappings);
 
 const rngMappings = {"log":{"properties":{"betInfo":{"enabled":false},"sessionResult":{"enabled":false},"metadata":{"enabled":false},"gameNum":{"type":"keyword"},"serviceCategory":{"type":"keyword"},"serviceId":{"type":"keyword"},"sessionEndTime":{"type":"long"},"sessionId":{"type":"keyword"},"sessionStartTime":{"type":"long"},"sessionStatus":{"type":"keyword"},"totalBetAmount":{"type":"long"},"totalJpWinAmount":{"type":"long"},"totalNormalWinAmount":{"type":"long"},"totalWinAmount":{"type":"long"},"totalWinloss":{"type":"long"},"userBrand":{"type":"keyword"},"userId":{"type":"keyword"},"userType":{"type":"keyword"}}}};
 initEs('rng-result-template', 'rng-result-*', 'rng-result', rngMappings);
- 
+
+const slotMappings = {"log":{"dynamic":"strict","properties":{"serviceId":{"type":"keyword"},"sessionId":{"type":"keyword"},"betId":{"type":"keyword"},"sessionStatus":{"type":"keyword"},"timestamp":{"type":"long"},"timestampInDate":{"type":"long"},"totalJpWinAmount":{"type":"long"},"totalWinloss":{"type":"long"},"userBrand":{"type":"keyword"},"userId":{"type":"keyword"},"userType":{"type":"keyword"}}}};
+initEs('slot-result-template', 'slot-result-*', 'slot-result', slotMappings);
+
+const slotDetailMappings = {"log":{"dynamic":"strict","properties":{"sessionId":{"type":"keyword"},"timestamp":{"type":"long"}}}};
+initEs('slot-detail-result-template', 'slot-detail-result-*', 'slot-detail-result', slotDetailMappings);
