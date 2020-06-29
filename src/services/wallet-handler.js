@@ -4,6 +4,7 @@ const moment = require('moment');
 const userService = require('./user-service');
 const config = require('../config');
 const logger = require('../lib/logger');
+const telegram = require('../lib/telegram');
 
 const esClient = require('../lib/elastic').getESClient();
 
@@ -160,6 +161,7 @@ async function _batchUpdate(arrWalletResult) {
     logger.logError(`Error when handling the wallet result.`);
     console.error(err);
     logger.logError(`Error data: %j`, arrWalletResult);
+    telegram.sendMessage(`BO Wallet consumer: Error bulk request ${err.message}`);
 
     arrWalletResult.reverse();
     arrWalletResult.forEach( (result) => {

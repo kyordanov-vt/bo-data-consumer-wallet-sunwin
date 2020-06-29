@@ -3,6 +3,7 @@ const moment = require('moment');
 const utils = require('../lib/utils');
 const userService = require('./user-service');
 const logger = require('../lib/logger');
+const telegram = require('../lib/telegram');
 
 const esClient = require('../lib/elastic').getESClient();
 
@@ -261,6 +262,7 @@ async function _insertOrUpdateSlotResult(arrSlotResultData) {
     logger.logError(`Error when handling the wallet result.`);
     console.error(err);
     logger.logError(`Error data: %j`, arrSlotResultData);
+    telegram.sendMessage(`BO Slot consumer: Error bulk request ${err.message}`);
 
     arrSlotResultData.reverse();
     arrSlotResultData.forEach( (result) => {
@@ -304,6 +306,7 @@ async function _insertSlotResultDetail(arrSlotResultData) {
     logger.logError(`Error when handling the wallet result.`);
     console.error(err);
     logger.logError(`Error data: %j`, arrSlotResultData);
+    telegram.sendMessage(`BO Slot consumer: Error bulk request ${err.message}`);
 
     arrSlotResultData.reverse();
     arrSlotResultData.forEach( (result) => {

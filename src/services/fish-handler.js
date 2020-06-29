@@ -1,10 +1,9 @@
 const _ = require('lodash');
-// const format = require('pg-format');
 const moment = require('moment');
-// const pgPool = require('../lib/postgres');
 const userService = require('./user-service');
 const config = require('../config');
 const logger = require('../lib/logger');
+const telegram = require('../lib/telegram');
 
 const esClient = require('../lib/elastic').getESClient();
 
@@ -185,6 +184,7 @@ async function _batchUpdate(arrFishResult) {
     logger.logError(`Error when handling the fish result.`);
     console.error(err);
     logger.logError(`Error data: %j`, arrFishResult);
+    telegram.sendMessage(`BO Fish consumer: Error bulk request ${err.message}`);
 
     arrFishResult.reverse();
     arrFishResult.forEach( (result) => {

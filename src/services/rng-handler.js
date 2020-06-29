@@ -1,8 +1,6 @@
 const _ = require('lodash');
 const moment = require('moment');
-// const format = require('pg-format');
-// const pgPool = require('../lib/postgres');
-
+const telegram = require('../lib/telegram');
 const esClient = require('../lib/elastic').getESClient();
 
 const userService = require('./user-service');
@@ -173,6 +171,7 @@ async function _batchUpdate(arrRngResult) {
     logger.logError(`Error when handling the rng result.`);
     console.error(err);
     logger.logError(`Error data: %j`, arrRngResult);
+    telegram.sendMessage(`BO RNG consumer: Error bulk request ${err.message}`);
 
     arrRngResult.reverse();
     arrRngResult.forEach( (result) => {
