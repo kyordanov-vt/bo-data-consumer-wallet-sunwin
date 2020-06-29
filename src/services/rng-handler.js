@@ -171,7 +171,7 @@ async function _batchUpdate(arrRngResult) {
     logger.logError(`Error when handling the rng result.`);
     console.error(err);
     logger.logError(`Error data: %j`, arrRngResult);
-    telegram.sendMessage(`BO RNG consumer: Error bulk request ${err.message}`);
+    telegram.sendMessage(config.TELEGRAM_USER_ID, `BO RNG consumer: Error bulk request ${err.message}`);
 
     arrRngResult.reverse();
     arrRngResult.forEach( (result) => {

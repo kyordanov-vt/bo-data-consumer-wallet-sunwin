@@ -161,7 +161,7 @@ async function _batchUpdate(arrWalletResult) {
     logger.logError(`Error when handling the wallet result.`);
     console.error(err);
     logger.logError(`Error data: %j`, arrWalletResult);
-    telegram.sendMessage(`BO Wallet consumer: Error bulk request ${err.message}`);
+    telegram.sendMessage(config.TELEGRAM_USER_ID, `BO Wallet consumer: Error bulk request ${err.message}`);
 
     arrWalletResult.reverse();
     arrWalletResult.forEach( (result) => {

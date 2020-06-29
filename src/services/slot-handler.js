@@ -262,7 +262,7 @@ async function _insertOrUpdateSlotResult(arrSlotResultData) {
     logger.logError(`Error when handling the wallet result.`);
     console.error(err);
     logger.logError(`Error data: %j`, arrSlotResultData);
-    telegram.sendMessage(`BO Slot consumer: Error bulk request ${err.message}`);
+    telegram.sendMessage(config.TELEGRAM_USER_ID, `BO Slot consumer: Error bulk request ${err.message}`);
 
     arrSlotResultData.reverse();
     arrSlotResultData.forEach( (result) => {
@@ -306,7 +306,7 @@ async function _insertSlotResultDetail(arrSlotResultData) {
     logger.logError(`Error when handling the wallet result.`);
     console.error(err);
     logger.logError(`Error data: %j`, arrSlotResultData);
-    telegram.sendMessage(`BO Slot consumer: Error bulk request ${err.message}`);
+    telegram.sendMessage(config.TELEGRAM_USER_ID, `BO Slot consumer: Error bulk request ${err.message}`);
 
     arrSlotResultData.reverse();
     arrSlotResultData.forEach( (result) => {
