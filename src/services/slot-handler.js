@@ -9,7 +9,7 @@ const esClient = require('../lib/elastic').getESClient();
 
 const { ERR_MSG_REASON, TIME_FRAME_FORMAT } = require('../source/subscribe-constants');
 const config = require('../config');
-const PG_MAX_RUNNING_CONNECTION = 1; // TODO FIXME trigger insert parallel, problem: deadlock detected
+const PG_MAX_RUNNING_CONNECTION = config.SLOT_MAX_CONNECTION || 10;
 const NB_PROCESS_MSG = config.SLOT_NB_PROCESS_MSG || 50;
 const queueSlotResult = [];
 let isThreadProcessDataRunning = false;
