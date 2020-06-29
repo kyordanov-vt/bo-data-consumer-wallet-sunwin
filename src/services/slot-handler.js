@@ -45,7 +45,7 @@ const SLOT_ACTION = {
   POWER_UP    : 'PowerUpGame',
 };
 
-const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.DAY;
+const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.WEEK;
 
 const SLOT_RESULT_INDEX_PREFIX = 'slot-result-';
 const SLOT_DETAIL_RESULT_INDEX_PREFIX = 'slot-detail-result-';

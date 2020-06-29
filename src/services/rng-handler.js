@@ -24,7 +24,7 @@ const CARD_CODE_ID_MAP = {
   'AS': 39, '2S': 40, '3S': 41, '4S': 42, '5S': 43, '6S': 44, '7S': 45, '8S': 46, '9S': 47, 'MS': 48, 'JS': 49, 'QS': 50, 'KS': 51,
 };
 
-const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.DAY;
+const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.WEEK;
 
 const INDEX_PREFIX = 'rng-result-';
 

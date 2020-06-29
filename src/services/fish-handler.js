@@ -31,7 +31,7 @@ const FISH_SESSION_TYPE = {
   DRAGON  : 'dragon',
 };
 
-const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.DAY;
+const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.WEEK;
 
 const INDEX_PREFIX = 'fish-result-';
 
