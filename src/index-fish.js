@@ -9,7 +9,7 @@ require('./lib/server')({
 
 subscribeLog.start({
   subscribeTopics  : config.SOURCE_KAFKA_FISH_TOPICS,
-  subscribeGroupId : 'subscribe-tracking-fish-result-es-2',
+  subscribeGroupId : 'subscribe-tracking-fish-result-es-3',
   subscribeHandler : fishHandler,
   subscribeMaxMsg  : config.FISH_MAX_NB_MSG,
   serviceIds       : [ 'ktf_1' ],
