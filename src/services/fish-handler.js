@@ -188,6 +188,7 @@ async function _batchUpdate(arrFishResult) {
 
     arrFishResult.reverse();
     arrFishResult.forEach( (result) => {
+      result.numberRetry = result.numberRetry ? result.numberRetry++ : 1;
       queueFishResult.unshift(result);
     })
   } finally {

@@ -155,6 +155,7 @@ async function _batchUpdate(arrWalletResult) {
 
     arrWalletResult.reverse();
     arrWalletResult.forEach( (result) => {
+      result.numberRetry = result.numberRetry ? result.numberRetry++ : 1;
       queueWalletResult.unshift(result);
     })
   } finally {

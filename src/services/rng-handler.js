@@ -172,6 +172,7 @@ async function _batchUpdate(arrRngResult) {
 
     arrRngResult.reverse();
     arrRngResult.forEach( (result) => {
+      result.numberRetry = result.numberRetry ? result.numberRetry++ : 1;
       queueRNGResult.unshift(result);
     })
   } finally {
