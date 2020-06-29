@@ -43,7 +43,11 @@ async function processData(gameresult, rawMsg) {
 
   if (!_.isEmpty(rngResultDataList)) {
     rngResultDataList.forEach( ( rngResultData) => {
-      queueRNGResult.push(rngResultData);
+      if (rngResultData.msg.isSkipped) {
+        // do nothing now
+      } else {
+        queueRNGResult.push(rngResultData);
+      }
     })
     _startThreadProcessData();
   }
@@ -317,9 +321,21 @@ async function _collectRNGResult(gameresult, rawMsg) {
         gameNum           : gameresult.logInfo.result.gameNum,
         sessionStartTime  : gameresult.logInfo.result.startTime,
         sessionEndTime    : gameresult.logInfo.result.endTime,
-        sessionResult
+        sessionResult,
+        isSkipped: _ignoreRngResult(user),
       },
       transformVersion  : '1.0',
     }
   })
+}
+
+/**
+ * Ignore if
+ *  - user type = BOT
+ *
+ * @param user
+ */
+function _ignoreRngResult(user) {
+  const userType = user.userType ? user.userType.toLowerCase() : '';
+  return userType === 'bot';
 }
