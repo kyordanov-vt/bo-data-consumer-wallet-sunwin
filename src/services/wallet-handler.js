@@ -137,6 +137,7 @@ async function _batchUpdate(arrWalletResult) {
 
     if (response.body.errors) {
       let remainingMessageBeforeCollected = arrWalletResult.length;
+      let errorList = [];
       response.body.items.forEach( (item, idx) => { // item = { index : {status, error : {type, reason}}}
         let command = item.index || item.update;
 
@@ -146,11 +147,16 @@ async function _batchUpdate(arrWalletResult) {
             queueWalletResult.unshift(arrWalletResult[idx]);
           } else { // other error will be push to service retry.
             funcEmitErrorMessage([arrWalletResult[idx]], ERR_MSG_REASON.DATA_INVALID);
+            errorList.push(command.error);
           }
         }
       });
+
+      if (errorList.length > 0) {
+        telegram.sendMessage(config.TELEGRAM_USER_ID, `BO Wallet consumer: Error bulk request ${JSON.stringify(errorList)}`);
+      }
       let remainingMessageAfterCollected = arrWalletResult.length;
-      logger.logError('Insert result fail. Collect data to retry. Remaining message before collect [%s], after collect [%s]', remainingMessageBeforeCollected, remainingMessageAfterCollected );
+      logger.logError('Insert result fail. Collect data to retry. Remaining message before collect [%s], after collect [%s]. Error : %j', remainingMessageBeforeCollected, remainingMessageAfterCollected, errorList);
     } else {
       logger.logDebug('Insert result success.');
     }
