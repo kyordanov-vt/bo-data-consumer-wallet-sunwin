@@ -28,6 +28,7 @@ const FISH_SESSION_TYPE = {
   LAZER   : 'lazer',
   BOOM    : 'boom',
   DRAGON  : 'dragon',
+  BULLET  : 'bullet'
 };
 
 const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.WEEK;
@@ -217,9 +218,6 @@ async function _collectFishResult(gameresult, rawMsg) {
 
   let serviceId = gameresult.internal || '';
   let sessionStatus = 'unknown';
-  let betAmount = gameresult.logInfo.result.betAmt || gameresult.logInfo.result.skillBetAmt || gameresult.logInfo.result.totalGoldUserFire || 0;
-  let winAmount = gameresult.logInfo.result.winAmount || gameresult.logInfo.result.totalGoldWin || 0;
-  let winloss = (winAmount - betAmount) || 0;
   let tableType = FISH_TABLE_TYPE_MAPPING[gameresult.logInfo.result.gameServerKind] || 'unknown';
   let jpWinAmount = 0;
   let jpWinIds = [];
@@ -229,6 +227,34 @@ async function _collectFishResult(gameresult, rawMsg) {
   let winFishIds = [];
   let ticketId = gameresult.logInfo.result.ticketId2 || 'unknown';
   const sessionType = _getSessionType(gameresult);
+
+  let betAmount = 0; 
+  let winAmount = 0;
+
+  /*
+    betAmount : 
+      DRAGON - > totalGoldUserFire
+      BULLET -> betAmt
+      LAZER & BOOM -> 0
+  */
+  if (sessionType === FISH_SESSION_TYPE.DRAGON) {
+    betAmount = gameresult.logInfo.result.totalGoldUserFire;
+  } else if (sessionType === FISH_SESSION_TYPE.BULLET) {
+    betAmount = gameresult.logInfo.result.betAmt;
+  }
+
+  /*
+    winAmount
+      DRAGON -> totalGoldWin
+      BULLET & LAZER & BOOM-> winAmount
+  */
+  if (sessionType === FISH_SESSION_TYPE.DRAGON) {
+    winAmount = gameresult.logInfo.result.totalGoldWin;
+  } else {
+    winAmount = gameresult.logInfo.result.winAmount;
+  }
+
+  let winloss = (winAmount - betAmount) || 0;
   let isFinishedDragon = false;
 
   /* service id */
@@ -340,7 +366,7 @@ function _getSessionType(gameresult) {
   } else if (gameresult.requestType === 'DragonBallInfo' || gameresult.logInfo.result.fishKind === 32) {
     sessionType = FISH_SESSION_TYPE.DRAGON;
   } else {
-    sessionType = 'bullet';
+    sessionType = FISH_SESSION_TYPE.BULLET;
   }
 
   return sessionType;
