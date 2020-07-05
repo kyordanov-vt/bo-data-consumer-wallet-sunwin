@@ -284,15 +284,40 @@ async function _collectFishResult(gameresult, rawMsg) {
   /* dragon */
   if (sessionType === FISH_SESSION_TYPE.DRAGON) {
     tableType = 'vip';
-    fishIds = [32];
+    fishIds = [gameresult.logInfo.result.fishKind || 32];
+  } else if (sessionType === FISH_SESSION_TYPE.LAZER || sessionType === FISH_SESSION_TYPE.BOOM) {
+    if (gameresult.logInfo.result.fishes) {
+      fishIds = gameresult.logInfo.result.fishes.map( (fish) => {
+        return fish.fishKind;
+      })
+    } else {
+      fishIds = [gameresult.logInfo.result.fishKind];
+    }
   } else {
     fishIds = [gameresult.logInfo.result.fishKind];
+  }
 
     /* winFishIds */
     if (winAmount > 0) {
-      winFishIds = fishIds;
+    if (sessionType === FISH_SESSION_TYPE.DRAGON) {
+      winFishIds = [gameresult.logInfo.result.fishKind || 32];
+    } else if (sessionType === FISH_SESSION_TYPE.LAZER || sessionType === FISH_SESSION_TYPE.BOOM) {
+      if (gameresult.logInfo.result.fishes) {
+        winFishIds = gameresult.logInfo.result.fishes
+        .filter( (fish) => {
+          return fish.winAmount > 0;
+        })
+        .map( (fish) => {
+          return fish.fishKind;
+        })
+      } else {
+        winFishIds = [gameresult.logInfo.result.fishKind];
     }
+    } else {
+      winFishIds = [gameresult.logInfo.result.fishKind];
   }
+  }
+
   if (gameresult.requestType === 'DragonBallInfo') {
     isFinishedDragon = true;
   }
