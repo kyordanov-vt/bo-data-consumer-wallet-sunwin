@@ -439,7 +439,7 @@ function _startThreadProcessDataLazerBoom(fishResultData) {
       firstFishResultData.msg.fishIds = firstFishResultData.msg.fishIds.concat(fishResult.msg.fishIds);
       firstFishResultData.msg.winFishIds = firstFishResultData.msg.winFishIds.concat(fishResult.msg.winFishIds);
     }
-    queueFishResultLazerBoomMap[bulletId].queue = [];
+    delete queueFishResultLazerBoomMap[bulletId];
 
     queueFishResult.push(firstFishResultData);
     _startThreadProcessData();
