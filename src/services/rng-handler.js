@@ -156,6 +156,7 @@ async function _batchUpdate(arrRngResult) {
             queueRNGResult.unshift(arrRngResult[idx]);
           } else { // other error will be push to service retry.
             funcEmitErrorMessage([arrRngResult[idx]], ERR_MSG_REASON.DATA_INVALID);
+            logger.logError('Index ES has error: %j', command.error);
           }
         }
       });

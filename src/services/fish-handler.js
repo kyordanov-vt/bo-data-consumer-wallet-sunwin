@@ -170,6 +170,7 @@ async function _batchUpdate(arrFishResult) {
             queueFishResult.unshift(arrFishResult[idx]);
           } else { // other error will be push to service retry.
             funcEmitErrorMessage([arrFishResult[idx]], ERR_MSG_REASON.DATA_INVALID);
+            logger.logError('Index ES has error: %j', command.error);
           }
         }
       });
@@ -297,8 +298,8 @@ async function _collectFishResult(gameresult, rawMsg) {
     fishIds = [gameresult.logInfo.result.fishKind];
   }
 
-    /* winFishIds */
-    if (winAmount > 0) {
+  /* winFishIds */
+  if (winAmount > 0) {
     if (sessionType === FISH_SESSION_TYPE.DRAGON) {
       winFishIds = [gameresult.logInfo.result.fishKind || 32];
     } else if (sessionType === FISH_SESSION_TYPE.LAZER || sessionType === FISH_SESSION_TYPE.BOOM) {
@@ -312,10 +313,10 @@ async function _collectFishResult(gameresult, rawMsg) {
         })
       } else {
         winFishIds = [gameresult.logInfo.result.fishKind];
-    }
+      }
     } else {
       winFishIds = [gameresult.logInfo.result.fishKind];
-  }
+    }
   }
 
   if (gameresult.requestType === 'DragonBallInfo') {

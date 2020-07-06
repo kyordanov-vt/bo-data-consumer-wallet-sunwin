@@ -250,6 +250,7 @@ async function _insertOrUpdateSlotResult(arrSlotResultData) {
             queueSlotResult.unshift(arrSlotResultData[idx]);
           } else { // other error will be push to service retry.
             funcEmitErrorMessage([arrSlotResultData[idx]], ERR_MSG_REASON.DATA_INVALID);
+            logger.logError('Index ES has error: %j', command.error);
           }
         }
       });
@@ -294,6 +295,7 @@ async function _insertSlotResultDetail(arrSlotResultData) {
             queueSlotResult.unshift(arrSlotResultData[idx]);
           } else { // other error will be push to service retry.
             funcEmitErrorMessage([arrSlotResultData[idx]], ERR_MSG_REASON.DATA_INVALID);
+            logger.logError('Index ES has error: %j', command.error);
           }
         }
       });
