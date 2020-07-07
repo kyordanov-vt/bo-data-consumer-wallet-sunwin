@@ -484,7 +484,7 @@ function _getMatrixCode(gameresult) {
     }
   }
 
-  return (matrixCodeResult || []).filter(item => !_.isEmpty(item));
+  return matrixCodeResult;
 }
 
 function _getMatrixName(gameresult) {
