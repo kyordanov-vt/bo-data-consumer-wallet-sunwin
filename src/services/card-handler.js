@@ -35,7 +35,7 @@ async function transformResultByKTC7995(gameResult, rawMsg) {
     arrCardResult.push({
       rawMsg,
       msg: {
-        ticketId: payload.id,
+        tableId: payload.id,
         sessionId: playSessionId,
         timestamp: timeUTC,
         gameNum: result.gameNum,
