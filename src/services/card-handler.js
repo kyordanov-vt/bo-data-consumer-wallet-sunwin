@@ -8,9 +8,9 @@ const telegram = require('../lib/telegram');
 const esClient = require('../lib/elastic').getESClient();
 
 const { ERR_MSG_REASON, TIME_FRAME_FORMAT } = require('../source/subscribe-constants');
-const queueDealerResult = [];
-const PG_MAX_RUNNING_CONNECTION = config.DEALER_MAX_CONNECTION || 10;
-const NB_PROCESS_MSG = config.DEALER_NB_PROCESS_MSG || 50;
+const queueCardResult = [];
+const PG_MAX_RUNNING_CONNECTION = config.CARD_MAX_CONNECTION || 10;
+const NB_PROCESS_MSG = config.CARD_NB_PROCESS_MSG || 50;
 
 let forceProcess = false;
 let threadProcessDataInterval;
@@ -19,33 +19,40 @@ let pgNbOfRunningConnection = 0;
 let funcCommitMessage;
 let funcEmitErrorMessage;
 
-function transformResultByKTC7995(gameResult) {
+function transformResultByKTC7995(gameResult, rawMsg) {
   const { logInfo: {result, payload}, playSessionId, timeUTC, service } = gameResult
-  const {totalBet, totalWin, playerId, displayName, pairResults} = result.playerLogs[0];
-  const winloss = totalWin - totalBet;
-  let sessionStatus = 'unknown';
-  sessionStatus = winloss > 0   ? 'win'  : sessionStatus;
-  sessionStatus = winloss < 0   ? 'lose' : sessionStatus;
-  sessionStatus = winloss === 0 ? 'draw' : sessionStatus;
 
-  return {
-    ticketId: payload.id,
-    sessionId: playSessionId,
-    timestamp: timeUTC,
-    gameNum: result.gameNum,
-    service,
-    sessionStatus,
-    totalBet,
-    totalWin,
-    winloss,
-    userId: playerId,
-    userDisplayName: displayName,
-    startTime: result.startTime,
-    endTime: result.endTime,
-    playerResult: pairResults[0].currentResult.cards,
-    pairResult: [{result: pairResults[0].playerResult.cards}],
-    isSkipped: _ignoreDealerResult(gameResult),
-  };
+  return result.playerLogs.map(playerLog => {
+    const {totalBet, totalWin, playerId, displayName, pairResults} = playerLog;
+    const winloss = totalWin - totalBet;
+    let sessionStatus = 'unknown';
+    sessionStatus = winloss > 0   ? 'win'  : sessionStatus;
+    sessionStatus = winloss < 0   ? 'lose' : sessionStatus;
+    sessionStatus = winloss === 0 ? 'draw' : sessionStatus;
+
+    return {
+      rawMsg,
+      msg: {
+        ticketId: payload.id,
+        sessionId: playSessionId,
+        timestamp: timeUTC,
+        gameNum: result.gameNum,
+        service,
+        sessionStatus,
+        totalBet,
+        totalWin,
+        winloss,
+        userId: playerId,
+        userDisplayName: displayName,
+        startTime: result.startTime,
+        endTime: result.endTime,
+        playerResult: pairResults[0].currentResult.cards,
+        pairResult: [{result: pairResults[0].playerResult.cards}],
+        isSkipped: _ignoreCardResult(gameResult),
+      },
+      transformVersion  : '1.0'
+    };
+  });
 }
 
 async function transformResultByKTCG7998(gameResult) {
@@ -94,11 +101,11 @@ async function transformResultByKTCG7998(gameResult) {
     userType: userInfo.type,
     playerResult,
     pairResult,
-    isSkipped: _ignoreDealerResult(gameResult),
+    isSkipped: _ignoreCardResult(gameResult),
   };
 }
 
-async function _collectDealerResult(gameResult = {}, rawMsg) {
+async function _collectCardResult(gameResult = {}, rawMsg) {
   const request =
     (gameResult.logInfo &&
       gameResult.logInfo.request &&
@@ -110,89 +117,84 @@ async function _collectDealerResult(gameResult = {}, rawMsg) {
 
   await userService.populateBasicUser(gameResult);
 
-  let validDealerResult = {}
+  let validCardResult = {}
   if(gameResult.service === 'ktcg_7998') {
-    validDealerResult = await transformResultByKTCG7998(gameResult);
+    validCardResult = await transformResultByKTCG7998(gameResult);
   }
   else {
-    validDealerResult = transformResultByKTC7995(gameResult);
+    validCardResult = transformResultByKTC7995(gameResult, rawMsg);
   }
-
-  return {
-    rawMsg,
-    msg               : validDealerResult,
-    transformVersion  : '1.0',
-  };
+  return validCardResult;
 }
 
 const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.WEEK;
 
-const INDEX_PREFIX = 'dealer-result-';
+const INDEX_PREFIX = 'card-result-';
 
-function getIndexName(dealerResult) {
-  return INDEX_PREFIX + moment(dealerResult.timestamp).format(INDEX_TIME_FRAME_FORMAT);
+function getIndexName(cardResult) {
+  return INDEX_PREFIX + moment(cardResult.timestamp).format(INDEX_TIME_FRAME_FORMAT);
 }
 
-function buildBulkCommand(dealerResult) {
+function buildBulkCommand(cardResult) {
   return [
-    { "index" : {"_index" : getIndexName(dealerResult), "_id" : dealerResult.ticket_id || dealerResult.transaction_id }},
-    dealerResult
+    { "index" : {"_index" : getIndexName(cardResult), "_id" : cardResult.ticket_id || cardResult.transaction_id }},
+    cardResult
   ]
 }
 
 /**
  * Make query database to insert/update data
  *
- * @param dealerResult {Object}
+ * @param cardResult {Object}
  */
-async function _batchUpdate(arrDealerResult) {
-  logger.logDebug(`Handling dealerResult %j`, arrDealerResult);
+async function _batchUpdate(arrCardResult) {
+  logger.logDebug(`Handling cardResult %j`, arrCardResult);
 
   try {
     let response = await esClient.bulk({
       index : '',
       type : 'log',
-      body : arrDealerResult.flatMap( (result) => {
+      body : arrCardResult.flatMap( (result) => {
           return buildBulkCommand(result.msg);
       })
     })
 
     if (response.body.errors) {
-      let remainingMessageBeforeCollected = arrDealerResult.length;
+      let remainingMessageBeforeCollected = arrCardResult.length;
       let errorList = [];
       response.body.items.forEach( (item, idx) => { // item = { index : {status, error : {type, reason}}}
         let command = item.index || item.update;
 
         if (command && command.error) {
           if (command.error.type == 'es_rejected_execution_exception') { // over queue capacity, retry message
-            arrDealerResult[idx].numberRetry = arrDealerResult[idx].numberRetry ? arrDealerResult[idx].numberRetry++ : 1;
-            queueDealerResult.unshift(arrDealerResult[idx]);
+            arrCardResult[idx].numberRetry = arrCardResult[idx].numberRetry ? arrCardResult[idx].numberRetry++ : 1;
+            queueCardResult.unshift(arrCardResult[idx]);
           } else { // other error will be push to service retry.
-            funcEmitErrorMessage([arrDealerResult[idx]], ERR_MSG_REASON.DATA_INVALID);
+            funcEmitErrorMessage([arrCardResult[idx]], ERR_MSG_REASON.DATA_INVALID);
             errorList.push(command.error);
           }
         }
       });
 
       if (errorList.length > 0) {
-        telegram.sendMessage(config.TELEGRAM_USER_ID, `BO Dealer consumer: Error bulk request ${JSON.stringify(errorList)}`);
+        telegram.sendMessage(config.TELEGRAM_USER_ID, `BO Card consumer: Error bulk request ${JSON.stringify(errorList)}`);
       }
-      let remainingMessageAfterCollected = arrDealerResult.length;
+      let remainingMessageAfterCollected = arrCardResult.length;
       logger.logError('Insert result fail. Collect data to retry. Remaining message before collect [%s], after collect [%s]. Error : %j', remainingMessageBeforeCollected, remainingMessageAfterCollected, errorList);
     } else {
       logger.logDebug('Insert result success.');
     }
-    funcCommitMessage(arrDealerResult[arrDealerResult.length - 1].rawMsg);
-    logger.logDebug(`Successfully handle the dealer result.`);
+    funcCommitMessage(arrCardResult[arrCardResult.length - 1].rawMsg);
+    logger.logDebug(`Successfully handle the card result.`);
   } catch (err) {
-    logger.logError(`Error when handling the dealer result.`);
-    logger.logError(`Error data: %j`, arrDealerResult);
-    telegram.sendMessage(config.TELEGRAM_USER_ID, `BO Dealer consumer: Error bulk request ${err.message}`);
+    logger.logError(`Error when handling the card result.`);
+    logger.logError(`Error data: %j`, arrCardResult);
+    telegram.sendMessage(config.TELEGRAM_USER_ID, `BO Card consumer: Error bulk request ${err.message}`);
 
-    arrDealerResult.reverse();
-    arrDealerResult.forEach( (result) => {
+    arrCardResult.reverse();
+    arrCardResult.forEach( (result) => {
       result.numberRetry = result.numberRetry ? result.numberRetry++ : 1;
-      queueDealerResult.unshift(result);
+      queueCardResult.unshift(result);
     })
   } finally {
     //
@@ -211,18 +213,18 @@ async function _startThreadProcessData() {
     isThreadProcessDataRunning = true;
 
     while (
-      !_.isEmpty(queueDealerResult) &&
-      (queueDealerResult.length >= NB_PROCESS_MSG || forceProcess) &&
+      !_.isEmpty(queueCardResult) &&
+      (queueCardResult.length >= NB_PROCESS_MSG || forceProcess) &&
       pgNbOfRunningConnection < PG_MAX_RUNNING_CONNECTION
     ) {
       try {
         pgNbOfRunningConnection++;
-        _batchUpdate(queueDealerResult.splice(0, NB_PROCESS_MSG))
+        _batchUpdate(queueCardResult.splice(0, NB_PROCESS_MSG))
         .finally( () => {
           pgNbOfRunningConnection--;
           _startThreadProcessData();
         })
-        logger.logInfo(`Remaining data [length=%s]`, queueDealerResult.length);
+        logger.logInfo(`Remaining data [length=%s]`, queueCardResult.length);
       } catch (err) {
         console.error(err);
       }
@@ -234,24 +236,26 @@ async function _startThreadProcessData() {
 }
 
 /**
- * Handle the dealer gameresult
+ * Handle the card gameresult
  *
- * @param dealerResult {Object} The dealer game result object
+ * @param cardResult {Object} The card game result object
  */
-async function processData(dealerResult, rawMsg) {
-  logger.logDebug(`Received new dealer result %j`, dealerResult);
-  const validDealerData = await _collectDealerResult(dealerResult, rawMsg);
-  const validDealerResult = validDealerData.msg;
+async function processData(cardResult, rawMsg) {
+  logger.logDebug(`Received new card result %j`, cardResult);
+  const validCardList = await _collectCardResult(cardResult, rawMsg);
 
-  if (validDealerResult.isSkipped) {
-    // funcEmitErrorMessage([validDealerData], ERR_MSG_REASON.DATA_SKIPPED);
-  } else {
-    queueDealerResult.push(validDealerData);
-    _startThreadProcessData();
-    _startThreadProcessDataInterval();
-  }
+  validCardList.forEach(validCardData => {
+    const validCardResult = validCardData.msg;
+    if (validCardResult.isSkipped) {
+      // funcEmitErrorMessage([validCardData], ERR_MSG_REASON.DATA_SKIPPED);
+    } else {
+      queueCardResult.push(validCardData);
+      _startThreadProcessData();
+      _startThreadProcessDataInterval();
+    }
+  })
 
-  return validDealerResult;
+  return validCardList;
 }
 
 /**
@@ -268,19 +272,19 @@ function stop(cb) {
 }
 
 function _checkStatusHandler(cb) {
-  if (_.isEmpty(queueDealerResult) && pgNbOfRunningConnection === 0) {
-    logger.logInfo('Dealer handler stopped');
+  if (_.isEmpty(queueCardResult) && pgNbOfRunningConnection === 0) {
+    logger.logInfo('Card handler stopped');
     if (_.isFunction(cb)) {
       cb();
     }
   } else {
-    logger.logInfo(`Remaining data [length=%s]`, queueDealerResult.length);
+    logger.logInfo(`Remaining data [length=%s]`, queueCardResult.length);
     setTimeout(() => { _checkStatusHandler(cb); }, 2000);
   }
 }
 
 function getNbOfMessages() {
-  return queueDealerResult.length;
+  return queueCardResult.length;
 }
 
 function setCommitMessage(func) {
@@ -309,7 +313,7 @@ function _startThreadProcessDataInterval() {
   }
 
   threadProcessDataInterval = setInterval(() => {
-    if (queueDealerResult.length === 0) {
+    if (queueCardResult.length === 0) {
       clearInterval(threadProcessDataInterval);
     } else {
       forceProcess = true;
@@ -325,7 +329,7 @@ function _startThreadProcessDataInterval() {
  *
  * @param gameresult
  */
-function _ignoreDealerResult(gameresult) {
+function _ignoreCardResult(gameresult) {
   const userType = gameresult.userType ? gameresult.userType.toLowerCase() : '';
   return userType === 'bot';
 }
