@@ -20,10 +20,10 @@ let funcCommitMessage;
 let funcEmitErrorMessage;
 
 async function transformResultByKTC7995(gameResult, rawMsg) {
-  const { logInfo: {result, payload}, playSessionId, timeUTC, service } = gameResult
+  const { logInfo: {result, payload}, playSessionId, timeUTC, service, internal } = gameResult
   let arrCardResult = [];
   for(const playerLog of result.playerLogs) {
-    const {totalBet, totalWin, playerId, displayName, pairResults} = playerLog;
+    const {totalBet, totalWin, playerId, displayName, pairResults, playerMoney: { tax }} = playerLog;
     const winloss = totalWin - totalBet;
     let sessionStatus = 'unknown';
     sessionStatus = winloss > 0   ? 'win'  : sessionStatus;
@@ -39,7 +39,8 @@ async function transformResultByKTC7995(gameResult, rawMsg) {
         sessionId: playSessionId,
         timestamp: timeUTC,
         gameNum: result.gameNum,
-        service,
+        serviceCategory: service,
+        serviceId: internal,
         sessionStatus,
         totalBet,
         totalWin,
@@ -50,9 +51,18 @@ async function transformResultByKTC7995(gameResult, rawMsg) {
         userDisplayName: displayName,
         startTime: result.startTime,
         endTime: result.endTime,
-        playerResult: pairResults[0].currentResult.cards,
-        pairResult: [{result: pairResults[0].playerResult.cards}],
+        playerResult: [{
+          cards: pairResults[0].currentResult.cards,
+          strength: pairResults[0].currentResult.strength,
+          score: pairResults[0].currentResult.score
+        }],
+        pairResult: [{
+          cards: pairResults[0].playerResult.cards,
+          strength: pairResults[0].playerResult.strength,
+          score: pairResults[0].playerResult.score
+        }],
         isSkipped: _ignoreCardResult(gameResult),
+        tax
       },
       transformVersion  : '1.0'
     });
