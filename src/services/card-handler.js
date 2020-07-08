@@ -19,10 +19,10 @@ let pgNbOfRunningConnection = 0;
 let funcCommitMessage;
 let funcEmitErrorMessage;
 
-function transformResultByKTC7995(gameResult, rawMsg) {
+async function transformResultByKTC7995(gameResult, rawMsg) {
   const { logInfo: {result, payload}, playSessionId, timeUTC, service } = gameResult
-
-  return result.playerLogs.map(playerLog => {
+  let arrCardResult = [];
+  for(const playerLog of result.playerLogs) {
     const {totalBet, totalWin, playerId, displayName, pairResults} = playerLog;
     const winloss = totalWin - totalBet;
     let sessionStatus = 'unknown';
@@ -30,7 +30,9 @@ function transformResultByKTC7995(gameResult, rawMsg) {
     sessionStatus = winloss < 0   ? 'lose' : sessionStatus;
     sessionStatus = winloss === 0 ? 'draw' : sessionStatus;
 
-    return {
+    const userInfo = await userService.getUserById(playerId);
+
+    arrCardResult.push({
       rawMsg,
       msg: {
         ticketId: payload.id,
@@ -43,6 +45,8 @@ function transformResultByKTC7995(gameResult, rawMsg) {
         totalWin,
         winloss,
         userId: playerId,
+        userBrand: userInfo.brandId || 'unknown',
+        userType: userInfo.type || 'unknown',
         userDisplayName: displayName,
         startTime: result.startTime,
         endTime: result.endTime,
@@ -51,8 +55,9 @@ function transformResultByKTC7995(gameResult, rawMsg) {
         isSkipped: _ignoreCardResult(gameResult),
       },
       transformVersion  : '1.0'
-    };
-  });
+    });
+  }
+  return arrCardResult;
 }
 
 async function transformResultByKTCG7998(gameResult) {
@@ -122,7 +127,7 @@ async function _collectCardResult(gameResult = {}, rawMsg) {
     validCardResult = await transformResultByKTCG7998(gameResult);
   }
   else {
-    validCardResult = transformResultByKTC7995(gameResult, rawMsg);
+    validCardResult = await transformResultByKTC7995(gameResult, rawMsg);
   }
   return validCardResult;
 }
@@ -243,7 +248,7 @@ async function _startThreadProcessData() {
 async function processData(cardResult, rawMsg) {
   logger.logDebug(`Received new card result %j`, cardResult);
   const validCardList = await _collectCardResult(cardResult, rawMsg);
-
+  
   validCardList.forEach(validCardData => {
     const validCardResult = validCardData.msg;
     if (validCardResult.isSkipped) {
