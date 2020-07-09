@@ -62,7 +62,8 @@ async function transformResultByKTC7995(gameResult, rawMsg) {
           score: pairResults[0].playerResult.score
         }],
         isSkipped: _ignoreCardResult(gameResult),
-        tax
+        tax,
+        isHost: false
       },
       transformVersion  : '1.0'
     });
@@ -70,54 +71,66 @@ async function transformResultByKTC7995(gameResult, rawMsg) {
   return arrCardResult;
 }
 
-async function transformResultByKTCG7998(gameResult) {
-  const { logInfo: {result, payload}, playSessionId, timeUTC, service } = gameResult
-  const {betMoney: totalBet, winMoney: totalWin} = result.playerMoney;
-  const winloss = totalWin - totalBet;
-  let sessionStatus = 'unknown';
-  sessionStatus = winloss > 0   ? 'win'  : sessionStatus;
-  sessionStatus = winloss < 0   ? 'lose' : sessionStatus;
-  sessionStatus = winloss === 0 ? 'draw' : sessionStatus;
-  
-  const userInfo = await userService.getUserById(payload.userId);
+async function transformResultByKTCG7998(gameResult, rawMsg) {
+  const { logInfo: {result, payload}, playSessionId, timeUTC, service, internal } = gameResult
+  let arrCardResult = [];
+  for(const playerLog of result.playerLogs) {
+    const {totalBet, isHost, playerId, totalWin, displayName, playerType, playerMoney: {tax}, pairResults} = playerLog;
+    const winloss = totalWin - totalBet;
+    let sessionStatus = 'unknown';
+    sessionStatus = winloss > 0   ? 'win'  : sessionStatus;
+    sessionStatus = winloss < 0   ? 'lose' : sessionStatus;
+    sessionStatus = winloss === 0 ? 'draw' : sessionStatus;
 
-  const playerResult = result.dealCards.concat(result.drawCards);
+    const userInfo = await userService.getUserById(playerId);
 
-  let pairResult = [] 
-  result.pairResults.forEach(async pResult => {
-    const {pairWithplayerId, status, playerResult} = pResult;
-    const pairUser = await userService.getUserById(pairWithplayerId || payload.userId);
-    const result = playerResult.match(/\{([A-Z0-9]\w)\}*/g).map(item => item.match(/([A-Z0-9]\w)/g)[0]);
+    let pairResult = [];
 
-    pairResult.push({
-      userId: pairWithplayerId,
-      userDisplayName: pairUser.displayName,
-      status,
-      result
-    })
-  });
+    for(const pResult of pairResults) {
+      const pUser = await userService.getUserById(pResult.pairWithPlayerId);
+      pairResult.push({
+        userId: pResult.pairWithPlayerId,
+        userBrand: pUser.brandId || 'unknown',
+        userType: pUser.type || 'unknown',
+        cards: pResult.playerResult.cards,
+        strength: pResult.playerResult.strength,
+        score: pResult.playerResult.score
+      })
+    }
 
-  return {
-    ticketId: payload.id,
-    sessionId: playSessionId,
-    timestamp: timeUTC,
-    gameNum: '',
-    service,
-    sessionStatus,
-    totalBet,
-    totalWin,
-    winloss,
-    isHost: result.isHost,
-    userId: payload.userId,
-    userDisplayName: userInfo.displayName,
-    startTime: result.startTime,
-    endTime: result.endTime,
-    userBrand: userInfo.brandId,
-    userType: userInfo.type,
-    playerResult,
-    pairResult,
-    isSkipped: _ignoreCardResult(gameResult),
-  };
+    arrCardResult.push({
+      rawMsg,
+      msg: {
+        tableId: payload.id,
+        sessionId: playSessionId,
+        timestamp: timeUTC,
+        gameNum: result.gameNum,
+        serviceCategory: service,
+        serviceId: internal,
+        sessionStatus,
+        totalBet,
+        totalWin,
+        winloss,
+        userId: playerId,
+        userBrand: userInfo.brandId || 'unknown',
+        userType: userInfo.type || 'unknown',
+        userDisplayName: displayName,
+        startTime: result.startTime,
+        endTime: result.endTime,
+        playerResult: [{
+          cards: pairResults[0].currentResult.cards,
+          strength: pairResults[0].currentResult.strength,
+          score: pairResults[0].currentResult.score
+        }],
+        pairResult,
+        isSkipped: _ignoreCardResult(gameResult),
+        tax,
+        isHost
+      },
+      transformVersion  : '1.0'
+    });
+  }
+  return arrCardResult;
 }
 
 async function _collectCardResult(gameResult = {}, rawMsg) {
@@ -134,7 +147,7 @@ async function _collectCardResult(gameResult = {}, rawMsg) {
 
   let validCardResult = {}
   if(gameResult.service === 'ktcg_7998') {
-    validCardResult = await transformResultByKTCG7998(gameResult);
+    validCardResult = await transformResultByKTCG7998(gameResult, rawMsg);
   }
   else {
     validCardResult = await transformResultByKTC7995(gameResult, rawMsg);
