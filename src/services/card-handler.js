@@ -51,15 +51,9 @@ async function transformResultByKTC7995(gameResult, rawMsg) {
         userDisplayName: displayName,
         startTime: result.startTime,
         endTime: result.endTime,
-        playerResult: [{
-          cards: pairResults[0].currentResult.cards,
-          strength: pairResults[0].currentResult.strength,
-          score: pairResults[0].currentResult.score
-        }],
         pairResult: [{
-          cards: pairResults[0].playerResult.cards,
-          strength: pairResults[0].playerResult.strength,
-          score: pairResults[0].playerResult.score
+          currentResult: pairResults[0].currentResult,
+          playerResult: pairResults[0].playerResult
         }],
         isSkipped: _ignoreCardResult(gameResult),
         tax,
@@ -89,12 +83,11 @@ async function transformResultByKTCG7998(gameResult, rawMsg) {
     for(const pResult of pairResults) {
       const pUser = await userService.getUserById(pResult.pairWithPlayerId);
       pairResult.push({
+        currentResult: pResult.currentResult,
+        playerResult: pResult.playerResult,
         userId: pResult.pairWithPlayerId,
         userBrand: pUser.brandId || 'unknown',
         userType: pUser.type || 'unknown',
-        cards: pResult.playerResult.cards,
-        strength: pResult.playerResult.strength,
-        score: pResult.playerResult.score
       })
     }
 
@@ -117,11 +110,6 @@ async function transformResultByKTCG7998(gameResult, rawMsg) {
         userDisplayName: displayName,
         startTime: result.startTime,
         endTime: result.endTime,
-        playerResult: [{
-          cards: pairResults[0].currentResult.cards,
-          strength: pairResults[0].currentResult.strength,
-          score: pairResults[0].currentResult.score
-        }],
         pairResult,
         isSkipped: _ignoreCardResult(gameResult),
         tax,
