@@ -53,7 +53,11 @@ async function transformResultByKTC7995(gameResult, rawMsg) {
         endTime: result.endTime,
         result: [{
           playerResult: pairResults[0].currentResult,
-          competitorResult: pairResults[0].playerResult
+          competitorResult: pairResults[0].playerResult,
+          competitorInfo: {
+            userId : "dealer",
+            userDisplayName : "DEALER"
+          }
         }],
         isSkipped: _ignoreCardResult(gameResult),
         tax,
@@ -69,7 +73,7 @@ async function transformResultByKTCG7998(gameResult, rawMsg) {
   const { logInfo: {result, payload}, playSessionId, timeUTC, service, internal } = gameResult
   let arrCardResult = [];
   for(const playerLog of result.playerLogs) {
-    const {totalBet, isHost, playerId, totalWin, displayName, playerType, playerMoney: {tax}, pairResults} = playerLog;
+    const {totalBet, isHost, playerId, totalWin, displayName, playerMoney: {tax}, pairResults} = playerLog;
     const winloss = totalWin - totalBet;
     let sessionStatus = 'unknown';
     sessionStatus = winloss > 0   ? 'win'  : sessionStatus;
@@ -88,7 +92,8 @@ async function transformResultByKTCG7998(gameResult, rawMsg) {
         competitorInfo: {
           userId: pResult.pairWithPlayerId,
           userBrand: pUser.brandId || 'unknown',
-          userType: pUser.type || 'unknown'
+          userType: pUser.type || 'unknown',
+          userDisplayName: pUser.displayName
         }
       })
     }
