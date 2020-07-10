@@ -106,7 +106,7 @@ async function transformResultByKTCG7998(gameResult, rawMsg) {
         tableId: payload.id,
         sessionId: playSessionId,
         timestamp: timeUTC,
-        gameNum: playSessionId,
+        gameNum: result.gameNum || `#${playSessionId}`,
         serviceCategory: service,
         serviceId: internal,
         sessionStatus,
