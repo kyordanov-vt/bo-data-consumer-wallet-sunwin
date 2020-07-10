@@ -51,15 +51,13 @@ async function transformResultByKTC7995(gameResult, rawMsg) {
         userDisplayName: displayName,
         startTime: result.startTime,
         endTime: result.endTime,
-        playerResult: [{
-          cards: pairResults[0].currentResult.cards,
-          strength: pairResults[0].currentResult.strength,
-          score: pairResults[0].currentResult.score
-        }],
-        pairResult: [{
-          cards: pairResults[0].playerResult.cards,
-          strength: pairResults[0].playerResult.strength,
-          score: pairResults[0].playerResult.score
+        result: [{
+          playerResult: pairResults[0].currentResult,
+          competitorResult: pairResults[0].playerResult,
+          competitorInfo: {
+            userId : "dealer",
+            userDisplayName : "DEALER"
+          }
         }],
         isSkipped: _ignoreCardResult(gameResult),
         tax,
@@ -75,7 +73,7 @@ async function transformResultByKTCG7998(gameResult, rawMsg) {
   const { logInfo: {result, payload}, playSessionId, timeUTC, service, internal } = gameResult
   let arrCardResult = [];
   for(const playerLog of result.playerLogs) {
-    const {totalBet, isHost, playerId, totalWin, displayName, playerType, playerMoney: {tax}, pairResults} = playerLog;
+    const {totalBet, isHost, playerId, totalWin, displayName, playerMoney: {tax}, pairResults} = playerLog;
     const winloss = totalWin - totalBet;
     let sessionStatus = 'unknown';
     sessionStatus = winloss > 0   ? 'win'  : sessionStatus;
@@ -89,12 +87,14 @@ async function transformResultByKTCG7998(gameResult, rawMsg) {
     for(const pResult of pairResults) {
       const pUser = await userService.getUserById(pResult.pairWithPlayerId);
       pairResult.push({
-        userId: pResult.pairWithPlayerId,
-        userBrand: pUser.brandId || 'unknown',
-        userType: pUser.type || 'unknown',
-        cards: pResult.playerResult.cards,
-        strength: pResult.playerResult.strength,
-        score: pResult.playerResult.score
+        playerResult: pResult.currentResult,
+        competitorResult: pResult.playerResult,
+        competitorInfo: {
+          userId: pResult.pairWithPlayerId,
+          userBrand: pUser.brandId || 'unknown',
+          userType: pUser.type || 'unknown',
+          userDisplayName: pUser.displayName
+        }
       })
     }
 
@@ -117,12 +117,7 @@ async function transformResultByKTCG7998(gameResult, rawMsg) {
         userDisplayName: displayName,
         startTime: result.startTime,
         endTime: result.endTime,
-        playerResult: [{
-          cards: pairResults[0].currentResult.cards,
-          strength: pairResults[0].currentResult.strength,
-          score: pairResults[0].currentResult.score
-        }],
-        pairResult,
+        result: pairResult,
         isSkipped: _ignoreCardResult(gameResult),
         tax,
         isHost
