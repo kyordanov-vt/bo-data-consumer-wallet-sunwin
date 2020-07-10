@@ -54,7 +54,7 @@ async function transformResultByKTC7995(gameResult, rawMsg) {
         result: [{
           playerResult: pairResults[0].currentResult,
           competitorResult: pairResults[0].playerResult,
-          sessionStatus,
+          result: sessionStatus,
           competitorInfo: {
             userId : "dealer",
             userDisplayName : "DEALER"
@@ -90,7 +90,7 @@ async function transformResultByKTCG7998(gameResult, rawMsg) {
       pairResult.push({
         playerResult: pResult.currentResult,
         competitorResult: pResult.playerResult,
-        sessionStatus: pResult.status,
+        result: pResult.status,
         competitorInfo: {
           userId: pResult.pairWithPlayerId,
           userBrand: pUser.brandId || 'unknown',
