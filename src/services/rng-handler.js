@@ -236,6 +236,7 @@ async function _collectRNGResult(gameresult, rawMsg) {
           gateId    : bi.gate,
           betAmount : bi.moneyBet,
           winAmount : bi.moneyWin,
+          rate      : bi.rate
         });
       }
     }
