@@ -12,8 +12,6 @@ const queueCardResult = [];
 const PG_MAX_RUNNING_CONNECTION = config.CARD_MAX_CONNECTION || 10;
 const NB_PROCESS_MSG = config.CARD_NB_PROCESS_MSG || 50;
 
-let forceProcess = false;
-let threadProcessDataInterval;
 let isThreadProcessDataRunning = false;
 let pgNbOfRunningConnection = 0;
 let funcCommitMessage;
@@ -239,7 +237,6 @@ async function _startThreadProcessData() {
 
     while (
       !_.isEmpty(queueCardResult) &&
-      (queueCardResult.length >= NB_PROCESS_MSG || forceProcess) &&
       pgNbOfRunningConnection < PG_MAX_RUNNING_CONNECTION
     ) {
       try {
@@ -276,7 +273,6 @@ async function processData(cardResult, rawMsg) {
     } else {
       queueCardResult.push(validCardData);
       _startThreadProcessData();
-      _startThreadProcessDataInterval();
     }
   })
 
@@ -291,7 +287,6 @@ async function processData(cardResult, rawMsg) {
  * @param cb
  */
 function stop(cb) {
-  forceProcess = true;
   _startThreadProcessData();
   setTimeout(() => { _checkStatusHandler(cb); }, 0);
 }
@@ -327,26 +322,6 @@ module.exports = {
   setCommitMessage,
   setEmitErrorMessage,
 };
-
-/**
- * Start an interval after 2seconds since received the latest data (ignore previous data)
- * For each 2 seconds, force process data until the list data is empty
- */
-function _startThreadProcessDataInterval() {
-  if (threadProcessDataInterval) {
-    clearInterval(threadProcessDataInterval);
-  }
-
-  threadProcessDataInterval = setInterval(() => {
-    if (queueCardResult.length === 0) {
-      clearInterval(threadProcessDataInterval);
-    } else {
-      forceProcess = true;
-      _startThreadProcessData();
-      forceProcess = false;
-    }
-  }, 2000);
-}
 
 /**
  * Ignore if
