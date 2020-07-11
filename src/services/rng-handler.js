@@ -116,7 +116,7 @@ async function _startThreadProcessData() {
         logger.logInfo(`Remaining data [length=%s]`, queueRNGResult.length);
 
       } catch (err) {
-        console.error(err);
+        logger.logError('_startThreadProcessData err: %s', err);
       }
     }
 
@@ -169,8 +169,7 @@ async function _batchUpdate(arrRngResult) {
     funcCommitMessage(arrRngResult[arrRngResult.length - 1].rawMsg);
     logger.logDebug(`Successfully handle the rng result.`);
   } catch (err) {
-    logger.logError(`Error when handling the rng result.`);
-    console.error(err);
+    logger.logError(`Error when handling the rng result: %s`, err);
     logger.logError(`Error data: %j`, arrRngResult);
     telegram.sendMessage(config.TELEGRAM_USER_ID, `BO RNG consumer: Error bulk request ${err.message}`);
 

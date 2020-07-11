@@ -164,8 +164,7 @@ async function _batchUpdate(arrWalletResult) {
     funcCommitMessage(arrWalletResult[arrWalletResult.length - 1].rawMsg);
     logger.logDebug(`Successfully handle the wallet result.`);
   } catch (err) {
-    logger.logError(`Error when handling the wallet result.`);
-    console.error(err);
+    logger.logError(`Error when handling the wallet result. %s`, err);
     logger.logError(`Error data: %j`, arrWalletResult);
     telegram.sendMessage(config.TELEGRAM_USER_ID, `BO Wallet consumer: Error bulk request ${err.message}`);
 
@@ -205,7 +204,7 @@ async function _startThreadProcessData() {
         })
         logger.logInfo(`Remaining data [length=%s]`, queueWalletResult.length);
       } catch (err) {
-        console.error(err);
+        logger.logError('_startThreadProcessData err: %s', err);
       }
     }
     isThreadProcessDataRunning = false;

@@ -210,7 +210,7 @@ async function _batchUpdate(arrCardResult) {
     funcCommitMessage(arrCardResult[arrCardResult.length - 1].rawMsg);
     logger.logDebug(`Successfully handle the card result.`);
   } catch (err) {
-    logger.logError(`Error when handling the card result.`);
+    logger.logError(`Error when handling the card result: %s`, err);
     logger.logError(`Error data: %j`, arrCardResult);
     telegram.sendMessage(config.TELEGRAM_USER_ID, `BO Card consumer: Error bulk request ${err.message}`);
 
@@ -248,7 +248,7 @@ async function _startThreadProcessData() {
         })
         logger.logInfo(`Remaining data [length=%s]`, queueCardResult.length);
       } catch (err) {
-        console.error(err);
+        logger.logError('_startThreadProcessData err: %s', err);
       }
     }
     isThreadProcessDataRunning = false;

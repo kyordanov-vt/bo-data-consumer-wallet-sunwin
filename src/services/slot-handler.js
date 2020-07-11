@@ -191,7 +191,7 @@ async function _startThreadProcessData() {
         })
         logger.logInfo(`Remaining data [length=%s]`, queueSlotResult.length);
       } catch (err) {
-        console.error(err);
+        logger.logError('_startThreadProcessData err: %s', err);
       }
     }
     isThreadProcessDataRunning = false;
@@ -215,8 +215,7 @@ async function _batchUpdate(arrSlotResult) {
     funcCommitMessage(arrSlotResult[arrSlotResult.length - 1].rawMsg);
     logger.logDebug(`Successfully handle the slot result.`);
   } catch (err) {
-    logger.logError(`Error when handling the slot result.`);
-    console.error(err);
+    logger.logError(`Error when handling the slot result: %s`, err);
     logger.logError(`Error data: %j`, arrSlotResult);
 
     arrSlotResult.reverse();
@@ -260,8 +259,7 @@ async function _insertOrUpdateSlotResult(arrSlotResultData) {
       logger.logDebug('Insert result success.');
     }
   } catch (err) {
-    logger.logError(`Error when handling the wallet result.`);
-    console.error(err);
+    logger.logError(`Error when handling the slot result: %s`, err);
     logger.logError(`Error data: %j`, arrSlotResultData);
     telegram.sendMessage(config.TELEGRAM_USER_ID, `BO Slot consumer: Error bulk request ${err.message}`);
 
@@ -305,8 +303,7 @@ async function _insertSlotResultDetail(arrSlotResultData) {
       logger.logDebug('Insert result success.');
     }
   } catch (err) {
-    logger.logError(`Error when handling the wallet result.`);
-    console.error(err);
+    logger.logError(`Error when handling the slot detail result: %s`, err);
     logger.logError(`Error data: %j`, arrSlotResultData);
     telegram.sendMessage(config.TELEGRAM_USER_ID, `BO Slot consumer: Error bulk request ${err.message}`);
 

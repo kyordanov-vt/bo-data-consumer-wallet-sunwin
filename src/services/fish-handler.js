@@ -130,7 +130,7 @@ async function _startThreadProcessData() {
         })
         logger.logInfo(`Remaining data [length=%s]`, queueFishResult.length);
       } catch (err) {
-        console.error(err);
+        logger.logError('_startThreadProcessData err: %s', err);
       }
     }
 
@@ -183,8 +183,7 @@ async function _batchUpdate(arrFishResult) {
     funcCommitMessage(arrFishResult[arrFishResult.length - 1].rawMsg);
     logger.logDebug(`Successfully handle the wallet result.`);
   } catch (err) {
-    logger.logError(`Error when handling the fish result.`);
-    console.error(err);
+    logger.logError(`Error when handling the fish result: %s`, err);
     logger.logError(`Error data: %j`, arrFishResult);
     telegram.sendMessage(config.TELEGRAM_USER_ID, `BO Fish consumer: Error bulk request ${err.message}`);
 
