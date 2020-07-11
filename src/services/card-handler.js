@@ -160,7 +160,7 @@ function getIndexName(cardResult) {
 
 function buildBulkCommand(cardResult) {
   return [
-    { "index" : {"_index" : getIndexName(cardResult), "_id" : cardResult.ticket_id || cardResult.transaction_id }},
+    { "index" : {"_index" : getIndexName(cardResult.msg), "_id" : `${cardResult.msg.userId}-${cardResult.msg.sessionId}` }},
     cardResult
   ]
 }
@@ -178,7 +178,7 @@ async function _batchUpdate(arrCardResult) {
       index : '',
       type : 'log',
       body : arrCardResult.flatMap( (result) => {
-          return buildBulkCommand(result.msg);
+          return buildBulkCommand(result);
       })
     })
 

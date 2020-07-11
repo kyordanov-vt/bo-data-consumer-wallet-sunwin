@@ -155,7 +155,7 @@ async function _batchUpdate(arrFishResult) {
       type : 'log',
       body : arrFishResult.flatMap( (result) => {
           return [
-            { "index" : { "_index" : getIndexName(result.msg.timestamp)}},
+            { "index" : { "_index" : getIndexName(result.msg.timestamp), "_id" : `${result.msg.userId}-${result.msg.timestamp}`}},
             result.msg
           ]
       })
