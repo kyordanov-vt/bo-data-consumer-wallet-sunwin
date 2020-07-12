@@ -21,7 +21,7 @@ let funcCommitMessage;
 let funcEmitErrorMessage;
 
 const ACTION_IGNORE_WINLOSS = ['BET'];
-const ACTION_FINISH = ['WIN', 'RESERVE', 'CANCEL'];
+const ACTION_FINISH = ['WIN', 'RESERVE', 'RELEASE', 'CANCEL'];
 
 async function _collectWalletResult(gameResult = {}, rawMsg) {
   const request =
