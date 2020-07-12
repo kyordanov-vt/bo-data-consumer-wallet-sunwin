@@ -1,5 +1,6 @@
 const _ = require('lodash');
-const moment = require('moment');
+const indicesNameService = require('./indices-name-service');
+
 const utils = require('../lib/utils');
 const userService = require('./user-service');
 const logger = require('../lib/logger');
@@ -51,13 +52,20 @@ const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.WEEK;
 const SLOT_RESULT_INDEX_PREFIX = 'slot-result-';
 const SLOT_DETAIL_RESULT_INDEX_PREFIX = 'slot-detail-result-';
 
-function getSlotResultIndexName(slotResult) {
-  return SLOT_RESULT_INDEX_PREFIX + moment(slotResult.timestamp).format(INDEX_TIME_FRAME_FORMAT);
+indicesNameService.setMaxSizeCache(5000);
+
+function isNewDocument(slotResult) {
+  return slotResult.mode == SLOT_ACTION.NORMAL;
 }
 
-function buildSlotResultBulkCommand(slotResult) {
+async function getSlotResultIndexName(timestamp, docId, isForceNew) {
+  docId = SLOT_RESULT_INDEX_PREFIX + docId;
+  return SLOT_RESULT_INDEX_PREFIX + await indicesNameService.getIndexName(timestamp, docId, '', INDEX_TIME_FRAME_FORMAT, isForceNew);
+}
+
+async function buildSlotResultBulkCommand(slotResult) {
   return [
-    { "index" : {"_index" : getSlotResultIndexName(slotResult), "_id" : slotResult.sessionId}},
+    { "index" : {"_index" : await getSlotResultIndexName(slotResult.timestamp, slotResult.sessionId, isNewDocument(slotResult)), "_id" : slotResult.sessionId}},
     {
       sessionId : slotResult.sessionId,
       serviceId : slotResult.serviceId,
@@ -80,13 +88,14 @@ function buildSlotResultBulkCommand(slotResult) {
   ]
 }
 
-function getSlotDetailIndexName(slotResult) {
-  return SLOT_DETAIL_RESULT_INDEX_PREFIX + moment(slotResult.timestamp).format(INDEX_TIME_FRAME_FORMAT);
+async function getSlotDetailIndexName(timestamp, docId) {
+  docId = SLOT_RESULT_INDEX_PREFIX + docId;
+  return SLOT_DETAIL_RESULT_INDEX_PREFIX + await indicesNameService.getIndexName(timestamp, docId, '', INDEX_TIME_FRAME_FORMAT, false);
 }
 
-function buildSlotDetailBulkCommand(slotResult) {
+async function buildSlotDetailBulkCommand(slotResult) {
   return [
-    { "index" : {"_index" : getSlotDetailIndexName(slotResult), "_id" : slotResult.commandId}},
+    { "index" : {"_index" : await getSlotDetailIndexName(slotResult.timestamp, slotResult.sessionId), "_id" : slotResult.commandId}},
     {
       sessionId : slotResult.sessionId,
       serviceId : slotResult.serviceId,
@@ -104,6 +113,11 @@ function buildSlotDetailBulkCommand(slotResult) {
       extraData : slotResult.extraData
     }
   ]
+}
+
+function clearCachedIndexName(docId) {
+  docId = SLOT_RESULT_INDEX_PREFIX + docId;
+  indicesNameService.clearCachedIndexName(docId, '');
 }
 
 /**
@@ -210,9 +224,16 @@ async function _batchUpdate(arrSlotResult) {
   logger.logDebug(`Handling slotResult %j`, arrSlotResult);
 
   try {
-    await _insertOrUpdateSlotResult(arrSlotResult);
-    await _insertSlotResultDetail(arrSlotResult);
+    let arrSlotResultSuccess = await _insertOrUpdateSlotResult(arrSlotResult);
+    let arrSlotDetailResultSuccess = await _insertSlotResultDetail(arrSlotResult);
     funcCommitMessage(arrSlotResult[arrSlotResult.length - 1].rawMsg);
+
+    arrSlotResultSuccess.forEach( slotResult => {
+      if (arrSlotDetailResultSuccess.includes(slotResult)) {
+        clearCachedIndexName(slotResult.msg.sessionId);
+      }
+    })
+
     logger.logDebug(`Successfully handle the slot result.`);
   } catch (err) {
     logger.logError(`Error when handling the slot result: %s`, err);
@@ -229,13 +250,24 @@ async function _batchUpdate(arrSlotResult) {
 }
 
 async function _insertOrUpdateSlotResult(arrSlotResultData) {
+  let arrSlotResultDataSuccess = [];
   try { 
+    let promisesBuildBulkCommand = arrSlotResultData.map( (result) => {
+      return buildSlotResultBulkCommand(result.msg);
+    })
+
+    let bulkCommandResultList = await Promise.all(promisesBuildBulkCommand)
+    .then( (bulkCommandResultPartialList) => {
+      return bulkCommandResultPartialList.flatMap(bulkCommandResultPartial => {
+        return bulkCommandResultPartial;
+      })
+    })
+
+
     let response = await esClient.bulk({
       index : '',
       type : 'log',
-      body : arrSlotResultData.flatMap( (result) => {
-          return buildSlotResultBulkCommand(result.msg);
-      })
+      body : bulkCommandResultList
     })
 
     if (response.body.errors) {
@@ -251,12 +283,15 @@ async function _insertOrUpdateSlotResult(arrSlotResultData) {
             funcEmitErrorMessage([arrSlotResultData[idx]], ERR_MSG_REASON.DATA_INVALID);
             logger.logError('Index ES has error: %j', command.error);
           }
+        } else {
+          arrSlotResultDataSuccess.push(arrSlotResultData[idx]);
         }
       });
       let remainingMessageAfterCollected = arrSlotResultData.length;
       logger.logError('Insert result fail. Collect data to retry. Remaining message before collect [%s], after collect [%s]', remainingMessageBeforeCollected, remainingMessageAfterCollected );
     } else {
       logger.logDebug('Insert result success.');
+      arrSlotResultDataSuccess = arrSlotResultData;
     }
   } catch (err) {
     logger.logError(`Error when handling the slot result: %s`, err);
@@ -269,17 +304,27 @@ async function _insertOrUpdateSlotResult(arrSlotResultData) {
       queueSlotResult.unshift(result);
     })
   }
-  return true;
+  return arrSlotResultDataSuccess;
 }
 
 async function _insertSlotResultDetail(arrSlotResultData) {
+  let arrSlotResultDataSuccess = [];
   try { 
+    let promisesBuildBulkCommand = arrSlotResultData.map( (result) => {
+      return buildSlotDetailBulkCommand(result.msg);
+    })
+
+    let bulkCommandResultList = await Promise.all(promisesBuildBulkCommand)
+    .then( (bulkCommandResultPartialList) => {
+      return bulkCommandResultPartialList.flatMap(bulkCommandResultPartial => {
+        return bulkCommandResultPartial;
+      })
+    })
+
     let response = await esClient.bulk({
       index : '',
       type : 'log',
-      body : arrSlotResultData.flatMap( (result) => {
-          return buildSlotDetailBulkCommand(result.msg);
-      })
+      body : bulkCommandResultList
     })
 
     if (response.body.errors) {
@@ -295,12 +340,15 @@ async function _insertSlotResultDetail(arrSlotResultData) {
             funcEmitErrorMessage([arrSlotResultData[idx]], ERR_MSG_REASON.DATA_INVALID);
             logger.logError('Index ES has error: %j', command.error);
           }
+        } else {
+          arrSlotResultDataSuccess.push(arrSlotResultData[idx]);
         }
       });
       let remainingMessageAfterCollected = arrSlotResultData.length;
       logger.logError('Insert result fail. Collect data to retry. Remaining message before collect [%s], after collect [%s]', remainingMessageBeforeCollected, remainingMessageAfterCollected );
     } else {
       logger.logDebug('Insert result success.');
+      arrSlotResultDataSuccess = arrSlotResultData;
     }
   } catch (err) {
     logger.logError(`Error when handling the slot detail result: %s`, err);
@@ -313,7 +361,7 @@ async function _insertSlotResultDetail(arrSlotResultData) {
       queueSlotResult.unshift(result);
     })
   }
-  return true;
+  return arrSlotResultDataSuccess;
 }
 
 async function _collectSlotResult(gameresult, rawMsg) {

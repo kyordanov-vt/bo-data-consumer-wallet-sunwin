@@ -1,6 +1,6 @@
 const _ = require('lodash');
-// const format = require('pg-format');
-const moment = require('moment');
+const indicesNameService = require('./indices-name-service');
+
 const userService = require('./user-service');
 const config = require('../config');
 const logger = require('../lib/logger');
@@ -103,17 +103,30 @@ const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.WEEK;
 const INDEX_PREFIX = 'wallet-ticket-';
 const INDEX_FAIL_PREFIX = 'fail-wallet-ticket';
 
-function getIndexName(walletResult) {
-  if (walletResult.responseStatus == 'success') {
-    return INDEX_PREFIX + moment(walletResult.session_timestamp).format(INDEX_TIME_FRAME_FORMAT);
-  } else {
-    return INDEX_FAIL_PREFIX;
-  }
+indicesNameService.setMaxSizeCache(5000);
+
+function getIndexName(timestamp, docId) {
+  return indicesNameService.getIndexName(timestamp, docId, INDEX_PREFIX, INDEX_TIME_FRAME_FORMAT);
 }
 
-function buildBulkCommand(walletResult) {
+function getFailWalletIndexName(timestamp, docId) {
+  return INDEX_FAIL_PREFIX;
+}
+
+
+function getDocId(walletResult) {
+  return walletResult.ticket_id || walletResult.transaction_id;
+}
+
+function clearCachedIndexName(docId) {
+  indicesNameService.clearCachedIndexName(docId, INDEX_PREFIX);
+}
+
+async function buildBulkCommand(walletResult) {
+  let docId = getDocId(walletResult);
+  let index = walletResult.responseStatus == 'success' ? await getIndexName(walletResult.session_timestamp, docId) : getFailWalletIndexName(walletResult.session_timestamp, docId);
   return [
-    { "index" : {"_index" : getIndexName(walletResult), "_id" : walletResult.ticket_id || walletResult.transaction_id }},
+    { "index" : {"_index" : index, "_id" : docId }},
     walletResult
   ]
 }
@@ -127,12 +140,21 @@ async function _batchUpdate(arrWalletResult) {
   logger.logDebug(`Handling walletResult %j`, arrWalletResult);
 
   try {
+    let promisesBuildBulkCommand = arrWalletResult.map( (result) => {
+      return buildBulkCommand(result.msg);
+    })
+
+    let bulkCommandResultList = await Promise.all(promisesBuildBulkCommand)
+    .then( (bulkCommandResultPartialList) => {
+      return bulkCommandResultPartialList.flatMap(bulkCommandResultPartial => {
+        return bulkCommandResultPartial;
+      })
+    })
+
     let response = await esClient.bulk({
       index : '',
       type : 'log',
-      body : arrWalletResult.flatMap( (result) => {
-          return buildBulkCommand(result.msg);
-      })
+      body : bulkCommandResultList
     })
 
     if (response.body.errors) {
@@ -149,6 +171,10 @@ async function _batchUpdate(arrWalletResult) {
             funcEmitErrorMessage([arrWalletResult[idx]], ERR_MSG_REASON.DATA_INVALID);
             errorList.push(command.error);
           }
+        } else { // has no error => document save success.
+          if (arrWalletResult[idx].msg.action === 'WIN') {
+            clearCachedIndexName(getDocId(arrWalletResult[idx].msg));
+          }
         }
       });
 
@@ -158,6 +184,11 @@ async function _batchUpdate(arrWalletResult) {
       let remainingMessageAfterCollected = arrWalletResult.length;
       logger.logError('Insert result fail. Collect data to retry. Remaining message before collect [%s], after collect [%s]. Error : %j', remainingMessageBeforeCollected, remainingMessageAfterCollected, errorList);
     } else {
+      arrWalletResult.forEach( (result) => {
+        if (result.msg.action === 'WIN') {
+          clearCachedIndexName(getDocId(result.msg));
+        }
+      })
       logger.logDebug('Insert result success.');
     }
 

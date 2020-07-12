@@ -32,6 +32,14 @@ class MemoryCache {
     this.queue.clear();
     this.hashMap.clear();
   }
+
+  setMaxSize(maxSize) {
+    if (isNaN(maxSize)) {
+      throw new Error('MemoryCache.setMaxSize with NaN: '+  maxSize);
+    } else {
+      this.MAX_SIZE = parseInt(maxSize);
+    }
+  }
 }
 
 module.exports = MemoryCache;
