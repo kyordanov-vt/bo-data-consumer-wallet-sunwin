@@ -21,6 +21,7 @@ let funcCommitMessage;
 let funcEmitErrorMessage;
 
 const ACTION_IGNORE_WINLOSS = ['BET'];
+const ACTION_FINISH = ['WIN', 'RESERVE', 'CANCEL'];
 
 async function _collectWalletResult(gameResult = {}, rawMsg) {
   const request =
@@ -131,6 +132,10 @@ async function buildBulkCommand(walletResult) {
   ]
 }
 
+function isLastDocument(walletResult) {
+  return ACTION_FINISH.includes(walletResult.action);
+}
+
 /**
  * Make query database to insert/update data
  *
@@ -172,7 +177,7 @@ async function _batchUpdate(arrWalletResult) {
             errorList.push(command.error);
           }
         } else { // has no error => document save success.
-          if (arrWalletResult[idx].msg.action === 'WIN') {
+          if (isLastDocument(arrWalletResult[idx].msg)) {
             clearCachedIndexName(getDocId(arrWalletResult[idx].msg));
           }
         }
@@ -185,7 +190,7 @@ async function _batchUpdate(arrWalletResult) {
       logger.logError('Insert result fail. Collect data to retry. Remaining message before collect [%s], after collect [%s]. Error : %j', remainingMessageBeforeCollected, remainingMessageAfterCollected, errorList);
     } else {
       arrWalletResult.forEach( (result) => {
-        if (result.msg.action === 'WIN') {
+        if (isLastDocument(result.msg)) {
           clearCachedIndexName(getDocId(result.msg));
         }
       })
