@@ -58,6 +58,10 @@ function isNewDocument(slotResult) {
   return slotResult.mode == SLOT_ACTION.NORMAL;
 }
 
+function isLastDocument(slotResult) {
+  return slotResult.isFinished;
+}
+
 async function getSlotResultIndexName(timestamp, docId, isForceNew) {
   docId = SLOT_RESULT_INDEX_PREFIX + docId;
   return SLOT_RESULT_INDEX_PREFIX + await indicesNameService.getIndexName(timestamp, docId, '', INDEX_TIME_FRAME_FORMAT, isForceNew);
@@ -224,12 +228,12 @@ async function _batchUpdate(arrSlotResult) {
   logger.logDebug(`Handling slotResult %j`, arrSlotResult);
 
   try {
-    let arrSlotResultSuccess = await _insertOrUpdateSlotResult(arrSlotResult);
-    let arrSlotDetailResultSuccess = await _insertSlotResultDetail(arrSlotResult);
+    let arrSlotResultSuccess = await _insertOrUpdateSlotResult(arrSlotResult); // arrSlotResultSuccess = [{msg, rawMsg, transformVersion}]
+    let arrSlotDetailResultSuccess = await _insertSlotResultDetail(arrSlotResult); // arrSlotDetailResultSuccess = [{msg, rawMsg, transformVersion}]
     funcCommitMessage(arrSlotResult[arrSlotResult.length - 1].rawMsg);
 
     arrSlotResultSuccess.forEach( slotResult => {
-      if (arrSlotDetailResultSuccess.includes(slotResult)) {
+      if (arrSlotDetailResultSuccess.includes(slotResult) && isLastDocument(slotResult.msg)) {
         clearCachedIndexName(slotResult.msg.sessionId);
       }
     })
