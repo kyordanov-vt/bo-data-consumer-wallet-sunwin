@@ -273,11 +273,6 @@ async function _collectFishResult(gameresult, rawMsg) {
     sessionStatus = winloss === 0 ? 'draw' : sessionStatus;
   }
 
-  /* bet id */
-  if (gameresult.logInfo.result.betId) {
-    betIds.push(gameresult.logInfo.result.betId);
-  }
-
   /* bullet id */
   if (gameresult.logInfo.result.bulletID2) {
     bulletIds.push(gameresult.logInfo.result.bulletID2);
@@ -324,15 +319,20 @@ async function _collectFishResult(gameresult, rawMsg) {
     totalBullet = 0;
     listKindBullet = gameresult.logInfo.result.listKindBullet;
     if (listKindBullet) {
-      Object.keys(listKindBullet).forEach( bulletId => {
-        totalBullet+= listKindBullet[bulletId];
+      Object.keys(listKindBullet).forEach( betId => {
+        totalBullet+= listKindBullet[betId];
+        betIds.push(betId);
       })
     }
-
   } else if (sessionType === FISH_SESSION_TYPE.LAZER || sessionType === FISH_SESSION_TYPE.BOOM){
     totalBullet = 0;
+    listKindBullet = null;
   } else if (sessionType === FISH_SESSION_TYPE.BULLET) {
-    totalBullet = 1;
+    if (gameresult.logInfo.result.betId) {
+      totalBullet = 1;
+      listKindBullet = {[gameresult.logInfo.result.betId] : 1};
+      betIds.push(gameresult.logInfo.result.betId);
+    }
   }
 
   if (gameresult.requestType === 'DragonBallInfo') { // DragonBallInfo -> final dragon log.
