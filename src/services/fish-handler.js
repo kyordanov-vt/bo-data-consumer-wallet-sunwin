@@ -223,6 +223,8 @@ async function _collectFishResult(gameresult, rawMsg) {
   let jpWinIds = [];
   let betIds = [];
   let bulletIds = [];
+  let totalBullet = 0;
+  let listKindBullet = null;
   let fishIds = [];
   let winFishIds = [];
   let ticketId = gameresult.logInfo.result.ticketId2 || 'unknown';
@@ -317,8 +319,23 @@ async function _collectFishResult(gameresult, rawMsg) {
       winFishIds = [gameresult.logInfo.result.fishKind];
     }
   }
+  
+  if (sessionType === FISH_SESSION_TYPE.DRAGON) { // DragonBallInfo -> final dragon log.
+    totalBullet = 0;
+    listKindBullet = gameresult.logInfo.result.listKindBullet;
+    if (listKindBullet) {
+      Object.keys(listKindBullet).forEach( bulletId => {
+        totalBullet+= listKindBullet[bulletId];
+      })
+    }
 
-  if (gameresult.requestType === 'DragonBallInfo') {
+  } else if (sessionType === FISH_SESSION_TYPE.LAZER || sessionType === FISH_SESSION_TYPE.BOOM){
+    totalBullet = 0;
+  } else if (sessionType === FISH_SESSION_TYPE.BULLET) {
+    totalBullet = 1;
+  }
+
+  if (gameresult.requestType === 'DragonBallInfo') { // DragonBallInfo -> final dragon log.
     isFinishedDragon = true;
   }
 
@@ -343,6 +360,8 @@ async function _collectFishResult(gameresult, rawMsg) {
     userType             : gameresult.userType,
     userBrand            : gameresult.userBrand,
     betIds,
+    betIdsCount          : listKindBullet, //{"10" : 45, "20" : 53}
+    totalBullet,
     fishIds,
     winFishIds,
     bulletIds,
