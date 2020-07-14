@@ -214,6 +214,7 @@ async function _collectRNGResult(gameresult, rawMsg) {
     let totalJpWinIds = [];
     let totalJpWinGateIds = [];
     let metadata = {};
+    let meta = {};
 
     if (!_.isEmpty(gameresult.logInfo.result.jackpotInfo)) {
       for (const jpInfo of gameresult.logInfo.result.jackpotInfo) {
@@ -252,8 +253,16 @@ async function _collectRNGResult(gameresult, rawMsg) {
         rate: playerLog.betInfos && playerLog.betInfos.length > 0 ? playerLog.betInfos[0].rate : 0,
         firstCardId: !_.isEmpty(firstCard) ? firstCard.id : '',
         lastCardId: !_.isEmpty(lastCard) ? lastCard.id : ''
-
       };
+
+      meta = {
+        [serviceId] : {
+          isBetting : playerLog.isBetting,
+          isClosed : playerLog.isClosed,
+          status : playerLog.status,
+          ticketId : playerLog.ticketId
+        }
+      }
     }
 
     const userInfo = await userService.populateBasicUser({ userId });
@@ -272,6 +281,7 @@ async function _collectRNGResult(gameresult, rawMsg) {
       totalJpWinIds,
       totalJpWinGateIds,
       metadata,
+      meta
     });
   }
 
