@@ -466,7 +466,9 @@ function _startThreadProcessDataDragon(fishResultData) {
       }
       lastFishResultData.msg.bulletIds = lastFishResultData.msg.bulletIds.concat(fishResult.msg.bulletIds);
     }
-    queueFishResultDragonMap[queueFishResultDragonMapKey].queue = [];
+    delete queueFishResultDragonMap[queueFishResultDragonMapKey];
+
+    delete lastFishResultData.msg.bulletIds; // delete bulletIds to save disk.
 
     queueFishResult.push(lastFishResultData);
     _startThreadProcessData();
