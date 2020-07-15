@@ -69,6 +69,9 @@ async function transformResultByKTC7995(gameResult, rawMsg) {
 }
 
 async function transformResultByKTCG7998(gameResult, rawMsg) {
+  if (!gameResult || !gameResult.logInfo || !gameResult.logInfo.result || Array.isArray(gameResult.logInfo.result)) { // ignore old format.
+    return [];
+  }
   const { logInfo: {result, payload}, playSessionId, timeUTC, service, internal } = gameResult
   let arrCardResult = [];
   for(const playerLog of result.playerLogs) {
@@ -141,10 +144,9 @@ async function _collectCardResult(gameResult = {}, rawMsg) {
   await userService.populateBasicUser(gameResult);
 
   let validCardResult = {}
-  if(gameResult.service === 'ktcg_7998') {
+  if (gameResult.service === 'ktcg_7998') {
     validCardResult = await transformResultByKTCG7998(gameResult, rawMsg);
-  }
-  else {
+  } else if (gameResult.service === 'ktc_7995'){
     validCardResult = await transformResultByKTC7995(gameResult, rawMsg);
   }
   return validCardResult;
