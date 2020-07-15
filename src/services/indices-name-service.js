@@ -6,7 +6,7 @@ const indexNameCache = new MemoryCache(2000);
 async function getIndexName(timestamp, docId, indexPrefix = '', timeFormat = 'YYYYMMDD', isForceNew = false) {
     if (isForceNew) {
         let newIndex = indexPrefix + moment(timestamp).format(timeFormat);
-        indexNameCache.set(docId, newIndex);
+        indexNameCache.insert(docId, newIndex);
         redisClient.setAsync(indexPrefix + docId, newIndex);
         return newIndex;
     } else {
@@ -16,11 +16,11 @@ async function getIndexName(timestamp, docId, indexPrefix = '', timeFormat = 'YY
         } else {
             existingIndex = await redisClient.getAsync(indexPrefix + docId);
             if (existingIndex) {
-                indexNameCache.set(docId, existingIndex);
+                indexNameCache.insert(docId, existingIndex);
                 return existingIndex;
             } else {
                 let newIndex = indexPrefix + moment(timestamp).format(timeFormat);
-                indexNameCache.set(docId, newIndex);
+                indexNameCache.insert(docId, newIndex);
                 redisClient.setAsync(indexPrefix + docId, newIndex);
                 return newIndex;
             }
