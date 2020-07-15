@@ -69,7 +69,7 @@ async function transformResultByKTC7995(gameResult, rawMsg) {
 }
 
 async function transformResultByKTCG7998(gameResult, rawMsg) {
-  if (!gameResult || !gameResult.logInfo || !gameResult.logInfo.result || Array.isArray(gameResult.logInfo.result)) { // ignore old format.
+  if (!gameResult || !gameResult.logInfo || !gameResult.logInfo.result || !Array.isArray(gameResult.logInfo.result.playerLogs)) { // ignore old format.
     return [];
   }
   const { logInfo: {result, payload}, playSessionId, timeUTC, service, internal } = gameResult
