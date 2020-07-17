@@ -302,7 +302,7 @@ async function _collectRNGResult(gameresult, rawMsg) {
 
     users.push({
       userId,
-      userName            : userInfo.userName,
+      displayName         : userInfo.displayName,
       userType            : userInfo.userType,
       userBrand           : userInfo.userBrand,
       betStartTime        : playerLog.betStartTime,

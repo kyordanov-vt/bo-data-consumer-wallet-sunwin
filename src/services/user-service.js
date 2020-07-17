@@ -46,7 +46,7 @@ async function populateBasicUser(gameresult) {
   if (userId) {
     try {
       const user = await getUserById(userId);
-      gameresult.userName = user.displayName;
+      gameresult.displayName = user.displayName;
       gameresult.userBrand = user.brandId;
       gameresult.userType = user.type;
     } catch (err) {
@@ -54,7 +54,7 @@ async function populateBasicUser(gameresult) {
     }
   }
 
-  gameresult.userName = (gameresult.userName || 'unknown').toLowerCase();
+  gameresult.displayName = (gameresult.displayName || 'unknown').toLowerCase();
   gameresult.userBrand = (gameresult.userBrand || 'unknown').toLowerCase();
   gameresult.userType = (gameresult.userType || 'unknown').toLowerCase();
 

@@ -213,10 +213,14 @@ async function _collectFishResult(gameresult, rawMsg) {
   gameresult = gameresult || {};
   gameresult.logInfo = gameresult.logInfo || {};
   gameresult.logInfo.result = gameresult.logInfo.result || {};
-
-  await userService.populateBasicUser(gameresult);
-
+  
   let serviceId = gameresult.internal || '';
+  if (serviceId == '1998') {
+
+  } else {
+    await userService.populateBasicUser(gameresult);
+  }
+
   let sessionStatus = 'unknown';
   let tableType = FISH_TABLE_TYPE_MAPPING[gameresult.logInfo.result.gameServerKind] || 'unknown';
   let jpWinAmount = 0;
@@ -358,6 +362,7 @@ async function _collectFishResult(gameresult, rawMsg) {
     ticketId,
     userId               : gameresult.userId,
     userType             : gameresult.userType,
+    displayName          : gameresult.displayName,
     userBrand            : gameresult.userBrand,
     betIds,
     betIdsCount          : listKindBullet, //{"10" : 45, "20" : 53}
