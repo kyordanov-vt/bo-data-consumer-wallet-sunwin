@@ -21,8 +21,8 @@ async function getUserById(userId) {
 
     if (users && users.length === 1) {
       const user = users[0];
-      user.userBrand = (user.userBrand || 'unknown').toLowerCase();
-      user.userType = (user.userType || 'unknown').toLowerCase();
+      user.brandId = (user.brandId || 'unknown').toLowerCase();
+      user.type = (user.type || 'unknown').toLowerCase();
       memoryCacheInstance.insert(userId, user);
       return user;
     } else {
