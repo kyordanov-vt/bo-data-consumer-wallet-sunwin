@@ -363,7 +363,7 @@ async function _collectFishResult(gameresult, rawMsg) {
     userId               : gameresult.userId,
     userType             : (gameresult.userType || 'USER').toLowerCase(),
     displayName          : gameresult.displayName,
-    userBrand            : gameresult.userBrand,
+    userBrand            : (gameresult.userBrand || config.DEFAULT_USER_BRAND).toLowerCase(),
     betIds,
     betIdsCount          : listKindBullet, //{"10" : 45, "20" : 53}
     totalBullet,
