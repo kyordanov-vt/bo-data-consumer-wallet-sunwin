@@ -128,6 +128,17 @@ async function _startThreadProcessData() {
 }
 
 /**
+ * 
+ * @param {*} rngGameResult : {rawMsg, msg}
+ */
+function getDocumentId(rngGameResult) {
+  if (rngGameResult.msg.serviceId == '3993') {
+    return `${rngGameResult.msg.userId}-${rngGameResult.msg.sessionId}-${rngGameResult.msg.meta['3993'].ticketId}`;
+  }
+  return `${rngGameResult.msg.userId}-${rngGameResult.msg.sessionId}`;
+}
+
+/**
  * Make query database to insert/update data
  *
  * @param arrRngResult  {Array}
@@ -141,7 +152,7 @@ async function _batchUpdate(arrRngResult) {
       type : 'log',
       body : arrRngResult.flatMap( (result) => {
           return [
-            { "index" : { "_index" : getIndexName(result.msg.sessionEndTime), "_id" : `${result.msg.userId}-${result.msg.sessionId}`}},
+            { "index" : { "_index" : getIndexName(result.msg.sessionEndTime), "_id" : getDocumentId(result)}},
             result.msg
           ]
       })
