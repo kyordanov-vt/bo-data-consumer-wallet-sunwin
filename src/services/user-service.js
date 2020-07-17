@@ -54,7 +54,7 @@ async function populateBasicUser(gameresult) {
     }
   }
 
-  gameresult.displayName = (gameresult.displayName || 'unknown').toLowerCase();
+  gameresult.displayName = (gameresult.displayName || 'unknown');
   gameresult.userBrand = (gameresult.userBrand || 'unknown').toLowerCase();
   gameresult.userType = (gameresult.userType || 'unknown').toLowerCase();
 
