@@ -55,7 +55,7 @@ async function populateBasicUser(gameresult) {
   }
 
   gameresult.displayName = (gameresult.displayName || 'unknown');
-  gameresult.userBrand = gameresult.userBrand ? gameresult.userBrand.toLowerCase() : config.DEFAULT_USER_BRAND;
+  gameresult.userBrand = gameresult.userBrand || config.DEFAULT_USER_BRAND;
   gameresult.userType = (gameresult.userType || 'USER').toLowerCase();
 
   return gameresult;
