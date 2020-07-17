@@ -47,7 +47,7 @@ const {
   TELEGRAM_BOT_TOKEN,
   TELEGRAM_USER_ID,
   ES_HOST,
-  DEFAULT_USER_BRAND,
+  DEFAULT_USER_BRAND = 'unknown',
 } = process.env;
 
 module.exports = {
