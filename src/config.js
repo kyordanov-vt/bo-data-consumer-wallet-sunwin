@@ -46,7 +46,8 @@ const {
   TELEGRAM_URL,
   TELEGRAM_BOT_TOKEN,
   TELEGRAM_USER_ID,
-  ES_HOST
+  ES_HOST,
+  DEFAULT_USER_BRAND,
 } = process.env;
 
 module.exports = {
@@ -97,5 +98,6 @@ module.exports = {
   TELEGRAM_URL,
   TELEGRAM_BOT_TOKEN,
   TELEGRAM_USER_ID,
-  ES_HOST
+  ES_HOST,
+  DEFAULT_USER_BRAND,
 };
