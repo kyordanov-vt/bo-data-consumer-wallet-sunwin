@@ -260,7 +260,8 @@ async function _collectRNGResult(gameresult, rawMsg) {
           isBetting : playerLog.isBetting,
           isClosed : playerLog.isClosed,
           status : playerLog.status,
-          ticketId : playerLog.ticketId
+          ticketId : playerLog.ticketId,
+          betLevelAmount : playerLog.betLevelAmount
         }
       }
     }
