@@ -215,8 +215,9 @@ async function _collectFishResult(gameresult, rawMsg) {
   gameresult.logInfo.result = gameresult.logInfo.result || {};
   
   let serviceId = gameresult.internal || '';
-  if (serviceId == '1998') {
-
+  let externalServiceId = gameresult.service || '';
+  if (serviceId == '1998' || externalServiceId == 'ktf_1998') { // special case for fish 2.
+    // populate userInfo to game state => do nothing now.
   } else {
     await userService.populateBasicUser(gameresult);
   }
