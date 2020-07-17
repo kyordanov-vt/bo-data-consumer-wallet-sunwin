@@ -361,7 +361,7 @@ async function _collectFishResult(gameresult, rawMsg) {
     timestamp            : gameresult.timeUTC,
     ticketId,
     userId               : gameresult.userId,
-    userType             : gameresult.userType,
+    userType             : (gameresult.userType || 'USER').toLowerCase(),
     displayName          : gameresult.displayName,
     userBrand            : gameresult.userBrand,
     betIds,
