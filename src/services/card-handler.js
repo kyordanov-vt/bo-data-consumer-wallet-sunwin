@@ -101,6 +101,20 @@ async function transformResultByKTCG7998(gameResult, rawMsg) {
       })
     }
 
+    let betInfo = {
+      betGates: []
+    };
+
+    if (!_.isEmpty(playerLog.betInfos)) {
+      for (const bi of playerLog.betInfos) {
+        betInfo.betGates.push({
+          gateId    : bi.gate,
+          betAmount : bi.moneyBet,
+          winAmount : bi.moneyWin
+        });
+      }
+    }
+
     arrCardResult.push({
       rawMsg,
       msg: {
@@ -121,6 +135,7 @@ async function transformResultByKTCG7998(gameResult, rawMsg) {
         startTime: result.startTime,
         endTime: result.endTime,
         result: pairResult,
+        betInfo,
         isSkipped: _ignoreCardResult(gameResult),
         tax,
         isHost
