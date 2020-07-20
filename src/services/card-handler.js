@@ -30,6 +30,20 @@ async function transformResultByKTC7995(gameResult, rawMsg) {
 
     const userInfo = await userService.getUserById(playerId);
 
+    let betInfo = {
+      betGates: []
+    };
+
+    if (!_.isEmpty(playerLog.betInfos)) {
+      for (const bi of playerLog.betInfos) {
+        betInfo.betGates.push({
+          gateId    : bi.gate,
+          betAmount : bi.moneyBet,
+          winAmount : bi.moneyWin
+        });
+      }
+    }
+
     arrCardResult.push({
       rawMsg,
       msg: {
@@ -58,6 +72,7 @@ async function transformResultByKTC7995(gameResult, rawMsg) {
             userDisplayName : "DEALER"
           }
         }],
+        betInfo,
         isSkipped: _ignoreCardResult(gameResult),
         tax,
         isHost: false
