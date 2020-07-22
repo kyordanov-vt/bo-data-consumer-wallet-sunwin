@@ -24,13 +24,13 @@ function getIndexName(timestamp) {
 }
 
 /**
- * Handle the rng session gameresult
+ * Handle the rng session gameLog
  *
- * @param gameresult {Object} The rng session gameresult object
+ * @param gameLog {Object} The rng session gameLog object
  */
-async function processData(gameresult, rawMsg) {
-  logger.logDebug(`Received new rngSessionResult %j`, gameresult);
-  const rngResultData = await _collectRNGResult(gameresult, rawMsg);
+async function processData(gameLog, rawMsg) {
+  logger.logDebug(`Received new rngSessionResult %j`, gameLog);
+  const rngResultData = await _collectRNGResult(gameLog, rawMsg);
 
   queueRNGResult.push(rngResultData);
   _startThreadProcessData();
@@ -126,7 +126,7 @@ async function _batchUpdate(arrRngResult) {
       type : 'log',
       body : arrRngResult.flatMap( (result) => {
           return [
-            { "index" : { "_index" : getIndexName(result.msg.sessionEndTime), "_id" : `${result.msg.userId}-${result.msg.sessionId}`}},
+            { "index" : { "_index" : getIndexName(result.msg.timestamp), "_id" : `${result.msg.sessionId}`}},
             result.msg
           ]
       })
@@ -172,7 +172,7 @@ async function _batchUpdate(arrRngResult) {
 
 /**
  *
- * @param {*} gameresult
+ * @param {*} gameLog
  * @param {*} rawMsg
  *
  * {
@@ -223,13 +223,13 @@ async function _batchUpdate(arrRngResult) {
     transformVersion  : '1.0',
   }
  */
-async function _collectRNGResult(gameresult, rawMsg) {
-  gameresult = gameresult || {};
-  gameresult.logInfo = gameresult.logInfo || {};
-  gameresult.logInfo.result = gameresult.logInfo.result || {};
-  gameresult.logInfo.result.history = gameresult.logInfo.result.history || {};
+async function _collectRNGResult(gameLog, rawMsg) {
+  gameLog = gameLog || {};
+  gameLog.logInfo = gameLog.logInfo || {};
+  gameLog.logInfo.result = gameLog.logInfo.result || {};
+  gameLog.logInfo.result.history = gameLog.logInfo.result.history || {};
 
-  const serviceId = gameresult.internal;
+  const serviceId = gameLog.internal;
   let gameResult = {};
   let users = [];
   let aggregations = {
@@ -242,48 +242,48 @@ async function _collectRNGResult(gameresult, rawMsg) {
   };
 
   /* build result */
-  if (gameresult.logInfo.result.gameResultObj) {
-    gameResult = gameresult.logInfo.result.gameResultObj;
+  if (gameLog.logInfo.result.gameResultObj) {
+    gameResult = gameLog.logInfo.result.gameResultObj;
   } else {
     if (serviceId === '5998') { // baucua
-      if (_.isArray(gameresult.logInfo.result.history.symbolList)) {
-        gameResult.facesList = gameresult.logInfo.result.history.symbolList.map(symbol => symbol.code);
+      if (_.isArray(gameLog.logInfo.result.history.symbolList)) {
+        gameResult.facesList = gameLog.logInfo.result.history.symbolList.map(symbol => symbol.code);
       }
 
       gameResult.facesList = gameResult.facesList || [];
     } else if (serviceId === '3999') { // llqp
-      gameResult.mainGates = gameresult.logInfo.result.history.mainGates;
+      gameResult.mainGates = gameLog.logInfo.result.history.mainGates;
     } else if (serviceId === '3997') { // baccarat
-      const crBanker = gameresult.logInfo.result.crBanker;
-      const crPlayer = gameresult.logInfo.result.crPlayer;
+      const crBanker = gameLog.logInfo.result.crBanker;
+      const crPlayer = gameLog.logInfo.result.crPlayer;
 
       gameResult.bCodes = crBanker
                                .substring(crBanker.indexOf('[') + 1, crBanker.indexOf(']'))
                                .replace(/\s/g, '')
                                .split(',');
       gameResult.bIds = gameResult.bCodes.map(code => CARD_CODE_ID_MAP[code]);
-      gameResult.bScore = gameresult.logInfo.result.history.bankerScore;
+      gameResult.bScore = gameLog.logInfo.result.history.bankerScore;
       gameResult.pCodes = crPlayer
                                .substring(crPlayer.indexOf('[') + 1, crPlayer.indexOf(']'))
                                .replace(/\s/g, '')
                                .split(',');
       gameResult.pIds = gameResult.pCodes.map(code => CARD_CODE_ID_MAP[code]);
-      gameResult.pScore = gameresult.logInfo.result.history.playerScore;
+      gameResult.pScore = gameLog.logInfo.result.history.playerScore;
     } else if (serviceId === '3998' || serviceId === '3996') { // sicbo, sicbo phoenix
-      if (_.isArray(gameresult.logInfo.result.gameResult)) {
-        sessionResult.facesList = gameresult.logInfo.result.gameResult.map(symbo => symbo.code);
+      if (_.isArray(gameLog.logInfo.result.gameResult)) {
+        sessionResult.facesList = gameLog.logInfo.result.gameResult.map(symbo => symbo.code);
       }
 
       gameResult.facesList = gameResult.facesList || [];
-      gameResult.resultType = gameresult.logInfo.result.history.resultType;
-      gameResult.score = gameresult.logInfo.result.history.score;
+      gameResult.resultType = gameLog.logInfo.result.history.resultType;
+      gameResult.score = gameLog.logInfo.result.history.score;
     } else {
       /* do nothing */
     }
   }
 
   /* build users */
-  for (const playerLog of gameresult.logInfo.result.playerLogs) {
+  for (const playerLog of gameLog.logInfo.result.playerLogs) {
     const userId = playerLog.playerId;
     const userInfo = await userService.populateBasicUser({ userId });
     let betGateMap = {};
@@ -316,7 +316,7 @@ async function _collectRNGResult(gameresult, rawMsg) {
 
   /* build aggregations */
   for (const user of users) {
-    const isUser = user.userType === 'user';
+    const isUser = user.userType !== 'bot';
     const isBot = user.userType === 'bot';
     const nbOfUsers =  isUser ? 1 : 0;
     const nbOfBots = isBot ? 1 : 0;
@@ -356,10 +356,11 @@ async function _collectRNGResult(gameresult, rawMsg) {
   return {
     rawMsg,
     msg : {
-      serviceCategory   : gameresult.service,
+      exServiceId       : gameLog.service,
       serviceId,
-      timestamp         : gameresult.timeUTC,
-      gameNum           : gameresult.logInfo.result.gameNum,
+      sessionId         : gameLog.playSessionId,
+      timestamp         : gameLog.timeUTC,
+      gameNum           : gameLog.logInfo.result.gameNum,
       gameResult,
       users,
       aggregations,
