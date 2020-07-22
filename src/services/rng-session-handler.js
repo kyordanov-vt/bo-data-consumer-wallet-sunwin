@@ -235,9 +235,12 @@ async function _collectRNGResult(gameLog, rawMsg) {
   let aggregations = {
     totalUsers: 0,
     totalBots: 0,
-    totalBetAmount: 0,
-    totalWinAmount: 0,
-    totalWinlossAmount: 0,
+    totalUserBetAmount: 0,
+    totalUserWinAmount: 0,
+    totalUserWinlossAmount: 0,
+    totalBotBetAmount: 0,
+    totalBotWinAmount: 0,
+    totalBotWinlossAmount: 0,
     gateMap: {}
   };
 
@@ -294,7 +297,7 @@ async function _collectRNGResult(gameLog, rawMsg) {
       for (const bi of playerLog.betInfos) {
         totalBetAmount += bi.moneyBet;
         totalWinAmount += bi.moneyWin;
-  
+
         betGateMap[bi.gate] = {
           betAmount: bi.moneyBet,
           winAmount: bi.moneyWin,
@@ -325,9 +328,12 @@ async function _collectRNGResult(gameLog, rawMsg) {
 
     aggregations.totalUsers += nbOfUsers;
     aggregations.totalBots += nbOfBots;
-    aggregations.totalBetAmount += user.totalBetAmount;
-    aggregations.totalWinAmount += user.totalWinAmount;
-    aggregations.totalWinlossAmount += user.totalWinlossAmount;
+    aggregations.totalUserBetAmount += isUser ? user.totalBetAmount : 0;
+    aggregations.totalUserWinAmount += isUser ? user.totalWinAmount : 0;
+    aggregations.totalUserWinlossAmount += isUser ? user.totalWinlossAmount : 0;
+    aggregations.totalBotBetAmount += isBot ? user.totalBetAmount : 0;
+    aggregations.totalBotWinAmount += isBot ? user.totalWinAmount : 0;
+    aggregations.totalBotWinlossAmount += isBot ? user.totalWinlossAmount : 0;
 
     for (const gateId in user.betGateMap) {
       const betAmount = user.betGateMap[gateId].betAmount;
