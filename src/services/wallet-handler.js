@@ -76,6 +76,7 @@ async function _collectWalletResult(gameResult = {}, rawMsg) {
     transaction_id: request.transaction_id,
     ref_id: request.reference_id,
     session_timestamp: gameResult.timeUTC,
+    timestamp: gameResult.timeUTC,
     user_id: request.uid,
     user_type: gameResult.userType,
     user_brand: gameResult.userBrand,
