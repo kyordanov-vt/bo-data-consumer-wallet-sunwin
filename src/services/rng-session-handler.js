@@ -290,14 +290,16 @@ async function _collectRNGResult(gameLog, rawMsg) {
     let totalBetAmount = 0;
     let totalWinAmount = 0;
 
-    for (const bi of playerLog.betInfos) {
-      totalBetAmount += bi.moneyBet;
-      totalWinAmount += bi.moneyWin;
-
-      betGateMap[bi.gate] = {
-        betAmount: bi.moneyBet,
-        winAmount: bi.moneyWin,
-      };
+    if (playerLog.betInfos && playerLog.betInfos.length > 0) {
+      for (const bi of playerLog.betInfos) {
+        totalBetAmount += bi.moneyBet;
+        totalWinAmount += bi.moneyWin;
+  
+        betGateMap[bi.gate] = {
+          betAmount: bi.moneyBet,
+          winAmount: bi.moneyWin,
+        };
+      }
     }
 
     users.push({
