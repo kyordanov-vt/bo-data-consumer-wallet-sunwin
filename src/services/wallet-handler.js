@@ -190,7 +190,7 @@ async function _batchUpdate(arrWalletResult) {
         } else { // has no error => document save success.
           if (isLastDocument(arrWalletResult[idx].msg)) {
             clearCachedIndexName(getDocId(arrWalletResult[idx].msg));
-            listMessageSavedSuccess.push(arrWalletResult[idx].rawMsg);
+            listMessageSavedSuccess.push(arrWalletResult[idx].msg);
           }
         }
       });
