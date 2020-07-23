@@ -55,3 +55,6 @@ initEs('slot-detail-result-template', 'slot-detail-result-*', 'slot-detail-resul
 
 const cardDetailMappings = {"log":{"properties":{"tableId": {"type": "keyword"},"sessionId": {"type":"keyword"},"timestamp":{"type":"long"},"gameNum":{"type":"keyword"},"serviceCategory":{"type":"keyword"},"serviceId":{"type":"keyword"},"sessionStatus":{"type":"keyword"},"totalBet":{"type":"double"},"totalWin":{"type":"double"},"winloss":{"type":"double"},"userId":{"type":"keyword"},"userBrand":{"type":"keyword"},"userType":{"type":"keyword"},"startTime":{"type":"long"},"endTime":{"type":"long"},"result":{"enabled":false},"betInfo":{"enabled":false},"tax":{"type": "double"},"isSkipped":{"enabled":false}, "isHost":{"type": "boolean"} }}};
 initEs('card-result-template', 'card-result-*', 'card-result', cardDetailMappings, '60s');
+
+const rngSessionMappings = {"log":{"properties":{"aggregations":{"enabled":false},"endTime":{"type":"date"},"exServiceId":{"type":"keyword"},"gameNum":{"type":"keyword"},"gameResult":{"enabled":false},"serviceId":{"type":"keyword"},"sessionId":{"type":"keyword"},"startTime":{"type":"date"},"users":{"enabled":false}}}};
+initEs('rng-session-result-template', 'rng-session-result-*', 'rng-session-result', rngSessionMappings, '60s');
