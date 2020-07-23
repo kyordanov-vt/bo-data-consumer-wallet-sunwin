@@ -204,7 +204,7 @@ async function _batchUpdate(arrWalletResult) {
       arrWalletResult.forEach( (result) => {
         if (isLastDocument(result.msg)) {
           clearCachedIndexName(getDocId(result.msg));
-          listMessageSavedSuccess.push(arrWalletResult[idx].msg);
+          listMessageSavedSuccess.push(result.msg);
         }
       })
       logger.logDebug('Insert result success.');
