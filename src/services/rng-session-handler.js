@@ -19,8 +19,8 @@ const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.WEEK;
 
 const INDEX_PREFIX = 'rng-session-result-';
 
-function getIndexName(timestamp) {
-  return INDEX_PREFIX + moment(timestamp).format(INDEX_TIME_FRAME_FORMAT);
+function getIndexName(endTime) {
+  return INDEX_PREFIX + moment(endTime).format(INDEX_TIME_FRAME_FORMAT);
 }
 
 /**
@@ -126,7 +126,7 @@ async function _batchUpdate(arrRngResult) {
       type : 'log',
       body : arrRngResult.flatMap( (result) => {
           return [
-            { "index" : { "_index" : getIndexName(result.msg.timestamp), "_id" : `${result.msg.sessionId}`}},
+            { "index" : { "_index" : getIndexName(result.msg.endTime), "_id" : `${result.msg.sessionId}`}},
             result.msg
           ]
       })
@@ -180,7 +180,8 @@ async function _batchUpdate(arrRngResult) {
     msg : {
       serviceCategory,
       serviceId,
-      timestamp,
+      startTime,
+      endTime,
       gameNum,
       gameResult,
       users: [
@@ -367,7 +368,8 @@ async function _collectRNGResult(gameLog, rawMsg) {
       exServiceId       : gameLog.service,
       serviceId,
       sessionId         : gameLog.playSessionId,
-      timestamp         : gameLog.timeUTC,
+      startTime         : gameLog.logInfo.result.startTime,
+      endTime           : gameLog.logInfo.result.endTime,
       gameNum           : gameLog.logInfo.result.gameNum,
       gameResult,
       users,
