@@ -2,7 +2,7 @@ require('dotenv').config();
 const axios = require('axios').default;
 const config = require('./config');
 
-async function initEs(templateName, indexTemplatePattern, searchAlias, mappings = {}) {
+async function initEs(templateName, indexTemplatePattern, searchAlias, mappings = {}, refreshInterval = "1s") {
     try {
         let createTemplateResponse = await axios({
             url : `${config.ES_HOST}/_template/${templateName}?include_type_name=true`,
@@ -11,7 +11,8 @@ async function initEs(templateName, indexTemplatePattern, searchAlias, mappings 
                 "index_patterns": indexTemplatePattern,
                 "settings": {
                   "number_of_shards":   5,
-                  "number_of_replicas": 0
+                  "number_of_replicas": 0,
+                  "refresh_interval" : refreshInterval
                 },  
                 "aliases": {
                     [searchAlias]: {}
@@ -37,20 +38,20 @@ async function initEs(templateName, indexTemplatePattern, searchAlias, mappings 
  */
 
 const walletMappings = {"log":{"properties":{"isSkipped":{"type":"boolean"},"winloss":{"type":"double"},"action":{"type":"keyword"},"action_option":{"type":"keyword"},"amount":{"type":"double"},"current_result":{"enabled":false},"game_gain":{"type":"double"},"game_reserve":{"type":"double"},"game_round_id":{"type":"keyword"},"game_stake":{"type":"double"},"game_ticket_status":{"type":"keyword"},"game_your_bet":{"enabled":false},"is_add_on_game":{"type":"boolean"},"net_turnover":{"type":"double"},"ref_id":{"type":"keyword"},"response":{"enabled":false},"responseStatus":{"type":"keyword"},"service_category":{"type":"keyword"},"service_id":{"type":"keyword"},"session_timestamp":{"type":"long"},"timestamp":{"type":"date"},"tax":{"type":"double"},"ticket_id":{"type":"keyword"},"transaction_id":{"type":"keyword"},"user_brand":{"type":"keyword"},"user_id":{"type":"keyword"},"user_type":{"type":"keyword"}}}};
-initEs('wallet-ticket-template', 'wallet-ticket-*', 'wallet-ticket', walletMappings);
-initEs('fail-wallet-ticket-template', 'fail-wallet-ticket*', 'fail-wallet-ticket-alias', walletMappings);
+initEs('wallet-ticket-template', 'wallet-ticket-*', 'wallet-ticket', walletMappings, '60s');
+initEs('fail-wallet-ticket-template', 'fail-wallet-ticket*', 'fail-wallet-ticket-alias', walletMappings, '60s');
 
 const fishMappings = {"log":{"properties":{"serviceId":{"type":"keyword"},"sessionId":{"type":"keyword"},"sessionStatus":{"type":"keyword"},"userBrand":{"type":"keyword"},"userId":{"type":"keyword"},"userType":{"type":"keyword"},"displayName":{"enabled":false},"betAmount":{"type":"double"},"betIds":{"type":"keyword"},"bulletIds":{"type":"keyword"},"dragonRound":{"type":"keyword"},"fishIds":{"type":"long"},"isFinishedDragon":{"type":"boolean"},"isSkipped":{"type":"boolean"},"jpWinAmount":{"type":"double"},"jpWinIds":{"type":"keyword"},"sessionType":{"type":"keyword"},"tableId":{"type":"keyword"},"tableType":{"type":"keyword"},"ticketId":{"type":"keyword"},"timestamp":{"type":"long"},"winAmount":{"type":"double"},"winFishIds":{"type":"long"},"winloss":{"type":"double"}}}};
-initEs('fish-result-template', 'fish-result-*', 'fish-result', fishMappings);
+initEs('fish-result-template', 'fish-result-*', 'fish-result', fishMappings, '90s');
 
 const rngMappings = {"log":{"properties":{"serviceId":{"type":"keyword"},"sessionId":{"type":"keyword"},"totalWinAmount":{"type":"double"},"betInfo":{"enabled":false},"sessionResult":{"enabled":false},"metadata":{"enabled":false},"meta":{"properties":{"3993":{"properties":{"status":{"type":"keyword"},"ticketId":{"type":"keyword"},"betLevelAmount":{"type":"double"}}}}},"gameNum":{"type":"keyword"},"serviceCategory":{"type":"keyword"},"sessionEndTime":{"type":"long"},"sessionStartTime":{"type":"long"},"sessionStatus":{"type":"keyword"},"totalBetAmount":{"type":"double"},"totalJpWinAmount":{"type":"double"},"totalNormalWinAmount":{"type":"double"},"totalWinloss":{"type":"double"},"userBrand":{"type":"keyword"},"userId":{"type":"keyword"},"userType":{"type":"keyword"}}}};
-initEs('rng-result-template', 'rng-result-*', 'rng-result', rngMappings);
+initEs('rng-result-template', 'rng-result-*', 'rng-result', rngMappings, '60s');
 
 const slotMappings = {"log":{"properties":{"serviceId":{"type":"keyword"},"sessionId":{"type":"keyword"},"sessionStatus":{"type":"keyword"},"totalBetAmount":{"type":"double"},"totalJpWinAmount":{"type":"double"},"totalNormalWinAmount":{"type":"double"},"totalWinAmount":{"type":"double"},"totalWinloss":{"type":"double"},"userBrand":{"type":"keyword"},"userId":{"type":"keyword"},"userType":{"type":"keyword"},"betId":{"type":"keyword"},"timestamp":{"type":"long"},"timestampInDate":{"type":"long"},"totalBonusWinAmount":{"type":"double"},"totalFreeWinAmount":{"type":"double"},"totalJpWinIds":{"type":"keyword"}}}};
-initEs('slot-result-template', 'slot-result-*', 'slot-result', slotMappings);
+initEs('slot-result-template', 'slot-result-*', 'slot-result', slotMappings, '90s');
 
 const slotDetailMappings = {"log":{"properties":{"commandId":{"type":"keyword"},"extraData":{"enabled":false},"matrixFormat":{"enabled":false},"matrixName":{"enabled":false},"matrixResult":{"enabled":false},"mode":{"enabled":false},"remainingBonusSpins":{"enabled":false},"remainingFreeSpins":{"enabled":false},"serviceId":{"enabled":false},"sessionId":{"type":"keyword"},"timestamp":{"type":"long"},"totalWinAmount":{"enabled":false},"winAmount":{"enabled":false}}}};
-initEs('slot-detail-result-template', 'slot-detail-result-*', 'slot-detail-result', slotDetailMappings);
+initEs('slot-detail-result-template', 'slot-detail-result-*', 'slot-detail-result', slotDetailMappings, '90s');
 
 const cardDetailMappings = {"log":{"properties":{"tableId": {"type": "keyword"},"sessionId": {"type":"keyword"},"timestamp":{"type":"long"},"gameNum":{"type":"keyword"},"serviceCategory":{"type":"keyword"},"serviceId":{"type":"keyword"},"sessionStatus":{"type":"keyword"},"totalBet":{"type":"double"},"totalWin":{"type":"double"},"winloss":{"type":"double"},"userId":{"type":"keyword"},"userBrand":{"type":"keyword"},"userType":{"type":"keyword"},"startTime":{"type":"long"},"endTime":{"type":"long"},"result":{"enabled":false},"betInfo":{"enabled":false},"tax":{"type": "double"},"isSkipped":{"enabled":false}, "isHost":{"type": "boolean"} }}};
-initEs('card-result-template', 'card-result-*', 'card-result', cardDetailMappings);
+initEs('card-result-template', 'card-result-*', 'card-result', cardDetailMappings, '60s');
