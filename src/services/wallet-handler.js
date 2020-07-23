@@ -1,4 +1,5 @@
 const _ = require('lodash');
+const moment = require('moment');
 const indicesNameService = require('./indices-name-service');
 
 const userService = require('./user-service');
@@ -7,11 +8,14 @@ const logger = require('../lib/logger');
 const telegram = require('../lib/telegram');
 
 const esClient = require('../lib/elastic').getESClient();
+const redisClient = require('../lib/redis-client');
 
 const { ERR_MSG_REASON, TIME_FRAME_FORMAT } = require('../source/subscribe-constants');
 const queueWalletResult = [];
 const PG_MAX_RUNNING_CONNECTION = config.WALLET_MAX_CONNECTION || 10;
 const NB_PROCESS_MSG = config.WALLET_NB_PROCESS_MSG || 50;
+
+const COUNT_MESSAGE_REDIS_KEY_EXPIRE_TIME = 2 * 24 * 60 * 60; // 2 days
 
 let forceProcess = false;
 let threadProcessDataInterval;
@@ -168,6 +172,7 @@ async function _batchUpdate(arrWalletResult) {
       body : bulkCommandResultList
     })
 
+    let listMessageSavedSuccess = [];
     if (response.body.errors) {
       let remainingMessageBeforeCollected = arrWalletResult.length;
       let errorList = [];
@@ -185,6 +190,7 @@ async function _batchUpdate(arrWalletResult) {
         } else { // has no error => document save success.
           if (isLastDocument(arrWalletResult[idx].msg)) {
             clearCachedIndexName(getDocId(arrWalletResult[idx].msg));
+            listMessageSavedSuccess.push(arrWalletResult[idx].rawMsg);
           }
         }
       });
@@ -198,12 +204,29 @@ async function _batchUpdate(arrWalletResult) {
       arrWalletResult.forEach( (result) => {
         if (isLastDocument(result.msg)) {
           clearCachedIndexName(getDocId(result.msg));
+          listMessageSavedSuccess.push(arrWalletResult[idx].msg);
         }
       })
       logger.logDebug('Insert result success.');
     }
 
     funcCommitMessage(arrWalletResult[arrWalletResult.length - 1].rawMsg);
+
+    let totalSendingMessage = {};
+    listMessageSavedSuccess.forEach( (walletResult) => {
+      let timeFrame = 'wallet-result-count-' + moment(walletResult.timestamp).format('YYYY-MM-DD-HH');
+
+      if (totalSendingMessage[timeFrame]) {
+        totalSendingMessage[timeFrame]++;
+      } else {
+        totalSendingMessage[timeFrame] = 1;
+      }
+    })
+
+    Object.keys(totalSendingMessage).forEach( (timeFrame) => {
+      redisClient.multi().incrby(timeFrame, totalSendingMessage[timeFrame]).expire(timeFrame, COUNT_MESSAGE_REDIS_KEY_EXPIRE_TIME).execAsync();
+    })
+
     logger.logDebug(`Successfully handle the wallet result.`);
   } catch (err) {
     logger.logError(`Error when handling the wallet result. %s`, err);
