@@ -7,6 +7,7 @@ const telegram = require('../lib/telegram');
 
 const esClient = require('../lib/elastic').getESClient();
 const redisClient = require('../lib/redis-client');
+const COUNT_MESSAGE_REDIS_KEY_EXPIRE_TIME = 2 * 24 * 60 * 60; // 2 days
 
 const { ERR_MSG_REASON, TIME_FRAME_FORMAT } = require('../source/subscribe-constants');
 const PG_MAX_RUNNING_CONNECTION = config.FISH_MAX_CONNECTION || 1;
@@ -187,6 +188,7 @@ async function _batchUpdate(arrFishResult) {
 
     funcCommitMessage(arrFishResult[arrFishResult.length - 1].rawMsg);
     logger.logDebug(`Successfully handle the wallet result.`);
+    let totalSendingMessage = {};
     listMessageSavedSuccess.forEach( (fishResult) => {
       let timeFrame = 'fish-result-count-' + moment(fishResult.timestamp).format('YYYY-MM-DD-HH');
       if (totalSendingMessage[timeFrame]) {

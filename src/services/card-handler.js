@@ -6,6 +6,7 @@ const logger = require('../lib/logger');
 const telegram = require('../lib/telegram');
 
 const esClient = require('../lib/elastic').getESClient();
+const COUNT_MESSAGE_REDIS_KEY_EXPIRE_TIME = 2 * 24 * 60 * 60; // 2 days
 
 const { ERR_MSG_REASON, TIME_FRAME_FORMAT } = require('../source/subscribe-constants');
 const queueCardResult = [];
@@ -214,6 +215,7 @@ async function _batchUpdate(arrCardResult) {
       })
     })
 
+    let listMessageSavedSuccess = [];
     if (response.body.errors) {
       let remainingMessageBeforeCollected = arrCardResult.length;
       let errorList = [];
@@ -238,9 +240,24 @@ async function _batchUpdate(arrCardResult) {
       logger.logError('Insert result fail. Collect data to retry. Remaining message before collect [%s], after collect [%s]. Error : %j', remainingMessageBeforeCollected, remainingMessageAfterCollected, errorList);
     } else {
       logger.logDebug('Insert result success.');
+      arrCardResult.forEach(fishResult=>{
+        listMessageSavedSuccess.push(fishResult.msg)
+      })
     }
     funcCommitMessage(arrCardResult[arrCardResult.length - 1].rawMsg);
     logger.logDebug(`Successfully handle the card result.`);
+    let totalSendingMessage = {};
+    listMessageSavedSuccess.forEach( (cardResult) => {
+      let timeFrame = 'card-result-count-' + moment(cardResult.endTime).format('YYYY-MM-DD-HH');
+      if (totalSendingMessage[timeFrame]) {
+        totalSendingMessage[timeFrame]++;
+      } else {
+        totalSendingMessage[timeFrame] = 1;
+      }
+    })
+    Object.keys(totalSendingMessage).forEach( (timeFrame) => {
+      redisClient.multi().incrby(timeFrame, totalSendingMessage[timeFrame]).expire(timeFrame, COUNT_MESSAGE_REDIS_KEY_EXPIRE_TIME).execAsync();
+    })
   } catch (err) {
     logger.logError(`Error when handling the card result: %s`, err);
     logger.logError(`Error data: %j`, arrCardResult);

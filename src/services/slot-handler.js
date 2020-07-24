@@ -8,6 +8,7 @@ const telegram = require('../lib/telegram');
 const redisClient = require('../lib/redis-client');
 
 const esClient = require('../lib/elastic').getESClient();
+const COUNT_MESSAGE_REDIS_KEY_EXPIRE_TIME = 2 * 24 * 60 * 60; // 2 days
 
 const { ERR_MSG_REASON, TIME_FRAME_FORMAT } = require('../source/subscribe-constants');
 const config = require('../config');
@@ -317,6 +318,7 @@ async function _insertOrUpdateSlotResult(arrSlotResultData) {
       queueSlotResult.unshift(result);
     })
   }
+  let totalSendingMessage = {};
   listMessageSavedSuccess.forEach( (slotResult) => {
     let timeFrame = 'slot-result-count-' + moment(slotResult.timestamp).format('YYYY-MM-DD-HH');
     if (totalSendingMessage[timeFrame]) {
@@ -391,6 +393,7 @@ async function _insertSlotResultDetail(arrSlotResultData) {
       queueSlotResult.unshift(result);
     })
   }
+  let totalSendingMessage = {};
   listMessageSavedSuccess.forEach( (slotResultDetail) => {
     let timeFrame = 'slot-detail-result-count-' + moment(slotResultDetail.timestamp).format('YYYY-MM-DD-HH');
     if (totalSendingMessage[timeFrame]) {

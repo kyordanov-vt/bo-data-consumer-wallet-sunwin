@@ -3,6 +3,7 @@ const moment = require('moment');
 const telegram = require('../lib/telegram');
 const esClient = require('../lib/elastic').getESClient();
 const redisClient = require('../lib/redis-client');
+const COUNT_MESSAGE_REDIS_KEY_EXPIRE_TIME = 2 * 24 * 60 * 60; // 2 days
 
 const userService = require('./user-service');
 const logger = require('../lib/logger');
@@ -184,6 +185,7 @@ async function _batchUpdate(arrRngResult) {
 
     funcCommitMessage(arrRngResult[arrRngResult.length - 1].rawMsg);
     logger.logDebug(`Successfully handle the rng result.`);
+    let totalSendingMessage = {};
     listMessageSavedSuccess.forEach( (rngResult) => {
       let timeFrame = 'rng-result-count-' + moment(rngResult.sessionEndTime).format('YYYY-MM-DD-HH');
       if (totalSendingMessage[timeFrame]) {
