@@ -6,6 +6,7 @@ const logger = require('../lib/logger');
 const telegram = require('../lib/telegram');
 
 const esClient = require('../lib/elastic').getESClient();
+const redisClient = require('../lib/redis-client');
 
 const { ERR_MSG_REASON, TIME_FRAME_FORMAT } = require('../source/subscribe-constants');
 const PG_MAX_RUNNING_CONNECTION = config.FISH_MAX_CONNECTION || 1;
@@ -169,7 +170,6 @@ async function _batchUpdate(arrFishResult) {
           if (item.index.error.type == 'es_rejected_execution_exception') { // over queue capacity, retry message
             arrFishResult[idx].numberRetry = arrFishResult[idx].numberRetry ? arrFishResult[idx].numberRetry++ : 1;
             queueFishResult.unshift(arrFishResult[idx]);
-            listMessageSavedSuccess.push(arrFishResult[idx].msg)
           } else { // other error will be push to service retry.
             funcEmitErrorMessage([arrFishResult[idx]], ERR_MSG_REASON.DATA_INVALID);
             logger.logError('Index ES has error: %j', command.error);
@@ -194,6 +194,9 @@ async function _batchUpdate(arrFishResult) {
       } else {
         totalSendingMessage[timeFrame] = 1;
       }
+    })
+    Object.keys(totalSendingMessage).forEach( (timeFrame) => {
+      redisClient.multi().incrby(timeFrame, totalSendingMessage[timeFrame]).expire(timeFrame, COUNT_MESSAGE_REDIS_KEY_EXPIRE_TIME).execAsync();
     })
   } catch (err) {
     logger.logError(`Error when handling the fish result: %s`, err);

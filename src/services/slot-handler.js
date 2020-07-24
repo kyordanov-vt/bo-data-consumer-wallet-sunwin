@@ -5,6 +5,7 @@ const utils = require('../lib/utils');
 const userService = require('./user-service');
 const logger = require('../lib/logger');
 const telegram = require('../lib/telegram');
+const redisClient = require('../lib/redis-client');
 
 const esClient = require('../lib/elastic').getESClient();
 
@@ -284,7 +285,6 @@ async function _insertOrUpdateSlotResult(arrSlotResultData) {
           if (command.error.type == 'es_rejected_execution_exception') { // over queue capacity, retry message
             arrSlotResultData[idx].numberRetry = arrSlotResultData[idx].numberRetry ? arrSlotResultData[idx].numberRetry++ : 1;
             queueSlotResult.unshift(arrSlotResultData[idx]);
-            listMessageSavedSuccess.push(arrSlotResultData[idx].msg);
           } else { // other error will be push to service retry.
             funcEmitErrorMessage([arrSlotResultData[idx]], ERR_MSG_REASON.DATA_INVALID);
             logger.logError('Index ES has error: %j', command.error);
@@ -322,6 +322,9 @@ async function _insertOrUpdateSlotResult(arrSlotResultData) {
       totalSendingMessage[timeFrame] = 1;
     }
   })
+  Object.keys(totalSendingMessage).forEach( (timeFrame) => {
+    redisClient.multi().incrby(timeFrame, totalSendingMessage[timeFrame]).expire(timeFrame, COUNT_MESSAGE_REDIS_KEY_EXPIRE_TIME).execAsync();
+  })
   return arrSlotResultDataSuccess;
 }
 
@@ -355,7 +358,6 @@ async function _insertSlotResultDetail(arrSlotResultData) {
           if (command.error.type == 'es_rejected_execution_exception') { // over queue capacity, retry message
             arrSlotResultData[idx].numberRetry = arrSlotResultData[idx].numberRetry ? arrSlotResultData[idx].numberRetry++ : 1;
             queueSlotResult.unshift(arrSlotResultData[idx]);
-            listMessageSavedSuccess.push(arrSlotResultData[idx].msg);
           } else { // other error will be push to service retry.
             funcEmitErrorMessage([arrSlotResultData[idx]], ERR_MSG_REASON.DATA_INVALID);
             logger.logError('Index ES has error: %j', command.error);
@@ -392,6 +394,9 @@ async function _insertSlotResultDetail(arrSlotResultData) {
     } else {
       totalSendingMessage[timeFrame] = 1;
     }
+  })
+  Object.keys(totalSendingMessage).forEach( (timeFrame) => {
+    redisClient.multi().incrby(timeFrame, totalSendingMessage[timeFrame]).expire(timeFrame, COUNT_MESSAGE_REDIS_KEY_EXPIRE_TIME).execAsync();
   })
   return arrSlotResultDataSuccess;
 }

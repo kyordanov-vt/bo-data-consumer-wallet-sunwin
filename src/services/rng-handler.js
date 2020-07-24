@@ -2,6 +2,7 @@ const _ = require('lodash');
 const moment = require('moment');
 const telegram = require('../lib/telegram');
 const esClient = require('../lib/elastic').getESClient();
+const redisClient = require('../lib/redis-client');
 
 const userService = require('./user-service');
 const logger = require('../lib/logger');
@@ -166,7 +167,6 @@ async function _batchUpdate(arrRngResult) {
           if (item.index.error.type == 'es_rejected_execution_exception') { // over queue capacity, retry message
             arrRngResult[idx].numberRetry = arrRngResult[idx].numberRetry ? arrRngResult[idx].numberRetry++ : 1;
             queueRNGResult.unshift(arrRngResult[idx]);
-            listMessageSavedSuccess.push(arrRngResult[idx].msg)
           } else { // other error will be push to service retry.
             funcEmitErrorMessage([arrRngResult[idx]], ERR_MSG_REASON.DATA_INVALID);
             logger.logError('Index ES has error: %j', command.error);
@@ -191,6 +191,9 @@ async function _batchUpdate(arrRngResult) {
       } else {
         totalSendingMessage[timeFrame] = 1;
       }
+    })
+    Object.keys(totalSendingMessage).forEach( (timeFrame) => {
+      redisClient.multi().incrby(timeFrame, totalSendingMessage[timeFrame]).expire(timeFrame, COUNT_MESSAGE_REDIS_KEY_EXPIRE_TIME).execAsync();
     })
   } catch (err) {
     logger.logError(`Error when handling the rng result: %s`, err);

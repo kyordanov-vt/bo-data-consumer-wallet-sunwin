@@ -2,6 +2,7 @@ const _ = require('lodash');
 const moment = require('moment');
 const telegram = require('../lib/telegram');
 const esClient = require('../lib/elastic').getESClient();
+const redisClient = require('../lib/redis-client');
 
 const userService = require('./user-service');
 const logger = require('../lib/logger');
@@ -161,6 +162,9 @@ async function _batchUpdate(arrRngResult) {
       } else {
         totalSendingMessage[timeFrame] = 1;
       }
+    })
+    Object.keys(totalSendingMessage).forEach( (timeFrame) => {
+      redisClient.multi().incrby(timeFrame, totalSendingMessage[timeFrame]).expire(timeFrame, COUNT_MESSAGE_REDIS_KEY_EXPIRE_TIME).execAsync();
     })
     funcCommitMessage(arrRngResult[arrRngResult.length - 1].rawMsg);
     logger.logDebug(`Successfully handle the rng session result.`);
