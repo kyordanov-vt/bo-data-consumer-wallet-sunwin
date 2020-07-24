@@ -53,6 +53,7 @@ const {
   TELEGRAM_USER_ID,
   ES_HOST,
   DEFAULT_USER_BRAND = 'unknown',
+  MYSQL_URL
 } = process.env;
 
 module.exports = {
@@ -111,4 +112,5 @@ module.exports = {
   TELEGRAM_USER_ID,
   ES_HOST,
   DEFAULT_USER_BRAND,
+  MYSQL_URL
 };
