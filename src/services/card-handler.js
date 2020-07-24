@@ -4,6 +4,7 @@ const userService = require('./user-service');
 const config = require('../config');
 const logger = require('../lib/logger');
 const telegram = require('../lib/telegram');
+const redisClient = require('../lib/redis-client');
 
 const esClient = require('../lib/elastic').getESClient();
 const COUNT_MESSAGE_REDIS_KEY_EXPIRE_TIME = 2 * 24 * 60 * 60; // 2 days
