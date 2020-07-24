@@ -301,7 +301,9 @@ async function _insertOrUpdateSlotResult(arrSlotResultData) {
       logger.logDebug('Insert result success.');
       arrSlotResultDataSuccess = arrSlotResultData;
       arrSlotResultData.forEach(slotResult=>{
+        if(slotResult.msg.mode=='normal'){
         listMessageSavedSuccess.push(slotResult.msg)
+        }
       })
     }
   } catch (err) {

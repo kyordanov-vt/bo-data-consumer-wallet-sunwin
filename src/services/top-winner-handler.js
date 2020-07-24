@@ -4,17 +4,18 @@ const TABLE_NAME = 'top_winner_daily';
 const mysqlPool = require('../lib/mysql-pool-client');
 const moment = require('moment-timezone');
 const listPlayerLog = [];
+let funcCommitMessage;
+
 const RNG_SERVICE_ID = [
     '3999','3998','3997','3996','3995','3994','3993','3992','3991','3990',
     '3989','3988','3987','3986','3985','3984','3983','3982','3981','3980',
     '5998',
     '7995'];
 const SLOT_SERVICE_ID = [
-    '5996'
+    '5996','9980', '9981', '9982', '9983', '9984', '9985', '9986', '9987', '9988', '9989', '9990', '9991', '9992', '9993', '9994', '9995', '9996', '9997', '9998', '9999'
 ]
-const queueSlotResult = [];
 
-const processData = (message) => {
+const processData = (message, rawMsg) => {
     if (RNG_SERVICE_ID.includes(message.internal)) {
         if (message.logInfo && message.logInfo.result && message.logInfo.result.playerLogs) {
             // let timeStampData = moment(message.timeUTC).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD");
@@ -24,15 +25,18 @@ const processData = (message) => {
             message.logInfo.result.playerLogs.forEach((playerLog) => {
                 if(playerLog.playerType.toLowerCase() != 'bot'){
                     listPlayerLog.push({
-                        userId: playerLog.playerId,
-                        totalBet: playerLog.totalBet,
-                        totalWin: playerLog.totalWin,
-                        totalWinLose: playerLog.totalWin - playerLog.totalBet,
-                        userType: playerLog.playerType.toLowerCase(),
-                        serviceId: message.internal,
-                        date: timeStampData,
-                        betId: "0",
-                        count: 1
+                        rawMsg,
+                        msg: {
+                            userId: playerLog.playerId,
+                            totalBet: playerLog.totalBet,
+                            totalWin: playerLog.totalWin,
+                            totalWinLose: playerLog.totalWin - playerLog.totalBet,
+                            userType: playerLog.playerType.toLowerCase(),
+                            serviceId: message.internal,
+                            date: timeStampData,
+                            betId: "0",
+                            count: 1
+                        }
                     })
                 }
             })
@@ -46,15 +50,18 @@ const processData = (message) => {
         minute = 5 * Math.floor(minute / 5);
         let timeStampData = moment(message.timeUTC).set('minute', minute).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD hh:mm");
         listPlayerLog.push({
-            userId: message.userId,
-            totalBet: message.logInfo.result.betAmt,
-            totalWin: message.logInfo.result.totalWinAmount,
-            totalWinLose: message.logInfo.result.totalWinAmount - message.logInfo.result.betAmt,
-            userType: message.userType.toLowerCase(),
-            serviceId: message.internal,
-            date: timeStampData,
-            betId: message.logInfo.result.betId,
-            count: 1
+            rawMsg,
+            msg: {
+                userId: message.userId,
+                totalBet: message.logInfo.result.betAmt,
+                totalWin: message.logInfo.result.totalWinAmount,
+                totalWinLose: message.logInfo.result.totalWinAmount - message.logInfo.result.betAmt,
+                userType: message.userType.toLowerCase(),
+                serviceId: message.internal,
+                date: timeStampData,
+                betId: message.logInfo.result.betId,
+                count: 1
+            }
         })
     }
     }
@@ -67,7 +74,8 @@ setInterval(() => {
     console.log('listPlayerLog.length = ', listPlayerLog.length, ' totalRunning = ', totalRunning);
     while (listPlayerLog.length > 0 && /* TODO || => && */ totalRunning < MAX_RUNING_CONNECTION) {
         let listInsertPlayerlog = listPlayerLog.splice(0, listPlayerLog.length)
-        let playerListQuery = listInsertPlayerlog.map(playerLog => {
+        let playerListQuery = listInsertPlayerlog.map(item => {
+            const playerLog = item.msg;
             return `('${playerLog.userId}',${playerLog.totalWin},${playerLog.totalBet},${playerLog.totalWinLose},'${playerLog.userType}','${playerLog.serviceId}','${playerLog.date}','${playerLog.betId}','${playerLog.count}')`;
         });
 
@@ -87,6 +95,7 @@ setInterval(() => {
                         console.error(error);
                     } else if (results.affectedRows > 0) {
                         console.log('Insert or update successfully.', JSON.stringify(listInsertPlayerlog));
+                        funcCommitMessage(playerListQuery[playerListQuery.length - 1].rawMsg);
                     }
                     else {
                         console.log('Insert or update fail.', JSON.stringify(listInsertPlayerlog));
@@ -102,7 +111,7 @@ function stop(cb) {
     setTimeout(() => { _checkStatusHandler(cb); }, 0);
 }
 function getNbOfMessages() {
-    return queueSlotResult.length;
+    return listPlayerLog.length;
 }
 
 function setCommitMessage(func) {
