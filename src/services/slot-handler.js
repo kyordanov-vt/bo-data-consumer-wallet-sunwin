@@ -582,7 +582,8 @@ function _getBettingLines(gameresult) {
     try {
       bettingLines = JSON.parse(bettingLines);
     } catch (err) {
-      /* do nothing */
+      logger.logDebug('%s', err);
+      logger.logError('_getBettingLines error, cannot parse bettingLines=%s', bettingLines);
     }
   }
 
