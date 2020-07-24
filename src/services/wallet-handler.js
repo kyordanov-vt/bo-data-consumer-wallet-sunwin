@@ -86,7 +86,7 @@ async function _collectWalletResult(gameResult = {}, rawMsg) {
     user_brand: gameResult.userBrand,
     game_your_bet: gameData.game_your_bet,
     amount: request.amount,
-    game_stake: gameData.game_stake,
+    game_stake: gameData.net_turnover || gameData.game_stake,
     winloss: gameData.game_winlost,
     game_gain: gameData.game_gain,
     tax: gameData.game_tax,
