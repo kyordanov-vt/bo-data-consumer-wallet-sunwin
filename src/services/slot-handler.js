@@ -577,9 +577,9 @@ function _getMatrixName(gameresult) {
 
 function _getBettingLines(gameresult) {
   let bettingLines = gameresult.logInfo.result.bettingLines;
+  bettingLines = (_.isString(bettingLines) && !_.isEmpty(bettingLines)) ? bettingLines.trim() : '';
 
-  if (_.isString(bettingLines) && !_.isEmpty(bettingLines)
-      && (bettingLines.charAt(0) === '[' || bettingLines.charAt(0) === '{')) {
+  if (bettingLines.charAt(0) === '[' || bettingLines.charAt(0) === '{') {
     try {
       bettingLines = JSON.parse(bettingLines);
     } catch (err) {
