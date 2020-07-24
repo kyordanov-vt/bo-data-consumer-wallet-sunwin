@@ -231,6 +231,8 @@ async function _batchUpdate(arrCardResult) {
             funcEmitErrorMessage([arrCardResult[idx]], ERR_MSG_REASON.DATA_INVALID);
             errorList.push(command.error);
           }
+        } else {
+          listMessageSavedSuccess.push(arrCardResult[idx].msg)
         }
       });
 

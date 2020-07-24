@@ -175,6 +175,8 @@ async function _batchUpdate(arrFishResult) {
             funcEmitErrorMessage([arrFishResult[idx]], ERR_MSG_REASON.DATA_INVALID);
             logger.logError('Index ES has error: %j', command.error);
           }
+        } else {
+          listMessageSavedSuccess.push(arrFishResult[idx].msg);
         }
       });
       let remainingMessageAfterCollected = queueFishResult.length;

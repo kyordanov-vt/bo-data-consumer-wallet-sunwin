@@ -302,9 +302,7 @@ async function _insertOrUpdateSlotResult(arrSlotResultData) {
       logger.logDebug('Insert result success.');
       arrSlotResultDataSuccess = arrSlotResultData;
       arrSlotResultData.forEach(slotResult=>{
-        if(slotResult.msg.mode=='normal'){
         listMessageSavedSuccess.push(slotResult.msg)
-        }
       })
     }
   } catch (err) {
@@ -320,11 +318,13 @@ async function _insertOrUpdateSlotResult(arrSlotResultData) {
   }
   let totalSendingMessage = {};
   listMessageSavedSuccess.forEach( (slotResult) => {
-    let timeFrame = 'slot-result-count-' + moment(slotResult.timestamp).format('YYYY-MM-DD-HH');
-    if (totalSendingMessage[timeFrame]) {
-      totalSendingMessage[timeFrame]++;
-    } else {
-      totalSendingMessage[timeFrame] = 1;
+    if(slotResult.msg.mode=='normal'){
+      let timeFrame = 'slot-result-count-' + moment(slotResult.timestamp).format('YYYY-MM-DD-HH');
+      if (totalSendingMessage[timeFrame]) {
+        totalSendingMessage[timeFrame]++;
+      } else {
+        totalSendingMessage[timeFrame] = 1;
+      }
     }
   })
   Object.keys(totalSendingMessage).forEach( (timeFrame) => {
