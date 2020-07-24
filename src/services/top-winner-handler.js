@@ -15,6 +15,14 @@ const SLOT_SERVICE_ID = [
     '5996','9980', '9981', '9982', '9983', '9984', '9985', '9986', '9987', '9988', '9989', '9990', '9991', '9992', '9993', '9994', '9995', '9996', '9997', '9998', '9999'
 ]
 
+const FISH_SERVICE_ID = [
+    '1997','1998','1999'
+]
+
+
+const MYSQL_MAX_RUNNING_CONNECTION = config.TOP_WINNER_MAX_CONNECTION || 1;
+const NB_PROCESS_MSG = config.TOP_WINNER_NB_PROCESS_MSG || 50;
+
 const processData = (message, rawMsg) => {
     if (RNG_SERVICE_ID.includes(message.internal)) {
         if (message.logInfo && message.logInfo.result && message.logInfo.result.playerLogs) {
@@ -68,12 +76,11 @@ const processData = (message, rawMsg) => {
 }
 
 let totalRunning = 0;
-const MAX_RUNING_CONNECTION = 10;
 
 setInterval(() => {
     console.log('listPlayerLog.length = ', listPlayerLog.length, ' totalRunning = ', totalRunning);
-    while (listPlayerLog.length > 0 && /* TODO || => && */ totalRunning < MAX_RUNING_CONNECTION) {
-        let listInsertPlayerlog = listPlayerLog.splice(0, listPlayerLog.length)
+    while (listPlayerLog.length > 0 && /* TODO || => && */ totalRunning < MYSQL_MAX_RUNNING_CONNECTION) {
+        let listInsertPlayerlog = listPlayerLog.splice(0, NB_PROCESS_MSG)
         let playerListQuery = listInsertPlayerlog.map(item => {
             const playerLog = item.msg;
             return `('${playerLog.userId}',${playerLog.totalWin},${playerLog.totalBet},${playerLog.totalWinLose},'${playerLog.userType}','${playerLog.serviceId}','${playerLog.date}','${playerLog.betId}','${playerLog.count}')`;
@@ -105,11 +112,22 @@ setInterval(() => {
         })
     }
 }, 500);
+
 function stop(cb) {
     forceProcess = true;
-    _startThreadProcessData();
     setTimeout(() => { _checkStatusHandler(cb); }, 0);
 }
+function _checkStatusHandler(cb) {
+    if (_.isEmpty(listPlayerLog) && totalRunning === 0) {
+      logger.logInfo('Top winner handler stopped');
+      if (_.isFunction(cb)) {
+        cb();
+      }
+    } else {
+      logger.logInfo(`Remaining data [length=%s]`, listPlayerLog.length);
+      setTimeout(() => { _checkStatusHandler(cb); }, 2000);
+    }
+  }
 function getNbOfMessages() {
     return listPlayerLog.length;
 }
