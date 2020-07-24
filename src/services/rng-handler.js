@@ -173,7 +173,7 @@ async function _batchUpdate(arrRngResult) {
             logger.logError('Index ES has error: %j', command.error);
           }
         } else {
-          arrRngResult[idx].msg
+          listMessageSavedSuccess.push(arrRngResult[idx].msg)
         }
       });
       let remainingMessageAfterCollected = queueRNGResult.length;
