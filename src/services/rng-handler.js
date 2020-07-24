@@ -128,7 +128,7 @@ async function _startThreadProcessData() {
 }
 
 /**
- * 
+ *
  * @param {*} rngGameResult : {rawMsg, msg}
  */
 function getDocumentId(rngGameResult) {
@@ -145,7 +145,7 @@ function getDocumentId(rngGameResult) {
  */
 async function _batchUpdate(arrRngResult) {
   logger.logDebug(`Handling rngResult %j`, arrRngResult);
-  
+
   try {
     let response = await esClient.bulk({
       index : '',
@@ -192,7 +192,7 @@ async function _batchUpdate(arrRngResult) {
   } finally {
     //
   }
-  
+
   return true;
 }
 
@@ -258,7 +258,7 @@ async function _collectRNGResult(gameresult, rawMsg) {
         endSeqJp   : playerLog.endSeqJp,
         jpTn       : gameresult.logInfo.result.jpTn,
       };
-    } else if(serviceId === '3993') {// hilo
+    } else if(serviceId === '3993') { // hilo
       const {firstCard, lastCard} = gameresult.logInfo.result.gameResultObj;
       metadata = {
         rate: playerLog.betInfos && playerLog.betInfos.length > 0 ? playerLog.betInfos[0].rate : 0,
@@ -275,6 +275,10 @@ async function _collectRNGResult(gameresult, rawMsg) {
           betLevelAmount : playerLog.betLevelAmount
         }
       }
+    } else if (serviceId === '3999') { // LLQP
+      metadata = {
+        payoutDynamic: gameresult.logInfo.result.payoutDynamic
+      };
     }
 
     const userInfo = await userService.populateBasicUser({ userId });
@@ -338,7 +342,7 @@ async function _collectRNGResult(gameresult, rawMsg) {
       /* do nothing */
     }
   }
-  
+
   return users.map( (user) => {
     return {
       rawMsg,

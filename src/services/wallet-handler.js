@@ -36,7 +36,7 @@ async function _collectWalletResult(gameResult = {}, rawMsg) {
     {};
   const gameData = request.data || {};
   gameResult.userId = gameResult.userId || request.uid;
-  
+
   if (gameData.game_id == 'ktf_1998') { // Support Prod fish 2.
     gameResult.userType = 'user';
     gameResult.userBrand = config.DEFAULT_USER_BRAND;
@@ -58,9 +58,9 @@ async function _collectWalletResult(gameResult = {}, rawMsg) {
   if (gameData.hasOwnProperty('net_turnover') && parseInt(gameData.net_turnover) > parseInt(gameData.game_stake)) {
     gameData.game_stake = gameData.net_turnover;
   }
-  
+
   // 3. Reserve: show due amount in game your bet.
-  if (request.action === 'RESERVE' && gameResult.logInfo && gameResult.logInfo.response && gameResult.logInfo.response.hasOwnProperty('dues_amount')){ 
+  if (request.action === 'RESERVE' && gameResult.logInfo && gameResult.logInfo.response && gameResult.logInfo.response.hasOwnProperty('dues_amount')){
     gameData.game_your_bet += `. Dues amount: ${gameResult.logInfo.response.dues_amount}`;
   }
 
@@ -94,6 +94,7 @@ async function _collectWalletResult(gameResult = {}, rawMsg) {
     action_option: request.option,
     response: gameResult.logInfo && gameResult.logInfo.response,
     game_reserve: gameData.game_reserve,
+    game_detail: gameData.game_detail,
     net_turnover: gameData.net_turnover,
     current_result: gameData.current_result,
     game_ticket_status: gameData.game_ticket_status,
