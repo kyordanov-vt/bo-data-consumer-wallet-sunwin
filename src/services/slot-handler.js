@@ -87,7 +87,8 @@ async function buildSlotResultBulkCommand(slotResult) {
       totalFreeWinAmount : slotResult.totalFreeWinAmount,
       totalBonusWinAmount : slotResult.totalBonusWinAmount,
       totalJpWinAmount : slotResult.totalJpWinAmount,
-      totalJpWinIds : slotResult.totalJpWinIds
+      totalJpWinIds : slotResult.totalJpWinIds,
+      bettingLines : slotResult.bettingLines,
     }
   ]
 }
@@ -255,7 +256,7 @@ async function _batchUpdate(arrSlotResult) {
 
 async function _insertOrUpdateSlotResult(arrSlotResultData) {
   let arrSlotResultDataSuccess = [];
-  try { 
+  try {
     let promisesBuildBulkCommand = arrSlotResultData.map( (result) => {
       return buildSlotResultBulkCommand(result.msg);
     })
@@ -313,7 +314,7 @@ async function _insertOrUpdateSlotResult(arrSlotResultData) {
 
 async function _insertSlotResultDetail(arrSlotResultData) {
   let arrSlotResultDataSuccess = [];
-  try { 
+  try {
     let promisesBuildBulkCommand = arrSlotResultData.map( (result) => {
       return buildSlotDetailBulkCommand(result.msg);
     })
@@ -441,6 +442,7 @@ async function _collectSlotResult(gameresult, rawMsg) {
     isFinished           : gameresult.logInfo.result.isFinish,
     extraData            : gameresult.logInfo.result.extraData,
     commandId            : gameresult.logInfo.result.commandId,
+    bettingLines         : _getBettingLines(gameresult),
     isSkipped            : _ignoreSlotResult(gameresult),
   };
 
@@ -571,6 +573,22 @@ function _getMatrixName(gameresult) {
   }
 
   return (matrixNameResult || []).filter(item => !_.isEmpty(item));
+}
+
+function _getBettingLines(gameresult) {
+  let bettingLines = gameresult.logInfo.result.bettingLines;
+  bettingLines = (_.isString(bettingLines) && !_.isEmpty(bettingLines)) ? bettingLines.trim() : '';
+
+  if (bettingLines.charAt(0) === '[' || bettingLines.charAt(0) === '{') {
+    try {
+      bettingLines = JSON.parse(bettingLines);
+    } catch (err) {
+      logger.logDebug('%s', err);
+      logger.logError('_getBettingLines error, cannot parse bettingLines=%s', bettingLines);
+    }
+  }
+
+  return bettingLines || [];
 }
 
 /**
