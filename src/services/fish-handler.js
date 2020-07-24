@@ -160,6 +160,7 @@ async function _batchUpdate(arrFishResult) {
           ]
       })
     })
+    let listMessageSavedSuccess = [];
 
     if (response.body.errors) {
       let remainingMessageBeforeCollected = queueFishResult.length;
@@ -168,6 +169,7 @@ async function _batchUpdate(arrFishResult) {
           if (item.index.error.type == 'es_rejected_execution_exception') { // over queue capacity, retry message
             arrFishResult[idx].numberRetry = arrFishResult[idx].numberRetry ? arrFishResult[idx].numberRetry++ : 1;
             queueFishResult.unshift(arrFishResult[idx]);
+            listMessageSavedSuccess.push(arrFishResult[idx].msg)
           } else { // other error will be push to service retry.
             funcEmitErrorMessage([arrFishResult[idx]], ERR_MSG_REASON.DATA_INVALID);
             logger.logError('Index ES has error: %j', command.error);
@@ -178,10 +180,21 @@ async function _batchUpdate(arrFishResult) {
       logger.logError('Insert result fail. Collect data to retry. Remaining message before collect [%s], after collect [%s]', remainingMessageBeforeCollected, remainingMessageAfterCollected );
     } else {
       logger.logDebug('Insert result success.');
+      arrFishResult.forEach(fishResult=>{
+        listMessageSavedSuccess.push(fishResult.msg)
+      })
     }
 
     funcCommitMessage(arrFishResult[arrFishResult.length - 1].rawMsg);
     logger.logDebug(`Successfully handle the wallet result.`);
+    listMessageSavedSuccess.forEach( (fishResult) => {
+      let timeFrame = 'fish-result-count-' + moment(fishResult.timestamp).format('YYYY-MM-DD-HH');
+      if (totalSendingMessage[timeFrame]) {
+        totalSendingMessage[timeFrame]++;
+      } else {
+        totalSendingMessage[timeFrame] = 1;
+      }
+    })
   } catch (err) {
     logger.logError(`Error when handling the fish result: %s`, err);
     logger.logError(`Error data: %j`, arrFishResult);

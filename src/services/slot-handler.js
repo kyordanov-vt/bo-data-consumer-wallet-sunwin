@@ -255,6 +255,7 @@ async function _batchUpdate(arrSlotResult) {
 
 async function _insertOrUpdateSlotResult(arrSlotResultData) {
   let arrSlotResultDataSuccess = [];
+  let listMessageSavedSuccess = [];
   try { 
     let promisesBuildBulkCommand = arrSlotResultData.map( (result) => {
       return buildSlotResultBulkCommand(result.msg);
@@ -283,12 +284,14 @@ async function _insertOrUpdateSlotResult(arrSlotResultData) {
           if (command.error.type == 'es_rejected_execution_exception') { // over queue capacity, retry message
             arrSlotResultData[idx].numberRetry = arrSlotResultData[idx].numberRetry ? arrSlotResultData[idx].numberRetry++ : 1;
             queueSlotResult.unshift(arrSlotResultData[idx]);
+            listMessageSavedSuccess.push(arrSlotResultData[idx].msg);
           } else { // other error will be push to service retry.
             funcEmitErrorMessage([arrSlotResultData[idx]], ERR_MSG_REASON.DATA_INVALID);
             logger.logError('Index ES has error: %j', command.error);
           }
         } else {
           arrSlotResultDataSuccess.push(arrSlotResultData[idx]);
+          listMessageSavedSuccess.push(arrSlotResultData[idx].msg)
         }
       });
       let remainingMessageAfterCollected = arrSlotResultData.length;
@@ -296,6 +299,9 @@ async function _insertOrUpdateSlotResult(arrSlotResultData) {
     } else {
       logger.logDebug('Insert result success.');
       arrSlotResultDataSuccess = arrSlotResultData;
+      arrSlotResultData.forEach(slotResult=>{
+        listMessageSavedSuccess.push(slotResult.msg)
+      })
     }
   } catch (err) {
     logger.logError(`Error when handling the slot result: %s`, err);
@@ -308,11 +314,20 @@ async function _insertOrUpdateSlotResult(arrSlotResultData) {
       queueSlotResult.unshift(result);
     })
   }
+  listMessageSavedSuccess.forEach( (slotResult) => {
+    let timeFrame = 'slot-result-count-' + moment(slotResult.timestamp).format('YYYY-MM-DD-HH');
+    if (totalSendingMessage[timeFrame]) {
+      totalSendingMessage[timeFrame]++;
+    } else {
+      totalSendingMessage[timeFrame] = 1;
+    }
+  })
   return arrSlotResultDataSuccess;
 }
 
 async function _insertSlotResultDetail(arrSlotResultData) {
   let arrSlotResultDataSuccess = [];
+  let listMessageSavedSuccess = [];
   try { 
     let promisesBuildBulkCommand = arrSlotResultData.map( (result) => {
       return buildSlotDetailBulkCommand(result.msg);
@@ -340,12 +355,14 @@ async function _insertSlotResultDetail(arrSlotResultData) {
           if (command.error.type == 'es_rejected_execution_exception') { // over queue capacity, retry message
             arrSlotResultData[idx].numberRetry = arrSlotResultData[idx].numberRetry ? arrSlotResultData[idx].numberRetry++ : 1;
             queueSlotResult.unshift(arrSlotResultData[idx]);
+            listMessageSavedSuccess.push(arrSlotResultData[idx].msg);
           } else { // other error will be push to service retry.
             funcEmitErrorMessage([arrSlotResultData[idx]], ERR_MSG_REASON.DATA_INVALID);
             logger.logError('Index ES has error: %j', command.error);
           }
         } else {
           arrSlotResultDataSuccess.push(arrSlotResultData[idx]);
+          listMessageSavedSuccess.push(arrSlotResultData[idx].msg);
         }
       });
       let remainingMessageAfterCollected = arrSlotResultData.length;
@@ -353,6 +370,9 @@ async function _insertSlotResultDetail(arrSlotResultData) {
     } else {
       logger.logDebug('Insert result success.');
       arrSlotResultDataSuccess = arrSlotResultData;
+      arrSlotResultData.forEach(slotResult=>{
+        listMessageSavedSuccess.push(slotResult.msg)
+      })
     }
   } catch (err) {
     logger.logError(`Error when handling the slot detail result: %s`, err);
@@ -365,6 +385,14 @@ async function _insertSlotResultDetail(arrSlotResultData) {
       queueSlotResult.unshift(result);
     })
   }
+  listMessageSavedSuccess.forEach( (slotResultDetail) => {
+    let timeFrame = 'slot-detail-result-count-' + moment(slotResultDetail.timestamp).format('YYYY-MM-DD-HH');
+    if (totalSendingMessage[timeFrame]) {
+      totalSendingMessage[timeFrame]++;
+    } else {
+      totalSendingMessage[timeFrame] = 1;
+    }
+  })
   return arrSlotResultDataSuccess;
 }
 
