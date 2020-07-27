@@ -3,6 +3,9 @@ const axios = require('axios').default;
 const config = require('./config');
 
 async function initEs(templateName, indexTemplatePattern, searchAlias, mappings = {}, refreshInterval = "1s") {
+    templateName = config.ES_PREFIX + templateName;
+    indexTemplatePattern = config.ES_PREFIX + indexTemplatePattern;
+    searchAlias = config.ES_PREFIX + searchAlias;
     try {
         let createTemplateResponse = await axios({
             url : `${config.ES_HOST}/_template/${templateName}?include_type_name=true`,
