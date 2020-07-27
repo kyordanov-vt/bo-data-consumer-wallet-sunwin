@@ -239,6 +239,8 @@ async function _collectFishResult(gameresult, rawMsg) {
   let betAmount = 0; 
   let winAmount = 0;
 
+  let metaData = null;
+
   /*
     betAmount : 
       DRAGON - > totalGoldUserFire
@@ -284,7 +286,7 @@ async function _collectFishResult(gameresult, rawMsg) {
     bulletIds.push(gameresult.logInfo.result.bulletID2);
   }
 
-  /* dragon */
+  /* fishIds */
   if (sessionType === FISH_SESSION_TYPE.DRAGON) {
     tableType = 'vip';
     fishIds = [gameresult.logInfo.result.fishKind || 32];
@@ -321,7 +323,8 @@ async function _collectFishResult(gameresult, rawMsg) {
     }
   }
   
-  if (sessionType === FISH_SESSION_TYPE.DRAGON) { // DragonBallInfo -> final dragon log.
+  /* Count totalBullet */
+  if (sessionType === FISH_SESSION_TYPE.DRAGON) { // dragon log.
     totalBullet = 0;
     listKindBullet = gameresult.logInfo.result.listKindBullet;
     if (listKindBullet) {
@@ -341,6 +344,7 @@ async function _collectFishResult(gameresult, rawMsg) {
     }
   }
 
+  /* isFinishedDragon */
   if (gameresult.requestType === 'DragonBallInfo') { // DragonBallInfo -> final dragon log.
     isFinishedDragon = true;
   }
@@ -353,6 +357,13 @@ async function _collectFishResult(gameresult, rawMsg) {
     }
 
     winFishIds = fishIds;
+  }
+
+  /* metaData */
+  if (gameresult.requestType === 'DragonBallInfo') { // DragonBallInfo -> final dragon log.
+    metaData = {
+      totalDragonBall : gameresult.logInfo.result.ballKindWin
+    };
   }
 
   const validFishResult = {
@@ -380,6 +391,7 @@ async function _collectFishResult(gameresult, rawMsg) {
     jpWinAmount,
     jpWinIds,
     dragonRound          : gameresult.logInfo.result.dragonRound,
+    metaData,
     isFinishedDragon,
     isSkipped            : _ignoreFishResult(gameresult),
   };
