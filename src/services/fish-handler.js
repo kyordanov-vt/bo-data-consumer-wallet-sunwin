@@ -33,7 +33,7 @@ const FISH_SESSION_TYPE = {
 
 const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.WEEK;
 
-const INDEX_PREFIX = 'fish-result-';
+const INDEX_PREFIX = config.ES_PREFIX + 'fish-result-';
 
 function getIndexName(timestamp) {
   return INDEX_PREFIX + moment(timestamp).format(INDEX_TIME_FRAME_FORMAT);

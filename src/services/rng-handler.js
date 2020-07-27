@@ -24,7 +24,7 @@ const CARD_CODE_ID_MAP = {
 
 const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.WEEK;
 
-const INDEX_PREFIX = 'rng-result-';
+const INDEX_PREFIX = config.ES_PREFIX + 'rng-result-';
 
 function getIndexName(timestamp) {
   return INDEX_PREFIX + moment(timestamp).format(INDEX_TIME_FRAME_FORMAT);

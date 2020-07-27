@@ -17,7 +17,7 @@ let funcEmitErrorMessage;
 
 const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.WEEK;
 
-const INDEX_PREFIX = 'rng-session-result-';
+const INDEX_PREFIX = config.ES_PREFIX + 'rng-session-result-';
 
 function getIndexName(endTime) {
   return INDEX_PREFIX + moment(endTime).format(INDEX_TIME_FRAME_FORMAT);

@@ -49,8 +49,8 @@ const SLOT_ACTION = {
 
 const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.WEEK;
 
-const SLOT_RESULT_INDEX_PREFIX = 'slot-result-';
-const SLOT_DETAIL_RESULT_INDEX_PREFIX = 'slot-detail-result-';
+const SLOT_RESULT_INDEX_PREFIX = config.ES_PREFIX + 'slot-result-';
+const SLOT_DETAIL_RESULT_INDEX_PREFIX = config.ES_PREFIX + 'slot-detail-result-';
 
 indicesNameService.setMaxSizeCache(5000);
 
