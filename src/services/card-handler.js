@@ -186,7 +186,7 @@ async function _collectCardResult(gameResult = {}, rawMsg) {
 
 const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.WEEK;
 
-const INDEX_PREFIX = 'card-result-';
+const INDEX_PREFIX = config.ES_PREFIX + 'card-result-';
 
 function getIndexName(cardResult) {
   return INDEX_PREFIX + moment(cardResult.timestamp).format(INDEX_TIME_FRAME_FORMAT);

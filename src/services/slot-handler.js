@@ -52,8 +52,8 @@ const SLOT_ACTION = {
 
 const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.WEEK;
 
-const SLOT_RESULT_INDEX_PREFIX = 'slot-result-';
-const SLOT_DETAIL_RESULT_INDEX_PREFIX = 'slot-detail-result-';
+const SLOT_RESULT_INDEX_PREFIX = config.ES_PREFIX + 'slot-result-';
+const SLOT_DETAIL_RESULT_INDEX_PREFIX = config.ES_PREFIX + 'slot-detail-result-';
 
 indicesNameService.setMaxSizeCache(5000);
 
@@ -77,7 +77,6 @@ async function buildSlotResultBulkCommand(slotResult) {
       sessionId : slotResult.sessionId,
       serviceId : slotResult.serviceId,
       timestamp : slotResult.timestamp,
-      timestampInDate : slotResult.timestampInDate,
       sessionStatus : slotResult.sessionStatus,
       userId : slotResult.userId,
       userType : slotResult.userType,
@@ -457,7 +456,6 @@ async function _collectSlotResult(gameresult, rawMsg) {
     sessionId            : gameresult.playSessionId,
     sessionStatus        : sessionStatus,
     timestamp            : gameresult.timeUTC,
-    timestampInDate      : utils.parseToDateColumn(gameresult.timeUTC),
     mode                 : SLOT_MODE_MAPPING[gameresult.action] || 'unknown',
     matrixFormat         : utils.getValueField(gameresult.logInfo.result, SLOT_MODE_MATRIX_FORMAT_FIELD_MAPPING[gameresult.action]) || [],
     matrixName           : _getMatrixName(gameresult),

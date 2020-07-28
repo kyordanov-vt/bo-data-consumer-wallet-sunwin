@@ -10,7 +10,7 @@ const logger = require('../lib/logger');
 const { ERR_MSG_REASON, TIME_FRAME_FORMAT } = require('../source/subscribe-constants');
 const config = require('../config');
 const NB_PROCESS_MSG = 50;
-const PG_MAX_RUNNING_CONNECTION = config.RNG_SESION_MAX_CONNECTION || 10;
+const PG_MAX_RUNNING_CONNECTION = config.RNG_SESSION_MAX_CONNECTION || 10;
 const queueRNGResult = [];
 let isThreadProcessDataRunning = false;
 let pgNbOfRunningConnection = 0;
@@ -19,7 +19,7 @@ let funcEmitErrorMessage;
 
 const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.WEEK;
 
-const INDEX_PREFIX = 'rng-session-result-';
+const INDEX_PREFIX = config.ES_PREFIX + 'rng-session-result-';
 
 function getIndexName(endTime) {
   return INDEX_PREFIX + moment(endTime).format(INDEX_TIME_FRAME_FORMAT);

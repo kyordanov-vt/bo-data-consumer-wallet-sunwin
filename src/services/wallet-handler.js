@@ -86,7 +86,7 @@ async function _collectWalletResult(gameResult = {}, rawMsg) {
     user_brand: gameResult.userBrand,
     game_your_bet: gameData.game_your_bet,
     amount: request.amount,
-    game_stake: gameData.game_stake,
+    game_stake: gameData.net_turnover || gameData.game_stake,
     winloss: gameData.game_winlost,
     game_gain: gameData.game_gain,
     tax: gameData.game_tax,
@@ -112,8 +112,8 @@ async function _collectWalletResult(gameResult = {}, rawMsg) {
 
 const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.WEEK;
 
-const INDEX_PREFIX = 'wallet-ticket-';
-const INDEX_FAIL_PREFIX = 'fail-wallet-ticket';
+const INDEX_PREFIX = config.ES_PREFIX + 'wallet-ticket-';
+const INDEX_FAIL_PREFIX = config.ES_PREFIX + 'fail-wallet-ticket';
 
 indicesNameService.setMaxSizeCache(5000);
 

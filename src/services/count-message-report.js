@@ -12,7 +12,7 @@ async function getCountMessageProduceLast1Hour(timestamp,key) {
 
 async function getCountMessageProduce(timestamp,key) {
     // get count message by hour time frame
-    let timeFrame = key + '2020-07-27-13';
+    let timeFrame = key +  moment(timestamp).format('YYYY-MM-DD-HH');
     return await redisClient.getAsync(timeFrame);
 }
 
