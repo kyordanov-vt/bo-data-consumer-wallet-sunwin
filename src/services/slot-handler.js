@@ -88,6 +88,9 @@ async function buildSlotResultBulkCommand(slotResult) {
       totalJpWinAmount : slotResult.totalJpWinAmount,
       totalJpWinIds : slotResult.totalJpWinIds,
       bettingLines : slotResult.bettingLines,
+      betDenom : slotResult.betDenom,
+      freeGameTotal : slotResult.freeGameTotal,
+      bonusGameTotal : slotResult.bonusGameTotal,
     }
   ]
 }
@@ -108,13 +111,18 @@ async function buildSlotDetailBulkCommand(slotResult) {
       timestamp : slotResult.timestamp,
       matrixFormat : slotResult.matrixFormat,
       matrixName : slotResult.matrixName,
-      matrixResult : slotResult.matrixResult,
+      matrixResult : slotResult.matrixResult, 
       matrix : slotResult.matrix,
       totalWinAmount : slotResult.totalWinAmount,
+      totalNormalWinAmount : slotResult.totalNormalWinAmount,
+      totalFreeWinAmount : slotResult.totalFreeWinAmount,
+      totalBonusWinAmount : slotResult.totalBonusWinAmount,
       winAmount : slotResult.winAmount,
       remainingFreeSpins : slotResult.remainingFreeSpins,
       remainingBonusSpins : slotResult.remainingBonusSpins,
-      extraData : slotResult.extraData
+      extraData : slotResult.extraData,
+      bettingLines : slotResult.bettingLines,
+      betDenom : slotResult.betDenom
     }
   ]
 }
@@ -437,9 +445,12 @@ async function _collectSlotResult(gameresult, rawMsg) {
     totalBonusWinAmount  : gameresult.logInfo.result.bonusGameWinAmount,
     totalJpWinAmount,
     totalJpWinIds,
+    freeGameTotal        : gameresult.logInfo.result.freeGameTotal || 0,
+    bonusGameTotal       : gameresult.logInfo.result.bonusGameTotal || 0,
     isFinished           : gameresult.logInfo.result.isFinish,
     extraData            : gameresult.logInfo.result.extraData,
     commandId            : gameresult.logInfo.result.commandId,
+    betDenom             : gameresult.logInfo.result.betDenom,
     bettingLines         : _getBettingLines(gameresult),
     isSkipped            : _ignoreSlotResult(gameresult),
   };
