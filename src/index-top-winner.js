@@ -12,6 +12,6 @@ subscribeLog.start({
   subscribeGroupId : config.TOP_WINNER_CONSUMER_GROUP_ID || 'subscribe-tracking-top-winner-bo',
   subscribeHandler : topWinnerHandler,
   subscribeMaxMsg  : config.TOP_WINNER_MAX_NB_MSG,
-  serviceIds       : [ 'kts', 'ktc', 'ktrng', 'ktmn' ,'ktf'],
+  serviceIds       : [ 'kt'],
   retryTopic       : 'bo-top-winner-retry',
 });

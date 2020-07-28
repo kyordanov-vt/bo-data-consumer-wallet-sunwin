@@ -5,6 +5,9 @@ const mysqlPool = require('../lib/mysql-pool-client');
 const moment = require('moment-timezone');
 const listPlayerLog = [];
 let funcCommitMessage;
+let isThreadProcessDataRunning;
+let totalRunning = 0;
+let forceProcess = false;
 
 const RNG_SERVICE_ID = [
     '3999','3998','3997','3996','3995','3994','3993','3992','3991','3990',
@@ -24,7 +27,97 @@ const MYSQL_MAX_RUNNING_CONNECTION = config.TOP_WINNER_MAX_CONNECTION || 1;
 const NB_PROCESS_MSG = config.TOP_WINNER_NB_PROCESS_MSG || 50;
 
 const processData = (message, rawMsg) => {
-    if (RNG_SERVICE_ID.includes(message.internal)) {
+    _collectTopWinner(message, rawMsg);
+    _startThreadProcessData();
+}
+
+function stop(cb) {
+    forceProcess = true;
+    setTimeout(() => { _checkStatusHandler(cb); }, 0);
+}
+function _checkStatusHandler(cb) {
+    if (_.isEmpty(listPlayerLog) && totalRunning === 0) {
+      logger.logInfo('Top winner handler stopped');
+      if (_.isFunction(cb)) {
+        cb();
+      }
+    } else {
+      logger.logInfo(`Remaining data [length=%s]`, listPlayerLog.length);
+      setTimeout(() => { _checkStatusHandler(cb); }, 2000);
+    }
+  }
+function getNbOfMessages() {
+    return listPlayerLog.length;
+}
+
+function setCommitMessage(func) {
+    funcCommitMessage = func;
+}
+
+function setEmitErrorMessage(func) {
+    funcEmitErrorMessage = func;
+}
+
+module.exports = {
+    processData,
+    stop,
+    getNbOfMessages,
+    setCommitMessage,
+    setEmitErrorMessage,
+};
+
+/**
+ * Start a thread to process data
+ */
+async function _startThreadProcessData() {
+    if (!isThreadProcessDataRunning) {
+    //   logger.logDebug('Start thread process data');
+      isThreadProcessDataRunning = true;
+  
+      while ((listPlayerLog.length >= NB_PROCESS_MSG || forceProcess) && totalRunning < MYSQL_MAX_RUNNING_CONNECTION) {
+        let listInsertPlayerlog = listPlayerLog.splice(0, NB_PROCESS_MSG)
+        let playerListQuery = listInsertPlayerlog.map(item => {
+            const playerLog = item.msg;
+            return `('${playerLog.userId}',${playerLog.totalWin},${playerLog.totalBet},${playerLog.totalWinLose},'${playerLog.userType}','${playerLog.serviceId}','${playerLog.date}','${playerLog.betId}','${playerLog.count}')`;
+        });
+
+        totalRunning++;
+        mysqlPool.getConnection((error, connection) => {
+            if (error) {
+                totalRunning--;
+                listPlayerLog.push(...listInsertPlayerlog);
+                console.error(error);
+                _startThreadProcessData()
+                connection.release();
+            } else {
+                connection.query(`insert into ${TABLE_NAME} (userId,totalWin,totalBet,totalWinLose,userType,serviceId,dt,betId,count) Values${playerListQuery.join(',')} ON DUPLICATE KEY UPDATE totalBet = values(totalBet)+ totalBet, totalWin = values(totalWin) + totalWin, totalWinlose = values(totalWinlose) + totalWinLose, count = values(count) + count`, (error, results, fields) => {
+                    totalRunning--;
+                    connection.release();
+                    if (error) {
+                        listPlayerLog.push(...listInsertPlayerlog);
+                        console.error(error);
+                    } else if (results.affectedRows > 0) {
+                        _startThreadProcessData()
+                        // console.log('Insert or update successfully.', JSON.stringify(listInsertPlayerlog));
+                        funcCommitMessage(listInsertPlayerlog[listInsertPlayerlog.length - 1].rawMsg);
+                    }
+                    else {
+                        // console.log('Insert or update fail.', JSON.stringify(listInsertPlayerlog));
+                    }
+                })
+            }
+        })
+      }
+  
+      isThreadProcessDataRunning = false;
+    //   logger.logDebug('Stop thread process data');
+    }
+  
+    return true;
+  }
+
+function _collectTopWinner(message, rawMsg) {
+    if (RNG_SERVICE_ID.includes(message.internal) || message.category === "rng") {
         if (message.logInfo && message.logInfo.result && message.logInfo.result.playerLogs) {
             // let timeStampData = moment(message.timeUTC).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD");
             let minute = moment(message.timeUTC).get('minute')
@@ -72,78 +165,64 @@ const processData = (message, rawMsg) => {
             }
         })
     }
+    } else if (message.category === 'fish'){
+        if(message.userId==='ktek_user1198'){
+            console.log('dsjkdjsd')
+        }
+        if(message.requestType === 'Command'){
+            let minute = moment(message.timeUTC).get('minute')
+            minute = 5 * Math.floor(minute / 5);
+            let timeStampData = moment(message.timeUTC).set('minute', minute).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD HH:mm");
+            listPlayerLog.push({
+                rawMsg,
+                msg: {
+                    userId: message.userId,
+                    totalBet: message.logInfo.result.betAmt,
+                    totalWin: message.logInfo.result.winAmount,
+                    totalWinLose: message.logInfo.result.winAmount - message.logInfo.result.betAmt,
+                    userType: message.userType.toLowerCase(),
+                    serviceId: message.internal,
+                    date: timeStampData,
+                    betId: message.logInfo.result.betId,
+                    count: 1
+                }
+            })
+        } else if(message.requestType === "SkillResult"){
+            let minute = moment(message.timeUTC).get('minute')
+            minute = 5 * Math.floor(minute / 5);
+            let timeStampData = moment(message.timeUTC).set('minute', minute).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD HH:mm");
+            listPlayerLog.push({
+                rawMsg,
+                msg: {
+                    userId: message.userId,
+                    totalBet: message.logInfo.result.betAmount,
+                    totalWin: message.logInfo.result.winAmount,
+                    totalWinLose: message.logInfo.result.winAmount - message.logInfo.result.betAmount,
+                    userType: message.userType.toLowerCase(),
+                    serviceId: message.internal,
+                    date: timeStampData,
+                    betId: message.logInfo.result.skillBetId,
+                    count: 0
+                }
+            })
+        } else if(message.requestType === "DragonBallInfo"){
+            let minute = moment(message.timeUTC).get('minute')
+            minute = 5 * Math.floor(minute / 5);
+            let timeStampData = moment(message.timeUTC).set('minute', minute).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD HH:mm");
+            listPlayerLog.push({
+                rawMsg,
+                msg: {
+                    userId: message.userId,
+                    totalBet: message.logInfo.result.totalGoldUserFire,
+                    totalWin: message.logInfo.result.totalGoldWin,
+                    totalWinLose: message.logInfo.result.totalGoldWin - message.logInfo.result.totalGoldUserFire,
+                    userType: message.userType.toLowerCase(),
+                    serviceId: message.internal,
+                    date: timeStampData,
+                    betId: 0,
+                    count: 0
+                }
+            })
+        }
     }
 }
-
-let totalRunning = 0;
-
-setInterval(() => {
-    console.log('listPlayerLog.length = ', listPlayerLog.length, ' totalRunning = ', totalRunning);
-    while (listPlayerLog.length > 0 && /* TODO || => && */ totalRunning < MYSQL_MAX_RUNNING_CONNECTION) {
-        let listInsertPlayerlog = listPlayerLog.splice(0, NB_PROCESS_MSG)
-        let playerListQuery = listInsertPlayerlog.map(item => {
-            const playerLog = item.msg;
-            return `('${playerLog.userId}',${playerLog.totalWin},${playerLog.totalBet},${playerLog.totalWinLose},'${playerLog.userType}','${playerLog.serviceId}','${playerLog.date}','${playerLog.betId}','${playerLog.count}')`;
-        });
-
-        totalRunning++;
-        mysqlPool.getConnection((error, connection) => {
-            if (error) {
-                totalRunning--;
-                listPlayerLog.push(...listInsertPlayerlog);
-                console.error(error);
-                connection.release();
-            } else {
-                connection.query(`insert into ${TABLE_NAME} (userId,totalWin,totalBet,totalWinLose,userType,serviceId,dt,betId,count) Values${playerListQuery.join(',')} ON DUPLICATE KEY UPDATE totalBet = values(totalBet)+ totalBet, totalWin = values(totalWin) + totalWin, totalWinlose = values(totalWinlose) + totalWinLose, count = values(count) + count`, (error, results, fields) => {
-                    totalRunning--;
-                    connection.release();
-                    if (error) {
-                        listPlayerLog.push(...listInsertPlayerlog);
-                        console.error(error);
-                    } else if (results.affectedRows > 0) {
-                        console.log('Insert or update successfully.', JSON.stringify(listInsertPlayerlog));
-                        funcCommitMessage(playerListQuery[playerListQuery.length - 1].rawMsg);
-                    }
-                    else {
-                        console.log('Insert or update fail.', JSON.stringify(listInsertPlayerlog));
-                    }
-                })
-            }
-        })
-    }
-}, 500);
-
-function stop(cb) {
-    forceProcess = true;
-    setTimeout(() => { _checkStatusHandler(cb); }, 0);
-}
-function _checkStatusHandler(cb) {
-    if (_.isEmpty(listPlayerLog) && totalRunning === 0) {
-      logger.logInfo('Top winner handler stopped');
-      if (_.isFunction(cb)) {
-        cb();
-      }
-    } else {
-      logger.logInfo(`Remaining data [length=%s]`, listPlayerLog.length);
-      setTimeout(() => { _checkStatusHandler(cb); }, 2000);
-    }
-  }
-function getNbOfMessages() {
-    return listPlayerLog.length;
-}
-
-function setCommitMessage(func) {
-    funcCommitMessage = func;
-}
-
-function setEmitErrorMessage(func) {
-    funcEmitErrorMessage = func;
-}
-
-module.exports = {
-    processData,
-    stop,
-    getNbOfMessages,
-    setCommitMessage,
-    setEmitErrorMessage,
-};
