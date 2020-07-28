@@ -224,8 +224,10 @@ async function _batchUpdate(arrRngResult) {
         totalBetAmount: 0,
         totalWinAmount: 0,
         totalWinlossAmount: 0,
-        gateMap: {
-          gateId: {
+        gates: [
+          {
+            gateId,
+            
             totalUsers,
             totalBots,
 
@@ -237,7 +239,7 @@ async function _batchUpdate(arrRngResult) {
             totalBotWinAmount,
             totalBotWinlossAmount,
           }
-        }
+        ]
       },
     },
     transformVersion  : '1.0',
@@ -261,7 +263,8 @@ async function _collectRNGResult(gameLog, rawMsg) {
     totalBotBetAmount: 0,
     totalBotWinAmount: 0,
     totalBotWinlossAmount: 0,
-    gateMap: {}
+    gateMap: {}, /* tmp field */
+    gates: []
   };
 
   /* build result */
@@ -380,6 +383,15 @@ async function _collectRNGResult(gameLog, rawMsg) {
       aggregations.gateMap[gateId].totalBotWinlossAmount += isBot ? winlossAmount : 0;
     }
   }
+
+  /* build aggregations.gates */
+  for (const gateId in aggregations.gateMap) {
+    aggregations.gates.push({
+      gateId,
+      ...aggregations.gateMap[gateId]
+    });
+  }
+  delete aggregations.gateMap;
 
   return {
     rawMsg,
