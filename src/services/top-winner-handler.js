@@ -19,7 +19,7 @@ const SLOT_SERVICE_ID = [
 ]
 
 const FISH_SERVICE_ID = [
-    '1997','1998','1999'
+    '1999', '1998', '1997', '1996', '1995', '1994', '1993', '1992', '1991', '1990'
 ]
 
 
@@ -165,7 +165,7 @@ function _collectTopWinner(message, rawMsg) {
             }
         })
     }
-    } else if (message.category === 'fish'){
+    } else if (message.category === 'fish' || FISH_SERVICE_ID.includes(message.internal)){
         if(message.userId==='ktek_user1198'){
             console.log('dsjkdjsd')
         }
