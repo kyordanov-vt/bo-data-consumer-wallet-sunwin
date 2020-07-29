@@ -13,7 +13,7 @@ const RNG_SERVICE_ID = [
     '3999','3998','3997','3996','3995','3994','3993','3992','3991','3990',
     '3989','3988','3987','3986','3985','3984','3983','3982','3981','3980',
     '5998',
-    '7995'];
+    '7995','7998'];
 const SLOT_SERVICE_ID = [
     '5996','9980', '9981', '9982', '9983', '9984', '9985', '9986', '9987', '9988', '9989', '9990', '9991', '9992', '9993', '9994', '9995', '9996', '9997', '9998', '9999'
 ]
@@ -216,7 +216,7 @@ function _collectTopWinner(message, rawMsg) {
                     totalBet: 0,
                     totalWin: message.logInfo.result.totalGoldWin,
                     totalWinLose: message.logInfo.result.totalGoldWin,
-                    userType: message.userType.toLowerCase(),
+                    userType: message.userType.toLowerse(),
                     serviceId: message.internal,
                     date: timeStampData,
                     betId: "0",
