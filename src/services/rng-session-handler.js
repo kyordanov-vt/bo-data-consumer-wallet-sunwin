@@ -2,6 +2,8 @@ const _ = require('lodash');
 const moment = require('moment');
 const telegram = require('../lib/telegram');
 const esClient = require('../lib/elastic').getESClient();
+const redisClient = require('../lib/redis-client');
+const COUNT_MESSAGE_REDIS_KEY_EXPIRE_TIME = 2 * 24 * 60 * 60; // 2 days
 
 const userService = require('./user-service');
 const logger = require('../lib/logger');
@@ -131,7 +133,7 @@ async function _batchUpdate(arrRngResult) {
           ]
       })
     })
-
+    let listMessageSavedSuccess = [];
     if (response.body.errors) {
       let remainingMessageBeforeCollected = queueRNGResult.length;
       response.body.items.forEach( (item, idx) => { // item = { index : {status, error : {type, reason}}}
@@ -139,18 +141,35 @@ async function _batchUpdate(arrRngResult) {
           if (item.index.error.type == 'es_rejected_execution_exception') { // over queue capacity, retry message
             arrRngResult[idx].numberRetry = arrRngResult[idx].numberRetry ? arrRngResult[idx].numberRetry++ : 1;
             queueRNGResult.unshift(arrRngResult[idx]);
+            listMessageSavedSuccess.push(arrRngResult[idx].msg)
           } else { // other error will be push to service retry.
             funcEmitErrorMessage([arrRngResult[idx]], ERR_MSG_REASON.DATA_INVALID);
             logger.logError('Index ES has error: %j', command.error);
           }
+        } else {
+          listMessageSavedSuccess.push(arrRngResult[idx].msg)
         }
       });
       let remainingMessageAfterCollected = queueRNGResult.length;
       logger.logError('Insert result fail. Collect data to retry. Remaining message before collect [%s], after collect [%s]', remainingMessageBeforeCollected, remainingMessageAfterCollected );
     } else {
       logger.logDebug('Insert result success.');
+      arrRngResult.forEach(rngResult=>{
+        listMessageSavedSuccess.push(rngResult.msg)
+      })
     }
-
+    let totalSendingMessage = {};
+    listMessageSavedSuccess.forEach( (rngResult) => {
+      let timeFrame = 'rng-session-result-count-' + moment(rngResult.endTime).format('YYYY-MM-DD-HH');
+      if (totalSendingMessage[timeFrame]) {
+        totalSendingMessage[timeFrame]++;
+      } else {
+        totalSendingMessage[timeFrame] = 1;
+      }
+    })
+    Object.keys(totalSendingMessage).forEach( (timeFrame) => {
+      redisClient.multi().incrby(timeFrame, totalSendingMessage[timeFrame]).expire(timeFrame, COUNT_MESSAGE_REDIS_KEY_EXPIRE_TIME).execAsync();
+    })
     funcCommitMessage(arrRngResult[arrRngResult.length - 1].rawMsg);
     logger.logDebug(`Successfully handle the rng session result.`);
   } catch (err) {

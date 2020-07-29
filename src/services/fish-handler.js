@@ -6,6 +6,8 @@ const logger = require('../lib/logger');
 const telegram = require('../lib/telegram');
 
 const esClient = require('../lib/elastic').getESClient();
+const redisClient = require('../lib/redis-client');
+const COUNT_MESSAGE_REDIS_KEY_EXPIRE_TIME = 2 * 24 * 60 * 60; // 2 days
 
 const { ERR_MSG_REASON, TIME_FRAME_FORMAT } = require('../source/subscribe-constants');
 const PG_MAX_RUNNING_CONNECTION = config.FISH_MAX_CONNECTION || 1;
@@ -160,6 +162,7 @@ async function _batchUpdate(arrFishResult) {
           ]
       })
     })
+    let listMessageSavedSuccess = [];
 
     if (response.body.errors) {
       let remainingMessageBeforeCollected = queueFishResult.length;
@@ -172,16 +175,33 @@ async function _batchUpdate(arrFishResult) {
             funcEmitErrorMessage([arrFishResult[idx]], ERR_MSG_REASON.DATA_INVALID);
             logger.logError('Index ES has error: %j', command.error);
           }
+        } else {
+          listMessageSavedSuccess.push(arrFishResult[idx].msg);
         }
       });
       let remainingMessageAfterCollected = queueFishResult.length;
       logger.logError('Insert result fail. Collect data to retry. Remaining message before collect [%s], after collect [%s]', remainingMessageBeforeCollected, remainingMessageAfterCollected );
     } else {
       logger.logDebug('Insert result success.');
+      arrFishResult.forEach(fishResult=>{
+        listMessageSavedSuccess.push(fishResult.msg)
+      })
     }
 
     funcCommitMessage(arrFishResult[arrFishResult.length - 1].rawMsg);
     logger.logDebug(`Successfully handle the wallet result.`);
+    let totalSendingMessage = {};
+    listMessageSavedSuccess.forEach( (fishResult) => {
+      let timeFrame = 'fish-result-count-' + moment(fishResult.timestamp).format('YYYY-MM-DD-HH');
+      if (totalSendingMessage[timeFrame]) {
+        totalSendingMessage[timeFrame]++;
+      } else {
+        totalSendingMessage[timeFrame] = 1;
+      }
+    })
+    Object.keys(totalSendingMessage).forEach( (timeFrame) => {
+      redisClient.multi().incrby(timeFrame, totalSendingMessage[timeFrame]).expire(timeFrame, COUNT_MESSAGE_REDIS_KEY_EXPIRE_TIME).execAsync();
+    })
   } catch (err) {
     logger.logError(`Error when handling the fish result: %s`, err);
     logger.logError(`Error data: %j`, arrFishResult);

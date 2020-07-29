@@ -2,6 +2,8 @@ const _ = require('lodash');
 const moment = require('moment');
 const telegram = require('../lib/telegram');
 const esClient = require('../lib/elastic').getESClient();
+const redisClient = require('../lib/redis-client');
+const COUNT_MESSAGE_REDIS_KEY_EXPIRE_TIME = 2 * 24 * 60 * 60; // 2 days
 
 const userService = require('./user-service');
 const logger = require('../lib/logger');
@@ -157,6 +159,7 @@ async function _batchUpdate(arrRngResult) {
           ]
       })
     })
+    let listMessageSavedSuccess = [];
 
     if (response.body.errors) {
       let remainingMessageBeforeCollected = queueRNGResult.length;
@@ -169,16 +172,33 @@ async function _batchUpdate(arrRngResult) {
             funcEmitErrorMessage([arrRngResult[idx]], ERR_MSG_REASON.DATA_INVALID);
             logger.logError('Index ES has error: %j', command.error);
           }
+        } else {
+          listMessageSavedSuccess.push(arrRngResult[idx].msg)
         }
       });
       let remainingMessageAfterCollected = queueRNGResult.length;
       logger.logError('Insert result fail. Collect data to retry. Remaining message before collect [%s], after collect [%s]', remainingMessageBeforeCollected, remainingMessageAfterCollected );
     } else {
       logger.logDebug('Insert result success.');
+      arrRngResult.forEach(rngResult=>{
+        listMessageSavedSuccess.push(rngResult.msg);
+      })
     }
 
     funcCommitMessage(arrRngResult[arrRngResult.length - 1].rawMsg);
     logger.logDebug(`Successfully handle the rng result.`);
+    let totalSendingMessage = {};
+    listMessageSavedSuccess.forEach( (rngResult) => {
+      let timeFrame = 'rng-result-count-' + moment(rngResult.sessionEndTime).format('YYYY-MM-DD-HH');
+      if (totalSendingMessage[timeFrame]) {
+        totalSendingMessage[timeFrame]++;
+      } else {
+        totalSendingMessage[timeFrame] = 1;
+      }
+    })
+    Object.keys(totalSendingMessage).forEach( (timeFrame) => {
+      redisClient.multi().incrby(timeFrame, totalSendingMessage[timeFrame]).expire(timeFrame, COUNT_MESSAGE_REDIS_KEY_EXPIRE_TIME).execAsync();
+    })
   } catch (err) {
     logger.logError(`Error when handling the rng result: %s`, err);
     logger.logError(`Error data: %j`, arrRngResult);

@@ -18,6 +18,8 @@
     "hashmap": "^2.4.0",
     "lodash": "^4.17.15",
     "moment": "^2.26.0",
+    "moment-timezone": "^0.5.31",
+    "mysql": "^2.18.1",
     "node-cron": "^2.0.3",
     "pg": "^8.0.3",
     "pg-format": "^1.0.4",

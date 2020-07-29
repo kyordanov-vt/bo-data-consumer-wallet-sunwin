@@ -5,8 +5,11 @@ const utils = require('../lib/utils');
 const userService = require('./user-service');
 const logger = require('../lib/logger');
 const telegram = require('../lib/telegram');
+const redisClient = require('../lib/redis-client');
+const moment = require('moment');
 
 const esClient = require('../lib/elastic').getESClient();
+const COUNT_MESSAGE_REDIS_KEY_EXPIRE_TIME = 2 * 24 * 60 * 60; // 2 days
 
 const { ERR_MSG_REASON, TIME_FRAME_FORMAT } = require('../source/subscribe-constants');
 const config = require('../config');
@@ -263,7 +266,8 @@ async function _batchUpdate(arrSlotResult) {
 
 async function _insertOrUpdateSlotResult(arrSlotResultData) {
   let arrSlotResultDataSuccess = [];
-  try {
+  let listMessageSavedSuccess = [];
+  try { 
     let promisesBuildBulkCommand = arrSlotResultData.map( (result) => {
       return buildSlotResultBulkCommand(result.msg);
     })
@@ -297,6 +301,7 @@ async function _insertOrUpdateSlotResult(arrSlotResultData) {
           }
         } else {
           arrSlotResultDataSuccess.push(arrSlotResultData[idx]);
+          listMessageSavedSuccess.push(arrSlotResultData[idx].msg)
         }
       });
       let remainingMessageAfterCollected = arrSlotResultData.length;
@@ -304,6 +309,9 @@ async function _insertOrUpdateSlotResult(arrSlotResultData) {
     } else {
       logger.logDebug('Insert result success.');
       arrSlotResultDataSuccess = arrSlotResultData;
+      arrSlotResultData.forEach(slotResult=>{
+        listMessageSavedSuccess.push(slotResult.msg)
+      })
     }
   } catch (err) {
     logger.logError(`Error when handling the slot result: %s`, err);
@@ -316,12 +324,28 @@ async function _insertOrUpdateSlotResult(arrSlotResultData) {
       queueSlotResult.unshift(result);
     })
   }
+  let totalSendingMessage = {};
+  listMessageSavedSuccess.forEach( (slotResult) => {
+    if(slotResult.mode=='normal'){
+      let timeFrame = 'slot-result-count-' + moment(slotResult.timestamp).format('YYYY-MM-DD-HH');
+      if (totalSendingMessage[timeFrame]) {
+        totalSendingMessage[timeFrame]++;
+      } else {
+        totalSendingMessage[timeFrame] = 1;
+      }
+    }
+  })
+  Object.keys(totalSendingMessage).forEach( (timeFrame) => {
+    redisClient.multi().incrby(timeFrame, totalSendingMessage[timeFrame]).expire(timeFrame, COUNT_MESSAGE_REDIS_KEY_EXPIRE_TIME).execAsync();
+  })
   return arrSlotResultDataSuccess;
 }
 
 async function _insertSlotResultDetail(arrSlotResultData) {
   let arrSlotResultDataSuccess = [];
-  try {
+  let listMessageSavedSuccess = [];
+  try { 
+
     let promisesBuildBulkCommand = arrSlotResultData.map( (result) => {
       return buildSlotDetailBulkCommand(result.msg);
     })
@@ -354,6 +378,7 @@ async function _insertSlotResultDetail(arrSlotResultData) {
           }
         } else {
           arrSlotResultDataSuccess.push(arrSlotResultData[idx]);
+          listMessageSavedSuccess.push(arrSlotResultData[idx].msg);
         }
       });
       let remainingMessageAfterCollected = arrSlotResultData.length;
@@ -361,6 +386,9 @@ async function _insertSlotResultDetail(arrSlotResultData) {
     } else {
       logger.logDebug('Insert result success.');
       arrSlotResultDataSuccess = arrSlotResultData;
+      arrSlotResultData.forEach(slotResult=>{
+        listMessageSavedSuccess.push(slotResult.msg)
+      })
     }
   } catch (err) {
     logger.logError(`Error when handling the slot detail result: %s`, err);
@@ -373,6 +401,18 @@ async function _insertSlotResultDetail(arrSlotResultData) {
       queueSlotResult.unshift(result);
     })
   }
+  let totalSendingMessage = {};
+  listMessageSavedSuccess.forEach( (slotResultDetail) => {
+    let timeFrame = 'slot-detail-result-count-' + moment(slotResultDetail.timestamp).format('YYYY-MM-DD-HH');
+    if (totalSendingMessage[timeFrame]) {
+      totalSendingMessage[timeFrame]++;
+    } else {
+      totalSendingMessage[timeFrame] = 1;
+    }
+  })
+  Object.keys(totalSendingMessage).forEach( (timeFrame) => {
+    redisClient.multi().incrby(timeFrame, totalSendingMessage[timeFrame]).expire(timeFrame, COUNT_MESSAGE_REDIS_KEY_EXPIRE_TIME).execAsync();
+  })
   return arrSlotResultDataSuccess;
 }
 
