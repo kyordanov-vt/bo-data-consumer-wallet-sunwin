@@ -123,6 +123,7 @@ async function buildSlotDetailBulkCommand(slotResult) {
       winAmount : slotResult.winAmount,
       remainingFreeSpins : slotResult.remainingFreeSpins,
       remainingBonusSpins : slotResult.remainingBonusSpins,
+      remainingBonusPlays : slotResult.remainingBonusPlays,
       extraData : slotResult.extraData,
       bettingLines : slotResult.bettingLines,
       betDenom : slotResult.betDenom
@@ -473,6 +474,7 @@ async function _collectSlotResult(gameresult, rawMsg) {
     winAmount,
     remainingFreeSpins   : gameresult.logInfo.result.freeGameRemain,
     remainingBonusSpins  : gameresult.logInfo.result.bonusGameRemain,
+    remainingBonusPlays  : gameresult.logInfo.result.bonusGamePlayRemain || 0,
     userId               : gameresult.userId,
     userType             : gameresult.userType,
     userBrand            : gameresult.userBrand,
