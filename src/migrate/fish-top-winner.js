@@ -129,7 +129,7 @@ async function executePartial(fromDate, toDate) {
                                     }
                                 }
                             )
-                            let playerLog = mapPlayerLog.get(gameResult.userId+gameResult.serviceId+timeStampData+"0");
+                            let playerLog = mapPlayerLog.get(gameResult.userId+gameResult.serviceId+timeStampData+ "0" );
                                 if(!playerLog){
                                     let playerLog = {
                                         userId: gameResult.userId,
@@ -142,14 +142,14 @@ async function executePartial(fromDate, toDate) {
                                         betId: "0",
                                         count: 0
                                     }
-                                    mapPlayerLog.set(gameResult.userId+gameResult.serviceId+timeStampData+"0", playerLog);
+                                    mapPlayerLog.set(gameResult.userId+gameResult.serviceId+timeStampData+ "0" , playerLog);
                                 } else {
                                     playerLog.betAmount +=gameResult.betAmount;
                                     playerLog.winAmount +=gameResult.winAmount;
                                     playerLog.totalWinLose += gameResult.winAmount - gameResult.betAmount;
                                 }
                             } else {
-                                let playerLog = mapPlayerLog.get(gameResult.userId+gameResult.serviceId+timeStampData+"0");
+                                let playerLog = mapPlayerLog.get(gameResult.userId+gameResult.serviceId+timeStampData+ "0");
                                 if(!playerLog){
                                     let playerLog = {
                                         userId: gameResult.userId,
@@ -162,7 +162,7 @@ async function executePartial(fromDate, toDate) {
                                         betId: "0",
                                         count: 0
                                     }
-                                    mapPlayerLog.set(gameResult.userId+gameResult.serviceId+timeStampData+"0", playerLog);
+                                    mapPlayerLog.set(gameResult.userId +gameResult.serviceId + timeStampData+ "0", playerLog);
                                 } else {
                                     playerLog.betAmount +=gameResult.betAmount;
                                     playerLog.winAmount +=gameResult.winAmount;
@@ -213,18 +213,9 @@ function insertFishTopWinner(playerList) {
                 })
             }
             else {
-                connection.query(`select * from ${TABLE_NAME} limit 10`, (error, results, fields) => {
                     connection.release();
-                    if (error) {
-                        console.error(error);
-                        reject();
-                    } else if (results.length > 0) {
-                        resolve();
-                    } else {
-                        reject();
-                    }
-                })
-            }
+                    resolve();
+                }
             }
         })
     })

@@ -164,19 +164,9 @@ function insertSlotTopWinner(playerList) {
                     }
                 })
             } else {
-                connection.query(`select * from ${TABLE_NAME_SLOT} limit 10`, (error, results, fields) => {
                     connection.release();
-                    if (error) {
-                        console.error(error);
-                        reject();
-                    } else if (results.length > 0) {
-                        resolve();
-                    } else {
-                        reject();
-                    }
-                })
-            }
-        }
+                    resolve();
+            }}
         })
     })
 }
