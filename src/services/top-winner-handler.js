@@ -166,9 +166,6 @@ function _collectTopWinner(message, rawMsg) {
         })
     }
     } else if (message.category === 'fish' || FISH_SERVICE_ID.includes(message.internal)){
-        if(message.userId==='ktek_user1198'){
-            console.log('dsjkdjsd')
-        }
         if(message.requestType === 'Command'){
             let minute = moment(message.timeUTC).get('minute')
             minute = 5 * Math.floor(minute / 5);

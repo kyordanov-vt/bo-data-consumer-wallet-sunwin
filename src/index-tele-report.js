@@ -125,9 +125,9 @@ function getTimeRangeLast1HourFromNow() {
     return [timestampFrom, timestampTo];
 }
 
-// cron.schedule('10 * * * *', () => {
+cron.schedule('10 * * * *', () => {
     execute();
-// });
+});
 console.log('Start');
 function getIndices(startDate, endDate, unitOfTime, indexPrimary) {
     let indices = [];
