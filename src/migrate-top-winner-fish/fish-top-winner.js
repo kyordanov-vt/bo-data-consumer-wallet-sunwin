@@ -5,7 +5,7 @@ const HashMap = require('hashmap');
 
 const moment = require('moment-timezone');
 
-const TABLE_NAME = 'top_winner_fish_migrate';
+const TABLE_NAME = 'top_winner_fish_daily';
 const mysqlPool = require('../lib/mysql-pool-client');
 
 const FISH_SERVICE_ID = [

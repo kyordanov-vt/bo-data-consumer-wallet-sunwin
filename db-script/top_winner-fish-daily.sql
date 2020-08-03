@@ -1,4 +1,4 @@
-CREATE TABLE `top_winner_fish_migrate` (
+CREATE TABLE `top_winner_fish_daily` (
   `userId` varchar(100) NOT NULL,
   `totalWin` decimal(20,0) DEFAULT NULL,
   `totalBet` decimal(20,0) DEFAULT NULL,
