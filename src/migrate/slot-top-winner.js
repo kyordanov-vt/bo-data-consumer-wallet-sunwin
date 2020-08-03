@@ -1,4 +1,4 @@
-const config = require('../config');
+require('dotenv').config();
 const  esClient = require('../../src/lib/elastic').getESClient();;
 
 const HashMap = require('hashmap');
