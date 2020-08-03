@@ -4,7 +4,7 @@ CREATE TABLE `top_winner_fish_daily` (
   `totalBet` decimal(20,0) DEFAULT NULL,
   `userType` varchar(15) DEFAULT NULL,
   `serviceId` varchar(15) NOT NULL,
-  `dt` timestamp NOT NULL,
+  `dt` BIGINT NOT NULL,
   `bulletCount` decimal(20,0) DEFAULT NULL,
   `dragonBulletCount` decimal(20,0) DEFAULT NULL,
   `roomType` varchar(15) NOT NULL,

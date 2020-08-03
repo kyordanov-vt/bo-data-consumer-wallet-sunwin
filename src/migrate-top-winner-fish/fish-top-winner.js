@@ -31,7 +31,7 @@ async function execute() {
 const mapPlayerLog = new HashMap();
 
 async function executePartial(fromDate, toDate) {
-    
+
     let from = 0;
     let total = from + ES_SIZE;
     while (from < total) {
@@ -72,7 +72,8 @@ async function executePartial(fromDate, toDate) {
                 return source._source;
             })
             .map((gameResult) => {
-                let timeStampData = moment(gameResult.timestamp).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD");
+                let timeStampData = moment(gameResult.timestamp).format("YYYY-MM-DD 00:00");
+                timeStampData = Date.parse(timeStampData)
                 let bulletCount = 0;
                 let dragonBulletCount = 0;
 
