@@ -9,7 +9,27 @@ const fishKey = 'fish-result-count-';
 const slotKey = 'slot-result-count-';
 const cardKey = 'card-result-count-';
 const slotDetailKey = 'slot-detail-result-count-';
+const  esClient = require('./lib/elastic').getESClient();;
 
+const UNIT_OF_TIME = {
+    DATE  : 'date',
+    WEEK  : 'week',
+    MONTH : 'month',
+  };
+const UNIT_TIME_MOMENT_FORMAT_MAP = {
+    [UNIT_OF_TIME.DATE]  : {
+      ADD      : 'days',
+      OUTPUT   : 'YYYYMMDD'
+    },
+    [UNIT_OF_TIME.WEEK]  : {
+      ADD      : 'weeks',
+      OUTPUT   : 'YYYYWW'
+    },
+    [UNIT_OF_TIME.MONTH] : {
+      ADD      : 'months',
+      OUTPUT   : 'YYYYMM'
+    },
+  };
 
 
 async function execute() {
@@ -22,22 +42,78 @@ async function execute() {
     const totalMessageProduceSlotDetail = await countMessageReport.getCountMessageProduceLast1HourFromNow(slotDetailKey);
     const totalMessageProduceCard = await countMessageReport.getCountMessageProduceLast1HourFromNow(cardKey);
     const totalMessageProduceRngSession = await countMessageReport.getCountMessageProduceLast1HourFromNow(rngSessionKey);
+    let indexRNG = getIndices(timeRangeReport[0],timeRangeReport[1],'week','rng-result');
+    let indexFish = getIndices(timeRangeReport[0],timeRangeReport[1],'week','fish-result');
+    let indexSlot = getIndices(timeRangeReport[0],timeRangeReport[1],'week','slot-result');
+    let indexSlotDetail = getIndices(timeRangeReport[0],timeRangeReport[1],'week','slot-detail-result');
+    let indexCard = getIndices(timeRangeReport[0],timeRangeReport[1],'week','card-result');
+    let indexRngSession = getIndices(timeRangeReport[0],timeRangeReport[1],'week','rng-session-result');
 
+    let rngQuery = buildCommonQuery(timeRangeReport[0],timeRangeReport[1],"sessionEndTime");
+    let fishQuery = buildCommonQuery(timeRangeReport[0],timeRangeReport[1],"timestamp");
+    let slotQuery = buildCommonQuery(timeRangeReport[0],timeRangeReport[1],"timestamp");
+    let slotDetailQuery = buildCommonQuery(timeRangeReport[0],timeRangeReport[1],"timestamp");
+    let cardQuery = buildCommonQuery(timeRangeReport[0],timeRangeReport[1],"timestamp");
+    let rngSessionQuery = buildCommonQuery(timeRangeReport[0],timeRangeReport[1],"endtTime");
+
+    let responseRNG = await esClient.search({
+        index:indexRNG,
+        body: rngQuery
+    })
+    let responseFish = await esClient.search({
+      index:indexFish,
+      body: fishQuery
+    })
+    let responseSlot = await esClient.search({
+      index:indexSlot,
+      body: slotQuery
+    })
+    let responseSlotDetail = await esClient.search({
+      index:indexSlotDetail,
+      body: slotDetailQuery
+    })
+    let responseCard = await esClient.search({
+      index:indexCard,
+      body: cardQuery
+    })
+    let responseRngSession = await esClient.search({
+      index:indexRngSession,
+      body: rngSessionQuery
+    })
+    let messageInsertRNG = responseRNG.body.hits.total
+    let messageInsertRNGSession = responseRngSession.body.hits.total
+    let messageInsertSlot = responseSlot.body.hits.total
+    let messageInsertSlotDetail = responseSlotDetail.body.hits.total
+    let messageInsertCard = responseCard.body.hits.total
+    let messageInsertFish = responseFish.body.hits.total
 
     
     const message = "Report Count Message: " + timeRangeReport +
         "\n" +
         "Total message produce Rng: " + totalMessageProduceRng +
         "\n" +
+        "Total message insert Rng: " + messageInsertRNG +
+        "\n" +
         "Total message produce Rng Session: " + totalMessageProduceRngSession +
+        "\n" +
+        "Total message insert Rng Session: " + messageInsertRNGSession +
         "\n" +
         "Total message produce Fish: " + totalMessageProduceFish +
         "\n" +
+        "Total message insert Fish: " + messageInsertFish +
+        "\n" +
         "Total message produce Card: " + totalMessageProduceCard +
+        "\n" +
+        "Total message insert Card: " + messageInsertCard +
         "\n" +
         "Total message produce Slot: " + totalMessageProduceSlot +
         "\n" +
+        "Total message insert Slot: " + messageInsertSlot +
+        "\n" +
         "Total message produce Slot Detail: " + totalMessageProduceSlotDetail
+        "\n" +
+        "Total message insert Slot Detai;: " + messageInsertSlotDetail +
+        "\n"
         telegramClient.send(message);
 }
 
@@ -53,3 +129,67 @@ cron.schedule('10 * * * *', () => {
     execute();
 });
 console.log('Start');
+function getIndices(startDate, endDate, unitOfTime, indexPrimary) {
+    let indices = [];
+    const momentAddFormat = UNIT_TIME_MOMENT_FORMAT_MAP[unitOfTime].ADD;
+    const momentOutputFormat = UNIT_TIME_MOMENT_FORMAT_MAP[unitOfTime].OUTPUT;
+    const pushIndex = (date) => {
+      const index = `${indexPrimary}-${date.format(momentOutputFormat)}`;
+      if (!indices.includes(index)) {
+        indices.push(index);
+      }
+    };
+  
+    if (startDate && endDate && startDate !== 'all' && endDate !== 'all') {
+      let startDateUTC = moment(startDate).utc();
+      let endDateUTC = moment(endDate).utc();
+  
+      pushIndex(startDateUTC);
+  
+      while (startDateUTC.add(1, momentAddFormat).diff(endDateUTC, 'date') < 0) {
+        pushIndex(startDateUTC);
+      }
+  
+      pushIndex(endDateUTC);
+    } else {
+      indices.push(indexPrimary);
+    }
+    return indices;
+  }
+function buildCommonQuery(startTime, endTime, timeField){
+    let timeObj = {
+        [timeField]:{
+            "gte": startTime,
+            "lte": endTime
+        }
+    }
+    let query = {
+        "query": {
+            "bool": {
+                "must": [
+                    {
+                        "range": timeObj
+                    }
+                ],
+                "must_not": [
+                    {
+                        "wildcard": {
+                            "userId": "*test*"
+                        }
+                    },
+                    {
+                        "term": {
+                            "userType": "bot"
+                        }
+                    }
+                ],
+                "should": []
+            }
+        },
+        "from": 0,
+        "size": 0,
+        "sort": [],
+        "aggs": {}
+    }
+    return query
+}
