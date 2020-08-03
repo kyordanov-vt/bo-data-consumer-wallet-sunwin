@@ -102,10 +102,10 @@ async function executePartial(fromDate, toDate) {
                 let existingPlayerLog = mapPlayerLog.get(mapKey); 
 
                 if (existingPlayerLog) {
-                    existingPlayerLog.totalBet = playerLog.totalBet;
-                    existingPlayerLog.totalWin = playerLog.totalWin;
-                    existingPlayerLog.bulletCount = playerLog.bulletCount;
-                    existingPlayerLog.dragonBulletCount = playerLog.dragonBulletCount;
+                    existingPlayerLog.totalBet += playerLog.totalBet;
+                    existingPlayerLog.totalWin += playerLog.totalWin;
+                    existingPlayerLog.bulletCount += playerLog.bulletCount;
+                    existingPlayerLog.dragonBulletCount += playerLog.dragonBulletCount;
                 } else {
                     mapPlayerLog.set(mapKey, playerLog);
                 }
