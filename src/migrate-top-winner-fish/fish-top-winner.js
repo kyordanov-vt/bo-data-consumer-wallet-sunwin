@@ -17,7 +17,7 @@ const ES_SIZE = 5000;
 let fromDate = 1593536400000; // 2020-07-01T00:00:00+07:00
 let toDate = 1596239999000; // 2020-07-31T23:59:59+07:00
 
-const step = 21600000; // 6 hours
+const step = 1800000; // 30 minutes
 const index = 'fish-result';
 async function execute() {
     while(fromDate < toDate) {
