@@ -104,37 +104,38 @@ async function execute() {
     
     const message = 
         "============================" +
-        "Report Count Message: " + timeRangeReport +
+        "\nReport Count Message: " + timeRangeReport +
         "\n" +
-        "Total message produce Rng: " + totalMessageProduceRng +
+        "RNG produce: " + totalMessageProduceRng +
         "\n" +
-        "Total message insert Rng: " + messageInsertRNG +
-        "\n" +
-        "\n" +
-        "Total message produce Rng Session: " + totalMessageProduceRngSession +
-        "\n" +
-        "Total message insert Rng Session: " + messageInsertRNGSession +
+        "RNG inserted: " + messageInsertRNG +
         "\n" +
         "\n" +
-        "Total message produce Fish: " + totalMessageProduceFish +
+        "RNG Session produce: " + totalMessageProduceRngSession +
         "\n" +
-        "Total message insert Fish: " + messageInsertFish +
-        "\n" +
-        "\n" +
-        "Total message produce Card: " + totalMessageProduceCard +
-        "\n" +
-        "Total message insert Card: " + messageInsertCard +
+        "RNG Session inserted: " + messageInsertRNGSession +
         "\n" +
         "\n" +
-        "Total message produce Slot: " + totalMessageProduceSlot +
+        "Fish produce: " + totalMessageProduceFish +
         "\n" +
-        "Total message insert Slot: " + messageInsertSlot +
+        "Fish inserted: " + messageInsertFish +
         "\n" +
         "\n" +
-        "Total message produce Slot Detail: " + totalMessageProduceSlotDetail +
+        "Card produce: " + totalMessageProduceCard +
         "\n" +
-        "Total message insert Slot Detai;: " + messageInsertSlotDetail +
-        "\n"
+        "Card inserted: " + messageInsertCard +
+        "\n" +
+        "\n" +
+        "Slot produce: " + totalMessageProduceSlot +
+        "\n" +
+        "Slot inserted: " + messageInsertSlot +
+        "\n" +
+        "\n" +
+        "Slot Detail produce: " + totalMessageProduceSlotDetail +
+        "\n" +
+        "Slot Detail inserted: " + messageInsertSlotDetail +
+        "\n";
+        
         telegramClient.sendMessage(config.TELEGRAM_USER_ID, message);;
 }
 
