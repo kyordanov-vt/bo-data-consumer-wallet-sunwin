@@ -4,6 +4,8 @@ const cron = require('node-cron');
 const moment = require('moment');
 const countMessageReport = require('./services/count-message-report');
 const telegramClient = require('./lib/telegram');
+const logger = require('./lib/logger');
+
 const rngKey = 'rng-result-count-';
 const rngSessionKey = 'rng-session-result-count-';
 const fishKey = 'fish-result-count-';
@@ -55,28 +57,39 @@ async function execute() {
     let slotQuery = buildCommonQuery(timeRangeReport[0],timeRangeReport[1],"timestamp");
     let slotDetailQuery = buildCommonQuery(timeRangeReport[0],timeRangeReport[1],"timestamp");
     let cardQuery = buildCommonQuery(timeRangeReport[0],timeRangeReport[1],"timestamp");
-    let rngSessionQuery = buildCommonQuery(timeRangeReport[0],timeRangeReport[1],"endtTime");
+    let rngSessionQuery = buildCommonQuery(timeRangeReport[0],timeRangeReport[1],"endTime");
 
+    logger.logDebug('rngQuery: %j', rngQuery);
     let responseRNG = await esClient.search({
-        index:indexRNG,
+        index: indexRNG,
         body: rngQuery
     })
+
+    logger.logDebug('fishQuery: %j', fishQuery);
     let responseFish = await esClient.search({
-      index:indexFish,
+      index: indexFish,
       body: fishQuery
     })
+
+    logger.logDebug('slotQuery: %j', slotQuery);
     let responseSlot = await esClient.search({
-      index:indexSlot,
+      index: indexSlot,
       body: slotQuery
     })
+
+    logger.logDebug('slotDetailQuery: %j', slotDetailQuery);
     let responseSlotDetail = await esClient.search({
       index:indexSlotDetail,
       body: slotDetailQuery
     })
+
+    logger.logDebug('cardQuery: %j', cardQuery);
     let responseCard = await esClient.search({
       index:indexCard,
       body: cardQuery
     })
+
+    logger.logDebug('rngSessionQuery: %j', rngSessionQuery);
     let responseRngSession = await esClient.search({
       index:indexRngSession,
       body: rngSessionQuery
@@ -89,7 +102,9 @@ async function execute() {
     let messageInsertFish = responseFish.body.hits.total
 
     
-    const message = "Report Count Message: " + timeRangeReport +
+    const message = 
+        "============================" +
+        "Report Count Message: " + timeRangeReport +
         "\n" +
         "Total message produce Rng: " + totalMessageProduceRng +
         "\n" +
@@ -161,7 +176,8 @@ function getIndices(startDate, endDate, unitOfTime, indexPrimary) {
       indices.push(indexPrimary);
     }
     return indices;
-  }
+}
+
 function buildCommonQuery(startTime, endTime, timeField){
     let timeObj = {
         [timeField]:{
