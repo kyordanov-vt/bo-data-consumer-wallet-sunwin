@@ -16,7 +16,7 @@ exports.send = (message) => {
         console.error('Send messsage telegram success.');
     })
     .catch(function (error) {
-        console.error('Cannot send messsage telegram.');
+        console.error('Cannot send messsage telegram.', error);
     })
     .finally(function () {
         // always executed
