@@ -94,23 +94,28 @@ async function execute() {
         "\n" +
         "Total message insert Rng: " + messageInsertRNG +
         "\n" +
+        "\n" +
         "Total message produce Rng Session: " + totalMessageProduceRngSession +
         "\n" +
         "Total message insert Rng Session: " + messageInsertRNGSession +
+        "\n" +
         "\n" +
         "Total message produce Fish: " + totalMessageProduceFish +
         "\n" +
         "Total message insert Fish: " + messageInsertFish +
         "\n" +
+        "\n" +
         "Total message produce Card: " + totalMessageProduceCard +
         "\n" +
         "Total message insert Card: " + messageInsertCard +
+        "\n" +
         "\n" +
         "Total message produce Slot: " + totalMessageProduceSlot +
         "\n" +
         "Total message insert Slot: " + messageInsertSlot +
         "\n" +
-        "Total message produce Slot Detail: " + totalMessageProduceSlotDetail
+        "\n" +
+        "Total message produce Slot Detail: " + totalMessageProduceSlotDetail +
         "\n" +
         "Total message insert Slot Detai;: " + messageInsertSlotDetail +
         "\n"
@@ -125,7 +130,7 @@ function getTimeRangeLast1HourFromNow() {
     return [timestampFrom, timestampTo];
 }
 
-cron.schedule('10 * * * *', () => {
+cron.schedule('30 * * * *', () => {
     execute();
 });
 console.log('Start');
