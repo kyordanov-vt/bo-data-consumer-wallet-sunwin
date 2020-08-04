@@ -1,8 +1,9 @@
 require('dotenv').config();
+const config = require('./config');
 const cron = require('node-cron');
 const moment = require('moment');
 const countMessageReport = require('./services/count-message-report');
-const telegramClient = require('./utils/telegram-client');
+const telegramClient = require('./lib/telegram');
 const rngKey = 'rng-result-count-';
 const rngSessionKey = 'rng-session-result-count-';
 const fishKey = 'fish-result-count-';
@@ -119,7 +120,7 @@ async function execute() {
         "\n" +
         "Total message insert Slot Detai;: " + messageInsertSlotDetail +
         "\n"
-        telegramClient.send(message);
+        telegramClient.sendMessage(config.TELEGRAM_USER_ID, message);;
 }
 
 
