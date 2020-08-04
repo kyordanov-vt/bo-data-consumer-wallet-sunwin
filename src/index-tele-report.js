@@ -177,18 +177,7 @@ function buildCommonQuery(startTime, endTime, timeField){
                         "range": timeObj
                     }
                 ],
-                "must_not": [
-                    {
-                        "wildcard": {
-                            "userId": "*test*"
-                        }
-                    },
-                    {
-                        "term": {
-                            "userType": "bot"
-                        }
-                    }
-                ],
+                "must_not": [],
                 "should": []
             }
         },
