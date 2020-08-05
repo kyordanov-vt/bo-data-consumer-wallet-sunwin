@@ -6,3 +6,5 @@ pm2 start src/index-rng-session.js --name tracking-rng-session-result
 pm2 start src/index-slot.js --name tracking-slot-result
 pm2 start src/index-wallet.js --name tracking-wallet-ticket
 pm2 start src/index-card.js --name tracking-card-result
+pm2 start src/index-slot-rtp.js --name tracking-slot-rtp-result
+
