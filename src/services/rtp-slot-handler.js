@@ -11,8 +11,8 @@ let forceProcess = false;
 
 
 
-const MYSQL_MAX_RUNNING_CONNECTION = config.TOP_WINNER_MAX_CONNECTION || 1;
-const NB_PROCESS_MSG = config.TOP_WINNER_NB_PROCESS_MSG || 50;
+const MYSQL_MAX_RUNNING_CONNECTION = config.SLOT_RTP_MAX_CONNECTION || 1;
+const NB_PROCESS_MSG = config.SLOT_RTP_NB_PROCESS_MSG || 50;
 
 const processData = (message, rawMsg) => {
     _collectRTPSlot(message, rawMsg);
