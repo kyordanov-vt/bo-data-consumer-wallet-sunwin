@@ -213,7 +213,7 @@ function _collectTopWinner(message, rawMsg) {
                     totalBet: 0,
                     totalWin: message.logInfo.result.totalGoldWin,
                     totalWinLose: message.logInfo.result.totalGoldWin,
-                    userType: message.userType.toLowerse(),
+                    userType: message.userType.toLowerCase(),
                     serviceId: message.internal,
                     date: timeStampData,
                     betId: "0",
