@@ -105,7 +105,7 @@ async function _startThreadProcessData() {
                     if (err) {
                         totalRunning--;
                         listPlayerLog.push(...listInsertPlayerlog);
-                        logger.logError('error when connect postgresql %s',error);
+                        logger.logError('error when connect postgresql %s',err);
                         _startThreadProcessData()
                         done();
                         return;
