@@ -1,15 +1,19 @@
 require('dotenv').config();
+const config = require('./config');
 const cron = require('node-cron');
 const moment = require('moment');
 const countMessageReport = require('./services/count-message-report');
-const telegramClient = require('./utils/telegram-client');
+const telegramClient = require('./lib/telegram');
+const logger = require('./lib/logger');
+
 const rngKey = 'rng-result-count-';
 const rngSessionKey = 'rng-session-result-count-';
 const fishKey = 'fish-result-count-';
 const slotKey = 'slot-result-count-';
 const cardKey = 'card-result-count-';
 const slotDetailKey = 'slot-detail-result-count-';
-const  esClient = require('./lib/elastic').getESClient();;
+const walletKey = 'wallet-result-count-';
+const esClient = require('./lib/elastic').getESClient();;
 
 const UNIT_OF_TIME = {
     DATE  : 'date',
@@ -36,85 +40,121 @@ async function execute() {
 
     const timeRangeReport = getTimeRangeLast1HourFromNow();
 
-    const totalMessageProduceRng = await countMessageReport.getCountMessageProduceLast1HourFromNow(rngKey);
-    const totalMessageProduceFish = await countMessageReport.getCountMessageProduceLast1HourFromNow(fishKey);
-    const totalMessageProduceSlot = await countMessageReport.getCountMessageProduceLast1HourFromNow(slotKey);
-    const totalMessageProduceSlotDetail = await countMessageReport.getCountMessageProduceLast1HourFromNow(slotDetailKey);
-    const totalMessageProduceCard = await countMessageReport.getCountMessageProduceLast1HourFromNow(cardKey);
-    const totalMessageProduceRngSession = await countMessageReport.getCountMessageProduceLast1HourFromNow(rngSessionKey);
+    const totalMessageProduceRng = await countMessageReport.getCountMessageProduceLast1HourFromNow(rngKey) || 0;
+    const totalMessageProduceFish = await countMessageReport.getCountMessageProduceLast1HourFromNow(fishKey) || 0;
+    const totalMessageProduceSlot = await countMessageReport.getCountMessageProduceLast1HourFromNow(slotKey) || 0;
+    const totalMessageProduceSlotDetail = await countMessageReport.getCountMessageProduceLast1HourFromNow(slotDetailKey) || 0;
+    const totalMessageProduceCard = await countMessageReport.getCountMessageProduceLast1HourFromNow(cardKey) || 0;
+    const totalMessageProduceRngSession = await countMessageReport.getCountMessageProduceLast1HourFromNow(rngSessionKey) || 0;
+    const totalMessageProduceWallet = await countMessageReport.getCountMessageProduceLast1HourFromNow(walletKey) || 0;
+
     let indexRNG = getIndices(timeRangeReport[0],timeRangeReport[1],'week','rng-result');
     let indexFish = getIndices(timeRangeReport[0],timeRangeReport[1],'week','fish-result');
     let indexSlot = getIndices(timeRangeReport[0],timeRangeReport[1],'week','slot-result');
     let indexSlotDetail = getIndices(timeRangeReport[0],timeRangeReport[1],'week','slot-detail-result');
     let indexCard = getIndices(timeRangeReport[0],timeRangeReport[1],'week','card-result');
     let indexRngSession = getIndices(timeRangeReport[0],timeRangeReport[1],'week','rng-session-result');
+    let indexWallet = getIndices(timeRangeReport[0],timeRangeReport[1],'week','wallet-ticket');
 
     let rngQuery = buildCommonQuery(timeRangeReport[0],timeRangeReport[1],"sessionEndTime");
     let fishQuery = buildCommonQuery(timeRangeReport[0],timeRangeReport[1],"timestamp");
     let slotQuery = buildCommonQuery(timeRangeReport[0],timeRangeReport[1],"timestamp");
     let slotDetailQuery = buildCommonQuery(timeRangeReport[0],timeRangeReport[1],"timestamp");
     let cardQuery = buildCommonQuery(timeRangeReport[0],timeRangeReport[1],"timestamp");
-    let rngSessionQuery = buildCommonQuery(timeRangeReport[0],timeRangeReport[1],"endtTime");
+    let rngSessionQuery = buildCommonQuery(timeRangeReport[0],timeRangeReport[1],"endTime");
+    let walletQuery = buildCommonQuery(timeRangeReport[0],timeRangeReport[1],"session_timestamp");
 
+    logger.logDebug('rngQuery: %j', rngQuery);
     let responseRNG = await esClient.search({
-        index:indexRNG,
+        index: indexRNG,
         body: rngQuery
     })
+
+    logger.logDebug('fishQuery: %j', fishQuery);
     let responseFish = await esClient.search({
-      index:indexFish,
+      index: indexFish,
       body: fishQuery
     })
+
+    logger.logDebug('slotQuery: %j', slotQuery);
     let responseSlot = await esClient.search({
-      index:indexSlot,
+      index: indexSlot,
       body: slotQuery
     })
+
+    logger.logDebug('slotDetailQuery: %j', slotDetailQuery);
     let responseSlotDetail = await esClient.search({
-      index:indexSlotDetail,
+      index: indexSlotDetail,
       body: slotDetailQuery
     })
+
+    logger.logDebug('cardQuery: %j', cardQuery);
     let responseCard = await esClient.search({
-      index:indexCard,
+      index: indexCard,
       body: cardQuery
     })
+
+    logger.logDebug('rngSessionQuery: %j', rngSessionQuery);
     let responseRngSession = await esClient.search({
-      index:indexRngSession,
+      index: indexRngSession,
       body: rngSessionQuery
     })
-    let messageInsertRNG = responseRNG.body.hits.total
-    let messageInsertRNGSession = responseRngSession.body.hits.total
-    let messageInsertSlot = responseSlot.body.hits.total
-    let messageInsertSlotDetail = responseSlotDetail.body.hits.total
-    let messageInsertCard = responseCard.body.hits.total
-    let messageInsertFish = responseFish.body.hits.total
+
+    logger.logDebug('walletQuery: %j', walletQuery);
+    let responseWallet = await esClient.search({
+      index: indexWallet,
+      body: walletQuery
+    })
+
+    let messageInsertRNG = responseRNG.body.hits.total;
+    let messageInsertRNGSession = responseRngSession.body.hits.total;
+    let messageInsertSlot = responseSlot.body.hits.total;
+    let messageInsertSlotDetail = responseSlotDetail.body.hits.total;
+    let messageInsertCard = responseCard.body.hits.total;
+    let messageInsertFish = responseFish.body.hits.total;
+    let messageInsertWallet= responseWallet.body.hits.total;
 
     
-    const message = "Report Count Message: " + timeRangeReport +
+    const message = 
+        "============================" +
+        "\nReport Count Message: " + timeRangeReport +
         "\n" +
-        "Total message produce Rng: " + totalMessageProduceRng +
+        "RNG produce: " + totalMessageProduceRng +
         "\n" +
-        "Total message insert Rng: " + messageInsertRNG +
+        "RNG inserted: " + messageInsertRNG +
         "\n" +
-        "Total message produce Rng Session: " + totalMessageProduceRngSession +
         "\n" +
-        "Total message insert Rng Session: " + messageInsertRNGSession +
+        "RNG Session produce: " + totalMessageProduceRngSession +
         "\n" +
-        "Total message produce Fish: " + totalMessageProduceFish +
+        "RNG Session inserted: " + messageInsertRNGSession +
         "\n" +
-        "Total message insert Fish: " + messageInsertFish +
         "\n" +
-        "Total message produce Card: " + totalMessageProduceCard +
+        "Fish produce: " + totalMessageProduceFish +
         "\n" +
-        "Total message insert Card: " + messageInsertCard +
+        "Fish inserted: " + messageInsertFish +
         "\n" +
-        "Total message produce Slot: " + totalMessageProduceSlot +
         "\n" +
-        "Total message insert Slot: " + messageInsertSlot +
+        "Card produce: " + totalMessageProduceCard +
         "\n" +
-        "Total message produce Slot Detail: " + totalMessageProduceSlotDetail
+        "Card inserted: " + messageInsertCard +
         "\n" +
-        "Total message insert Slot Detai;: " + messageInsertSlotDetail +
-        "\n"
-        telegramClient.send(message);
+        "\n" +
+        "Slot produce: " + totalMessageProduceSlot +
+        "\n" +
+        "Slot inserted: " + messageInsertSlot +
+        "\n" +
+        "\n" +
+        "Slot Detail produce: " + totalMessageProduceSlotDetail +
+        "\n" +
+        "Slot Detail inserted: " + messageInsertSlotDetail +
+        "\n" +
+        "\n" +
+        "Wallet produce: " + totalMessageProduceWallet +
+        "\n" +
+        "Wallet inserted: " + messageInsertWallet +
+        "\n";
+
+        telegramClient.sendMessage(config.TELEGRAM_USER_ID, message);;
 }
 
 
@@ -125,7 +165,7 @@ function getTimeRangeLast1HourFromNow() {
     return [timestampFrom, timestampTo];
 }
 
-cron.schedule('10 * * * *', () => {
+cron.schedule('30 * * * *', () => {
     execute();
 });
 console.log('Start');
@@ -155,7 +195,8 @@ function getIndices(startDate, endDate, unitOfTime, indexPrimary) {
       indices.push(indexPrimary);
     }
     return indices;
-  }
+}
+
 function buildCommonQuery(startTime, endTime, timeField){
     let timeObj = {
         [timeField]:{
@@ -171,18 +212,7 @@ function buildCommonQuery(startTime, endTime, timeField){
                         "range": timeObj
                     }
                 ],
-                "must_not": [
-                    {
-                        "wildcard": {
-                            "userId": "*test*"
-                        }
-                    },
-                    {
-                        "term": {
-                            "userType": "bot"
-                        }
-                    }
-                ],
+                "must_not": [],
                 "should": []
             }
         },

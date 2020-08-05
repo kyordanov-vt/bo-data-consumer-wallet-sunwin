@@ -72,8 +72,7 @@ async function executePartial(fromDate, toDate) {
                 return source._source;
             })
             .map((gameResult) => {
-                let timeStampData = moment(gameResult.timestamp).format("YYYY-MM-DD 00:00");
-                timeStampData = Date.parse(timeStampData)
+                let timeStampData = moment(gameResult.timestamp).startOf('day').tz("Asia/Ho_Chi_Minh").format('x');
                 let bulletCount = 0;
                 let dragonBulletCount = 0;
 
