@@ -3,7 +3,7 @@ const subscribeLog = require('./source/subscribe-log');
 const slotHandler = require('./services/rtp-slot-handler');
 const config = require('./config');
 require('./lib/server')({
-  serverPort  : config.SLOT_SERVER_PORT,
+  serverPort  : config.SLOT_RTP_SERVER_PORT,
   subscribeLog,
 });
 
