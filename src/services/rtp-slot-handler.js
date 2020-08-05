@@ -73,30 +73,40 @@ async function _startThreadProcessData() {
                 } else {
                     helper[key].totalBet += o.msg.totalBet;
                     helper[key].totalWin += o.msg.totalWin;
-                    helper[key].totalBonusWinAmount += o.msg.totalBonusWinAmount;
-                    helper[key].totalBonusWinCount += o.msg.totalBonusWinCount;
-                    helper[key].totalBonusWinTotal += o.msg.totalBonusWinTotal;
+                    
+                    helper[key].totalNormalCount += o.msg.totalNormalCount;
+
+                    helper[key].totalNormalWinAmount += o.msg.totalNormalWinAmount;
+                    helper[key].totalNormalWinCount += o.msg.totalNormalWinCount;
+
                     helper[key].totalFreeGameCount += o.msg.totalFreeGameCount;
                     helper[key].totalFreeGameWinAmount += o.msg.totalFreeGameWinAmount;
                     helper[key].totalFreeGameWinTotal += o.msg.totalFreeGameWinTotal;
+
+                    helper[key].totalBonusWinAmount += o.msg.totalBonusWinAmount;
+                    helper[key].totalBonusWinCount += o.msg.totalBonusWinCount;
+                    helper[key].totalBonusWinTotal += o.msg.totalBonusWinTotal;
+
                     helper[key].totalJackpotGrandAmount += o.msg.totalJackpotGrandAmount;
                     helper[key].totalJackpotGrandCount += o.msg.totalJackpotGrandCount;
+
                     helper[key].totalJackpotMajorAmount += o.msg.totalJackpotMajorAmount;
                     helper[key].totalJackpotMajorCount += o.msg.totalJackpotMajorCount;
+
                     helper[key].totalJackpotMiniAmount += o.msg.totalJackpotMiniAmount;
                     helper[key].totalJackpotMiniCount += o.msg.totalJackpotMiniCount;
+
                     helper[key].totalJackpotMinorAmount += o.msg.totalJackpotMinorAmount;
                     helper[key].totalJackpotMinorCount += o.msg.totalJackpotMinorCount;
+
                     helper[key].totalJacpotWinAmount += o.msg.totalJacpotWinAmount;
                     helper[key].totalJacpotWinCount += o.msg.totalJacpotWinCount;
-                    helper[key].totalNormalWinAmount += o.msg.totalNormalWinAmount;
-                    helper[key].totalNormalWinCount += o.msg.totalNormalWinCount;
                 }
                 return r;
             }, []);
             let playerListQuery = listInsert.map(item => {
                 const playerLog = item;
-                return `('${playerLog.betId}','${playerLog.serviceId}',${playerLog.totalBet},${playerLog.totalWin},${playerLog.totalNormalWinCount},'${playerLog.totalNormalWinAmount}','${playerLog.totalBonusWinCount}','${playerLog.totalBonusWinTotal}','${playerLog.totalBonusWinAmount}','${playerLog.totalFreeGameCount}','${playerLog.totalFreeGameWinTotal}','${playerLog.totalFreeGameWinAmount}','${playerLog.totalJacpotWinAmount}','${playerLog.totalJacpotWinCount}','${playerLog.totalJackpotMiniAmount}','${playerLog.totalJackpotMiniCount}','${playerLog.totalJackpotMinorAmount}','${playerLog.totalJackpotMinorCount}','${playerLog.totalJackpotMajorAmount}','${playerLog.totalJackpotMajorCount}','${playerLog.totalJackpotGrandAmount}','${playerLog.totalJackpotGrandCount}')`;
+                return `('${playerLog.betId}','${playerLog.serviceId}',${playerLog.totalBet},${playerLog.totalWin},${playerLog.totalNormalCount},${playerLog.totalNormalWinCount},'${playerLog.totalNormalWinAmount}','${playerLog.totalBonusWinCount}','${playerLog.totalBonusWinTotal}','${playerLog.totalBonusWinAmount}','${playerLog.totalFreeGameCount}','${playerLog.totalFreeGameWinTotal}','${playerLog.totalFreeGameWinAmount}','${playerLog.totalJacpotWinAmount}','${playerLog.totalJacpotWinCount}','${playerLog.totalJackpotMiniAmount}','${playerLog.totalJackpotMiniCount}','${playerLog.totalJackpotMinorAmount}','${playerLog.totalJackpotMinorCount}','${playerLog.totalJackpotMajorAmount}','${playerLog.totalJackpotMajorCount}','${playerLog.totalJackpotGrandAmount}','${playerLog.totalJackpotGrandCount}')`;
             });
 
             totalRunning++;
@@ -110,8 +120,7 @@ async function _startThreadProcessData() {
                         done();
                         return;
                     } else {
-                        totalRunning--;
-                        const query = { text: `insert into ${TABLE_NAME} ("betId","serviceId","total_bet","total_win","total_normal_win_count","total_normal_win_amount","total_bonus_win_count","total_bonus_win_total","total_bonus_win_amount","total_free_game_win_count","total_free_game_win_total","total_free_game_win_amount","total_jackpot_win_amount","total_jackpot_win_count","total_jackpot_mini_amount","total_jackpot_mini_count","total_jackpot_minor_amount","total_jackpot_minor_count","total_jackpot_major_amount","total_jackpot_major_count","total_jackpot_grand_amount","total_jackpot_grand_count") VALUES${playerListQuery.join(',')} ON CONFLICT("betId","serviceId") DO UPDATE SET total_bet = rtp_slot_report.total_bet + excluded.total_bet, total_win = rtp_slot_report.total_win + excluded.total_win, total_normal_win_count = rtp_slot_report.total_normal_win_count + excluded.total_normal_win_count, total_normal_win_amount = rtp_slot_report.total_normal_win_amount + excluded.total_normal_win_amount, total_bonus_win_count = rtp_slot_report.total_bonus_win_count + excluded.total_bonus_win_count, total_bonus_win_total = rtp_slot_report.total_bonus_win_total + excluded.total_bonus_win_total, total_bonus_win_amount = rtp_slot_report.total_bonus_win_amount + excluded.total_bonus_win_amount, total_free_game_win_count = rtp_slot_report.total_free_game_win_count + excluded.total_free_game_win_count, total_free_game_win_total = rtp_slot_report.total_free_game_win_total + excluded.total_free_game_win_total, total_free_game_win_amount = rtp_slot_report.total_free_game_win_amount + excluded.total_free_game_win_amount, total_jackpot_win_amount = rtp_slot_report.total_jackpot_win_amount + excluded.total_jackpot_win_amount, total_jackpot_win_count = rtp_slot_report.total_jackpot_win_count + excluded.total_jackpot_win_count, total_jackpot_mini_amount = rtp_slot_report.total_jackpot_mini_amount + excluded.total_jackpot_mini_amount, total_jackpot_mini_count = rtp_slot_report.total_jackpot_mini_count + excluded.total_jackpot_mini_count, total_jackpot_minor_amount = rtp_slot_report.total_jackpot_minor_amount + excluded.total_jackpot_minor_amount, total_jackpot_minor_count = rtp_slot_report.total_jackpot_minor_count + excluded.total_jackpot_minor_count, total_jackpot_major_amount = rtp_slot_report.total_jackpot_major_amount + excluded.total_jackpot_major_amount, total_jackpot_major_count = rtp_slot_report.total_jackpot_major_count + excluded.total_jackpot_major_count, total_jackpot_grand_amount = rtp_slot_report.total_jackpot_grand_amount + excluded.total_jackpot_grand_amount, total_jackpot_grand_count = rtp_slot_report.total_jackpot_grand_count + excluded.total_jackpot_grand_count`, values: [] }
+                        const query = { text: `insert into ${TABLE_NAME} ("betId","serviceId","total_bet","total_win","total_normal_count","total_normal_win_count","total_normal_win_amount","total_bonus_win_count","total_bonus_win_total","total_bonus_win_amount","total_free_game_win_count","total_free_game_win_total","total_free_game_win_amount","total_jackpot_win_amount","total_jackpot_win_count","total_jackpot_mini_amount","total_jackpot_mini_count","total_jackpot_minor_amount","total_jackpot_minor_count","total_jackpot_major_amount","total_jackpot_major_count","total_jackpot_grand_amount","total_jackpot_grand_count") VALUES${playerListQuery.join(',')} ON CONFLICT("betId","serviceId") DO UPDATE SET total_bet = rtp_slot_report.total_bet + excluded.total_bet, total_win = rtp_slot_report.total_win + excluded.total_win, total_normal_win_count = rtp_slot_report.total_normal_win_count + excluded.total_normal_win_count, total_normal_win_amount = rtp_slot_report.total_normal_win_amount + excluded.total_normal_win_amount, total_bonus_win_count = rtp_slot_report.total_bonus_win_count + excluded.total_bonus_win_count, total_bonus_win_total = rtp_slot_report.total_bonus_win_total + excluded.total_bonus_win_total, total_bonus_win_amount = rtp_slot_report.total_bonus_win_amount + excluded.total_bonus_win_amount, total_free_game_win_count = rtp_slot_report.total_free_game_win_count + excluded.total_free_game_win_count, total_free_game_win_total = rtp_slot_report.total_free_game_win_total + excluded.total_free_game_win_total, total_free_game_win_amount = rtp_slot_report.total_free_game_win_amount + excluded.total_free_game_win_amount, total_jackpot_win_amount = rtp_slot_report.total_jackpot_win_amount + excluded.total_jackpot_win_amount, total_jackpot_win_count = rtp_slot_report.total_jackpot_win_count + excluded.total_jackpot_win_count, total_jackpot_mini_amount = rtp_slot_report.total_jackpot_mini_amount + excluded.total_jackpot_mini_amount, total_jackpot_mini_count = rtp_slot_report.total_jackpot_mini_count + excluded.total_jackpot_mini_count, total_jackpot_minor_amount = rtp_slot_report.total_jackpot_minor_amount + excluded.total_jackpot_minor_amount, total_jackpot_minor_count = rtp_slot_report.total_jackpot_minor_count + excluded.total_jackpot_minor_count, total_jackpot_major_amount = rtp_slot_report.total_jackpot_major_amount + excluded.total_jackpot_major_amount, total_jackpot_major_count = rtp_slot_report.total_jackpot_major_count + excluded.total_jackpot_major_count, total_jackpot_grand_amount = rtp_slot_report.total_jackpot_grand_amount + excluded.total_jackpot_grand_amount, total_jackpot_grand_count = rtp_slot_report.total_jackpot_grand_count + excluded.total_jackpot_grand_count`, values: [] }
                         logger.logInfo(query)
                         let result = await client.query(query)
                         logger.logInfo('Insert or update successfully.');
@@ -122,6 +131,7 @@ async function _startThreadProcessData() {
                     logger.logError('error when insert postgresql %s',error);
                 } finally {
                     done();
+                    totalRunning--;
                     _startThreadProcessData();
                 }
             })
@@ -142,6 +152,7 @@ function _collectRTPSlot(message, rawMsg) {
         let totalBonusWinCount = 0;
         let totalFreeGameCount = 0;
         let totalNormalWinCount = 0;
+        let totalNormalCount = 1;
 
         let totalJacpotWinCount = 0;
         let totalJackpotMiniCount = 0;
@@ -187,6 +198,7 @@ function _collectRTPSlot(message, rawMsg) {
                 serviceId: message.service,
                 totalWin: gameResult.totalWinAmount,
                 totalBet: gameResult.betAmt,
+                totalNormalCount,
 
                 totalNormalWinAmount: gameResult.normalWinAmount,
                 totalNormalWinCount,

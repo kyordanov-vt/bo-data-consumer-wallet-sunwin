@@ -21,5 +21,6 @@ CREATE TABLE "rtp_slot_report" (
     "total_jackpot_major_count" numeric,
     "total_jackpot_grand_amount" numeric,
     "total_jackpot_grand_count" numeric,
+    "total_normal_count" numeric,
     PRIMARY KEY ("betId","serviceId")
 );
