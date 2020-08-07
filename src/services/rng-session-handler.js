@@ -381,6 +381,13 @@ async function _collectRNGResult(gameLog, rawMsg) {
     }
   }
 
+  Object.keys(aggregations.gateMap).forEach(gateId => {
+    let gateLogInfo = gameLog.logInfo.result.gateLogs.find( (gateLogs) => {
+      return gateId == gateLogs.gateId;
+    })
+    aggregations.gateMap[gateId].status = gateLogInfo.status;
+  })
+
   return {
     rawMsg,
     msg : {
