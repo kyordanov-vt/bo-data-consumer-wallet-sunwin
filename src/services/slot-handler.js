@@ -426,14 +426,6 @@ async function _collectSlotResult(gameresult, rawMsg) {
   await userService.populateBasicUser(gameresult);
 
   let betId = gameresult.logInfo.result.betId;
-  let extraBet = gameresult.logInfo.result.extraData.extraBet;
-  if (_.isString(extraBet) && !_.isEmpty(extraBet)) {
-    extraBet = extraBet.split(';')[0];
-
-    if (!_.isEmpty(extraBet)) {
-      betId = (parseInt(extraBet) + parseInt(betId)).toString();
-    }
-  }
 
   const totalBetAmount = gameresult.logInfo.result.betAmt;
   const totalWinAmount = gameresult.logInfo.result.totalWinAmount;
