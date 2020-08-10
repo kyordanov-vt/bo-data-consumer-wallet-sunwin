@@ -126,7 +126,8 @@ async function buildSlotDetailBulkCommand(slotResult) {
       remainingBonusPlays : slotResult.remainingBonusPlays,
       extraData : slotResult.extraData,
       bettingLines : slotResult.bettingLines,
-      betDenom : slotResult.betDenom
+      betDenom : slotResult.betDenom,
+      multiplier : slotResult.multiplier
     }
   ]
 }
@@ -430,6 +431,7 @@ async function _collectSlotResult(gameresult, rawMsg) {
   const totalBetAmount = gameresult.logInfo.result.betAmt;
   const totalWinAmount = gameresult.logInfo.result.totalWinAmount;
   const totalWinloss = totalWinAmount - totalBetAmount;
+  const multiplier = gameresult.logInfo.result.multiplier || 0;
   let sessionStatus = 'unknown';
   sessionStatus = totalWinloss > 0 ? 'win'  : sessionStatus;
   sessionStatus = totalWinloss < 0 ? 'lose' : sessionStatus;
@@ -486,6 +488,7 @@ async function _collectSlotResult(gameresult, rawMsg) {
     commandId            : gameresult.logInfo.result.commandId,
     betDenom             : gameresult.logInfo.result.betDenom,
     bettingLines         : _getBettingLines(gameresult),
+    multiplier,
     isSkipped            : _ignoreSlotResult(gameresult),
   };
 

@@ -339,6 +339,20 @@ async function _collectRNGResult(gameLog, rawMsg) {
     });
   }
 
+  gameLog.logInfo.result.gateLogs.forEach( ({gateId, status}) => {
+    aggregations.gateMap[gateId] = {
+      totalUsers: 0,
+      totalBots: 0,
+      totalUserBetAmount: 0,
+      totalUserWinAmount: 0,
+      totalUserWinlossAmount: 0,
+      totalBotBetAmount: 0,
+      totalBotWinAmount: 0,
+      totalBotWinlossAmount: 0,
+      status
+    }
+  })
+
   /* build aggregations */
   for (const user of users) {
     const isUser = user.userType !== 'bot';
@@ -360,16 +374,6 @@ async function _collectRNGResult(gameLog, rawMsg) {
       const winAmount = user.betGateMap[gateId].winAmount;
       const winlossAmount = winAmount - betAmount;
 
-      aggregations.gateMap[gateId] = aggregations.gateMap[gateId] || {
-        totalUsers: 0,
-        totalBots: 0,
-        totalUserBetAmount: 0,
-        totalUserWinAmount: 0,
-        totalUserWinlossAmount: 0,
-        totalBotBetAmount: 0,
-        totalBotWinAmount: 0,
-        totalBotWinlossAmount: 0,
-      };
       aggregations.gateMap[gateId].totalUsers += nbOfUsers;
       aggregations.gateMap[gateId].totalBots += nbOfBots;
       aggregations.gateMap[gateId].totalUserBetAmount += isUser ? betAmount : 0;
