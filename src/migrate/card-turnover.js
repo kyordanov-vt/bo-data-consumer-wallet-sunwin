@@ -90,7 +90,18 @@ async function executePartial(fromDate, toDate) {
                             const totalBet = betMoney.value + sideBetMoney.value;
                             const totalWin = (winMoney.value > 0? winMoney.value + betMoney.value : 0) + sideWinMoney.value;
 
-                            const winloss = loseMoney.value > 0 ? -loseMoney.value : totalWin - totalBet;
+                            const winlossSideBet = sideWinMoney.value - sideBetMoney.value;
+
+                            let winloss = 0;
+                            if (loseMoney.value > 0) {
+                                winloss = -loseMoney.value;
+                            } else if (tieMoney.value > 0) {
+                                winloss = 0;
+                            } else {
+                                winloss = winMoney.value;
+                            }
+
+                            winloss += winlossSideBet;
 
                             let sessionStatus = 'unknown';
                             sessionStatus = winloss > 0   ? 'win'  : sessionStatus;
@@ -103,7 +114,7 @@ async function executePartial(fromDate, toDate) {
                                 betGates: []
                             };
     
-                            if (!_.isEmpty(playerLog.betInfos)) {
+                            if (!_.isEmpty(playerLog.betInfos)) {   
                                 for (const bi of playerLog.betInfos) {
                                     betInfo.betGates.push({
                                         gateId    : bi.gate,
