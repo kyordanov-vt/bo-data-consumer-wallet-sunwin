@@ -106,7 +106,7 @@ async function _startThreadProcessData() {
             }, []);
             let playerListQuery = listInsert.map(item => {
                 const playerLog = item;
-                return `('${playerLog.betId}','${playerLog.serviceId}',${playerLog.totalBet},${playerLog.totalWin},${playerLog.totalNormalCount},${playerLog.totalNormalWinCount},'${playerLog.totalNormalWinAmount}','${playerLog.totalBonusWinCount}','${playerLog.totalBonusWinTotal}','${playerLog.totalBonusWinAmount}','${playerLog.totalFreeGameCount}','${playerLog.totalFreeGameWinTotal}','${playerLog.totalFreeGameWinAmount}','${playerLog.totalJacpotWinAmount}','${playerLog.totalJacpotWinCount}','${playerLog.totalJackpotMiniAmount}','${playerLog.totalJackpotMiniCount}','${playerLog.totalJackpotMinorAmount}','${playerLog.totalJackpotMinorCount}','${playerLog.totalJackpotMajorAmount}','${playerLog.totalJackpotMajorCount}','${playerLog.totalJackpotGrandAmount}','${playerLog.totalJackpotGrandCount}')`;
+                return `('${playerLog.betId}','${playerLog.serviceId}','${playerLog.exServiceId}',${playerLog.totalBet},${playerLog.totalWin},${playerLog.totalNormalCount},${playerLog.totalNormalWinCount},'${playerLog.totalNormalWinAmount}','${playerLog.totalBonusWinCount}','${playerLog.totalBonusWinTotal}','${playerLog.totalBonusWinAmount}','${playerLog.totalFreeGameCount}','${playerLog.totalFreeGameWinTotal}','${playerLog.totalFreeGameWinAmount}','${playerLog.totalJacpotWinAmount}','${playerLog.totalJacpotWinCount}','${playerLog.totalJackpotMiniAmount}','${playerLog.totalJackpotMiniCount}','${playerLog.totalJackpotMinorAmount}','${playerLog.totalJackpotMinorCount}','${playerLog.totalJackpotMajorAmount}','${playerLog.totalJackpotMajorCount}','${playerLog.totalJackpotGrandAmount}','${playerLog.totalJackpotGrandCount}')`;
             });
 
             totalRunning++;
@@ -121,7 +121,7 @@ async function _startThreadProcessData() {
                         return;
                     } else {
                         const query = { text: `insert into ${TABLE_NAME} 
-                            ("betId","serviceId","total_bet","total_win","total_normal_count","total_normal_win_count","total_normal_win_amount","total_bonus_win_count","total_bonus_win_total","total_bonus_win_amount","total_free_game_win_count","total_free_game_win_total","total_free_game_win_amount","total_jackpot_win_amount","total_jackpot_win_count","total_jackpot_mini_amount","total_jackpot_mini_count","total_jackpot_minor_amount","total_jackpot_minor_count","total_jackpot_major_amount","total_jackpot_major_count","total_jackpot_grand_amount","total_jackpot_grand_count") 
+                            ("betId","serviceId","exServiceId","total_bet","total_win","total_normal_count","total_normal_win_count","total_normal_win_amount","total_bonus_win_count","total_bonus_win_total","total_bonus_win_amount","total_free_game_win_count","total_free_game_win_total","total_free_game_win_amount","total_jackpot_win_amount","total_jackpot_win_count","total_jackpot_mini_amount","total_jackpot_mini_count","total_jackpot_minor_amount","total_jackpot_minor_count","total_jackpot_major_amount","total_jackpot_major_count","total_jackpot_grand_amount","total_jackpot_grand_count") 
                             VALUES${playerListQuery.join(',')} 
                             ON CONFLICT ("betId","serviceId") 
                             DO UPDATE SET 
@@ -221,7 +221,8 @@ function _collectRTPSlot(message, rawMsg) {
             rawMsg,
             msg: {
                 betId: gameResult.betId,
-                serviceId: message.service,
+                exServiceId: message.service,
+                serviceId: message.internal,
                 totalWin: gameResult.totalWinAmount,
                 totalBet: gameResult.betAmt,
                 totalNormalCount,

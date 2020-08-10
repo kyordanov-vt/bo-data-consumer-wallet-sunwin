@@ -1,6 +1,7 @@
 CREATE TABLE "rtp_slot_report" (
     "betId" varchar NOT NULL,
     "serviceId" varchar NOT NULL,
+    "exServiceId" varchar NOT NULL,
     "total_bet" numeric,
     "total_win" numeric,
     "total_normal_win_count" numeric,
