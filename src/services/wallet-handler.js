@@ -138,7 +138,7 @@ async function buildBulkCommand(walletResult) {
   let docId = getDocId(walletResult);
   let index = walletResult.responseStatus == 'success' ? await getIndexName(walletResult.session_timestamp, docId) : getFailWalletIndexName(walletResult.session_timestamp, docId);
   return [
-    { "index" : {"_index" : index, "_id" : docId }},
+    { "index" : {"_index" : index, "_id" : docId, "routing" : walletResult.service_id }},
     walletResult
   ]
 }

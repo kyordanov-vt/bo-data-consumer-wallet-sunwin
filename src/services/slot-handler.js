@@ -72,7 +72,7 @@ async function getSlotResultIndexName(timestamp, docId, isForceNew) {
 
 async function buildSlotResultBulkCommand(slotResult) {
   return [
-    { "index" : {"_index" : await getSlotResultIndexName(slotResult.timestamp, slotResult.sessionId, isNewDocument(slotResult)), "_id" : slotResult.sessionId}},
+    { "index" : {"_index" : await getSlotResultIndexName(slotResult.timestamp, slotResult.sessionId, isNewDocument(slotResult)), "_id" : slotResult.sessionId, "routing" : slotResult.serviceId}},
     {
       sessionId : slotResult.sessionId,
       serviceId : slotResult.serviceId,
@@ -105,7 +105,7 @@ async function getSlotDetailIndexName(timestamp, docId) {
 
 async function buildSlotDetailBulkCommand(slotResult) {
   return [
-    { "index" : {"_index" : await getSlotDetailIndexName(slotResult.timestamp, slotResult.sessionId), "_id" : slotResult.commandId}},
+    { "index" : {"_index" : await getSlotDetailIndexName(slotResult.timestamp, slotResult.sessionId), "_id" : slotResult.commandId, "routing" : slotResult.serviceId}},
     {
       sessionId : slotResult.sessionId,
       serviceId : slotResult.serviceId,

@@ -154,7 +154,7 @@ async function _batchUpdate(arrRngResult) {
       type : 'log',
       body : arrRngResult.flatMap( (result) => {
           return [
-            { "index" : { "_index" : getIndexName(result.msg.sessionEndTime), "_id" : getDocumentId(result)}},
+            { "index" : { "_index" : getIndexName(result.msg.sessionEndTime), "_id" : getDocumentId(result), "routing" : result.msg.serviceId}},
             result.msg
           ]
       })

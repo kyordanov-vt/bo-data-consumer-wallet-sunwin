@@ -194,7 +194,7 @@ function getIndexName(cardResult) {
 
 function buildBulkCommand(cardResult) {
   return [
-    { "index" : {"_index" : getIndexName(cardResult.msg), "_id" : `${cardResult.msg.userId}-${cardResult.msg.sessionId}` }},
+    { "index" : {"_index" : getIndexName(cardResult.msg), "_id" : `${cardResult.msg.userId}-${cardResult.msg.sessionId}`, "routing" : cardResult.msg.serviceId}},
     cardResult.msg
   ]
 }
