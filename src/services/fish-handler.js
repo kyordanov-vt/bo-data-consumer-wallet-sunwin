@@ -356,6 +356,7 @@ async function _collectFishResult(gameresult, rawMsg) {
   } else if (sessionType === FISH_SESSION_TYPE.LAZER || sessionType === FISH_SESSION_TYPE.BOOM){
     totalBullet = 0;
     listKindBullet = null;
+    betIds.push(gameresult.logInfo.result.skillBetId);
   } else if (sessionType === FISH_SESSION_TYPE.BULLET) {
     if (gameresult.logInfo.result.betId) {
       totalBullet = 1;
