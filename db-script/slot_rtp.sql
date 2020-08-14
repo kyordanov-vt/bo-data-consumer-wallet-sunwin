@@ -2,6 +2,7 @@ CREATE TABLE "rtp_slot_report" (
     "betId" varchar NOT NULL,
     "serviceId" varchar NOT NULL,
     "exServiceId" varchar NOT NULL,
+    "userType" varchar NOT NULL,
     "total_bet" numeric,
     "total_win" numeric,
     "total_normal_win_count" numeric,
@@ -23,5 +24,5 @@ CREATE TABLE "rtp_slot_report" (
     "total_jackpot_grand_amount" numeric,
     "total_jackpot_grand_count" numeric,
     "total_normal_count" numeric,
-    PRIMARY KEY ("betId","serviceId")
+    PRIMARY KEY ("betId","serviceId","userType")
 );
