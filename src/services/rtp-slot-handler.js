@@ -66,7 +66,7 @@ async function _startThreadProcessData() {
             let listInsertPlayerlog = listPlayerLog.splice(0, NB_PROCESS_MSG)
             let helper = {};
             let listInsert = listInsertPlayerlog.reduce(function (r, o) {
-                var key = o.msg.betId + '-' + o.msg.serviceId;
+                var key = o.msg.betId + '-' + o.msg.serviceId + '-' + o.msg.userType;
                 if (!helper[key]) {
                     helper[key] = Object.assign({}, o.msg); // create a copy of o
                     r.push(helper[key]);
@@ -106,7 +106,7 @@ async function _startThreadProcessData() {
             }, []);
             let playerListQuery = listInsert.map(item => {
                 const playerLog = item;
-                return `('${playerLog.betId}','${playerLog.serviceId}','${playerLog.exServiceId}',${playerLog.totalBet},${playerLog.totalWin},${playerLog.totalNormalCount},${playerLog.totalNormalWinCount},'${playerLog.totalNormalWinAmount}','${playerLog.totalBonusWinCount}','${playerLog.totalBonusWinTotal}','${playerLog.totalBonusWinAmount}','${playerLog.totalFreeGameCount}','${playerLog.totalFreeGameWinTotal}','${playerLog.totalFreeGameWinAmount}','${playerLog.totalJacpotWinAmount}','${playerLog.totalJacpotWinCount}','${playerLog.totalJackpotMiniAmount}','${playerLog.totalJackpotMiniCount}','${playerLog.totalJackpotMinorAmount}','${playerLog.totalJackpotMinorCount}','${playerLog.totalJackpotMajorAmount}','${playerLog.totalJackpotMajorCount}','${playerLog.totalJackpotGrandAmount}','${playerLog.totalJackpotGrandCount}')`;
+                return `('${playerLog.betId}','${playerLog.serviceId}','${playerLog.exServiceId}','${playerLog.userType}',${playerLog.totalBet},${playerLog.totalWin},${playerLog.totalNormalCount},${playerLog.totalNormalWinCount},'${playerLog.totalNormalWinAmount}','${playerLog.totalBonusWinCount}','${playerLog.totalBonusWinTotal}','${playerLog.totalBonusWinAmount}','${playerLog.totalFreeGameCount}','${playerLog.totalFreeGameWinTotal}','${playerLog.totalFreeGameWinAmount}','${playerLog.totalJacpotWinAmount}','${playerLog.totalJacpotWinCount}','${playerLog.totalJackpotMiniAmount}','${playerLog.totalJackpotMiniCount}','${playerLog.totalJackpotMinorAmount}','${playerLog.totalJackpotMinorCount}','${playerLog.totalJackpotMajorAmount}','${playerLog.totalJackpotMajorCount}','${playerLog.totalJackpotGrandAmount}','${playerLog.totalJackpotGrandCount}')`;
             });
 
             totalRunning++;
@@ -121,9 +121,9 @@ async function _startThreadProcessData() {
                         return;
                     } else {
                         const query = { text: `insert into ${TABLE_NAME} 
-                            ("betId","serviceId","exServiceId","total_bet","total_win","total_normal_count","total_normal_win_count","total_normal_win_amount","total_bonus_win_count","total_bonus_win_total","total_bonus_win_amount","total_free_game_win_count","total_free_game_win_total","total_free_game_win_amount","total_jackpot_win_amount","total_jackpot_win_count","total_jackpot_mini_amount","total_jackpot_mini_count","total_jackpot_minor_amount","total_jackpot_minor_count","total_jackpot_major_amount","total_jackpot_major_count","total_jackpot_grand_amount","total_jackpot_grand_count") 
+                            ("betId","serviceId","exServiceId","userType","total_bet","total_win","total_normal_count","total_normal_win_count","total_normal_win_amount","total_bonus_win_count","total_bonus_win_total","total_bonus_win_amount","total_free_game_win_count","total_free_game_win_total","total_free_game_win_amount","total_jackpot_win_amount","total_jackpot_win_count","total_jackpot_mini_amount","total_jackpot_mini_count","total_jackpot_minor_amount","total_jackpot_minor_count","total_jackpot_major_amount","total_jackpot_major_count","total_jackpot_grand_amount","total_jackpot_grand_count") 
                             VALUES${playerListQuery.join(',')} 
-                            ON CONFLICT ("betId","serviceId") 
+                            ON CONFLICT ("betId","serviceId","userType") 
                             DO UPDATE SET 
                                 total_bet = rtp_slot_report.total_bet + excluded.total_bet,
                                 total_win = rtp_slot_report.total_win + excluded.total_win,
@@ -217,12 +217,19 @@ function _collectRTPSlot(message, rawMsg) {
                 }
             })
         }
+        let userType = ''
+        if(!message.userType){
+            userType = 'user';
+        } else {
+            userType = message.userType.toLowerCase()
+        }
         listPlayerLog.push({
             rawMsg,
             msg: {
                 betId: gameResult.betId,
                 exServiceId: message.service,
                 serviceId: message.internal,
+                userType,
                 totalWin: gameResult.totalWinAmount,
                 totalBet: gameResult.betAmt,
                 totalNormalCount,
