@@ -162,7 +162,8 @@ function collectTopWinnerRNG(message, rawMsg) {
                         date: timeStampData,
                         gateId: betInfo.gate,
                         count: 1,
-                        logType: 'rng'
+                        logType: 'rng',
+                        countWin: playerLog.totalWin > 0 ? 1 : 0,
                     }
                 })
             })
@@ -281,9 +282,9 @@ function insertRNGTopWinner(rngData, connection) {
         return new Promise((resolve, reject) => {
             let playerListQuery = rngData.map(item => {
                 const playerLog = item.msg;
-                return `('${playerLog.userId}',${playerLog.totalWin},${playerLog.totalBet},${playerLog.totalWinLose},'${playerLog.userType}','${playerLog.serviceId}','${playerLog.date}','${playerLog.gateId}','${playerLog.count}')`;
+                return `('${playerLog.userId}',${playerLog.totalWin},${playerLog.totalBet},${playerLog.totalWinLose},'${playerLog.userType}','${playerLog.serviceId}','${playerLog.date}','${playerLog.gateId}','${playerLog.count}','${playerLog.countWin}')`;
             });
-            connection.query(`insert into ${TABLE_NAME_RNG} (userId,totalWin,totalBet,totalWinLose,userType,serviceId,dt,gateId,count) Values${playerListQuery.join(',')} ON DUPLICATE KEY UPDATE totalBet = values(totalBet)+ totalBet, totalWin = values(totalWin) + totalWin, totalWinlose = values(totalWinlose) + totalWinLose, count = values(count) + count`, (error, results, fields) => {
+            connection.query(`insert into ${TABLE_NAME_RNG} (userId,totalWin,totalBet,totalWinLose,userType,serviceId,dt,gateId,count,countWin) Values${playerListQuery.join(',')} ON DUPLICATE KEY UPDATE totalBet = values(totalBet)+ totalBet, totalWin = values(totalWin) + totalWin, totalWinlose = values(totalWinlose) + totalWinLose, count = values(count) + count, countWin = values(countWin) + countWin`, (error, results, fields) => {
                 if (error) {
                     listPlayerLog.push(...rngData);
                     console.error(error);
