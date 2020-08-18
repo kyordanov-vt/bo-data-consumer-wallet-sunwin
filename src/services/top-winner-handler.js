@@ -82,8 +82,6 @@ async function _startThreadProcessData() {
         //   logger.logDebug('Start thread process data');
         isThreadProcessDataRunning = true;
         while ((listPlayerLog.length >= NB_PROCESS_MSG || forceProcess) && totalRunning < MYSQL_MAX_RUNNING_CONNECTION) {
-            console.log(listPlayerLog.length)
-
             let listInsertPlayerlog = listPlayerLog.splice(0, NB_PROCESS_MSG)
 
             let groupByType = _.groupBy(listInsertPlayerlog, function (playerLog) {
@@ -101,10 +99,10 @@ async function _startThreadProcessData() {
                     _startThreadProcessData();
                 } else {
                     try {
-                        await insertRNGTopWinner(groupByType, connection);
-                        await insertCardTopWinner(groupByType, connection);
-                        await insertSlotTopWinner(groupByType, connection);
-                        await insertFishTopWinner(groupByType, connection);
+                        await insertRNGTopWinner(groupByType.rng, connection);
+                        await insertCardTopWinner(groupByType.card, connection);
+                        await insertSlotTopWinner(groupByType.slot, connection);
+                        await insertFishTopWinner(groupByType.fish, connection);
 
                         funcCommitMessage(listInsertPlayerlog[listInsertPlayerlog.length - 1].rawMsg);
 
@@ -159,12 +157,13 @@ function collectTopWinnerRNG(message, rawMsg) {
                         totalBet: playerLog.totalBet,
                         totalWin: playerLog.totalWin,
                         totalWinLose: playerLog.totalWin - playerLog.totalBet,
-                        userType: playerLog.playerType.toLowerCase(),
+                        userType: !playerLog.playerType ? 'user' : playerLog.playerType.toLowerCase(),
                         serviceId: message.internal,
                         date: timeStampData,
                         gateId: betInfo.gate,
                         count: 1,
-                        logType: 'rng'
+                        logType: 'rng',
+                        countWin: playerLog.totalWin > 0 ? 1 : 0,
                     }
                 })
             })
@@ -186,7 +185,7 @@ function collectTopWinnerCard(message, rawMsg) {
                         totalBet: playerLog.totalBet,
                         totalWin: playerLog.totalWin,
                         totalWinLose: playerLog.totalWin - playerLog.totalBet,
-                        userType: playerLog.playerType.toLowerCase(),
+                        userType: !playerLog.playerType ? 'user' : playerLog.playerType.toLowerCase(),
                         serviceId: message.internal,
                         date: timeStampData,
                         gateId: betInfo.gate,
@@ -210,7 +209,7 @@ function collectTopWinnerSlot(message, rawMsg) {
             totalBet: message.logInfo.result.betAmt,
             totalWin: message.logInfo.result.totalWinAmount,
             totalWinLose: message.logInfo.result.totalWinAmount - message.logInfo.result.betAmt,
-            userType: message.userType.toLowerCase(),
+            userType: !message.userType ? 'user' : message.userType.toLowerCase(),
             serviceId: message.internal,
             date: timeStampData,
             betId: message.logInfo.result.betId,
@@ -232,7 +231,7 @@ function collectTopWinnerFish(message, rawMsg) {
                 totalBet: message.logInfo.result.betAmt,
                 totalWin: message.logInfo.result.winAmount,
                 totalWinLose: message.logInfo.result.winAmount - message.logInfo.result.betAmt,
-                userType: message.userType.toLowerCase(),
+                userType: !message.userType ? 'user' : message.userType.toLowerCase(),
                 serviceId: message.internal,
                 date: timeStampData,
                 betId: message.logInfo.result.betId,
@@ -249,7 +248,7 @@ function collectTopWinnerFish(message, rawMsg) {
                 totalBet: message.logInfo.result.betAmount,
                 totalWin: message.logInfo.result.winAmount,
                 totalWinLose: message.logInfo.result.winAmount - message.logInfo.result.betAmount,
-                userType: message.userType.toLowerCase(),
+                userType: !message.userType ? 'user' : message.userType.toLowerCase(),
                 serviceId: message.internal,
                 date: timeStampData,
                 betId: message.logInfo.result.skillBetId,
@@ -266,7 +265,7 @@ function collectTopWinnerFish(message, rawMsg) {
                 totalBet: 0,
                 totalWin: message.logInfo.result.totalGoldWin,
                 totalWinLose: message.logInfo.result.totalGoldWin,
-                userType: message.userType.toLowerCase(),
+                userType: !message.userType ? 'user' : message.userType.toLowerCase(),
                 serviceId: message.internal,
                 date: timeStampData,
                 betId: "0",
@@ -274,66 +273,40 @@ function collectTopWinnerFish(message, rawMsg) {
                 logType: 'fish'
             }
         })
-    } else if ((message.category === "card" || CARD_SERVICE_ID.includes(message.internal))
-    ) { //{"logType":"GameResult","category":"slot","requestId":"13df152f5fbf4788a0ef3d404ce77d3d","requestType":"Command","service":"kts_5996","internal":"5996","action":"NormalGame","logInfo":{"payLoad":{"userId":"user173","userType":"USER"},"result":{"playSessionId":"95a0a31a-04ef-425b-89f1-e40ea8b6a07f","commandId":"13df152f5fbf4788a0ef3d404ce77d3d","state":"NormalGame","betId":"10","betAmt":1000,"betDenom":1000,"freeGameRemain":0,"freeGameTotal":0,"bonusGameRemain":1,"bonusGameTotal":1,"bonusGamePlayRemain":3,"totalWinAmount":0,"normalWinAmount":0,"freeGameWinAmount":0,"bonusGameWinAmount":0,"lastWinAmount":0,"selectedOption":0,"isFinish":true,"multiplier":0,"wonWildCount":0,"messageWallet":"","promotionRemain":0,"promotionTotal":0}},"timeUTC":1591333201021,"userId":"user173","userType":"USER","playSessionId":"95a0a31a-04ef-425b-89f1-e40ea8b6a07f"}
-        if (message.logInfo && message.logInfo.result && message.logInfo.result.playerLogs) {
-            let timeStampData = moment(message.timeUTC).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD");
-            message.logInfo.result.playerLogs.forEach((playerLog) => {
-                playerLog.betInfos.forEach(betInfo => {
-                    listPlayerLog.push({
-                        rawMsg,
-                        msg: {
-                            userId: playerLog.playerId,
-                            totalBet: playerLog.totalBet,
-                            totalWin: playerLog.totalWin,
-                            totalWinLose: playerLog.totalWin - playerLog.totalBet,
-                            userType: playerLog.playerType.toLowerCase(),
-                            serviceId: message.internal,
-                            date: timeStampData,
-                            gateId: betInfo.gate,
-                            count: 1,
-                            logType: 'card'
-                        }
-                    })
-                })
-            })
-        }
     }
     return listPlayerLogFish
 }
 
-function insertRNGTopWinner(groupByType, connection) {
-    return new Promise((resolve, reject) => {
-        if (groupByType.rng) {
-            let playerListQuery = groupByType.rng.map(item => {
+function insertRNGTopWinner(rngData, connection) {
+    if (rngData) {
+        return new Promise((resolve, reject) => {
+            let playerListQuery = rngData.map(item => {
                 const playerLog = item.msg;
-                return `('${playerLog.userId}',${playerLog.totalWin},${playerLog.totalBet},${playerLog.totalWinLose},'${playerLog.userType}','${playerLog.serviceId}','${playerLog.date}','${playerLog.gateId}','${playerLog.count}')`;
+                return `('${playerLog.userId}',${playerLog.totalWin},${playerLog.totalBet},${playerLog.totalWinLose},'${playerLog.userType}','${playerLog.serviceId}','${playerLog.date}','${playerLog.gateId}','${playerLog.count}','${playerLog.countWin}')`;
             });
-            connection.query(`insert into ${TABLE_NAME_RNG} (userId,totalWin,totalBet,totalWinLose,userType,serviceId,dt,gateId,count) Values${playerListQuery.join(',')} ON DUPLICATE KEY UPDATE totalBet = values(totalBet)+ totalBet, totalWin = values(totalWin) + totalWin, totalWinlose = values(totalWinlose) + totalWinLose, count = values(count) + count`, (error, results, fields) => {
+            connection.query(`insert into ${TABLE_NAME_RNG} (userId,totalWin,totalBet,totalWinLose,userType,serviceId,dt,gateId,count,countWin) Values${playerListQuery.join(',')} ON DUPLICATE KEY UPDATE totalBet = values(totalBet)+ totalBet, totalWin = values(totalWin) + totalWin, totalWinlose = values(totalWinlose) + totalWinLose, count = values(count) + count, countWin = values(countWin) + countWin`, (error, results, fields) => {
                 if (error) {
-                    listPlayerLog.push(...groupByType.rng);
+                    listPlayerLog.push(...rngData);
                     console.error(error);
                     reject();
                 } else {
                     resolve();
                 }
             })
-        } else {
-            resolve();
-        }
-    })
+        })
+    }
 }
 
-function insertCardTopWinner(groupByType, connection) {
-    return new Promise((resolve, reject) => {
-        if (groupByType.card) {
-            let playerListQuery = groupByType.card.map(item => {
+function insertCardTopWinner(cardData, connection) {
+    if (cardData) {
+        return new Promise((resolve, reject) => {
+            let playerListQuery = cardData.map(item => {
                 const playerLog = item.msg;
                 return `('${playerLog.userId}',${playerLog.totalWin},${playerLog.totalBet},${playerLog.totalWinLose},'${playerLog.userType}','${playerLog.serviceId}','${playerLog.date}','${playerLog.gateId}','${playerLog.count}')`;
             });
             connection.query(`insert into ${TABLE_NAME_CARD} (userId,totalWin,totalBet,totalWinLose,userType,serviceId,dt,gateId,count) Values${playerListQuery.join(',')} ON DUPLICATE KEY UPDATE totalBet = values(totalBet)+ totalBet, totalWin = values(totalWin) + totalWin, totalWinlose = values(totalWinlose) + totalWinLose, count = values(count) + count`, (error, results, fields) => {
                 if (error) {
-                    listPlayerLog.push(...groupByType.card);
+                    listPlayerLog.push(...cardData);
                     console.error(error);
                     reject();
                 }
@@ -341,34 +314,48 @@ function insertCardTopWinner(groupByType, connection) {
                     resolve();
                 }
             })
-        } else {
-            resolve();
-        }
-    })
-
+        })
+    }
 }
 
-function insertSlotTopWinner(groupByType, connection) {
-    return new Promise((resolve, reject) => {
-        if (groupByType.slot) {
-            let playerListQuery = groupByType.slot.map(item => {
+function insertSlotTopWinner(slotData, connection) {
+    if (slotData) {
+        return new Promise((resolve, reject) => {
+            let playerListQuery = slotData.map(item => {
                 const playerLog = item.msg;
                 return `('${playerLog.userId}',${playerLog.totalWin},${playerLog.totalBet},${playerLog.totalWinLose},'${playerLog.userType}','${playerLog.serviceId}','${playerLog.date}','${playerLog.betId}','${playerLog.count}')`;
             });
             connection.query(`insert into ${TABLE_NAME_SLOT} (userId,totalWin,totalBet,totalWinLose,userType,serviceId,dt,betId,count) Values${playerListQuery.join(',')} ON DUPLICATE KEY UPDATE totalBet = values(totalBet)+ totalBet, totalWin = values(totalWin) + totalWin, totalWinlose = values(totalWinlose) + totalWinLose, count = values(count) + count`, (error, results, fields) => {
                 if (error) {
-                    listPlayerLog.push(...groupByType.slot);
+                    listPlayerLog.push(...slotData);
                     console.error(error);
                     reject();
                 } else {
                     resolve();
                 }
             })
-        } else {
-            resolve();
-        }
-    })
+        })
+    }
+}
 
+function insertFishTopWinner(fishData, connection) {
+    if (fishData) {
+        return new Promise((resolve, reject) => {
+            let playerListQuery = fishData.map(item => {
+                const playerLog = item.msg;
+                return `('${playerLog.userId}',${playerLog.totalWin},${playerLog.totalBet},${playerLog.totalWinLose},'${playerLog.userType}','${playerLog.serviceId}','${playerLog.date}','${playerLog.betId}','${playerLog.count}')`;
+            });
+            connection.query(`insert into ${TABLE_NAME_FISH} (userId,totalWin,totalBet,totalWinLose,userType,serviceId,dt,betId,count) Values${playerListQuery.join(',')} ON DUPLICATE KEY UPDATE totalBet = values(totalBet)+ totalBet, totalWin = values(totalWin) + totalWin, totalWinlose = values(totalWinlose) + totalWinLose, count = values(count) + count`, (error, results, fields) => {
+                if (error) {
+                    listPlayerLog.push(...fishData);
+                    console.error(error);
+                    reject()
+                } else if (results.affectedRows > 0) {
+                    resolve();
+                }
+            })
+        })
+    }
 }
 
 function insertFishTopWinner(groupByType, connection) {

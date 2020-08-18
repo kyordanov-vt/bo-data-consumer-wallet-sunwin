@@ -127,7 +127,9 @@ async function buildSlotDetailBulkCommand(slotResult) {
       extraData : slotResult.extraData,
       bettingLines : slotResult.bettingLines,
       betDenom : slotResult.betDenom,
-      multiplier : slotResult.multiplier
+      multiplier : slotResult.multiplier,
+      latestWinJackpotInfo : slotResult.latestWinJackpotInfo,
+      paylines : slotResult.paylines
     }
   ]
 }
@@ -440,6 +442,9 @@ async function _collectSlotResult(gameresult, rawMsg) {
   let totalJpWinAmount = 0;
   let totalJpWinIds = [];
 
+  let latestWinJackpotInfo = null;
+  const paylines = gameresult.logInfo.result.latestPaylines;
+
   /* jackpot */
   if (!_.isEmpty(gameresult.logInfo.result.jackpotInfo)) {
     for (const jpInfo of gameresult.logInfo.result.jackpotInfo) {
@@ -448,11 +453,20 @@ async function _collectSlotResult(gameresult, rawMsg) {
     }
   }
 
+  if (!_.isEmpty(gameresult.logInfo.result.latestJackpotInfo)) {
+    let latestJackpotInfo = gameresult.logInfo.result.latestJackpotInfo;
+    latestWinJackpotInfo = {
+      jackpotId : latestJackpotInfo.jackpotId,
+      jackpotAmount : latestJackpotInfo.jackpotAmount
+    }
+  }
+
   /* last win amount */
   let winAmount = gameresult.logInfo.result.lastWinAmount;
   if (SLOT_ACTION.NORMAL === gameresult.action) {
     winAmount = gameresult.logInfo.result.normalWinAmount;
   }
+
 
   const validSlotResult = {
     serviceId            : gameresult.internal,
@@ -489,6 +503,8 @@ async function _collectSlotResult(gameresult, rawMsg) {
     betDenom             : gameresult.logInfo.result.betDenom,
     bettingLines         : _getBettingLines(gameresult),
     multiplier,
+    latestWinJackpotInfo,
+    paylines,
     isSkipped            : _ignoreSlotResult(gameresult),
   };
 
