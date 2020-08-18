@@ -414,6 +414,8 @@ async function _collectFishResult(gameresult, rawMsg) {
     dragonRound          : gameresult.logInfo.result.dragonRound,
     metaData,
     isFinishedDragon,
+    miniBossInfo         : gameresult.logInfo.result.miniBossInfo,
+    isAuto               : gameresult.logInfo.result.isAuto || false,
     isSkipped            : _ignoreFishResult(gameresult),
   };
 
