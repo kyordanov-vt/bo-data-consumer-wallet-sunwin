@@ -1,5 +1,5 @@
 -- RNG
-CREATE TABLE `top_winner_daily_rng` (
+CREATE TABLE IF NOT EXISTS `top_winner_daily_rng` (
   `userId` varchar(100) NOT NULL,
   `totalWin` decimal(15,0) DEFAULT NULL,
   `totalBet` decimal(15,0) DEFAULT NULL,
@@ -9,6 +9,7 @@ CREATE TABLE `top_winner_daily_rng` (
   `dt` date NOT NULL,
   `gateId` decimal(10,0) NOT NULL,
   `count` decimal(10,0) DEFAULT NULL,
+  `countWin` decimal(10,0) DEFAULT NULL,
   PRIMARY KEY (`userId`,`serviceId`,`dt`,`gateId`),
   KEY `totalWinLose` (`totalWinLose`),
   KEY `serviceId` (`serviceId`),
