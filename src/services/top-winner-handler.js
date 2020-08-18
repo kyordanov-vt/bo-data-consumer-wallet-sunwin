@@ -1,5 +1,8 @@
 const config = require('../config');
 const _ = require('lodash');
+
+const logger = require('../lib/logger');
+
 const TABLE_NAME_RNG = 'top_winner_daily_rng';
 const TABLE_NAME_SLOT = 'top_winner_daily_slot';
 const TABLE_NAME_CARD = 'top_winner_daily_card';
