@@ -1,163 +1,247 @@
-require('dotenv').config();
-const esClient = require('../lib/elastic').getESClient();;
+require("dotenv").config();
+const esClient = require("../lib/elastic").getESClient();
+const userService = require("../services/user-service");
 
-const HashMap = require('hashmap');
+const moment = require("moment-timezone");
 
-const moment = require('moment-timezone');
+const TABLE_NAME_RNG = "top_winner_daily_rng";
+const mysqlPool = require("../lib/mysql-pool-client");
 
-const TABLE_NAME = 'top_winner_daily_rng';
-const mysqlPool = require('../lib/mysql-pool-client');
-
-const RNG_SERVICE_ID = [
-    '3999', '3998', '3997', '3996', '3995', '3994', '3993', '3992', '3991', '3990',
-    '3989', '3988', '3987', '3986', '3985', '3984', '3983', '3982', '3981', '3980',
-    '5998',
-    '7995', '7998'];
-
-const ES_SIZE = 5000;
+const ES_SIZE = 1000;
 
 let fromDate = 1593561600000;
 let toDate = 1596239999000;
 
 const step = 14400000;
-const index = 'rng-result';
+const index = "staging-gameresult";
 async function execute() {
-    while (fromDate < toDate) {
-        await executePartial(fromDate, fromDate + step);
-        fromDate += step;
-    }
+  while (fromDate < toDate) {
+    await executePartial(fromDate, fromDate + step);
+    fromDate += step;
+  }
 }
 
-const mapPlayerLog = new HashMap();
+let listPlayerLogRNG = [];
 
 async function executePartial(fromDate, toDate) {
-    console.log('executePartial:from : %s to : %s',  moment(fromDate).format(), moment(toDate).format());
-
-    let from = 0;
-    let total = from + ES_SIZE;
-    while (from < total) {
-        let response = await esClient.search({
-            index,
-            body: {
-                "query": {
-                    "bool": {
-                        "must": [
-                            {
-                                "terms": {
-                                    "serviceId": RNG_SERVICE_ID
-                                }
-                            },
-                            {
-                                "range": {
-                                    "sessionEndTime": {
-                                        "gte": fromDate,
-                                        "lte": toDate
-                                    }
-                                }
-                            }
-                        ],
-                        "must_not": [
-                            {
-                                "wildcard": {
-                                    "userId": "*test*"
-                                }
-                            },
-                            {
-                                "term": {
-                                    "userType": "bot"
-                                }
-                            }
-                        ],
-                        "should": []
-                    }
+  let from = 0;
+  let total = from + ES_SIZE;
+  while (from < total) {
+    let response = await esClient.search({
+      index,
+      body: {
+        query: {
+          bool: {
+            must: [
+              {
+                match: {
+                  category: "rng",
                 },
-                "from": from,
-                "size": ES_SIZE,
-                "sort": [{ "sessionEndTime": "asc" }],
-                "aggs": {}
+              },
+              {
+                range: {
+                  timeUTC: {
+                    gte: fromDate,
+                    lte: toDate,
+                  },
+                },
+              },
+            ],
+            should: [],
+          },
+        },
+        from: from,
+        size: ES_SIZE,
+        sort: [{ timeUTC: "asc" }],
+        aggs: {},
+      },
+    });
+
+    console.log("------Process Query-------");
+
+    if (response.statusCode == 200) {
+      total = response.body.hits.total;
+      if (total > 0) {
+        let sumData = 0;
+        let jpData = 0;
+        let normalData = 0;
+
+        response.body.hits.hits
+          .map((source) => {
+            return source._source;
+          })
+          .forEach((gameResult) => {
+            let timeStampData = moment(gameResult.timeUTC)
+              .tz("Asia/Ho_Chi_Minh")
+              .format("YYYY-MM-DD");
+
+            sumData++;
+
+            if (
+              gameResult.logInfo &&
+              gameResult.logInfo.result &&
+              gameResult.logInfo.result.playerLogs &&
+              Array.isArray(gameResult.logInfo.result.playerLogs) &&
+              gameResult.logInfo.result.playerLogs.length > 0
+            ) {
+              gameResult.logInfo.result.playerLogs.forEach((playerLog) => {
+                if (
+                  playerLog.betInfos &&
+                  Array.isArray(playerLog.betInfos) &&
+                  playerLog.betInfos.length > 0
+                ) {
+                  playerLog.betInfos.forEach((betInfo) => {
+                    normalData++;
+
+                    listPlayerLogRNG.push({
+                      msg: {
+                        userId: playerLog.playerId,
+                        totalBet: playerLog.totalBet,
+                        totalWin: playerLog.totalWin,
+                        totalWinLose: playerLog.totalWin - playerLog.totalBet,
+                        userType: !playerLog.playerType
+                          ? "user"
+                          : playerLog.playerType.toLowerCase(),
+                        serviceId: gameResult.internal,
+                        date: timeStampData,
+                        gateId: betInfo.gate,
+                        count: 1,
+                        logType: "rng",
+                        countWin: playerLog.totalWin > 0 ? 1 : 0,
+                      },
+                    });
+                  });
+                }
+              });
             }
-        })
-        if (response.statusCode == 200) {
-            total = response.body.hits.total;
-            response.body.hits.hits
-                .map(source => {
-                    return source._source;
-                })
-                .forEach((gameResult) => {
-                    let timeStampData = moment(gameResult.sessionEndTime).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD");
-                    gameResult.betInfo.betGates.forEach(betInfo => {
-                        let playerLog = mapPlayerLog.get(gameResult.userId + gameResult.serviceId + timeStampData + betInfo.gateId);
-                            if (!playerLog) {
-                                let playerLog = {
-                                    userId: gameResult.userId,
-                                    totalBet: betInfo.betAmount,
-                                    totalWin: betInfo.winAmount,
-                                    totalWinLose: betInfo.winAmount - betInfo.betAmount,
-                                    userType: !gameResult.userType ? 'user' : gameResult.userType.toLowerCase(),
-                                    serviceId: gameResult.serviceId,
-                                    date: timeStampData,
-                                    gateId: betInfo.gateId,
-                                    count: 1,
-                                    countWin: betInfo.winAmount > 0 ? 1 : 0,
-                                }
-                                mapPlayerLog.set(gameResult.userId, playerLog);
-                            } else {
-                                playerLog.totalBet += gameResult.totalBetAmount;
-                                playerLog.totalWin += gameResult.totalWinAmount;
-                                playerLog.totalWinLose += gameResult.totalWinAmount - gameResult.totalBetAmount;
-                                playerLog.count = playerLog.count + 1;
-                                playerLog.countWin += playerLog.totalWin > 0 ? 1 : 0;
-                            }
-                    })
-                })
-            console.log('Query done');
-            await insertRNGTopWinner(mapPlayerLog.values());
 
-            mapPlayerLog.clear();
+            if (
+              gameResult.logInfo &&
+              gameResult.logInfo.result &&
+              gameResult.logInfo.result.jackpotInfo &&
+              Array.isArray(gameResult.logInfo.result.jackpotInfo) &&
+              gameResult.logInfo.result.jackpotInfo.length > 0
+            ) {
+              gameResult.logInfo.result.jackpotInfo.forEach(
+                async (jackpotData) => {
+                  if (
+                    jackpotData.playerInfos &&
+                    Array.isArray(jackpotData.playerInfos) &&
+                    jackpotData.playerInfos.length > 0
+                  ) {
+                    for (let j = 0; j < jackpotData.playerInfos.length; j++) {
+                      const userInfo = await userService.getUserById(
+                        jackpotData.playerInfos[j].playerId
+                      );
 
-            from += ES_SIZE;
-            console.log(from);
-            console.log(total);
-            console.log(moment(toDate).valueOf())
-        } else {
-            console.log(response.body);
+                      jpData++;
+
+                      listPlayerLogRNG.push({
+                        msg: {
+                          userId: jackpotData.playerInfos[j].playerId,
+                          totalBet: 0,
+                          totalWin: jackpotData.playerInfos[j].winAmount,
+                          totalWinLose: jackpotData.playerInfos[j].winAmount,
+                          userType: userInfo.type,
+                          serviceId: gameResult.internal,
+                          date: timeStampData,
+                          gateId: jackpotData.jackpotId,
+                          count: 1,
+                          logType: "rng",
+                          countWin: 1,
+                        },
+                      });
+                    }
+                  } else {
+                    const userInfo = await userService.getUserById(
+                      jackpotData.userId
+                    );
+
+                    jpData++;
+
+                    listPlayerLogRNG.push({
+                      msg: {
+                        userId: jackpotData.userId,
+                        totalBet: 0,
+                        totalWin: jackpotData.jackpotAmount,
+                        totalWinLose: jackpotData.jackpotAmount,
+                        userType: userInfo.type,
+                        serviceId: gameResult.internal,
+                        date: timeStampData,
+                        gateId: jackpotData.jackpotId,
+                        count: 1,
+                        logType: "rng",
+                        countWin: 1,
+                      },
+                    });
+                  }
+                }
+              );
+            }
+          });
+
+        console.log(
+          "total : %s - Normal Data : %s - JP Data: %s",
+          sumData,
+          normalData,
+          jpData
+        );
+      }
+      console.log(
+        "fromDate : %s -> toDate : %s",
+        moment(fromDate).format("YYYY-MM-DD HH:mm:ss"),
+        moment(toDate).format("YYYY-MM-DD HH:mm:ss")
+      );
+
+      console.log("from : %s - total : %s - get: %s", from, total, ES_SIZE);
+
+      console.log("Total get : %s", listPlayerLogRNG.length);
+
+      if (listPlayerLogRNG.length > 0) {
+        try {
+          await insertRNGrtpDaily(listPlayerLogRNG);
+          listPlayerLogRNG = [];
+        } catch (error) {
+          console.error(error);
         }
+      }
+      console.log("Remaining data : %s", listPlayerLogRNG.length);
+      console.log("---------------------------");
+
+      from += ES_SIZE;
+    } else {
+      console.log(response.body);
     }
+  }
 }
 
-function insertRNGTopWinner(playerList) {
-    return new Promise((resolve, reject) => {
-        mysqlPool.getConnection((error, connection) => {
+function insertRNGrtpDaily(rngData) {
+  return new Promise((resolve, reject) => {
+    mysqlPool.getConnection((error, connection) => {
+      if (error) {
+        connection.release();
+        reject(error);
+      } else {
+        let playerListQuery = rngData.map((item) => {
+          const playerLog = item.msg;
+          return `('${playerLog.userId}',${playerLog.totalWin},${playerLog.totalBet},${playerLog.totalWinLose},'${playerLog.userType}','${playerLog.serviceId}','${playerLog.date}','${playerLog.gateId}','${playerLog.count}','${playerLog.countWin}')`;
+        });
+
+        connection.query(
+          `insert into ${TABLE_NAME_RNG} (userId,totalWin,totalBet,totalWinLose,userType,serviceId,dt,gateId,count,countWin) Values${playerListQuery.join(
+            ","
+          )} ON DUPLICATE KEY UPDATE totalBet = values(totalBet)+ totalBet, totalWin = values(totalWin) + totalWin, totalWinlose = values(totalWinlose) + totalWinLose, count = values(count) + count, countWin = values(countWin) + countWin`,
+          (error, results, fields) => {
             if (error) {
-                console.error(error);
-                connection.release();
-            } else {
-                if (playerList.length > 0) {
-                    let playerListQuery = playerList.map(playerLog => {
-                        return `('${playerLog.userId}',${playerLog.totalWin},${playerLog.totalBet},${playerLog.totalWinLose},'${playerLog.userType}','${playerLog.serviceId}','${playerLog.date}','${playerLog.gateId}','${playerLog.count}','${playerLog.countWin}')`;
-                    });
-
-                    let query = `insert into ${TABLE_NAME} (userId,totalWin,totalBet,totalWinLose,userType,serviceId,dt,gateId,count,countWin) Values ${playerListQuery.join(',')} ON DUPLICATE KEY UPDATE totalBet = values(totalBet)+ totalBet, totalWin = values(totalWin) + totalWin, totalWinlose = values(totalWinlose) + totalWinLose, count = values(count) + count, countWin = values(countWin) + countWin`;
-
-                    connection.query(query, playerListQuery, (error, results, fields) => {
-                        connection.release();
-                        if (error) {
-                            console.error(error);
-                            reject();
-                        } else if (results.affectedRows > 0) {
-                            resolve();
-                        } else {
-                            reject();
-                        }
-                    })
-                }
-                else {
-                    connection.release();
-                    resolve();
-                }
+              reject(error);
             }
-        })
-    })
+
+            resolve();
+          }
+        );
+      }
+    });
+  });
 }
 
 execute();
