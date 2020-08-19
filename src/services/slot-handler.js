@@ -292,6 +292,7 @@ async function _insertOrUpdateSlotResult(arrSlotResultData) {
 
     if (response.body.errors) {
       let remainingMessageBeforeCollected = arrSlotResultData.length;
+      let errorList = [];
       response.body.items.forEach( (item, idx) => { // item = { index : {status, error : {type, reason}}}
         let command = item.index || item.update;
 
@@ -301,13 +302,17 @@ async function _insertOrUpdateSlotResult(arrSlotResultData) {
             queueSlotResult.unshift(arrSlotResultData[idx]);
           } else { // other error will be push to service retry.
             funcEmitErrorMessage([arrSlotResultData[idx]], ERR_MSG_REASON.DATA_INVALID);
-            logger.logError('Index ES has error: %j', command.error);
+            errorList.push(command.error);
           }
         } else {
           arrSlotResultDataSuccess.push(arrSlotResultData[idx]);
           listMessageSavedSuccess.push(arrSlotResultData[idx].msg)
         }
       });
+
+      if (errorList.length > 0) {
+        telegram.sendMessage(config.TELEGRAM_USER_ID, `BO Slot consumer: Error bulk request ${JSON.stringify(errorList)}`);
+      }
       let remainingMessageAfterCollected = arrSlotResultData.length;
       logger.logError('Insert result fail. Collect data to retry. Remaining message before collect [%s], after collect [%s]', remainingMessageBeforeCollected, remainingMessageAfterCollected );
     } else {
@@ -369,6 +374,7 @@ async function _insertSlotResultDetail(arrSlotResultData) {
 
     if (response.body.errors) {
       let remainingMessageBeforeCollected = arrSlotResultData.length;
+      let errorList = [];
       response.body.items.forEach( (item, idx) => { // item = { index : {status, error : {type, reason}}}
         let command = item.index || item.update;
 
@@ -378,13 +384,16 @@ async function _insertSlotResultDetail(arrSlotResultData) {
             queueSlotResult.unshift(arrSlotResultData[idx]);
           } else { // other error will be push to service retry.
             funcEmitErrorMessage([arrSlotResultData[idx]], ERR_MSG_REASON.DATA_INVALID);
-            logger.logError('Index ES has error: %j', command.error);
+            errorList.push(command.error);
           }
         } else {
           arrSlotResultDataSuccess.push(arrSlotResultData[idx]);
           listMessageSavedSuccess.push(arrSlotResultData[idx].msg);
         }
       });
+      if (errorList.length > 0) {
+        telegram.sendMessage(config.TELEGRAM_USER_ID, `BO Slot detail consumer: Error bulk request ${JSON.stringify(errorList)}`);
+      }
       let remainingMessageAfterCollected = arrSlotResultData.length;
       logger.logError('Insert result fail. Collect data to retry. Remaining message before collect [%s], after collect [%s]', remainingMessageBeforeCollected, remainingMessageAfterCollected );
     } else {
