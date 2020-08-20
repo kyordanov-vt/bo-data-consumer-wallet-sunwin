@@ -238,9 +238,9 @@ function collectTopWinnerCard(message, rawMsg) {
                     rawMsg,
                     msg: {
                         userId: playerLog.playerId,
-                        totalBet: playerLog.totalBet,
-                        totalWin: playerLog.totalWin,
-                        totalWinLose: playerLog.totalWin - playerLog.totalBet,
+                        totalBet: betInfo.moneyBet,
+                        totalWin: betInfo.moneyWin,
+                        totalWinLose: betInfo.moneyWin - betInfo.moneyBet,
                         userType: !playerLog.playerType ? 'user' : playerLog.playerType.toLowerCase(),
                         serviceId: message.internal,
                         date: timeStampData,
