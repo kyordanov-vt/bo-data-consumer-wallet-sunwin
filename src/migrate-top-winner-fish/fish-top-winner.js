@@ -1,3 +1,7 @@
+/**
+ * Support production export report.
+ */
+
 require('dotenv').config();
 const  esClient = require('../lib/elastic').getESClient();;
 
