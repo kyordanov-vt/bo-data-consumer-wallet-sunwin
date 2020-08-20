@@ -63,7 +63,7 @@ async function _startThreadProcessData() {
     if (!isThreadProcessDataRunning) {
         //   logger.logDebug('Start thread process data');
         isThreadProcessDataRunning = true;
-        while ((listPlayerLog.length >= NB_PROCESS_MSG || forceProcess) && totalRunning < MYSQL_MAX_RUNNING_CONNECTION) {
+        while (!_.isEmpty(listPlayerLog) && (listPlayerLog.length >= NB_PROCESS_MSG || forceProcess) && totalRunning < MYSQL_MAX_RUNNING_CONNECTION) {
             let listInsertPlayerlog = listPlayerLog.splice(0, NB_PROCESS_MSG)
             let helper = {};
             let listInsert = listInsertPlayerlog.reduce(function (r, o) {

@@ -67,6 +67,7 @@ async function _startThreadProcessData() {
     isThreadProcessDataRunning = true;
 
     while (
+      !_.isEmpty(listPlayerLog) &&
       (listPlayerLog.length >= NB_PROCESS_MSG || forceProcess) &&
       totalRunning < MYSQL_MAX_RUNNING_CONNECTION
     ) {
