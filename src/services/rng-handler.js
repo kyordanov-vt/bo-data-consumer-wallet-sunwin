@@ -63,6 +63,7 @@ async function processData(gameresult, rawMsg) {
  * @param cb
  */
 function stop(cb) {
+  _startThreadProcessData();
   setTimeout(() => { checkStatusHandler(cb); }, 0);
 }
 

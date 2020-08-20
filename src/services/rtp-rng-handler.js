@@ -21,6 +21,7 @@ const processData = (message, rawMsg) => {
 
 function stop(cb) {
   forceProcess = true;
+  _startThreadProcessData();
   setTimeout(() => {
     _checkStatusHandler(cb);
   }, 0);
