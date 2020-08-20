@@ -9,10 +9,10 @@ const mysqlPool = require("../lib/mysql-pool-client");
 
 const ES_SIZE = 1000;
 
-let fromDate = 1593561600000;
-let toDate = 1596239999000;
+let fromDate = 1593561600000;// 07/01/2020, 00:00:00
+let toDate = 1596214799999; // 07/31/2020, 23:59:59
 
-const step = 14400000;
+const step = 3600000; // 1h
 const index = "staging-gameresult";
 async function execute() {
   while (fromDate < toDate) {
@@ -232,11 +232,12 @@ function insertRNGrtpDaily(rngData) {
             ","
           )} ON DUPLICATE KEY UPDATE totalBet = values(totalBet)+ totalBet, totalWin = values(totalWin) + totalWin, totalWinlose = values(totalWinlose) + totalWinLose, count = values(count) + count, countWin = values(countWin) + countWin`,
           (error, results, fields) => {
+            connection.release();
             if (error) {
               reject(error);
+            } else {
+              resolve();
             }
-
-            resolve();
           }
         );
       }
