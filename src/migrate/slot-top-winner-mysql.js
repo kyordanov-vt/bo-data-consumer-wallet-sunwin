@@ -18,10 +18,10 @@ const SLOT_SERVICE_ID = [
 
 const ES_SIZE = 5000;
 
-let fromDate = 1593561600000;
-let toDate = 1596239999000;
+let fromDate = 1593561600000;// 07/01/2020, 00:00:00
+let toDate = 1596214799999; // 07/31/2020, 23:59:59
 
-const step = 14400000;
+const step = 3600000; // 1h
 const index = 'slot-result';
 async function execute() {
     while(fromDate < toDate) {
