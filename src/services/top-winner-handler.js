@@ -2,6 +2,7 @@ const config = require('../config');
 const _ = require('lodash');
 
 const logger = require('../lib/logger');
+const userService = require('./user-service');
 
 const TABLE_NAME_RNG = 'top_winner_daily_rng';
 const TABLE_NAME_SLOT = 'top_winner_daily_slot';
@@ -37,8 +38,8 @@ const CARD_SERVICE_ID = [
 const MYSQL_MAX_RUNNING_CONNECTION = config.TOP_WINNER_MAX_CONNECTION || 1;
 const NB_PROCESS_MSG = config.TOP_WINNER_NB_PROCESS_MSG || 50;
 
-const processData = (message, rawMsg) => {
-    _collectTopWinner(message, rawMsg);
+const processData = async (message, rawMsg) => {
+    await _collectTopWinner(message, rawMsg);
     _startThreadProcessData();
 }
 
@@ -125,9 +126,9 @@ async function _startThreadProcessData() {
     return true;
 }
 
-function _collectTopWinner(message, rawMsg) {
+async function _collectTopWinner(message, rawMsg) {
     if (message.category === "rng" || RNG_SERVICE_ID.includes(message.internal)) {
-        let listPlayerLogRNG = collectTopWinnerRNG(message, rawMsg);
+        let listPlayerLogRNG = await collectTopWinnerRNG(message, rawMsg);
         listPlayerLog.push(...listPlayerLogRNG)
 
     } else if ((message.category === "slot" || SLOT_SERVICE_ID.includes(message.internal))
@@ -147,8 +148,59 @@ function _collectTopWinner(message, rawMsg) {
         listPlayerLog.push(...listPlayerLogFish);
     }
 }
-function collectTopWinnerRNG(message, rawMsg) {
+async function collectTopWinnerRNG(message, rawMsg) {
     let listPlayerLogRNG = [];
+
+    if(message.logInfo && message.logInfo.result && message.logInfo.result.jackpotInfo && Array.isArray(message.logInfo.result.jackpotInfo) && message.logInfo.result.jackpotInfo.length > 0) {
+        let timeStampData = moment(message.timeUTC).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD");
+
+        for (let i = 0; i < message.logInfo.result.jackpotInfo.length; i++) {
+            const jackpotData = message.logInfo.result.jackpotInfo[i];
+
+            if(jackpotData.playerInfos && Array.isArray(jackpotData.playerInfos) && jackpotData.playerInfos.length > 0){
+                for (let j = 0; j < jackpotData.playerInfos.length; j++) {
+                    const userInfo = await userService.getUserById(jackpotData.playerInfos[j].playerId);
+
+                    listPlayerLogRNG.push({
+                        rawMsg,
+                        msg: {
+                            userId: jackpotData.playerInfos[j].playerId,
+                            totalBet: 0,
+                            totalWin: jackpotData.playerInfos[j].winAmount,
+                            totalWinLose: jackpotData.playerInfos[j].winAmount,
+                            userType: userInfo.type,
+                            serviceId: message.internal,
+                            date: timeStampData,
+                            gateId: jackpotData.jackpotId,
+                            count: 1,
+                            logType: 'rng',
+                            countWin: 1,
+                        }
+                    })
+                }
+            }else{
+                const userInfo = await userService.getUserById(jackpotData.userId);
+
+                listPlayerLogRNG.push({
+                    rawMsg,
+                    msg: {
+                        userId: jackpotData.userId,
+                        totalBet: 0,
+                        totalWin: jackpotData.jackpotAmount,
+                        totalWinLose: jackpotData.jackpotAmount,
+                        userType: userInfo.type,
+                        serviceId: message.internal,
+                        date: timeStampData,
+                        gateId: jackpotData.jackpotId,
+                        count: 1,
+                        logType: 'rng',
+                        countWin: 1,
+                    }
+                })
+            }             
+        }
+    }
+
     if (message.logInfo && message.logInfo.result && message.logInfo.result.playerLogs) {
         let timeStampData = moment(message.timeUTC).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD");
         message.logInfo.result.playerLogs.forEach((playerLog) => {

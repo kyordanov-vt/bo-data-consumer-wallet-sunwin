@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS `top_winner_daily_rng` (
   `userType` varchar(10) DEFAULT NULL,
   `serviceId` varchar(10) NOT NULL,
   `dt` date NOT NULL,
-  `gateId` decimal(10,0) NOT NULL,
+  `gateId` varchar(100) NOT NULL,
   `count` decimal(10,0) DEFAULT NULL,
   `countWin` decimal(10,0) DEFAULT NULL,
   PRIMARY KEY (`userId`,`serviceId`,`dt`,`gateId`),
