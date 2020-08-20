@@ -1,23 +1,27 @@
+/**
+ * Migrate data from ES BO slot-result to Mysql top_winner_daily_slot
+ */
+
 require('dotenv').config();
-const  esClient = require('../../src/lib/elastic').getESClient();;
+const  esClient = require('../lib/elastic').getESClient();;
 
 const HashMap = require('hashmap');
 
 const moment = require('moment-timezone');
 
-const TABLE_NAME_SLOT = 'top_winner_daily';
+const TABLE_NAME_SLOT = 'top_winner_daily_slot';
 const mysqlPool = require('../lib/mysql-pool-client');
 
 const SLOT_SERVICE_ID = [
-    '5996','9980', '9981', '9982', '9983', '9984', '9985', '9986', '9987', '9988', '9989', '9990', '9991', '9992', '9993', '9994', '9995', '9996', '9997', '9999'
+    '5996', '5999','9980', '9981', '9982', '9983', '9984', '9985', '9986', '9987', '9988', '9989', '9990', '9991', '9992', '9993', '9994', '9995', '9996', '9997', '9999'
 ]
 
 const ES_SIZE = 5000;
 
-let fromDate = 1593561600000;
-let toDate = 1596239999000;
+let fromDate = 1593561600000;// 07/01/2020, 00:00:00
+let toDate = 1596214799999; // 07/31/2020, 23:59:59
 
-const step = 14400000;
+const step = 3600000; // 1h
 const index = 'slot-result';
 async function execute() {
     while(fromDate < toDate) {
@@ -54,33 +58,7 @@ async function executePartial(fromDate, toDate) {
                                 }
                             }
                         ],
-                        "must_not": [
-                            {
-                                "wildcard": {
-                                    "userId": "*test*"
-                                }
-                            },
-                            {
-                                "wildcard": {
-                                    "userId": "*botslot*"
-                                }
-                            },
-                            {
-                                "match": {
-                                    "serviceId.keyword": "kts_9988"
-                                }
-                            },
-                            {
-                                "term": {
-                                    "sessionStatus": "running"
-                                }
-                            },
-                            {
-                                "term": {
-                                    "userType": "bot"
-                                }
-                            }
-                        ],
+                        "must_not": [],
                         "should": []
                     }
                 },
@@ -98,9 +76,7 @@ async function executePartial(fromDate, toDate) {
                     return source._source;
                 })
                 .forEach((gameResult) => {
-                    let minute = moment(gameResult.timestamp).get('minute')
-                    minute = 5 * Math.floor(minute / 5);
-                    let timeStampData = moment(gameResult.timestamp).set('minute', minute).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD HH:mm");
+                    let timeStampData = moment(gameResult.timestamp).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD");
                     let playerLog = mapPlayerLog.get(gameResult.userId+gameResult.serviceId+timeStampData+gameResult.betId);
                     if(!playerLog){
                    let  playerLog = {
@@ -122,16 +98,28 @@ async function executePartial(fromDate, toDate) {
                             playerLog.count = playerLog.count + 1
                     }
                 });
-            await insertSlotTopWinner(mapPlayerLog.values());
 
-            mapPlayerLog.clear();
+            console.log("------Process Query-------");
+            console.log(
+                "fromDate : %s -> toDate : %s",
+                moment(fromDate).format("YYYY-MM-DD HH:mm:ss"),
+                moment(toDate).format("YYYY-MM-DD HH:mm:ss")
+            );
+            console.log(
+                "from : %s - total: %s",
+                from,
+                total
+            );
+            
+            if (mapPlayerLog.count() > 0) {
+                await insertSlotTopWinner(mapPlayerLog.values());
+                mapPlayerLog.clear();
+            }
 
-            from += ES_SIZE;
-            console.log(from);
-            console.log(total);
-            console.log(toDate)
             console.log('Query done');
-
+            console.log("---------------------------");
+            
+            from += ES_SIZE;
         } else {
             console.log(response.body);
         }
@@ -146,27 +134,26 @@ function insertSlotTopWinner(playerList) {
                 connection.release();
             } else {
                 if(playerList.length>0){
-                let playerListQuery = playerList.map( playerLog => {
-                    return `('${playerLog.userId}',${playerLog.totalWin},${playerLog.totalBet},${playerLog.totalWinLose},'${playerLog.userType}','${playerLog.serviceId}','${playerLog.date}','${playerLog.betId}','${playerLog.count}')`;
-                });
-                console.log(playerListQuery)
-                let query =  `insert into ${TABLE_NAME_SLOT} (userId,totalWin,totalBet,totalWinLose,userType,serviceId,dt,betId,count) Values ${playerListQuery.join(',')} ON DUPLICATE KEY UPDATE totalBet = values(totalBet)+ totalBet, totalWin = values(totalWin) + totalWin, totalWinlose = values(totalWinlose) + totalWinLose, count = values(count) + count`;
-                
-                connection.query(query, playerListQuery, (error, results, fields) => {
-                    connection.release();
-                    if (error) {
-                        console.error(error);
-                        reject();
-                    } else if (results.affectedRows > 0) {
-                        resolve();
-                    } else {
-                        reject();
-                    }
-                })
-            } else {
+                    let playerListQuery = playerList.map( playerLog => {
+                        return `('${playerLog.userId}',${playerLog.totalWin},${playerLog.totalBet},${playerLog.totalWinLose},'${playerLog.userType}','${playerLog.serviceId}','${playerLog.date}','${playerLog.betId}','${playerLog.count}')`;
+                    });
+                    let query =  `insert into ${TABLE_NAME_SLOT} (userId,totalWin,totalBet,totalWinLose,userType,serviceId,dt,betId,count) Values ${playerListQuery.join(',')} ON DUPLICATE KEY UPDATE totalBet = values(totalBet)+ totalBet, totalWin = values(totalWin) + totalWin, totalWinlose = values(totalWinlose) + totalWinLose, count = values(count) + count`;
+                    
+                    connection.query(query, playerListQuery, (error, results, fields) => {
+                        connection.release();
+                        if (error) {
+                            console.error(error);
+                            reject();
+                        } else if (results.affectedRows > 0) {
+                            resolve();
+                        } else {
+                            reject();
+                        }
+                    })
+                } else {
                     connection.release();
                     resolve();
-            }}
+                }}
         })
     })
 }

@@ -65,6 +65,7 @@ const {
   TELEGRAM_USER_ID,
 
   ES_HOST,
+  GAME_RESULT_ES_HOST,
   ES_PREFIX,
 
   DEFAULT_USER_BRAND = 'unknown',
@@ -143,6 +144,7 @@ module.exports = {
   TELEGRAM_USER_ID,
 
   ES_HOST,
+  GAME_RESULT_ES_HOST,
   ES_PREFIX : ES_PREFIX || '',
 
   DEFAULT_USER_BRAND,
