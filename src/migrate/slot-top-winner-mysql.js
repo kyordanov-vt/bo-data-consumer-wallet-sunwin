@@ -134,27 +134,26 @@ function insertSlotTopWinner(playerList) {
                 connection.release();
             } else {
                 if(playerList.length>0){
-                let playerListQuery = playerList.map( playerLog => {
-                    return `('${playerLog.userId}',${playerLog.totalWin},${playerLog.totalBet},${playerLog.totalWinLose},'${playerLog.userType}','${playerLog.serviceId}','${playerLog.date}','${playerLog.betId}','${playerLog.count}')`;
-                });
-                console.log(playerListQuery)
-                let query =  `insert into ${TABLE_NAME_SLOT} (userId,totalWin,totalBet,totalWinLose,userType,serviceId,dt,betId,count) Values ${playerListQuery.join(',')} ON DUPLICATE KEY UPDATE totalBet = values(totalBet)+ totalBet, totalWin = values(totalWin) + totalWin, totalWinlose = values(totalWinlose) + totalWinLose, count = values(count) + count`;
-                
-                connection.query(query, playerListQuery, (error, results, fields) => {
-                    connection.release();
-                    if (error) {
-                        console.error(error);
-                        reject();
-                    } else if (results.affectedRows > 0) {
-                        resolve();
-                    } else {
-                        reject();
-                    }
-                })
-            } else {
+                    let playerListQuery = playerList.map( playerLog => {
+                        return `('${playerLog.userId}',${playerLog.totalWin},${playerLog.totalBet},${playerLog.totalWinLose},'${playerLog.userType}','${playerLog.serviceId}','${playerLog.date}','${playerLog.betId}','${playerLog.count}')`;
+                    });
+                    let query =  `insert into ${TABLE_NAME_SLOT} (userId,totalWin,totalBet,totalWinLose,userType,serviceId,dt,betId,count) Values ${playerListQuery.join(',')} ON DUPLICATE KEY UPDATE totalBet = values(totalBet)+ totalBet, totalWin = values(totalWin) + totalWin, totalWinlose = values(totalWinlose) + totalWinLose, count = values(count) + count`;
+                    
+                    connection.query(query, playerListQuery, (error, results, fields) => {
+                        connection.release();
+                        if (error) {
+                            console.error(error);
+                            reject();
+                        } else if (results.affectedRows > 0) {
+                            resolve();
+                        } else {
+                            reject();
+                        }
+                    })
+                } else {
                     connection.release();
                     resolve();
-            }}
+                }}
         })
     })
 }
