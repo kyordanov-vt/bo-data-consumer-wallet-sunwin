@@ -1,5 +1,5 @@
 require("dotenv").config();
-const esClient = require("../lib/elastic").getESClient();
+const esClient = require("../lib/elastic").getGamResultESClient();
 const userService = require("../services/user-service");
 
 const moment = require("moment-timezone");
