@@ -94,6 +94,7 @@ async function buildSlotResultBulkCommand(slotResult) {
       betDenom : slotResult.betDenom,
       freeGameTotal : slotResult.freeGameTotal,
       bonusGameTotal : slotResult.bonusGameTotal,
+      promotion : slotResult.promotion
     }
   ]
 }
@@ -476,6 +477,17 @@ async function _collectSlotResult(gameresult, rawMsg) {
     winAmount = gameresult.logInfo.result.normalWinAmount;
   }
 
+  let promotion = null;
+
+  if (gameresult.logInfo.result.promotionCode) {
+    promotion = {
+      code : gameresult.logInfo.result.promotionCode,
+      total : gameresult.logInfo.result.promotionTotal,
+      remain : gameresult.logInfo.result.promotionRemain,
+      betId : gameresult.logInfo.result.promotionBetId,
+    }
+  }
+
 
   const validSlotResult = {
     serviceId            : gameresult.internal,
@@ -514,6 +526,7 @@ async function _collectSlotResult(gameresult, rawMsg) {
     multiplier,
     latestWinJackpotInfo,
     paylines,
+    promotion,
     isSkipped            : _ignoreSlotResult(gameresult),
   };
 
