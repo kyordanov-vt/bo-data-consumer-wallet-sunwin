@@ -309,7 +309,7 @@ function collectTopWinnerFish(message, rawMsg) {
                 serviceId: message.internal,
                 date: timeStampData,
                 betId: message.logInfo.result.skillBetId,
-                fishId: message.logInfo.result.fishKind,
+                fishId: message.logInfo.result.skillEffect,
                 count: 0,
                 logType: 'fish'
             }
