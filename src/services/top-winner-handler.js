@@ -233,23 +233,25 @@ function collectTopWinnerCard(message, rawMsg) {
     if (message.logInfo && message.logInfo.result && message.logInfo.result.playerLogs) {
         let timeStampData = moment(message.timeUTC).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD");
         message.logInfo.result.playerLogs.forEach((playerLog) => {
-            playerLog.betInfos.forEach(betInfo => {
-                listPlayerLog.push({
-                    rawMsg,
-                    msg: {
-                        userId: playerLog.playerId,
-                        totalBet: betInfo.moneyBet,
-                        totalWin: betInfo.moneyWin,
-                        totalWinLose: betInfo.moneyWin - betInfo.moneyBet,
-                        userType: !playerLog.playerType ? 'user' : playerLog.playerType.toLowerCase(),
-                        serviceId: message.internal,
-                        date: timeStampData,
-                        gateId: betInfo.gate,
-                        count: 1,
-                        logType: 'card'
-                    }
+            if (playerLog.betInfos && Array.isArray(playerLog.betInfos)) {
+                playerLog.betInfos.forEach(betInfo => {
+                    listPlayerLog.push({
+                        rawMsg,
+                        msg: {
+                            userId: playerLog.playerId,
+                            totalBet: betInfo.moneyBet,
+                            totalWin: betInfo.moneyWin,
+                            totalWinLose: betInfo.moneyWin - betInfo.moneyBet,
+                            userType: !playerLog.playerType ? 'user' : playerLog.playerType.toLowerCase(),
+                            serviceId: message.internal,
+                            date: timeStampData,
+                            gateId: betInfo.gate,
+                            count: 1,
+                            logType: 'card'
+                        }
+                    })
                 })
-            })
+            }
         })
     }
     return listPlayerLogCard
