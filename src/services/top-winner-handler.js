@@ -210,9 +210,9 @@ async function collectTopWinnerRNG(message, rawMsg) {
                     rawMsg,
                     msg: {
                         userId: playerLog.playerId,
-                        totalBet: playerLog.totalBet,
-                        totalWin: playerLog.totalWin,
-                        totalWinLose: playerLog.totalWin - playerLog.totalBet,
+                        totalBet: betInfo.moneyBet,
+                        totalWin: betInfo.moneyWin,
+                        totalWinLose: betInfo.moneyWin - betInfo.moneyBet,
                         userType: !playerLog.playerType ? 'user' : playerLog.playerType.toLowerCase(),
                         serviceId: message.internal,
                         date: timeStampData,
@@ -238,9 +238,9 @@ function collectTopWinnerCard(message, rawMsg) {
                     rawMsg,
                     msg: {
                         userId: playerLog.playerId,
-                        totalBet: playerLog.totalBet,
-                        totalWin: playerLog.totalWin,
-                        totalWinLose: playerLog.totalWin - playerLog.totalBet,
+                        totalBet: betInfo.moneyBet,
+                        totalWin: betInfo.moneyWin,
+                        totalWinLose: betInfo.moneyWin - betInfo.moneyBet,
                         userType: !playerLog.playerType ? 'user' : playerLog.playerType.toLowerCase(),
                         serviceId: message.internal,
                         date: timeStampData,
@@ -292,6 +292,7 @@ function collectTopWinnerFish(message, rawMsg) {
                 date: timeStampData,
                 betId: message.logInfo.result.betId,
                 count: 1,
+                fishId: message.logInfo.result.fishKind,
                 logType: 'fish'
             }
         })
@@ -308,6 +309,7 @@ function collectTopWinnerFish(message, rawMsg) {
                 serviceId: message.internal,
                 date: timeStampData,
                 betId: message.logInfo.result.skillBetId,
+                fishId: message.logInfo.result.fishKind,
                 count: 0,
                 logType: 'fish'
             }
@@ -325,6 +327,7 @@ function collectTopWinnerFish(message, rawMsg) {
                 serviceId: message.internal,
                 date: timeStampData,
                 betId: "0",
+                fishId: message.logInfo.result.fishKind,
                 count: 0,
                 logType: 'fish'
             }
@@ -399,9 +402,9 @@ function insertFishTopWinner(fishData, connection) {
         return new Promise((resolve, reject) => {
             let playerListQuery = fishData.map(item => {
                 const playerLog = item.msg;
-                return `('${playerLog.userId}',${playerLog.totalWin},${playerLog.totalBet},${playerLog.totalWinLose},'${playerLog.userType}','${playerLog.serviceId}','${playerLog.date}','${playerLog.betId}','${playerLog.count}')`;
+                return `('${playerLog.userId}',${playerLog.totalWin},${playerLog.totalBet},${playerLog.totalWinLose},'${playerLog.userType}','${playerLog.serviceId}','${playerLog.date}','${playerLog.betId}','${playerLog.fishId}','${playerLog.count}')`;
             });
-            connection.query(`insert into ${TABLE_NAME_FISH} (userId,totalWin,totalBet,totalWinLose,userType,serviceId,dt,betId,count) Values${playerListQuery.join(',')} ON DUPLICATE KEY UPDATE totalBet = values(totalBet)+ totalBet, totalWin = values(totalWin) + totalWin, totalWinlose = values(totalWinlose) + totalWinLose, count = values(count) + count`, (error, results, fields) => {
+            connection.query(`insert into ${TABLE_NAME_FISH} (userId,totalWin,totalBet,totalWinLose,userType,serviceId,dt,betId,fishId,count) Values${playerListQuery.join(',')} ON DUPLICATE KEY UPDATE totalBet = values(totalBet)+ totalBet, totalWin = values(totalWin) + totalWin, totalWinlose = values(totalWinlose) + totalWinLose, count = values(count) + count`, (error, results, fields) => {
                 if (error) {
                     listPlayerLog.push(...fishData);
                     console.error(error);
