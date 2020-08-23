@@ -27,6 +27,7 @@ CREATE TABLE `top_winner_daily_card` (
   `dt` date NOT NULL,
   `gateId` decimal(10,0) NOT NULL,
   `count` decimal(10,0) DEFAULT NULL,
+  `countWin` decimal(10,0) DEFAULT NULL,
   PRIMARY KEY (`userId`,`serviceId`,`dt`,`gateId`),
   KEY `totalWinLose` (`totalWinLose`),
   KEY `serviceId` (`serviceId`),

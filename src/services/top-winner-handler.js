@@ -152,13 +152,13 @@ async function _collectTopWinner(message, rawMsg) {
 async function collectTopWinnerRNG(message, rawMsg) {
     let listPlayerLogRNG = [];
 
-    if(message.logInfo && message.logInfo.result && message.logInfo.result.jackpotInfo && Array.isArray(message.logInfo.result.jackpotInfo) && message.logInfo.result.jackpotInfo.length > 0) {
+    if (message.logInfo && message.logInfo.result && message.logInfo.result.jackpotInfo && Array.isArray(message.logInfo.result.jackpotInfo) && message.logInfo.result.jackpotInfo.length > 0) {
         let timeStampData = moment(message.timeUTC).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD");
 
         for (let i = 0; i < message.logInfo.result.jackpotInfo.length; i++) {
             const jackpotData = message.logInfo.result.jackpotInfo[i];
 
-            if(jackpotData.playerInfos && Array.isArray(jackpotData.playerInfos) && jackpotData.playerInfos.length > 0){
+            if (jackpotData.playerInfos && Array.isArray(jackpotData.playerInfos) && jackpotData.playerInfos.length > 0) {
                 for (let j = 0; j < jackpotData.playerInfos.length; j++) {
                     const userInfo = await userService.getUserById(jackpotData.playerInfos[j].playerId);
 
@@ -179,7 +179,7 @@ async function collectTopWinnerRNG(message, rawMsg) {
                         }
                     })
                 }
-            }else{
+            } else {
                 const userInfo = await userService.getUserById(jackpotData.userId);
 
                 listPlayerLogRNG.push({
@@ -198,7 +198,7 @@ async function collectTopWinnerRNG(message, rawMsg) {
                         countWin: 1,
                     }
                 })
-            }             
+            }
         }
     }
 
@@ -219,7 +219,7 @@ async function collectTopWinnerRNG(message, rawMsg) {
                         gateId: betInfo.gate,
                         count: 1,
                         logType: 'rng',
-                        countWin: playerLog.totalWin > 0 ? 1 : 0,
+                        countWin: betInfo.moneyWin > 0 ? 1 : 0,
                     }
                 })
             })
@@ -247,6 +247,7 @@ function collectTopWinnerCard(message, rawMsg) {
                             date: timeStampData,
                             gateId: betInfo.gate,
                             count: 1,
+                            countWin: betInfo.moneyWin > 0 ? 1 : 0,
                             logType: 'card'
                         }
                     })
@@ -312,7 +313,7 @@ function collectTopWinnerFish(message, rawMsg) {
                 date: timeStampData,
                 betId: message.logInfo.result.skillBetId,
                 fishId: message.logInfo.result.skillEffect,
-                count: 0,
+                count: 1,
                 logType: 'fish'
             }
         })
@@ -363,9 +364,9 @@ function insertCardTopWinner(cardData, connection) {
         return new Promise((resolve, reject) => {
             let playerListQuery = cardData.map(item => {
                 const playerLog = item.msg;
-                return `('${playerLog.userId}',${playerLog.totalWin},${playerLog.totalBet},${playerLog.totalWinLose},'${playerLog.userType}','${playerLog.serviceId}','${playerLog.date}','${playerLog.gateId}','${playerLog.count}')`;
+                return `('${playerLog.userId}',${playerLog.totalWin},${playerLog.totalBet},${playerLog.totalWinLose},'${playerLog.userType}','${playerLog.serviceId}','${playerLog.date}','${playerLog.gateId}','${playerLog.count}','${playerLog.countWin}')`;
             });
-            connection.query(`insert into ${TABLE_NAME_CARD} (userId,totalWin,totalBet,totalWinLose,userType,serviceId,dt,gateId,count) Values${playerListQuery.join(',')} ON DUPLICATE KEY UPDATE totalBet = values(totalBet)+ totalBet, totalWin = values(totalWin) + totalWin, totalWinlose = values(totalWinlose) + totalWinLose, count = values(count) + count`, (error, results, fields) => {
+            connection.query(`insert into ${TABLE_NAME_CARD} (userId,totalWin,totalBet,totalWinLose,userType,serviceId,dt,gateId,count,countWin) Values${playerListQuery.join(',')} ON DUPLICATE KEY UPDATE totalBet = values(totalBet)+ totalBet, totalWin = values(totalWin) + totalWin, totalWinlose = values(totalWinlose) + totalWinLose, count = values(count) + count, countWin = values(countWin) + countWin`, (error, results, fields) => {
                 if (error) {
                     listPlayerLog.push(...cardData);
                     console.error(error);
