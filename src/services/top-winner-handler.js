@@ -1,5 +1,6 @@
 const config = require('../config');
 const _ = require('lodash');
+const Bluebird = require('bluebird');
 
 const logger = require('../lib/logger');
 const userService = require('./user-service');
@@ -98,21 +99,28 @@ async function _startThreadProcessData() {
             mysqlPool.getConnection(async (error, connection) => {
                 if (error) {
                     totalRunning--;
-                    listPlayerLog.push(...listInsertPlayerlog);
-                    console.error(error);
-                    connection.release();
+                    listPlayerLog.unshift(...listInsertPlayerlog);
+                    logger.logErrorObj('getConnection error: %s', error);
+                    if (connection){
+                        connection.release();
+                    }
                     _startThreadProcessData();
                 } else {
                     try {
+                        Bluebird.promisifyAll(connection);
+                        await connection.beginTransactionAsync();
                         await insertRNGTopWinner(groupByType.rng, connection);
                         await insertCardTopWinner(groupByType.card, connection);
                         await insertSlotTopWinner(groupByType.slot, connection);
                         await insertFishTopWinner(groupByType.fish, connection);
-
+                        
                         funcCommitMessage(listInsertPlayerlog[listInsertPlayerlog.length - 1].rawMsg);
+                        await connection.commitAsync();
 
                     } catch (err) {
-                        console.log(err)
+                        await connection.rollbackAsync();
+                        listPlayerLog.unshift(...listInsertPlayerlog);
+                        logger.logErrorObj('Insert top winner fail: %s', err);
                     } finally {
                         connection.release();
                         totalRunning--;
@@ -352,8 +360,7 @@ function insertRNGTopWinner(rngData, connection) {
             connection.query(`insert into ${TABLE_NAME_RNG} (userId,totalWin,totalBet,totalWinLose,userType,serviceId,dt,gateId,count,countWin) Values${playerListQuery.join(',')} ON DUPLICATE KEY UPDATE totalBet = values(totalBet)+ totalBet, totalWin = values(totalWin) + totalWin, totalWinlose = values(totalWinlose) + totalWinLose, count = values(count) + count, countWin = values(countWin) + countWin`, (error, results, fields) => {
                 if (error) {
                     listPlayerLog.push(...rngData);
-                    console.error(error);
-                    reject();
+                    reject(error);
                 } else {
                     resolve();
                 }
@@ -372,8 +379,7 @@ function insertCardTopWinner(cardData, connection) {
             connection.query(`insert into ${TABLE_NAME_CARD} (userId,totalWin,totalBet,totalWinLose,userType,serviceId,dt,gateId,count,countWin) Values${playerListQuery.join(',')} ON DUPLICATE KEY UPDATE totalBet = values(totalBet)+ totalBet, totalWin = values(totalWin) + totalWin, totalWinlose = values(totalWinlose) + totalWinLose, count = values(count) + count, countWin = values(countWin) + countWin`, (error, results, fields) => {
                 if (error) {
                     listPlayerLog.push(...cardData);
-                    console.error(error);
-                    reject();
+                    reject(error);
                 }
                 else {
                     resolve();
@@ -393,8 +399,7 @@ function insertSlotTopWinner(slotData, connection) {
             connection.query(`insert into ${TABLE_NAME_SLOT} (userId,totalWin,totalBet,totalWinLose,userType,serviceId,dt,betId,count) Values${playerListQuery.join(',')} ON DUPLICATE KEY UPDATE totalBet = values(totalBet)+ totalBet, totalWin = values(totalWin) + totalWin, totalWinlose = values(totalWinlose) + totalWinLose, count = values(count) + count`, (error, results, fields) => {
                 if (error) {
                     listPlayerLog.push(...slotData);
-                    console.error(error);
-                    reject();
+                    reject(error);
                 } else {
                     resolve();
                 }
@@ -413,8 +418,7 @@ function insertFishTopWinner(fishData, connection) {
             connection.query(`insert into ${TABLE_NAME_FISH} (userId,totalWin,totalBet,totalWinLose,userType,serviceId,dt,betId,fishId,count,countWin) Values${playerListQuery.join(',')} ON DUPLICATE KEY UPDATE totalBet = values(totalBet)+ totalBet, totalWin = values(totalWin) + totalWin, totalWinlose = values(totalWinlose) + totalWinLose, count = values(count) + count, countWin = values(countWin) + countWin`, (error, results, fields) => {
                 if (error) {
                     listPlayerLog.push(...fishData);
-                    console.error(error);
-                    reject()
+                    reject(error)
                 } else if (results.affectedRows > 0) {
                     resolve();
                 }
