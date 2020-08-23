@@ -63,6 +63,7 @@ CREATE TABLE `top_winner_daily_fish` (
   `betId` varchar(10) NOT NULL,
   `fishId` varchar(50) NOT NULL,
   `count` decimal(10,0) DEFAULT NULL,
+  `countWin` decimal(10,0) DEFAULT NULL,
   PRIMARY KEY (`userId`,`serviceId`,`dt`,`betId`,`fishId`),
   KEY `totalWinLose` (`totalWinLose`),
   KEY `serviceId` (`serviceId`),
