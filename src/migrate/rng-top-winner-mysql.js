@@ -5,7 +5,7 @@ const userService = require("../services/user-service");
 const moment = require("moment-timezone");
 
 const TABLE_NAME_RNG = "top_winner_daily_rng";
-const mysqlPool = require("../lib/mysql-pool-client");
+const mysqlPool = require("../lib/mysql-top-winner-pool-client");
 
 const ES_SIZE = 1000;
 

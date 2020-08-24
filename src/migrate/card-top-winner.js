@@ -6,7 +6,7 @@ const _ = require('lodash');
 const moment = require('moment-timezone');
 
 const TABLE_NAME = 'top_winner_daily_card';
-const mysqlPool = require('../lib/mysql-pool-client');
+const mysqlPool = require('../lib/mysql-top-winner-pool-client');
 
 const CARD_SERVICE_ID = [
     '7995', '7998'];

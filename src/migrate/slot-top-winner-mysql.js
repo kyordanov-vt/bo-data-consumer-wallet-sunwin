@@ -10,7 +10,7 @@ const HashMap = require('hashmap');
 const moment = require('moment-timezone');
 
 const TABLE_NAME_SLOT = 'top_winner_daily_slot';
-const mysqlPool = require('../lib/mysql-pool-client');
+const mysqlPool = require('../lib/mysql-top-winner-pool-client');
 
 const SLOT_SERVICE_ID = [
     '5996', '5999','9980', '9981', '9982', '9983', '9984', '9985', '9986', '9987', '9988', '9989', '9990', '9991', '9992', '9993', '9994', '9995', '9996', '9997', '9999'

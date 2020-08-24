@@ -6,7 +6,7 @@ const HashMap = require('hashmap');
 const moment = require('moment-timezone');
 
 const TABLE_NAME = 'top_winner_daily_fish';
-const mysqlPool = require('../lib/mysql-pool-client');
+const mysqlPool = require('../lib/mysql-top-winner-pool-client');
 
 const FISH_SERVICE_ID = [
     '1999', '1998', '1997', '1996', '1995', '1994', '1993', '1992', '1991', '1990'

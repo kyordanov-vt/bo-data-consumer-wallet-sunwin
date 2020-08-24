@@ -69,7 +69,7 @@ const {
   ES_PREFIX,
 
   DEFAULT_USER_BRAND = 'unknown',
-  MYSQL_URL,
+  MYSQL_TOP_WINNER_URL,
   MYSQL_SLOT_RTP_URL
 } = process.env;
 
@@ -148,6 +148,6 @@ module.exports = {
   ES_PREFIX : ES_PREFIX || '',
 
   DEFAULT_USER_BRAND,
-  MYSQL_URL,
+  MYSQL_TOP_WINNER_URL,
   MYSQL_SLOT_RTP_URL
 };

@@ -15,7 +15,7 @@ const FISH_TABLE_TYPE_MAPPING = {
     3: 'vip',
 };
 
-const mysqlPool = require('../lib/mysql-pool-client');
+const mysqlPool = require('../lib/mysql-top-winner-pool-client');
 const moment = require('moment-timezone');
 const listPlayerLog = [];
 
