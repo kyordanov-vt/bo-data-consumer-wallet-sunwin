@@ -45,8 +45,10 @@ const MYSQL_MAX_RUNNING_CONNECTION = config.TOP_WINNER_MAX_CONNECTION || 1;
 const NB_PROCESS_MSG = config.TOP_WINNER_NB_PROCESS_MSG || 50;
 
 const processData = async (message, rawMsg) => {
-    await _collectTopWinner(message, rawMsg);
-    _startThreadProcessData();
+    if (message.timeUTC >= 1597683600000) { // only process log from '2020-08-18T00:00:00+07:00'
+        await _collectTopWinner(message, rawMsg);
+        _startThreadProcessData();
+    }
 }
 
 function stop(cb) {
