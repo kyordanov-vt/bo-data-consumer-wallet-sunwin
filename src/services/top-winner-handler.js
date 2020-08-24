@@ -10,6 +10,11 @@ const TABLE_NAME_SLOT = 'top_winner_daily_slot';
 const TABLE_NAME_CARD = 'top_winner_daily_card';
 const TABLE_NAME_FISH = 'top_winner_daily_fish';
 
+const FISH_TABLE_TYPE_MAPPING = {
+    1: 'normal',
+    3: 'vip',
+};
+
 const mysqlPool = require('../lib/mysql-pool-client');
 const moment = require('moment-timezone');
 const listPlayerLog = [];
@@ -269,26 +274,37 @@ function collectTopWinnerCard(message, rawMsg) {
 function collectTopWinnerSlot(message, rawMsg) {
     let listPlayerLogSlot = [];
     let timeStampData = moment(message.timeUTC).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD");
+
+    const betAmt = message.logInfo.result.betAmt;
+    const winAmount = message.logInfo.result.totalWinAmount;
+
     listPlayerLogSlot.push({
         rawMsg,
         msg: {
             userId: message.userId,
-            totalBet: message.logInfo.result.betAmt,
-            totalWin: message.logInfo.result.totalWinAmount,
-            totalWinLose: message.logInfo.result.totalWinAmount - message.logInfo.result.betAmt,
+            totalBet: betAmt,
+            totalWin: winAmount,
+            totalWinLose: winAmount - betAmt,
             userType: !message.userType ? 'user' : message.userType.toLowerCase(),
             serviceId: message.internal,
             date: timeStampData,
             betId: message.logInfo.result.betId,
             count: 1,
-            logType: 'slot'
+            logType: 'slot',
+            countWin: winAmount > betAmt ? 1 : 0,
+            countDraw: winAmount === betAmt ? 1 : 0,
+            countLose: winAmount === 0 ? 1 : 0,
+            countDeficit: winAmount > 0 && winAmount < betAmt ? 1 : 0
         }
     })
+
     return listPlayerLogSlot
 }
 
 function collectTopWinnerFish(message, rawMsg) {
     let listPlayerLogFish = [];
+    const tableId = message.logInfo && message.logInfo.result && message.logInfo.result.gameServerKind;
+
     if (message.requestType === 'Command') {
         let timeStampData = moment(message.timeUTC).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD");
         listPlayerLogFish.push({
@@ -305,7 +321,8 @@ function collectTopWinnerFish(message, rawMsg) {
                 count: 1,
                 countWin : message.logInfo.result.winAmount > 0 ? 1 : 0,
                 fishId: message.logInfo.result.fishKind,
-                logType: 'fish'
+                logType: 'fish',
+                roomType: FISH_TABLE_TYPE_MAPPING[tableId]
             }
         })
     } else if (message.requestType === "SkillResult") {
@@ -324,7 +341,8 @@ function collectTopWinnerFish(message, rawMsg) {
                 fishId: message.logInfo.result.skillEffect,
                 count: 1,
                 countWin : message.logInfo.result.winAmount > 0 ? 1 : 0,
-                logType: 'fish'
+                logType: 'fish',
+                roomType: FISH_TABLE_TYPE_MAPPING[tableId]
             }
         })
     } else if (message.requestType === "DragonBallInfo") {
@@ -343,7 +361,8 @@ function collectTopWinnerFish(message, rawMsg) {
                 fishId: message.logInfo.result.fishKind,
                 count: 0,
                 countWin : message.logInfo.result.totalGoldWin > 0 ? 1 : 0,
-                logType: 'fish'
+                logType: 'fish',
+                roomType: FISH_TABLE_TYPE_MAPPING[3]
             }
         })
     }
@@ -394,9 +413,9 @@ function insertSlotTopWinner(slotData, connection) {
         return new Promise((resolve, reject) => {
             let playerListQuery = slotData.map(item => {
                 const playerLog = item.msg;
-                return `('${playerLog.userId}',${playerLog.totalWin},${playerLog.totalBet},${playerLog.totalWinLose},'${playerLog.userType}','${playerLog.serviceId}','${playerLog.date}','${playerLog.betId}','${playerLog.count}')`;
+                return `('${playerLog.userId}',${playerLog.totalWin},${playerLog.totalBet},${playerLog.totalWinLose},'${playerLog.userType}','${playerLog.serviceId}','${playerLog.date}','${playerLog.betId}','${playerLog.count}','${playerLog.countWin}','${playerLog.countDraw}','${playerLog.countLose}','${playerLog.countDeficit}')`;
             });
-            connection.query(`insert into ${TABLE_NAME_SLOT} (userId,totalWin,totalBet,totalWinLose,userType,serviceId,dt,betId,count) Values${playerListQuery.join(',')} ON DUPLICATE KEY UPDATE totalBet = values(totalBet)+ totalBet, totalWin = values(totalWin) + totalWin, totalWinlose = values(totalWinlose) + totalWinLose, count = values(count) + count`, (error, results, fields) => {
+            connection.query(`insert into ${TABLE_NAME_SLOT} (userId,totalWin,totalBet,totalWinLose,userType,serviceId,dt,betId,count,countWin,countDraw,countLose,countDeficit) Values${playerListQuery.join(',')} ON DUPLICATE KEY UPDATE totalBet = values(totalBet)+ totalBet, totalWin = values(totalWin) + totalWin, totalWinlose = values(totalWinlose) + totalWinLose, count = values(count) + count, countWin = values(countWin) + countWin, countDraw = values(countDraw) + countDraw, countLose = values(countLose) + countLose, countDeficit = values(countDeficit) + countDeficit`, (error, results, fields) => {
                 if (error) {
                     listPlayerLog.push(...slotData);
                     reject(error);
@@ -413,9 +432,9 @@ function insertFishTopWinner(fishData, connection) {
         return new Promise((resolve, reject) => {
             let playerListQuery = fishData.map(item => {
                 const playerLog = item.msg;
-                return `('${playerLog.userId}',${playerLog.totalWin},${playerLog.totalBet},${playerLog.totalWinLose},'${playerLog.userType}','${playerLog.serviceId}','${playerLog.date}','${playerLog.betId}','${playerLog.fishId}','${playerLog.count}','${playerLog.countWin}')`;
+                return `('${playerLog.userId}',${playerLog.totalWin},${playerLog.totalBet},${playerLog.totalWinLose},'${playerLog.userType}','${playerLog.serviceId}','${playerLog.date}','${playerLog.betId}','${playerLog.fishId}','${playerLog.count}','${playerLog.countWin}','${playerLog.roomType}')`;
             });
-            connection.query(`insert into ${TABLE_NAME_FISH} (userId,totalWin,totalBet,totalWinLose,userType,serviceId,dt,betId,fishId,count,countWin) Values${playerListQuery.join(',')} ON DUPLICATE KEY UPDATE totalBet = values(totalBet)+ totalBet, totalWin = values(totalWin) + totalWin, totalWinlose = values(totalWinlose) + totalWinLose, count = values(count) + count, countWin = values(countWin) + countWin`, (error, results, fields) => {
+            connection.query(`insert into ${TABLE_NAME_FISH} (userId,totalWin,totalBet,totalWinLose,userType,serviceId,dt,betId,fishId,count,countWin,roomType) Values${playerListQuery.join(',')} ON DUPLICATE KEY UPDATE totalBet = values(totalBet)+ totalBet, totalWin = values(totalWin) + totalWin, totalWinlose = values(totalWinlose) + totalWinLose, count = values(count) + count, countWin = values(countWin) + countWin`, (error, results, fields) => {
                 if (error) {
                     listPlayerLog.push(...fishData);
                     reject(error)
