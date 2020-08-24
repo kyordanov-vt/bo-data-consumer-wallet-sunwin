@@ -222,7 +222,6 @@ async function _batchUpdate(arrCardResult) {
       let errorList = [];
       response.body.items.forEach( (item, idx) => { // item = { index : {status, error : {type, reason}}}
         let command = item.index || item.update;
-
         if (command && command.error) {
           if (command.error.type == 'es_rejected_execution_exception') { // over queue capacity, retry message
             arrCardResult[idx].numberRetry = arrCardResult[idx].numberRetry ? arrCardResult[idx].numberRetry++ : 1;
@@ -232,7 +231,7 @@ async function _batchUpdate(arrCardResult) {
             errorList.push(command.error);
           }
         } else {
-          listMessageSavedSuccess.push(arrCardResult[idx].msg)
+          listMessageSavedSuccess.push(arrCardResult[idx].msg);
         }
       });
 

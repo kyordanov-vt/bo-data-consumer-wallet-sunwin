@@ -166,19 +166,24 @@ async function _batchUpdate(arrFishResult) {
 
     if (response.body.errors) {
       let remainingMessageBeforeCollected = queueFishResult.length;
+      let errorList = [];
       response.body.items.forEach( (item, idx) => { // item = { index : {status, error : {type, reason}}}
-        if (item.index && item.index.error) {
-          if (item.index.error.type == 'es_rejected_execution_exception') { // over queue capacity, retry message
+        let command = item.index || item.update;
+        if (command && command.error) {
+          if (command.error.type == 'es_rejected_execution_exception') { // over queue capacity, retry message
             arrFishResult[idx].numberRetry = arrFishResult[idx].numberRetry ? arrFishResult[idx].numberRetry++ : 1;
             queueFishResult.unshift(arrFishResult[idx]);
           } else { // other error will be push to service retry.
             funcEmitErrorMessage([arrFishResult[idx]], ERR_MSG_REASON.DATA_INVALID);
-            logger.logError('Index ES has error: %j', command.error);
+            errorList.push(command.error);
           }
         } else {
           listMessageSavedSuccess.push(arrFishResult[idx].msg);
         }
       });
+      if (errorList.length > 0) {
+        telegram.sendMessage(config.TELEGRAM_USER_ID, `BO Fish consumer: Error bulk request ${JSON.stringify(errorList)}`);
+      }
       let remainingMessageAfterCollected = queueFishResult.length;
       logger.logError('Insert result fail. Collect data to retry. Remaining message before collect [%s], after collect [%s]', remainingMessageBeforeCollected, remainingMessageAfterCollected );
     } else {
@@ -414,6 +419,8 @@ async function _collectFishResult(gameresult, rawMsg) {
     dragonRound          : gameresult.logInfo.result.dragonRound,
     metaData,
     isFinishedDragon,
+    miniBossInfo         : gameresult.logInfo.result.miniBossInfo,
+    isAuto               : gameresult.logInfo.result.isAuto || false,
     isSkipped            : _ignoreFishResult(gameresult),
   };
 

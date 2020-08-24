@@ -1,8 +1,9 @@
 const config = require('../config');
 const logger = require('../lib/logger');
-
+const moment = require('moment-timezone');
 const TABLE_NAME = 'rtp_slot_report';
-const { postgres } = require('../lib/postgres-slot-rtp')
+const mysqlPool = require('../lib/mysql-slot-rtp-pool-client');
+
 const listPlayerLog = [];
 let funcCommitMessage;
 let isThreadProcessDataRunning;
@@ -21,6 +22,7 @@ const processData = (message, rawMsg) => {
 
 function stop(cb) {
     forceProcess = true;
+    _startThreadProcessData();
     setTimeout(() => { _checkStatusHandler(cb); }, 0);
 }
 function _checkStatusHandler(cb) {
@@ -61,19 +63,18 @@ async function _startThreadProcessData() {
     if (!isThreadProcessDataRunning) {
         //   logger.logDebug('Start thread process data');
         isThreadProcessDataRunning = true;
-
-        while ((listPlayerLog.length >= NB_PROCESS_MSG || forceProcess) && totalRunning < MYSQL_MAX_RUNNING_CONNECTION) {
+        while (!_.isEmpty(listPlayerLog) && (listPlayerLog.length >= NB_PROCESS_MSG || forceProcess) && totalRunning < MYSQL_MAX_RUNNING_CONNECTION) {
             let listInsertPlayerlog = listPlayerLog.splice(0, NB_PROCESS_MSG)
             let helper = {};
             let listInsert = listInsertPlayerlog.reduce(function (r, o) {
-                var key = o.msg.betId + '-' + o.msg.serviceId + '-' + o.msg.userType;
+                var key = o.msg.betId + '-' + o.msg.serviceId + '-' + o.msg.userType + '-' + o.msg.timeStampData;
                 if (!helper[key]) {
                     helper[key] = Object.assign({}, o.msg); // create a copy of o
                     r.push(helper[key]);
                 } else {
                     helper[key].totalBet += o.msg.totalBet;
                     helper[key].totalWin += o.msg.totalWin;
-                    
+
                     helper[key].totalNormalCount += o.msg.totalNormalCount;
 
                     helper[key].totalNormalWinAmount += o.msg.totalNormalWinAmount;
@@ -106,68 +107,63 @@ async function _startThreadProcessData() {
             }, []);
             let playerListQuery = listInsert.map(item => {
                 const playerLog = item;
-                return `('${playerLog.betId}','${playerLog.serviceId}','${playerLog.exServiceId}','${playerLog.userType}',${playerLog.totalBet},${playerLog.totalWin},${playerLog.totalNormalCount},${playerLog.totalNormalWinCount},'${playerLog.totalNormalWinAmount}','${playerLog.totalBonusWinCount}','${playerLog.totalBonusWinTotal}','${playerLog.totalBonusWinAmount}','${playerLog.totalFreeGameCount}','${playerLog.totalFreeGameWinTotal}','${playerLog.totalFreeGameWinAmount}','${playerLog.totalJacpotWinAmount}','${playerLog.totalJacpotWinCount}','${playerLog.totalJackpotMiniAmount}','${playerLog.totalJackpotMiniCount}','${playerLog.totalJackpotMinorAmount}','${playerLog.totalJackpotMinorCount}','${playerLog.totalJackpotMajorAmount}','${playerLog.totalJackpotMajorCount}','${playerLog.totalJackpotGrandAmount}','${playerLog.totalJackpotGrandCount}')`;
+                return `('${playerLog.betId}','${playerLog.serviceId}','${playerLog.exServiceId}','${playerLog.timeStampData}','${playerLog.userType}',${playerLog.totalBet},${playerLog.totalWin},${playerLog.totalNormalCount},${playerLog.totalNormalWinCount},'${playerLog.totalNormalWinAmount}','${playerLog.totalBonusWinCount}','${playerLog.totalBonusWinTotal}','${playerLog.totalBonusWinAmount}','${playerLog.totalFreeGameCount}','${playerLog.totalFreeGameWinTotal}','${playerLog.totalFreeGameWinAmount}','${playerLog.totalJacpotWinAmount}','${playerLog.totalJacpotWinCount}','${playerLog.totalJackpotMiniAmount}','${playerLog.totalJackpotMiniCount}','${playerLog.totalJackpotMinorAmount}','${playerLog.totalJackpotMinorCount}','${playerLog.totalJackpotMajorAmount}','${playerLog.totalJackpotMajorCount}','${playerLog.totalJackpotGrandAmount}','${playerLog.totalJackpotGrandCount}')`;
             });
 
             totalRunning++;
-            postgres.connect(async (err, client, done) => {
-                try {
-                    if (err) {
-                        totalRunning--;
-                        listPlayerLog.push(...listInsertPlayerlog);
-                        logger.logError('error when connect postgresql %s',err);
-                        _startThreadProcessData()
-                        done();
-                        return;
-                    } else {
-                        const query = { text: `insert into ${TABLE_NAME} 
-                            ("betId","serviceId","exServiceId","userType","total_bet","total_win","total_normal_count","total_normal_win_count","total_normal_win_amount","total_bonus_win_count","total_bonus_win_total","total_bonus_win_amount","total_free_game_win_count","total_free_game_win_total","total_free_game_win_amount","total_jackpot_win_amount","total_jackpot_win_count","total_jackpot_mini_amount","total_jackpot_mini_count","total_jackpot_minor_amount","total_jackpot_minor_count","total_jackpot_major_amount","total_jackpot_major_count","total_jackpot_grand_amount","total_jackpot_grand_count") 
-                            VALUES${playerListQuery.join(',')} 
-                            ON CONFLICT ("betId","serviceId","userType") 
-                            DO UPDATE SET 
-                                total_bet = rtp_slot_report.total_bet + excluded.total_bet,
-                                total_win = rtp_slot_report.total_win + excluded.total_win,
-                                total_normal_count = rtp_slot_report.total_normal_count + excluded.total_normal_count,
-                                total_normal_win_count = rtp_slot_report.total_normal_win_count + excluded.total_normal_win_count,
-                                total_normal_win_amount = rtp_slot_report.total_normal_win_amount + excluded.total_normal_win_amount,
-                                total_bonus_win_count = rtp_slot_report.total_bonus_win_count + excluded.total_bonus_win_count,
-                                total_bonus_win_total = rtp_slot_report.total_bonus_win_total + excluded.total_bonus_win_total,
-                                total_bonus_win_amount = rtp_slot_report.total_bonus_win_amount + excluded.total_bonus_win_amount,
-                                total_free_game_win_count = rtp_slot_report.total_free_game_win_count + excluded.total_free_game_win_count,
-                                total_free_game_win_total = rtp_slot_report.total_free_game_win_total + excluded.total_free_game_win_total,
-                                total_free_game_win_amount = rtp_slot_report.total_free_game_win_amount + excluded.total_free_game_win_amount,
-                                total_jackpot_win_amount = rtp_slot_report.total_jackpot_win_amount + excluded.total_jackpot_win_amount,
-                                total_jackpot_win_count = rtp_slot_report.total_jackpot_win_count + excluded.total_jackpot_win_count,
-                                total_jackpot_mini_amount = rtp_slot_report.total_jackpot_mini_amount + excluded.total_jackpot_mini_amount,
-                                total_jackpot_mini_count = rtp_slot_report.total_jackpot_mini_count + excluded.total_jackpot_mini_count,
-                                total_jackpot_minor_amount = rtp_slot_report.total_jackpot_minor_amount + excluded.total_jackpot_minor_amount,
-                                total_jackpot_minor_count = rtp_slot_report.total_jackpot_minor_count + excluded.total_jackpot_minor_count,
-                                total_jackpot_major_amount = rtp_slot_report.total_jackpot_major_amount + excluded.total_jackpot_major_amount,
-                                total_jackpot_major_count = rtp_slot_report.total_jackpot_major_count + excluded.total_jackpot_major_count,
-                                total_jackpot_grand_amount = rtp_slot_report.total_jackpot_grand_amount + excluded.total_jackpot_grand_amount,
-                                total_jackpot_grand_count = rtp_slot_report.total_jackpot_grand_count + excluded.total_jackpot_grand_count
-                                `, values: [] }
-                        logger.logInfo(query)
-                        let result = await client.query(query)
-                        logger.logInfo('Insert or update successfully.');
-                        funcCommitMessage(listInsertPlayerlog[listInsertPlayerlog.length - 1].rawMsg);
-                    }
-                } catch (error) {
-                    listPlayerLog.push(...listInsertPlayerlog);
-                    logger.logError('error when insert postgresql %s',error);
-                } finally {
-                    done();
+            const query = `insert into ${TABLE_NAME} 
+                                (betId,serviceId,exServiceId,dt,userType,total_bet,total_win,total_normal_count,total_normal_win_count,total_normal_win_amount,total_bonus_win_count,total_bonus_win_total,total_bonus_win_amount,total_free_game_win_count,total_free_game_win_total,total_free_game_win_amount,total_jackpot_win_amount,total_jackpot_win_count,total_jackpot_mini_amount,total_jackpot_mini_count,total_jackpot_minor_amount,total_jackpot_minor_count,total_jackpot_major_amount,total_jackpot_major_count,total_jackpot_grand_amount,total_jackpot_grand_count) 
+                                VALUES${playerListQuery.join(',')}
+                                ON DUPLICATE KEY UPDATE
+                                total_bet = total_bet + values(total_bet),
+                                total_win = total_win + values(total_win),
+                                total_normal_count = total_normal_count + values(total_normal_count),
+                                total_normal_win_count = total_normal_win_count + values(total_normal_win_count),
+                                total_normal_win_amount = total_normal_win_amount + values(total_normal_win_amount),
+                                total_bonus_win_count = total_bonus_win_count + values(total_bonus_win_count),
+                                total_bonus_win_total = total_bonus_win_total + values(total_bonus_win_total),
+                                total_bonus_win_amount = total_bonus_win_amount + values(total_bonus_win_amount),
+                                total_free_game_win_count = total_free_game_win_count + values(total_free_game_win_count),
+                                total_free_game_win_total = total_free_game_win_total + values(total_free_game_win_total),
+                                total_free_game_win_amount = total_free_game_win_amount + values(total_free_game_win_amount),
+                                total_jackpot_win_amount = total_jackpot_win_amount + values(total_jackpot_win_amount),
+                                total_jackpot_win_count = total_jackpot_win_count + values(total_jackpot_win_count),
+                                total_jackpot_mini_amount = total_jackpot_mini_amount + values(total_jackpot_mini_amount),
+                                total_jackpot_mini_count = total_jackpot_mini_count + values(total_jackpot_mini_count),
+                                total_jackpot_minor_amount = total_jackpot_minor_amount + values(total_jackpot_minor_amount),
+                                total_jackpot_minor_count = total_jackpot_minor_count + values(total_jackpot_minor_count),
+                                total_jackpot_major_amount = total_jackpot_major_amount + values(total_jackpot_major_amount),
+                                total_jackpot_major_count = total_jackpot_major_count + values(total_jackpot_major_count),
+                                total_jackpot_grand_amount = total_jackpot_grand_amount + values(total_jackpot_grand_amount),
+                                total_jackpot_grand_count = total_jackpot_grand_count + values(total_jackpot_grand_count)
+                                `
+            mysqlPool.getConnection(async (error, connection) => {
+                if (error) {
                     totalRunning--;
+                    listPlayerLog.push(...listInsertPlayerlog);
+                    console.error(error);
+                    connection.release();
                     _startThreadProcessData();
+                } else {
+                    connection.query(query, playerListQuery, (error, results, fields) => {
+                        connection.release();
+                        totalRunning--;
+                        if (error) {
+                            listPlayerLog.push(...listInsertPlayerlog);
+                            console.error(error);
+                        } else {
+                            funcCommitMessage(listInsertPlayerlog[listInsertPlayerlog.length - 1].rawMsg);
+                            logger.logInfo('Insert or update successfully.');
+                        }
+                        _startThreadProcessData();
+                    })
                 }
-            })
+            }
+            )
+            //   logger.logDebug('Stop thread process data');
         }
-
-
         isThreadProcessDataRunning = false;
-        //   logger.logDebug('Stop thread process data');
     }
-
     return true;
 }
 
@@ -175,6 +171,7 @@ function _collectRTPSlot(message, rawMsg) {
     if (message.logInfo && message.logInfo.result && message.logInfo.result.isFinish) { //{"logType":"GameResult","category":"slot","requestId":"13df152f5fbf4788a0ef3d404ce77d3d","requestType":"Command","service":"kts_5996","internal":"5996","action":"NormalGame","logInfo":{"payLoad":{"userId":"user173","userType":"USER"},"result":{"playSessionId":"95a0a31a-04ef-425b-89f1-e40ea8b6a07f","commandId":"13df152f5fbf4788a0ef3d404ce77d3d","state":"NormalGame","betId":"10","betAmt":1000,"betDenom":1000,"freeGameRemain":0,"freeGameTotal":0,"bonusGameRemain":1,"bonusGameTotal":1,"bonusGamePlayRemain":3,"totalWinAmount":0,"normalWinAmount":0,"freeGameWinAmount":0,"bonusGameWinAmount":0,"lastWinAmount":0,"selectedOption":0,"isFinish":true,"multiplier":0,"wonWildCount":0,"messageWallet":"","promotionRemain":0,"promotionTotal":0}},"timeUTC":1591333201021,"userId":"user173","userType":"USER","playSessionId":"95a0a31a-04ef-425b-89f1-e40ea8b6a07f"}
         // let timeStampData = moment(message.timeUTC).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD");
         let gameResult = message.logInfo.result
+        let timeStampData = moment(message.timeUTC).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD");
         let totalBonusWinCount = 0;
         let totalFreeGameCount = 0;
         let totalNormalWinCount = 0;
@@ -218,7 +215,7 @@ function _collectRTPSlot(message, rawMsg) {
             })
         }
         let userType = ''
-        if(!message.userType){
+        if (!message.userType) {
             userType = 'user';
         } else {
             userType = message.userType.toLowerCase()
@@ -229,6 +226,7 @@ function _collectRTPSlot(message, rawMsg) {
                 betId: gameResult.betId,
                 exServiceId: message.service,
                 serviceId: message.internal,
+                timeStampData,
                 userType,
                 totalWin: gameResult.totalWinAmount,
                 totalBet: gameResult.betAmt,

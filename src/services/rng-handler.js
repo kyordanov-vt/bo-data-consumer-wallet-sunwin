@@ -63,6 +63,7 @@ async function processData(gameresult, rawMsg) {
  * @param cb
  */
 function stop(cb) {
+  _startThreadProcessData();
   setTimeout(() => { checkStatusHandler(cb); }, 0);
 }
 
@@ -163,19 +164,25 @@ async function _batchUpdate(arrRngResult) {
 
     if (response.body.errors) {
       let remainingMessageBeforeCollected = queueRNGResult.length;
+      let errorList = [];
       response.body.items.forEach( (item, idx) => { // item = { index : {status, error : {type, reason}}}
-        if (item.index && item.index.error) {
-          if (item.index.error.type == 'es_rejected_execution_exception') { // over queue capacity, retry message
+      let command = item.index || item.update;
+        if (command && command.error) {
+          if (command.error.type == 'es_rejected_execution_exception') { // over queue capacity, retry message
             arrRngResult[idx].numberRetry = arrRngResult[idx].numberRetry ? arrRngResult[idx].numberRetry++ : 1;
             queueRNGResult.unshift(arrRngResult[idx]);
           } else { // other error will be push to service retry.
             funcEmitErrorMessage([arrRngResult[idx]], ERR_MSG_REASON.DATA_INVALID);
             logger.logError('Index ES has error: %j', command.error);
+            errorList.push(command.error);
           }
         } else {
           listMessageSavedSuccess.push(arrRngResult[idx].msg)
         }
       });
+      if (errorList.length > 0) {
+        telegram.sendMessage(config.TELEGRAM_USER_ID, `BO RNG consumer: Error bulk request ${JSON.stringify(errorList)}`);
+      }
       let remainingMessageAfterCollected = queueRNGResult.length;
       logger.logError('Insert result fail. Collect data to retry. Remaining message before collect [%s], after collect [%s]', remainingMessageBeforeCollected, remainingMessageAfterCollected );
     } else {
