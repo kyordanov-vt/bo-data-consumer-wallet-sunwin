@@ -1,208 +1,204 @@
-require('dotenv').config();
-const esClient = require('../lib/elastic').getESClient();;
+require("dotenv").config({
+  path: "/Users/harryhoang/Desktop/WorkCompare/logging-services/.env",
+});
+const esClient = require("../lib/elastic").getESClient();
 
-const HashMap = require('hashmap');
+const moment = require("moment-timezone");
 
-const moment = require('moment-timezone');
-
-const TABLE_NAME = 'top_winner_daily_fish';
-const mysqlPool = require('../lib/mysql-top-winner-pool-client');
-
-const FISH_SERVICE_ID = [
-    '1999', '1998', '1997', '1996', '1995', '1994', '1993', '1992', '1991', '1990'
-]
+const TABLE_NAME = "top_winner_daily_fish";
+const mysqlPool = require("../lib/mysql-top-winner-pool-client");
 
 const ES_SIZE = 5000;
 
-let fromDate = 1593561600000;
-let toDate = 1596239999000;
+const FISH_TABLE_TYPE_MAPPING = {
+  1: "normal",
+  3: "vip",
+};
 
-const step = 3600000;
-const index = 'fish-result';
+let fromDate = 1595610000000; // 07/25/2020, 00:00:00
+let toDate = 1596214799999; // 07/31/2020, 23:59:59
+let listPlayerLogFish = [];
+
+const step = 100000;
+
+const index = "staging-fish-gameresult";
+
 async function execute() {
-    while (fromDate < toDate) {
-        await executePartial(fromDate, fromDate + step);
-        fromDate += step;
-    }
+  while (fromDate < toDate) {
+    await executePartial(fromDate, fromDate + step);
+    fromDate += step;
+  }
 }
-
-const mapPlayerLog = new HashMap();
 
 async function executePartial(fromDate, toDate) {
-    console.log('executePartial: ', { fromDate, toDate });
-
-    let from = 0;
-    let total = from + ES_SIZE;
-    while (from < total) {
-        let response = await esClient.search({
-            index,
-            body: {
-                "query": {
-                    "bool": {
-                        "must": [
-                            {
-                                "terms": {
-                                    "serviceId": FISH_SERVICE_ID
-                                }
-                            },
-                            {
-                                "range": {
-                                    "timestamp": {
-                                        "gte": fromDate,
-                                        "lte": toDate
-                                    }
-                                }
-                            }
-                        ],
-                        "must_not": [],
-                        "should": []
-                    }
+  let from = 0;
+  let total = from + ES_SIZE;
+  while (from < total) {
+    console.log("-------------------");
+    try {
+      let response = await esClient.search({
+        index,
+        body: {
+          query: {
+            bool: {
+              must: [
+                {
+                  range: {
+                    timeUTC: {
+                      gte: fromDate,
+                      lte: toDate,
+                    },
+                  },
                 },
-                "from": from,
-                "size": ES_SIZE,
-                "sort": [{ "timestamp": "asc" }],
-                "aggs": {}
-            }
-        })
-        if (response.statusCode == 200) {
-            total = response.body.hits.total;
-            response.body.hits.hits
-                .map(source => {
-                    return source._source;
-                })
-                .forEach((gameResult) => {
-                    let timeStampData = moment(gameResult.timestamp).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD");
-                    if (gameResult.sessionType == 'bullet' || gameResult.sessionType == 'lazer' || gameResult.sessionType == 'boom') {
-                        let fishId = '';
-                        if(gameResult.sessionType == 'boom'){
-                            fishId = '27';
-                        } else if(gameResult.sessionType == 'lazer') {
-                            fishId = '43';
-                        } else {
-                            fishId = gameResult.fishIds[0]
-                        }
-                        let betId = gameResult.betIds[0] || "0"
-                        let playerLog = mapPlayerLog.get(gameResult.userId + gameResult.serviceId + timeStampData + betId + fishId);
-                        if (!playerLog) {
-                            let playerLog = {
-                                userId: gameResult.userId,
-                                totalBet: gameResult.betAmount,
-                                totalWin: gameResult.winAmount,
-                                totalWinLose: gameResult.winAmount - gameResult.betAmount,
-                                userType: !gameResult.userType ? 'user' : gameResult.userType.toLowerCase(),
-                                serviceId: gameResult.serviceId,
-                                date: timeStampData,
-                                betId: betId,
-                                fishId,
-                                count: 1
-                            }
-                            mapPlayerLog.set(gameResult.userId, playerLog);
-                        } else {
-                            playerLog.totalBet += gameResult.betAmount;
-                            playerLog.totalWin += gameResult.winAmount;
-                            playerLog.totalWinLose += gameResult.winAmount - gameResult.betAmount;
-                            playerLog.count = playerLog.count + 1
-                        }
-                    } else if (gameResult.sessionType == 'dragon') {
-                        let fishId = '32'
-                        let playerLog = mapPlayerLog.get(gameResult.userId + gameResult.serviceId + timeStampData + "0");
-                        if (!playerLog) {
-                            let playerLog = {
-                                userId: gameResult.userId,
-                                totalBet: gameResult.betAmount,
-                                totalWin: gameResult.winAmount,
-                                totalWinLose: gameResult.winAmount - gameResult.betAmount,
-                                userType: !gameResult.userType ? 'user' : gameResult.userType.toLowerCase(),
-                                serviceId: gameResult.serviceId,
-                                date: timeStampData,
-                                betId: "0",
-                                fishId,
-                                count: 0
-                            }
-                            mapPlayerLog.set(gameResult.userId + gameResult.serviceId + timeStampData + "0" + fishId, playerLog);
-                        } else {
-                            playerLog.betAmount += gameResult.betAmount;
-                            playerLog.winAmount += gameResult.winAmount;
-                            playerLog.totalWinLose += gameResult.winAmount - gameResult.betAmount;
-                        }
-                        if (gameResult.betIdsCount) {
-                            Object.keys(gameResult.betIdsCount).forEach(function (key, index) {
-                                let playerLog = mapPlayerLog.get(gameResult.userId + gameResult.serviceId + timeStampData + key);
-                                if (!playerLog) {
-                                    let playerLog = {
-                                        userId: gameResult.userId,
-                                        totalBet: 0,
-                                        totalWin: 0,
-                                        totalWinLose: 0,
-                                        userType: !gameResult.userType ? 'user' : gameResult.userType.toLowerCase(),
-                                        serviceId: gameResult.serviceId,
-                                        date: timeStampData,
-                                        betId: key,
-                                        fishId,
-                                        count: gameResult.betIdsCount[key]
-                                    }
-                                    mapPlayerLog.set(gameResult.userId + gameResult.serviceId + timeStampData + key  + fishId, playerLog);
-                                } else {
-                                    playerLog.count += gameResult.betIdsCount[key];
-                                }
-                            }
-                            )
-                        }
-                    }
-                });
-            await insertFishTopWinner(mapPlayerLog.values());
+              ],
+              should: [],
+            },
+          },
+          from: from,
+          size: ES_SIZE,
+          sort: [{ timeUTC: "asc" }],
+          aggs: {},
+        },
+      });
 
-            mapPlayerLog.clear();
+      if (response.statusCode == 200) {
+        total = response.body.hits.total;
+        console.log(
+          "fromDate : %s -> toDate : %s",
+          moment(fromDate).format("YYYY-MM-DD HH:mm:ss"),
+          moment(toDate).format("YYYY-MM-DD HH:mm:ss")
+        );
+        console.log(" From: %s - Size: %s", from, ES_SIZE);
 
-            console.log('----------------')
-            console.log(
-                "fromDate : %s -> toDate : %s",
-                moment(fromDate).format("YYYY-MM-DD HH:mm:ss"),
-                moment(toDate).format("YYYY-MM-DD HH:mm:ss"),
-            );
-            console.log("from: %s total: %s", from, total);
-            console.log('Query done');
-            from += ES_SIZE;
+        console.log(" Total: %s", total);
 
-        } else {
-            console.log(response.body);
+        response.body.hits.hits
+          .map((source) => {
+            return source._source;
+          })
+          .forEach((gameResult) => {
+            collectTopWinnerFish(gameResult);
+          });
+
+        if (listPlayerLogFish.length > 0) {
+          await insertFishTopWinner();
         }
+
+        listPlayerLogFish = [];
+
+        console.log("Remaining Data: %s", listPlayerLogFish.length);
+        console.log("Query done");
+        from += ES_SIZE;
+      } else {
+        console.log(response.body);
+      }
+    } catch (error) {
+      console.error(error);
     }
+  }
 }
 
-function insertFishTopWinner(playerList) {
-    return new Promise((resolve, reject) => {
-        mysqlPool.getConnection((error, connection) => {
+function collectTopWinnerFish(message) {
+  const tableId =
+    message.logInfo &&
+    message.logInfo.result &&
+    message.logInfo.result.gameServerKind;
+
+  if (message.requestType === "Command") {
+    let timeStampData = moment(message.timeUTC)
+      .tz("Asia/Ho_Chi_Minh")
+      .format("YYYY-MM-DD");
+    listPlayerLogFish.push({
+      msg: {
+        userId: message.userId,
+        totalBet: message.logInfo.result.betAmt,
+        totalWin: message.logInfo.result.winAmount,
+        totalWinLose:
+          message.logInfo.result.winAmount - message.logInfo.result.betAmt,
+        userType: !message.userType ? "user" : message.userType.toLowerCase(),
+        serviceId: message.internal,
+        date: timeStampData,
+        betId: message.logInfo.result.betId,
+        count: 1,
+        countWin: message.logInfo.result.winAmount > 0 ? 1 : 0,
+        fishId: message.logInfo.result.fishKind,
+        logType: "fish",
+        roomType: FISH_TABLE_TYPE_MAPPING[tableId],
+      },
+    });
+  } else if (message.requestType === "SkillResult") {
+    let timeStampData = moment(message.timeUTC)
+      .tz("Asia/Ho_Chi_Minh")
+      .format("YYYY-MM-DD");
+    listPlayerLogFish.push({
+      msg: {
+        userId: message.userId,
+        totalBet: message.logInfo.result.betAmount,
+        totalWin: message.logInfo.result.winAmount,
+        totalWinLose:
+          message.logInfo.result.winAmount - message.logInfo.result.betAmount,
+        userType: !message.userType ? "user" : message.userType.toLowerCase(),
+        serviceId: message.internal,
+        date: timeStampData,
+        betId: message.logInfo.result.skillBetId,
+        fishId: message.logInfo.result.skillEffect,
+        count: 1,
+        countWin: message.logInfo.result.winAmount > 0 ? 1 : 0,
+        logType: "fish",
+        roomType: FISH_TABLE_TYPE_MAPPING[tableId],
+      },
+    });
+  } else if (message.requestType === "DragonBallInfo") {
+    let timeStampData = moment(message.timeUTC)
+      .tz("Asia/Ho_Chi_Minh")
+      .format("YYYY-MM-DD");
+    listPlayerLogFish.push({
+      msg: {
+        userId: message.userId,
+        totalBet: 0,
+        totalWin: message.logInfo.result.totalGoldWin,
+        totalWinLose: message.logInfo.result.totalGoldWin,
+        userType: !message.userType ? "user" : message.userType.toLowerCase(),
+        serviceId: message.internal,
+        date: timeStampData,
+        betId: "0",
+        fishId: message.logInfo.result.fishKind,
+        count: 0,
+        countWin: message.logInfo.result.totalGoldWin > 0 ? 1 : 0,
+        logType: "fish",
+        roomType: FISH_TABLE_TYPE_MAPPING[3],
+      },
+    });
+  }
+}
+
+function insertFishTopWinner() {
+  return new Promise((resolve, reject) => {
+    mysqlPool.getConnection((error, connection) => {
+      if (error) {
+        connection.release();
+        reject(error);
+      } else {
+        let playerListQuery = listPlayerLogFish.map((item) => {
+          const playerLog = item.msg;
+          return `('${playerLog.userId}',${playerLog.totalWin},${playerLog.totalBet},${playerLog.totalWinLose},'${playerLog.userType}','${playerLog.serviceId}','${playerLog.date}','${playerLog.betId}','${playerLog.fishId}','${playerLog.count}','${playerLog.countWin}','${playerLog.roomType}')`;
+        });
+        connection.query(
+          `insert into ${TABLE_NAME} (userId,totalWin,totalBet,totalWinLose,userType,serviceId,dt,betId,fishId,count,countWin,roomType) Values${playerListQuery.join(
+            ","
+          )} ON DUPLICATE KEY UPDATE totalBet = values(totalBet)+ totalBet, totalWin = values(totalWin) + totalWin, totalWinlose = values(totalWinlose) + totalWinLose, count = values(count) + count, countWin = values(countWin) + countWin`,
+          (error, results, fields) => {
+            connection.release();
             if (error) {
-                console.error(error);
-                connection.release();
-            } else {
-                if (playerList.length > 0) {
-                    let playerListQuery = playerList.map(playerLog => {
-                        return `('${playerLog.userId}',${playerLog.totalWin},${playerLog.totalBet},${playerLog.totalWinLose},'${playerLog.userType}','${playerLog.serviceId}','${playerLog.date}','${playerLog.betId}','${playerLog.fishId}','${playerLog.count}')`;
-                    });
-
-                    let query = `insert into ${TABLE_NAME} (userId,totalWin,totalBet,totalWinLose,userType,serviceId,dt,betId,fishId,count) Values ${playerListQuery.join(',')} ON DUPLICATE KEY UPDATE totalBet = values(totalBet)+ totalBet, totalWin = values(totalWin) + totalWin, totalWinlose = values(totalWinlose) + totalWinLose, count = values(count) + count`;
-
-                    connection.query(query, playerListQuery, (error, results, fields) => {
-                        connection.release();
-                        if (error) {
-                            console.error(error);
-                            reject();
-                        } else if (results.affectedRows > 0) {
-                            resolve();
-                        } else {
-                            reject();
-                        }
-                    })
-                }
-                else {
-                    connection.release();
-                    resolve();
-                }
+              reject(error);
             }
-        })
-    })
+
+            resolve();
+          }
+        );
+      }
+    });
+  });
 }
 
 execute();
