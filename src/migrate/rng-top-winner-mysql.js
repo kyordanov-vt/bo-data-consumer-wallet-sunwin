@@ -96,9 +96,9 @@ async function executePartial(fromDate, toDate) {
                     listPlayerLogRNG.push({
                       msg: {
                         userId: playerLog.playerId,
-                        totalBet: playerLog.totalBet,
-                        totalWin: playerLog.totalWin,
-                        totalWinLose: playerLog.totalWin - playerLog.totalBet,
+                        totalBet: betInfo.moneyBet,
+                        totalWin: betInfo.moneyWin,
+                        totalWinLose: betInfo.moneyWin - betInfo.moneyBet,
                         userType: !playerLog.playerType
                           ? "user"
                           : playerLog.playerType.toLowerCase(),
@@ -107,7 +107,7 @@ async function executePartial(fromDate, toDate) {
                         gateId: betInfo.gate,
                         count: 1,
                         logType: "rng",
-                        countWin: playerLog.totalWin > 0 ? 1 : 0,
+                        countWin: betInfo.moneyWin > 0 ? 1 : 0,
                       },
                     });
                   });
