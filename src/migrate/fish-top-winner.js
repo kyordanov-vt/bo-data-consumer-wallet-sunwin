@@ -1,7 +1,6 @@
-require("dotenv").config({
-  path: "/Users/harryhoang/Desktop/WorkCompare/logging-services/.env",
-});
+require("dotenv").config();
 const esClient = require("../lib/elastic").getESClient();
+const HashMap = require("hashmap");
 
 const moment = require("moment-timezone");
 
@@ -15,9 +14,10 @@ const FISH_TABLE_TYPE_MAPPING = {
   3: "vip",
 };
 
+const mapPlayerLog = new HashMap();
+
 let fromDate = 1595610000000; // 07/25/2020, 00:00:00
 let toDate = 1596214799999; // 07/31/2020, 23:59:59
-let listPlayerLogFish = [];
 
 const step = 100000;
 
@@ -80,11 +80,13 @@ async function executePartial(fromDate, toDate) {
             collectTopWinnerFish(gameResult);
           });
 
+        const listPlayerLogFish = mapPlayerLog.values();
+
         if (listPlayerLogFish.length > 0) {
-          await insertFishTopWinner();
+          await insertFishTopWinner(listPlayerLogFish);
         }
 
-        listPlayerLogFish = [];
+        mapPlayerLog.clear();
 
         console.log("Remaining Data: %s", listPlayerLogFish.length);
         console.log("Query done");
@@ -100,79 +102,114 @@ async function executePartial(fromDate, toDate) {
 
 function collectTopWinnerFish(message) {
   const tableId =
-    message.logInfo &&
-    message.logInfo.result &&
-    message.logInfo.result.gameServerKind;
+    (message.logInfo &&
+      message.logInfo.result &&
+      message.logInfo.result.gameServerKind) ||
+    3;
 
-  if (message.requestType === "Command") {
-    let timeStampData = moment(message.timeUTC)
-      .tz("Asia/Ho_Chi_Minh")
-      .format("YYYY-MM-DD");
-    listPlayerLogFish.push({
-      msg: {
-        userId: message.userId,
-        totalBet: message.logInfo.result.betAmt,
-        totalWin: message.logInfo.result.winAmount,
-        totalWinLose:
-          message.logInfo.result.winAmount - message.logInfo.result.betAmt,
-        userType: !message.userType ? "user" : message.userType.toLowerCase(),
-        serviceId: message.internal,
-        date: timeStampData,
-        betId: message.logInfo.result.betId,
-        count: 1,
-        countWin: message.logInfo.result.winAmount > 0 ? 1 : 0,
-        fishId: message.logInfo.result.fishKind,
-        logType: "fish",
-        roomType: FISH_TABLE_TYPE_MAPPING[tableId],
-      },
-    });
-  } else if (message.requestType === "SkillResult") {
-    let timeStampData = moment(message.timeUTC)
-      .tz("Asia/Ho_Chi_Minh")
-      .format("YYYY-MM-DD");
-    listPlayerLogFish.push({
-      msg: {
-        userId: message.userId,
-        totalBet: message.logInfo.result.betAmount,
-        totalWin: message.logInfo.result.winAmount,
-        totalWinLose:
-          message.logInfo.result.winAmount - message.logInfo.result.betAmount,
-        userType: !message.userType ? "user" : message.userType.toLowerCase(),
-        serviceId: message.internal,
-        date: timeStampData,
-        betId: message.logInfo.result.skillBetId,
-        fishId: message.logInfo.result.skillEffect,
-        count: 1,
-        countWin: message.logInfo.result.winAmount > 0 ? 1 : 0,
-        logType: "fish",
-        roomType: FISH_TABLE_TYPE_MAPPING[tableId],
-      },
-    });
-  } else if (message.requestType === "DragonBallInfo") {
-    let timeStampData = moment(message.timeUTC)
-      .tz("Asia/Ho_Chi_Minh")
-      .format("YYYY-MM-DD");
-    listPlayerLogFish.push({
-      msg: {
-        userId: message.userId,
-        totalBet: 0,
-        totalWin: message.logInfo.result.totalGoldWin,
-        totalWinLose: message.logInfo.result.totalGoldWin,
-        userType: !message.userType ? "user" : message.userType.toLowerCase(),
-        serviceId: message.internal,
-        date: timeStampData,
-        betId: "0",
-        fishId: message.logInfo.result.fishKind,
-        count: 0,
-        countWin: message.logInfo.result.totalGoldWin > 0 ? 1 : 0,
-        logType: "fish",
-        roomType: FISH_TABLE_TYPE_MAPPING[3],
-      },
-    });
+  let timeStampData = moment(message.timeUTC)
+    .tz("Asia/Ho_Chi_Minh")
+    .format("YYYY-MM-DD");
+
+  const key =
+    message.userId +
+    message.internal +
+    timeStampData +
+    message.logInfo.result.betId +
+    message.logInfo.result.fishKind +
+    FISH_TABLE_TYPE_MAPPING[tableId];
+
+  let playerLog = mapPlayerLog.get(key);
+
+  if (!playerLog) {
+    if (message.requestType === "Command") {
+      let data = {
+        msg: {
+          userId: message.userId,
+          totalBet: message.logInfo.result.betAmt,
+          totalWin: message.logInfo.result.winAmount,
+          totalWinLose:
+            message.logInfo.result.winAmount - message.logInfo.result.betAmt,
+          userType: !message.userType ? "user" : message.userType.toLowerCase(),
+          serviceId: message.internal,
+          date: timeStampData,
+          betId: message.logInfo.result.betId,
+          count: 1,
+          countWin: message.logInfo.result.winAmount > 0 ? 1 : 0,
+          fishId: message.logInfo.result.fishKind,
+          logType: "fish",
+          roomType: FISH_TABLE_TYPE_MAPPING[tableId],
+        },
+      };
+
+      mapPlayerLog.set(key, data);
+    } else if (message.requestType === "SkillResult") {
+      let data = {
+        msg: {
+          userId: message.userId,
+          totalBet: message.logInfo.result.betAmount,
+          totalWin: message.logInfo.result.winAmount,
+          totalWinLose:
+            message.logInfo.result.winAmount - message.logInfo.result.betAmount,
+          userType: !message.userType ? "user" : message.userType.toLowerCase(),
+          serviceId: message.internal,
+          date: timeStampData,
+          betId: message.logInfo.result.skillBetId,
+          fishId: message.logInfo.result.skillEffect,
+          count: 1,
+          countWin: message.logInfo.result.winAmount > 0 ? 1 : 0,
+          logType: "fish",
+          roomType: FISH_TABLE_TYPE_MAPPING[tableId],
+        },
+      };
+
+      mapPlayerLog.set(key, data);
+    } else if (message.requestType === "DragonBallInfo") {
+      let data = {
+        msg: {
+          userId: message.userId,
+          totalBet: 0,
+          totalWin: message.logInfo.result.totalGoldWin,
+          totalWinLose: message.logInfo.result.totalGoldWin,
+          userType: !message.userType ? "user" : message.userType.toLowerCase(),
+          serviceId: message.internal,
+          date: timeStampData,
+          betId: "0",
+          fishId: message.logInfo.result.fishKind,
+          count: 0,
+          countWin: message.logInfo.result.totalGoldWin > 0 ? 1 : 0,
+          logType: "fish",
+          roomType: FISH_TABLE_TYPE_MAPPING[3],
+        },
+      };
+      mapPlayerLog.set(key, data);
+    }
+  } else {
+    if (message.requestType === "Command") {
+      playerLog.msg.totalBet += message.logInfo.result.betAmt;
+      playerLog.msg.totalWin += message.logInfo.result.winAmount;
+      playerLog.msg.totalWinLose +=
+        message.logInfo.result.winAmount - message.logInfo.result.betAmt;
+      playerLog.msg.count += 1;
+      playerLog.msg.countWin += message.logInfo.result.winAmount > 0 ? 1 : 0;
+    } else if (message.requestType === "SkillResult") {
+      playerLog.msg.totalBet += message.logInfo.result.betAmount;
+      playerLog.msg.totalWin += message.logInfo.result.winAmount;
+      playerLog.msg.totalWinLose +=
+        message.logInfo.result.winAmount - message.logInfo.result.betAmount;
+      playerLog.msg.count += 1;
+      playerLog.msg.countWin += message.logInfo.result.winAmount > 0 ? 1 : 0;
+    } else if (message.requestType === "DragonBallInfo") {
+      playerLog.msg.totalBet += 0;
+      playerLog.msg.totalWin += message.logInfo.result.totalGoldWin;
+      playerLog.msg.totalWinLose += message.logInfo.result.totalGoldWin;
+      playerLog.msg.count += 0;
+      playerLog.msg.countWin += message.logInfo.result.totalGoldWin > 0 ? 1 : 0;
+    }
   }
 }
 
-function insertFishTopWinner() {
+function insertFishTopWinner(listPlayerLogFish) {
   return new Promise((resolve, reject) => {
     mysqlPool.getConnection((error, connection) => {
       if (error) {
