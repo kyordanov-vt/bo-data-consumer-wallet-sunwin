@@ -2,7 +2,7 @@ const config = require('../config');
 const _ = require('lodash');
 const esClient = require('../lib/elastic').getESClient();
 const indicesNameService = require('./indices-name-service');
-
+const telegram = require('../lib/telegram');
 
 
 const logger = require('../lib/logger');
@@ -100,10 +100,24 @@ async function _startThreadProcessData() {
             //Insert list rng
             totalRunning++;
             try{
-                await functionInsertRNGTopWinner(groupByType.rng);
-                await functionInsertCardTopWinner(groupByType.card);
-                await functionInsertSlotTopWinner(groupByType.slot);
-                await functionInsertFishTopWinner(groupByType.fish);
+                const failRngDataList = await functionInsertRNGTopWinner(groupByType.rng);
+                const failCardDataList = await functionInsertCardTopWinner(groupByType.card);
+                const failSlotDataList = await functionInsertSlotTopWinner(groupByType.slot);
+                const failFishDataList = await functionInsertFishTopWinner(groupByType.fish);
+
+                if (failRngDataList && failRngDataList.length > 0) {
+                    listInsertPlayerlog.unshift(...failRngDataList);
+                }
+                if (failCardDataList && failCardDataList.length > 0) {
+                    listInsertPlayerlog.unshift(...failCardDataList);
+                }
+                if (failSlotDataList && failSlotDataList.length > 0) {
+                    listInsertPlayerlog.unshift(...failSlotDataList);
+                }
+                if (failFishDataList && failFishDataList.length > 0) {
+                    listInsertPlayerlog.unshift(...failFishDataList);
+                }
+
                 funcCommitMessage(listInsertPlayerlog[listInsertPlayerlog.length - 1].rawMsg);
 
             } catch (err){
@@ -369,9 +383,13 @@ async function functionInsertRNGTopWinner(rngData){
                 type : 'log',
                 body
             })
-        
+            
+            const failDataList = handleBulkESReponse(response, rngData);
+            return failDataList;
         } catch(err){
-            logger.logError('error when insert or update %s',err)
+            logger.logError('functionInsertRNGTopWinner has error: %s', err.message);
+            logger.logDebug('functionInsertRNGTopWinner has error: %s', err);
+            return rngData;
         }
     }
 }
@@ -388,9 +406,14 @@ async function functionInsertCardTopWinner(cardData){
                 type : 'log',
                 body
             })
+
+            const failDataList = handleBulkESReponse(response, cardData);
+            return failDataList;
         
         } catch(err){
-            logger.logError('error when insert or update %s',err)
+            logger.logError('functionInsertCardTopWinner has error: %s', err.message);
+            logger.logDebug('functionInsertCardTopWinner has error: %s', err);
+            return cardData;
         }
     }
 }
@@ -407,9 +430,14 @@ async function functionInsertSlotTopWinner(slotData){
                 type : 'log',
                 body
             })
+
+            const failDataList = handleBulkESReponse(response, slotData);
+            return failDataList;
         
         } catch(err){
-            logger.logError('error when insert or update %s',err)
+            logger.logError('functionInsertSlotTopWinner has error: %s', err.message);
+            logger.logDebug('functionInsertSlotTopWinner has error: %s', err);
+            return slotData;
         }
     }
 }
@@ -426,11 +454,37 @@ async function functionInsertFishTopWinner(fishData){
                 type : 'log',
                 body
             })
-        
+
+            const failDataList = handleBulkESReponse(response, fishData);
+            return failDataList;
+            
         } catch(err){
-            logger.logError('error when insert or update %s',err)
+            logger.logError('functionInsertFishTopWinner has error: %s', err.message);
+            logger.logDebug('functionInsertFishTopWinner has error: %s', err);
+            return fishData;
         }
     }
+}
+
+function handleBulkESReponse(response, collectDataList) {
+    const failDataList = [];
+    if (response.body.errors) {
+        let errorList = [];
+        response.body.items.forEach( (item, idx) => { // item = { index : {status, error : {type, reason}}}
+            let command = item.index || item.update;
+            if (command && command.error) {
+                if (command.error.type == 'es_rejected_execution_exception') { // over queue capacity, retry message
+                    failDataList.push(collectDataList[idx]);
+                } else {
+                    errorList.push(command.error);
+                }
+            }
+        })
+        if (errorList.length > 0) {
+            telegram.sendMessage(config.TELEGRAM_USER_ID, `BO Top winner consumer: Error bulk request ${JSON.stringify(errorList)}`);
+        }
+    }
+    return failDataList;
 }
 
 async function buildBulkDataESRNGCard(collectDataList){
