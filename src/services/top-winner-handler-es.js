@@ -1,0 +1,565 @@
+const config = require('../config');
+const _ = require('lodash');
+const esClient = require('../lib/elastic').getESClient();
+const indicesNameService = require('./indices-name-service');
+
+
+
+const logger = require('../lib/logger');
+const userService = require('./user-service');
+
+const FISH_TABLE_TYPE_MAPPING = {
+    1: 'normal',
+    3: 'vip',
+};
+
+const moment = require('moment-timezone');
+const listPlayerLog = [];
+
+let funcCommitMessage;
+let isThreadProcessDataRunning;
+let totalRunning = 0;
+let forceProcess = false;
+
+const RNG_SERVICE_ID = [
+    '3999', '3998', '3997', '3996', '3995', '3994', '3993', '3992', '3991', '3990',
+    '3989', '3988', '3987', '3986', '3985', '3984', '3983', '3982', '3981', '3980',
+    '5998'];
+const SLOT_SERVICE_ID = [
+    '5996', '9980', '9981', '9982', '9983', '9984', '9985', '9986', '9987', '9988', '9989', '9990', '9991', '9992', '9993', '9994', '9995', '9996', '9997', '9998', '9999'
+]
+
+const FISH_SERVICE_ID = [
+    '1999', '1998', '1997', '1996', '1995', '1994', '1993', '1992', '1991', '1990'
+]
+
+const CARD_SERVICE_ID = [
+    '7995', '7998'
+]
+
+
+const MYSQL_MAX_RUNNING_CONNECTION = config.TOP_WINNER_MAX_CONNECTION || 1;
+const NB_PROCESS_MSG = config.TOP_WINNER_NB_PROCESS_MSG || 50;
+
+const processData = async (message, rawMsg) => {
+    if (message.timeUTC >= 1597683600000) { // only process log from '2020-08-18T00:00:00+07:00'
+        await _collectTopWinner(message, rawMsg);
+        _startThreadProcessData();
+    }
+}
+
+function stop(cb) {
+    forceProcess = true;
+    _startThreadProcessData();
+    setTimeout(() => { _checkStatusHandler(cb); }, 0);
+}
+function _checkStatusHandler(cb) {
+    if (_.isEmpty(listPlayerLog) && totalRunning === 0) {
+        logger.logInfo('Top winner handler stopped');
+        if (_.isFunction(cb)) {
+            cb();
+        }
+    } else {
+        logger.logInfo(`Remaining data [length=%s]`, listPlayerLog.length);
+        setTimeout(() => { _checkStatusHandler(cb); }, 2000);
+    }
+}
+function getNbOfMessages() {
+    return listPlayerLog.length;
+}
+
+function setCommitMessage(func) {
+    funcCommitMessage = func;
+}
+
+function setEmitErrorMessage(func) {
+    funcEmitErrorMessage = func;
+}
+
+module.exports = {
+    processData,
+    stop,
+    getNbOfMessages,
+    setCommitMessage,
+    setEmitErrorMessage,
+};
+
+/**
+ * Start a thread to process data
+ */
+async function _startThreadProcessData() {
+    if (!isThreadProcessDataRunning) {
+        //   logger.logDebug('Start thread process data');
+        isThreadProcessDataRunning = true;
+        while (!_.isEmpty(listPlayerLog) && (listPlayerLog.length >= NB_PROCESS_MSG || forceProcess) && totalRunning < MYSQL_MAX_RUNNING_CONNECTION) {
+            let listInsertPlayerlog = listPlayerLog.splice(0, NB_PROCESS_MSG)
+
+            let groupByType = _.groupBy(listInsertPlayerlog, function (playerLog) {
+                return playerLog.msg.logType;
+            })
+            //Insert list rng
+            totalRunning++;
+            try{
+                await functionInsertRNGTopWinner(groupByType.rng);
+                await functionInsertCardTopWinner(groupByType.card);
+                await functionInsertSlotTopWinner(groupByType.slot);
+                await functionInsertFishTopWinner(groupByType.fish);
+                funcCommitMessage(listInsertPlayerlog[listInsertPlayerlog.length - 1].rawMsg);
+
+            } catch (err){
+                listPlayerLog.unshift(...listInsertPlayerlog);
+                logger.logError(err);
+            }
+            totalRunning--;
+            _startThreadProcessData();
+        }
+        isThreadProcessDataRunning = false;
+        //   logger.logDebug('Stop thread process data');
+    }
+    return true;
+}
+
+async function _collectTopWinner(message, rawMsg) {
+    if (message.category === "rng" || RNG_SERVICE_ID.includes(message.internal)) {
+        let listPlayerLogRNG = await collectTopWinnerRNG(message, rawMsg);
+        listPlayerLog.push(...listPlayerLogRNG)
+
+    } else if ((message.category === "slot" || SLOT_SERVICE_ID.includes(message.internal))
+        && message.logInfo && message.logInfo.result && message.logInfo.result.isFinish
+    ) {
+        let listPlayerLogSlot = collectTopWinnerSlot(message, rawMsg);
+        listPlayerLog.push(...listPlayerLogSlot)
+    } else if ((message.category === "card" || CARD_SERVICE_ID.includes(message.internal))
+    ) {
+        if (message.logInfo && message.logInfo.result && message.logInfo.result.playerLogs) {
+            let listPlayerLogCard = collectTopWinnerCard(message, rawMsg);
+            listPlayerLog.push(...listPlayerLogCard)
+        }
+    }
+    else if (message.category === 'fish' || FISH_SERVICE_ID.includes(message.internal)) {
+        let listPlayerLogFish = collectTopWinnerFish(message, rawMsg);
+        listPlayerLog.push(...listPlayerLogFish);
+    }
+}
+
+async function collectTopWinnerRNG(message, rawMsg) {
+    let listPlayerLogRNG = [];
+
+    if (message.logInfo && message.logInfo.result && message.logInfo.result.jackpotInfo && Array.isArray(message.logInfo.result.jackpotInfo) && message.logInfo.result.jackpotInfo.length > 0) {
+        let timeStampData = moment(message.timeUTC).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD");
+
+        for (let i = 0; i < message.logInfo.result.jackpotInfo.length; i++) {
+            const jackpotData = message.logInfo.result.jackpotInfo[i];
+
+            if (jackpotData.playerInfos && Array.isArray(jackpotData.playerInfos) && jackpotData.playerInfos.length > 0) {
+                for (let j = 0; j < jackpotData.playerInfos.length; j++) {
+                    const userInfo = await userService.getUserById(jackpotData.playerInfos[j].playerId);
+
+                    listPlayerLogRNG.push({
+                        rawMsg,
+                        msg: {
+                            userId: jackpotData.playerInfos[j].playerId,
+                            totalBet: 0,
+                            totalWin: jackpotData.playerInfos[j].winAmount,
+                            totalWinLose: jackpotData.playerInfos[j].winAmount,
+                            userType: userInfo.type,
+                            serviceId: message.internal,
+                            date: timeStampData,
+                            gateId: jackpotData.jackpotId,
+                            count: 1,
+                            logType: 'rng',
+                            countWin: 1,
+                        }
+                    })
+                }
+            } else {
+                const userInfo = await userService.getUserById(jackpotData.userId);
+
+                listPlayerLogRNG.push({
+                    rawMsg,
+                    msg: {
+                        userId: jackpotData.userId,
+                        totalBet: 0,
+                        totalWin: jackpotData.jackpotAmount,
+                        totalWinLose: jackpotData.jackpotAmount,
+                        userType: userInfo.type,
+                        serviceId: message.internal,
+                        date: timeStampData,
+                        gateId: jackpotData.jackpotId,
+                        count: 1,
+                        logType: 'rng',
+                        countWin: 1,
+                    }
+                })
+            }
+        }
+    }
+
+    if (message.logInfo && message.logInfo.result && message.logInfo.result.playerLogs) {
+        let timeStampData = moment(message.timeUTC).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD");
+        message.logInfo.result.playerLogs.forEach((playerLog) => {
+            playerLog.betInfos.forEach(betInfo => {
+                listPlayerLogRNG.push({
+                    rawMsg,
+                    msg: {
+                        userId: playerLog.playerId,
+                        totalBet: betInfo.moneyBet,
+                        totalWin: betInfo.moneyWin,
+                        totalWinLose: betInfo.moneyWin - betInfo.moneyBet,
+                        userType: !playerLog.playerType ? 'user' : playerLog.playerType.toLowerCase(),
+                        serviceId: message.internal,
+                        date: timeStampData,
+                        gateId: betInfo.gate,
+                        count: 1,
+                        logType: 'rng',
+                        countWin: betInfo.moneyWin > 0 ? 1 : 0,
+                    }
+                })
+            })
+        })
+    }
+    return listPlayerLogRNG
+}
+
+function collectTopWinnerCard(message, rawMsg) {
+    let listPlayerLogCard = [];
+    if (message.logInfo && message.logInfo.result && message.logInfo.result.playerLogs) {
+        let timeStampData = moment(message.timeUTC).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD");
+        message.logInfo.result.playerLogs.forEach((playerLog) => {
+            if (playerLog.betInfos && Array.isArray(playerLog.betInfos)) {
+                playerLog.betInfos.forEach(betInfo => {
+                    listPlayerLog.push({
+                        rawMsg,
+                        msg: {
+                            userId: playerLog.playerId,
+                            totalBet: betInfo.moneyBet,
+                            totalWin: betInfo.moneyWin,
+                            totalWinLose: betInfo.moneyWin - betInfo.moneyBet,
+                            userType: !playerLog.playerType ? 'user' : playerLog.playerType.toLowerCase(),
+                            serviceId: message.internal,
+                            date: timeStampData,
+                            gateId: betInfo.gate,
+                            count: 1,
+                            countWin: betInfo.moneyWin > 0 ? 1 : 0,
+                            logType: 'card'
+                        }
+                    })
+                })
+            }
+        })
+    }
+    return listPlayerLogCard
+}
+
+function collectTopWinnerSlot(message, rawMsg) {
+    let listPlayerLogSlot = [];
+    let timeStampData = moment(message.timeUTC).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD");
+
+    const betAmt = message.logInfo.result.betAmt;
+    const winAmount = message.logInfo.result.totalWinAmount;
+
+    listPlayerLogSlot.push({
+        rawMsg,
+        msg: {
+            userId: message.userId,
+            totalBet: betAmt,
+            totalWin: winAmount,
+            totalWinLose: winAmount - betAmt,
+            userType: !message.userType ? 'user' : message.userType.toLowerCase(),
+            serviceId: message.internal,
+            date: timeStampData,
+            betId: message.logInfo.result.betId,
+            count: 1,
+            logType: 'slot',
+            countWin: winAmount > betAmt ? 1 : 0,
+            countDraw: winAmount === betAmt ? 1 : 0,
+            countLose: winAmount === 0 ? 1 : 0,
+            countDeficit: winAmount > 0 && winAmount < betAmt ? 1 : 0
+        }
+    })
+
+    return listPlayerLogSlot
+}
+
+function collectTopWinnerFish(message, rawMsg) {
+    let listPlayerLogFish = [];
+    const tableId = message.logInfo && message.logInfo.result && message.logInfo.result.gameServerKind;
+
+    if (message.requestType === 'Command') {
+        let timeStampData = moment(message.timeUTC).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD");
+        listPlayerLogFish.push({
+            rawMsg,
+            msg: {
+                userId: message.userId,
+                totalBet: message.logInfo.result.betAmt,
+                totalWin: message.logInfo.result.winAmount,
+                totalWinLose: message.logInfo.result.winAmount - message.logInfo.result.betAmt,
+                userType: !message.userType ? 'user' : message.userType.toLowerCase(),
+                serviceId: message.internal,
+                date: timeStampData,
+                betId: message.logInfo.result.betId,
+                count: 1,
+                countWin : message.logInfo.result.winAmount > 0 ? 1 : 0,
+                fishId: message.logInfo.result.fishKind,
+                logType: 'fish',
+                roomType: FISH_TABLE_TYPE_MAPPING[tableId]
+            }
+        })
+    } else if (message.requestType === "SkillResult") {
+        let timeStampData = moment(message.timeUTC).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD");
+        listPlayerLogFish.push({
+            rawMsg,
+            msg: {
+                userId: message.userId,
+                totalBet: message.logInfo.result.betAmount,
+                totalWin: message.logInfo.result.winAmount,
+                totalWinLose: message.logInfo.result.winAmount - message.logInfo.result.betAmount,
+                userType: !message.userType ? 'user' : message.userType.toLowerCase(),
+                serviceId: message.internal,
+                date: timeStampData,
+                betId: message.logInfo.result.skillBetId,
+                fishId: message.logInfo.result.skillEffect,
+                count: 1,
+                countWin : message.logInfo.result.winAmount > 0 ? 1 : 0,
+                logType: 'fish',
+                roomType: FISH_TABLE_TYPE_MAPPING[tableId]
+            }
+        })
+    } else if (message.requestType === "DragonBallInfo") {
+        let timeStampData = moment(message.timeUTC).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD");
+        listPlayerLogFish.push({
+            rawMsg,
+            msg: {
+                userId: message.userId,
+                totalBet: 0,
+                totalWin: message.logInfo.result.totalGoldWin,
+                totalWinLose: message.logInfo.result.totalGoldWin,
+                userType: !message.userType ? 'user' : message.userType.toLowerCase(),
+                serviceId: message.internal,
+                date: timeStampData,
+                betId: "0",
+                fishId: message.logInfo.result.fishKind,
+                count: 0,
+                countWin : message.logInfo.result.totalGoldWin > 0 ? 1 : 0,
+                logType: 'fish',
+                roomType: FISH_TABLE_TYPE_MAPPING[3]
+            }
+        })
+    }
+    return listPlayerLogFish
+}
+
+async function functionInsertRNGTopWinner(rngData){
+    if(rngData){
+        try{
+            let buldDataRNG = await buildBulkDataESRNGCard(rngData)
+            let body = buldDataRNG.flatMap( (data) => {
+                return buildBulkCommandRNG(data);
+            });
+            let response = await esClient.bulk({
+                index : '',
+                type : 'log',
+                body
+            })
+        
+        } catch(err){
+            logger.logError('error when insert or update %s',err)
+        }
+    }
+}
+
+async function functionInsertCardTopWinner(cardData){
+    if(cardData){
+        try{
+            let buldDataCard = await buildBulkDataESRNGCard(cardData)
+            let body = buldDataCard.flatMap( (data) => {
+                return buildBulkCommandCard(data);
+            });
+            let response = await esClient.bulk({
+                index : 'card-top-winner',
+                type : 'log',
+                body
+            })
+        
+        } catch(err){
+            logger.logError('error when insert or update %s',err)
+        }
+    }
+}
+
+async function functionInsertSlotTopWinner(slotData){
+    if(slotData){
+        try{
+            let buldDataSlot = await buildBulkDataESSlot(slotData)
+            let body = buldDataSlot.flatMap( (data) => {
+                return buildBulkCommandSlot(data);
+            });
+            let response = await esClient.bulk({
+                index : 'slot-top-winner',
+                type : 'log',
+                body
+            })
+        
+        } catch(err){
+            logger.logError('error when insert or update %s',err)
+        }
+    }
+}
+
+async function functionInsertFishTopWinner(fishData){
+    if(fishData){
+        try{
+            let buldDataFish = await buildBulkDataESFish(fishData)
+            let body = buldDataFish.flatMap( (data) => {
+                return buildBulkCommandFish(data);
+            });
+            let response = await esClient.bulk({
+                index : '',
+                type : 'log',
+                body
+            })
+        
+        } catch(err){
+            logger.logError('error when insert or update %s',err)
+        }
+    }
+}
+
+async function buildBulkDataESRNGCard(collectDataList){
+    let buildListBulkData = []; 
+    collectDataList.forEach(collectData=>{
+        collectData = collectData.msg;
+        buildListBulkData.push({
+            "script" : {
+                "source": "ctx._source.totalBet += params.totalBet; ctx._source.totalWin += params.totalWin; ctx._source.totalWinLose += params.totalWinLose; ctx._source.count += params.count; ctx._source.countWin += params.countWin",
+                "lang": "painless",
+                "params" : {
+                    "totalBet" : collectData.totalBet,
+                    "totalWin" : collectData.totalWin,
+                    "totalWinLose" : collectData.totalWinLose,
+                    "count" : collectData.count,
+                    "countWin" : collectData.countWin
+                }
+            },
+            "upsert" : {
+                "serviceId" : collectData.serviceId,
+                "userId" : collectData.userId,
+                "userType": !collectData.userType ? 'user' : collectData.userType.toLowerCase(),
+                "dt": collectData.date,
+                "totalBet" : collectData.totalBet,
+                "totalWin" : collectData.totalWin,
+                "totalWinLose" : collectData.totalWinLose,
+                "gateId" : collectData.gateId,
+                "count" : collectData.count,
+                "countWin" : collectData.countWin, 
+            }
+        })
+    })
+    return buildListBulkData;
+}
+
+async function buildBulkDataESSlot(collectDataList){
+    let buildListBulkData = []; 
+    collectDataList.forEach(collectData=>{
+        collectData = collectData.msg;
+        buildListBulkData.push({
+            "script" : {
+                "source": "ctx._source.betAmount += params.betAmount; ctx._source.totalWin += params.totalWin; ctx._source.totalWinLose += params.totalWinLose; ctx._source.count += params.count; ctx._source.countWin += params.countWin; ctx._source.countDraw += params.countDraw; ctx._source.countLose += params.countLose; ctx._source.countDeficit += params.countDeficit",
+                "lang": "painless",
+                "params" : {
+                    "totalBet" : collectData.totalBet,
+                    "totalWin" : collectData.totalWin,
+                    "totalWinLose" : collectData.totalWinLose,
+                    "count" : collectData.count,
+                    "countWin" : collectData.countWin, 
+                    "countDraw" : collectData.countDraw,
+                    "countLose" : collectData.countLose,
+                    "countDeficit" : collectData.countDeficit
+                }
+            },
+            "upsert" : {
+                "serviceId" : collectData.serviceId,
+                "userId" : collectData.userId,
+                "userType": !collectData.userType ? 'user' : collectData.userType.toLowerCase(),
+                "dt": collectData.date,
+                "totalBet" : collectData.totalBet,
+                "totalWin" : collectData.totalWin,
+                "totalWinLose" : collectData.totalWinLose,
+                "betId" : collectData.betId,
+                "count" : collectData.count,
+                "countWin" : collectData.countWin, 
+                "countDraw" : collectData.countDraw,
+                "countLose" : collectData.countLose,
+                "countDeficit" : collectData.countDeficit
+            }
+        })
+    })
+    return buildListBulkData;
+}
+
+async function buildBulkDataESFish(collectDataList){
+    let buildListBulkData = []; 
+    collectDataList.forEach(collectData=>{
+        collectData = collectData.msg;
+        buildListBulkData.push({
+            "script" : {
+                "source": "ctx._source.totalBet += params.totalBet; ctx._source.totalWin += params.totalWin; ctx._source.totalWinLose += params.totalWinLose; ctx._source.count += params.count; ctx._source.countWin += params.countWin",
+                "lang": "painless",
+                "params" : {
+                    "totalBet" : collectData.totalBet,
+                    "totalWin" : collectData.totalWin,
+                    "totalWinLose" : collectData.totalWinLose,
+                    "count" : collectData.count,
+                    "countWin" : collectData.countWin,
+                }
+            },
+            "upsert" : {
+                "serviceId" : collectData.serviceId,
+                "userId" : collectData.userId,
+                "userType": !collectData.userType ? 'user' : collectData.userType.toLowerCase(),
+                "dt": collectData.date,
+                "totalBet" : collectData.totalBet,
+                "totalWin" : collectData.totalWin,
+                "totalWinLose" : collectData.totalWinLose,
+                "betId" : collectData.betId,
+                "fishId" : collectData.fishId,
+                "count" : collectData.count,
+                "countWin" : collectData.countWin,
+                "roomType" : collectData.roomType
+            }
+        })
+    })
+    return buildListBulkData;
+}
+
+function buildBulkCommandRNG(data) {
+    let index = indicesNameService.getIndexNameTopWinner('rng-top-winner-',data.upsert.dt);
+    return [
+      { "update" : {"_index" : index, "_id" : data.upsert.serviceId + "-" + data.upsert.userId + "-" + data.upsert.dt + "-" + data.upsert.gateId}},
+        data
+    ]
+}
+
+function buildBulkCommandCard(data) {
+    let index = indicesNameService.getIndexNameTopWinner('card-top-winner-',data.upsert.dt);
+    return [
+      { "update" : {"_index" : index, "_id" : data.upsert.serviceId + "-" + data.upsert.userId + "-" + data.upsert.dt + "-" + data.upsert.gateId}},
+        data
+    ]
+}
+
+function buildBulkCommandSlot(data) {
+    let index = indicesNameService.getIndexNameTopWinner('slot-top-winner-',data.upsert.dt);
+    return [
+      { "update" : {"_index" : index, "_id" : data.upsert.serviceId + "-" + data.upsert.userId + "-" + data.upsert.dt + "-" + data.upsert.betId}},
+        data
+    ]
+}
+
+function buildBulkCommandFish(data) {
+    let index = indicesNameService.getIndexNameTopWinner('fish-top-winner-',data.upsert.dt);
+    return [
+      { "update" : {"_index" : index, "_id" : data.upsert.serviceId + "-" + data.upsert.userId + "-" + data.upsert.dt + "-" + data.upsert.betId + "-" + data.upsert.fishId + "-" + data.upsert.roomType}},
+        data
+    ]
+}
