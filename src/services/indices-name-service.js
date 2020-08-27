@@ -36,8 +36,13 @@ function setMaxSizeCache(maxSize) {
     indexNameCache.setMaxSize(maxSize);
 }
 
+function getIndexNameTopWinner(indexPrefix, timestamp){
+    return indexPrefix+ moment(timestamp).format('YYYYMM')
+}
+
 module.exports = {
     getIndexName,
     clearCachedIndexName,
-    setMaxSizeCache
+    setMaxSizeCache,
+    getIndexNameTopWinner
 }
