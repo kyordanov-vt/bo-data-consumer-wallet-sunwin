@@ -61,3 +61,15 @@ initEs('card-result-template', 'card-result-*', 'card-result', cardDetailMapping
 
 const rngSessionMappings = {"log":{"properties":{"aggregations":{"enabled":false},"endTime":{"type":"date"},"exServiceId":{"type":"keyword"},"gameNum":{"type":"keyword"},"gameResult":{"enabled":false},"serviceId":{"type":"keyword"},"sessionId":{"type":"keyword"},"startTime":{"type":"date"},"users":{"enabled":false}}}};
 initEs('rng-session-result-template', 'rng-session-result-*', 'rng-session-result', rngSessionMappings, '60s');
+
+const slotTopWinnetMappings = {"log":{"properties":{"count":{"type":"long"},"countLose":{"type":"long"},"totalBetLose":{"type":"long"},"totalWinLose":{"type":"long"},"userId":{"type":"keyword"},"totalWin":{"type":"long"},"dt":{"type":"date"},"countDeficit":{"type":"long"},"totalBetDeficit":{"type":"long"},"totalWinDeficit":{"type":"long"},"totalWinLoss":{"type":"long"},"betId":{"type":"keyword"},"countDraw":{"type":"long"},"totalBetDraw":{"type":"long"},"totalWinDraw":{"type":"long"},"totalBet":{"type":"long"},"userType":{"type":"keyword"},"serviceId":{"type":"keyword"},"countWin":{"type":"long"},"totalBetWin":{"type":"long"},"totalWinWin":{"type":"long"}}}};
+initEs('slot-top-winner-template', 'slot-top-winner-*', 'slot-top-winner', slotTopWinnetMappings, '60s');
+
+const rngTopWinnetMappings = {"log":{"properties":{"dt":{"type":"date"},"gateId":{"type":"long"},"totalWinLoss":{"type":"long"},"count":{"type":"long"},"totalBet":{"type":"long"},"userType":{"type":"keyword"},"serviceId":{"type":"keyword"},"userId":{"type":"keyword"},"countWin":{"type":"long"},"totalWin":{"type":"long"}}}};
+initEs('rng-top-winner-template', 'rng-top-winner-*', 'rng-top-winner', rngTopWinnetMappings, '60s');
+
+const fishTopWinnetMappings = {"log":{"properties":{"dt":{"type":"date"},"totalWinLoss":{"type":"long"},"betId":{"type":"long"},"count":{"type":"long"},"fishId":{"type":"long"},"totalBet":{"type":"long"},"userType":{"type":"keyword"},"serviceId":{"type":"keyword"},"userId":{"type":"keyword"},"countWin":{"type":"long"},"roomType":{"type":"keyword"},"totalWin":{"type":"long"}}}};
+initEs('fish-top-winner-template', 'fish-top-winner-*', 'fish-top-winner', fishMappings, '60s');
+
+const cardTopWinnetMappings = {"log":{"properties":{"dt":{"type":"date"},"gateId":{"type":"long"},"totalWinLoss":{"type":"long"},"count":{"type":"long"},"totalBet":{"type":"long"},"userType":{"type":"keyword"},"serviceId":{"type":"keyword"},"userId":{"type":"keyword"},"countWin":{"type":"long"},"totalWin":{"type":"long"}}}};
+initEs('card-top-winner-template', 'card-top-winner-*', 'card-top-winner', cardTopWinnetMappings, '60s');
