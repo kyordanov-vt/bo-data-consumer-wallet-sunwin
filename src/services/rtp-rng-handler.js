@@ -1,8 +1,11 @@
+/**
+ * Note: This file was not used due to use top winner to calculate RTP RNG.
+ */
 const config = require("../config");
 const logger = require("../lib/logger");
 
 const TABLE_NAME = "rtp_rng_report";
-const mysqlPool = require("../lib/mysql-pool-client");
+const mysqlPool = require("../lib/mysql-top-winner-pool-client");
 
 const listPlayerLog = [];
 let funcCommitMessage;
@@ -21,6 +24,7 @@ const processData = (message, rawMsg) => {
 
 function stop(cb) {
   forceProcess = true;
+  _startThreadProcessData();
   setTimeout(() => {
     _checkStatusHandler(cb);
   }, 0);
@@ -66,6 +70,7 @@ async function _startThreadProcessData() {
     isThreadProcessDataRunning = true;
 
     while (
+      !_.isEmpty(listPlayerLog) &&
       (listPlayerLog.length >= NB_PROCESS_MSG || forceProcess) &&
       totalRunning < MYSQL_MAX_RUNNING_CONNECTION
     ) {

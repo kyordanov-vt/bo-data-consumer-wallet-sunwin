@@ -1,5 +1,5 @@
 require('dotenv').config();
-const esClient = require('../lib/elastic').getESClient();;
+const esClient = require('../lib/elastic').getGamResultESClient();;
 
 const { postgres } = require('../lib/postgres-slot-rtp')
 const logger = require('../lib/logger');

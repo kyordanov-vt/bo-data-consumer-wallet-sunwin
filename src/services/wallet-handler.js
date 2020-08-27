@@ -179,7 +179,6 @@ async function _batchUpdate(arrWalletResult) {
       let errorList = [];
       response.body.items.forEach( (item, idx) => { // item = { index : {status, error : {type, reason}}}
         let command = item.index || item.update;
-
         if (command && command.error) {
           if (command.error.type == 'es_rejected_execution_exception') { // over queue capacity, retry message
             arrWalletResult[idx].numberRetry = arrWalletResult[idx].numberRetry ? arrWalletResult[idx].numberRetry++ : 1;
@@ -195,7 +194,9 @@ async function _batchUpdate(arrWalletResult) {
           }
         }
       });
-
+      if (errorList.length > 0) {
+        telegram.sendMessage(config.TELEGRAM_USER_ID, `BO Card consumer: Error bulk request ${JSON.stringify(errorList)}`);
+      }
       if (errorList.length > 0) {
         telegram.sendMessage(config.TELEGRAM_USER_ID, `BO Wallet consumer: Error bulk request ${JSON.stringify(errorList)}`);
       }

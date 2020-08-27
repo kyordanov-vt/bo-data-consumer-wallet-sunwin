@@ -65,10 +65,12 @@ const {
   TELEGRAM_USER_ID,
 
   ES_HOST,
+  GAME_RESULT_ES_HOST,
   ES_PREFIX,
 
   DEFAULT_USER_BRAND = 'unknown',
-  MYSQL_URL
+  MYSQL_TOP_WINNER_URL,
+  MYSQL_SLOT_RTP_URL
 } = process.env;
 
 module.exports = {
@@ -142,8 +144,10 @@ module.exports = {
   TELEGRAM_USER_ID,
 
   ES_HOST,
+  GAME_RESULT_ES_HOST,
   ES_PREFIX : ES_PREFIX || '',
 
   DEFAULT_USER_BRAND,
-  MYSQL_URL
+  MYSQL_TOP_WINNER_URL,
+  MYSQL_SLOT_RTP_URL
 };

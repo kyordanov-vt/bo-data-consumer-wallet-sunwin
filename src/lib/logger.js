@@ -37,6 +37,10 @@ let seft = module.exports = exports = {
     if (seft.canLog('debug'))
       logger.debug(...message);
   },
+  logErrorObj: (message, error, ...args) => {
+    seft.logError(message, error.message, ...args);
+    seft.logDebug('%s', error);
+  },
   canLog: (mode) => {
     return LOG_LEVEL_SCORE[logger.level] >= LOG_LEVEL_SCORE[mode];
   }
