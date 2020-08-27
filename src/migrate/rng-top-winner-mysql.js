@@ -9,10 +9,10 @@ const mysqlPool = require("../lib/mysql-top-winner-pool-client");
 
 const ES_SIZE = 1000;
 
-let fromDate = 1593561600000;// 07/01/2020, 00:00:00
-let toDate = 1596214799999; // 07/31/2020, 23:59:59
+let fromDate = 1596214800000;// 08/01/2020, 00:00:00
+let toDate = 1598288399999; // 08/24/2020, 23:59:59
 
-const step = 3600000; // 1h
+const step = 900000; // 15m
 const index = "staging-gameresult";
 async function execute() {
   while (fromDate < toDate) {
@@ -59,7 +59,7 @@ async function executePartial(fromDate, toDate) {
 
     console.log("------Process Query-------");
 
-    if (response.statusCode == 200) {
+    if (response.statusCode == 200 && response.body._shards.failed == 0) {
       total = response.body.hits.total;
       if (total > 0) {
         let sumData = 0;
@@ -210,7 +210,8 @@ async function executePartial(fromDate, toDate) {
 
       from += ES_SIZE;
     } else {
-      console.log(response.body);
+      console.error('%j', response.body);
+      process.exit(0);
     }
   }
 }

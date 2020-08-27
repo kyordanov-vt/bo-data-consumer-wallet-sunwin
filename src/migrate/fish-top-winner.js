@@ -1,6 +1,6 @@
 require("dotenv").config();
-const esClient = require("../lib/elastic").getESClient();
 const HashMap = require("hashmap");
+const esClient = require("../lib/elastic").getGamResultESClient();
 
 const moment = require("moment-timezone");
 
@@ -16,8 +16,8 @@ const FISH_TABLE_TYPE_MAPPING = {
 
 const mapPlayerLog = new HashMap();
 
-let fromDate = 1595610000000; // 07/25/2020, 00:00:00
-let toDate = 1596214799999; // 07/31/2020, 23:59:59
+let fromDate = 1596214800000;// 08/01/2020, 00:00:00
+let toDate = 1598288399000; // 08/24/2020, 230:59:59
 
 const step = 100000;
 
@@ -61,7 +61,7 @@ async function executePartial(fromDate, toDate) {
         },
       });
 
-      if (response.statusCode == 200) {
+      if (response.statusCode == 200 && response.body._shards.failed == 0) {
         total = response.body.hits.total;
         console.log(
           "fromDate : %s -> toDate : %s",
@@ -92,10 +92,12 @@ async function executePartial(fromDate, toDate) {
         console.log("Query done");
         from += ES_SIZE;
       } else {
-        console.log(response.body);
+        console.error('%j', response.body);
+        process.exit(0);
       }
     } catch (error) {
-      console.error(error);
+      console.error('%j', response.body);
+      process.exit(0);
     }
   }
 }

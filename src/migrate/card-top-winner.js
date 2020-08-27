@@ -9,14 +9,16 @@ const TABLE_NAME = 'top_winner_daily_card';
 const mysqlPool = require('../lib/mysql-top-winner-pool-client');
 
 const CARD_SERVICE_ID = [
-    '7995', '7998'];
+    '7995', '7998'
+];
 
 const ES_SIZE = 5000;
 
-let fromDate = 1593561600000;
-let toDate = 1596239999000;
+let fromDate = 1596214800000;// 08/01/2020, 00:00:00
+let toDate = 1597510799999; // 08/15/2020, 00:00:00
 
-const step = 3600000;
+const step = 900000; // 15m
+
 const index = 'card-result';
 async function execute() {
     while (fromDate < toDate) {
@@ -63,7 +65,7 @@ async function executePartial(fromDate, toDate) {
                 "aggs": {}
             }
         })
-        if (response.statusCode == 200) {
+        if (response.statusCode == 200 && response.body._shards.failed == 0) {
             total = response.body.hits.total;
             response.body.hits.hits
                 .map(source => {
@@ -139,7 +141,8 @@ async function executePartial(fromDate, toDate) {
             console.log('Query done');
             from += ES_SIZE;
         } else {
-            console.log(response.body);
+            console.error('%j', response.body);
+            process.exit(0);
         }
     }
 }
