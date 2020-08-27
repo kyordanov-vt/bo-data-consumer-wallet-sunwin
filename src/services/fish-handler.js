@@ -392,6 +392,12 @@ async function _collectFishResult(gameresult, rawMsg) {
     };
   }
 
+  const miniBossInfo =  gameresult.logInfo.result.miniBossInfo;
+
+  if (miniBossInfo && !miniBossInfo.bonusItems) {
+    miniBossInfo.bonusItems = [];
+  }
+
   const validFishResult = {
     serviceId,
     sessionId            : gameresult.playSessionId,
@@ -419,7 +425,7 @@ async function _collectFishResult(gameresult, rawMsg) {
     dragonRound          : gameresult.logInfo.result.dragonRound,
     metaData,
     isFinishedDragon,
-    miniBossInfo         : gameresult.logInfo.result.miniBossInfo,
+    miniBossInfo,
     isAuto               : gameresult.logInfo.result.isAuto || false,
     isSkipped            : _ignoreFishResult(gameresult),
   };
