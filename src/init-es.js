@@ -69,7 +69,7 @@ const rngTopWinnetMappings = {"log":{"properties":{"dt":{"type":"date"},"gateId"
 initEs('rng-top-winner-template', 'rng-top-winner-*', 'rng-top-winner', rngTopWinnetMappings, '60s');
 
 const fishTopWinnetMappings = {"log":{"properties":{"dt":{"type":"date"},"totalWinLoss":{"type":"long"},"betId":{"type":"long"},"count":{"type":"long"},"fishId":{"type":"long"},"totalBet":{"type":"long"},"userType":{"type":"keyword"},"serviceId":{"type":"keyword"},"userId":{"type":"keyword"},"countWin":{"type":"long"},"roomType":{"type":"keyword"},"totalWin":{"type":"long"}}}};
-initEs('fish-top-winner-template', 'fish-top-winner-*', 'fish-top-winner', fishMappings, '60s');
+initEs('fish-top-winner-template', 'fish-top-winner-*', 'fish-top-winner', fishTopWinnetMappings, '60s');
 
 const cardTopWinnetMappings = {"log":{"properties":{"dt":{"type":"date"},"gateId":{"type":"long"},"totalWinLoss":{"type":"long"},"count":{"type":"long"},"totalBet":{"type":"long"},"userType":{"type":"keyword"},"serviceId":{"type":"keyword"},"userId":{"type":"keyword"},"countWin":{"type":"long"},"totalWin":{"type":"long"}}}};
 initEs('card-top-winner-template', 'card-top-winner-*', 'card-top-winner', cardTopWinnetMappings, '60s');
