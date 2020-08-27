@@ -3,6 +3,7 @@ const logger = require('../lib/logger');
 const moment = require('moment-timezone');
 const TABLE_NAME = 'rtp_slot_report';
 const mysqlPool = require('../lib/mysql-slot-rtp-pool-client');
+const _ = require('lodash');
 
 const listPlayerLog = [];
 let funcCommitMessage;
