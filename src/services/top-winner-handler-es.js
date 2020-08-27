@@ -161,7 +161,7 @@ async function collectTopWinnerRNG(message, rawMsg) {
                             userId: jackpotData.playerInfos[j].playerId,
                             totalBet: 0,
                             totalWin: jackpotData.playerInfos[j].winAmount,
-                            totalWinLose: jackpotData.playerInfos[j].winAmount,
+                            totalWinLoss: jackpotData.playerInfos[j].winAmount,
                             userType: userInfo.type,
                             serviceId: message.internal,
                             date: timeStampData,
@@ -181,7 +181,7 @@ async function collectTopWinnerRNG(message, rawMsg) {
                         userId: jackpotData.userId,
                         totalBet: 0,
                         totalWin: jackpotData.jackpotAmount,
-                        totalWinLose: jackpotData.jackpotAmount,
+                        totalWinLoss: jackpotData.jackpotAmount,
                         userType: userInfo.type,
                         serviceId: message.internal,
                         date: timeStampData,
@@ -205,7 +205,7 @@ async function collectTopWinnerRNG(message, rawMsg) {
                         userId: playerLog.playerId,
                         totalBet: betInfo.moneyBet,
                         totalWin: betInfo.moneyWin,
-                        totalWinLose: betInfo.moneyWin - betInfo.moneyBet,
+                        totalWinLoss: betInfo.moneyWin - betInfo.moneyBet,
                         userType: !playerLog.playerType ? 'user' : playerLog.playerType.toLowerCase(),
                         serviceId: message.internal,
                         date: timeStampData,
@@ -234,7 +234,7 @@ function collectTopWinnerCard(message, rawMsg) {
                             userId: playerLog.playerId,
                             totalBet: betInfo.moneyBet,
                             totalWin: betInfo.moneyWin,
-                            totalWinLose: betInfo.moneyWin - betInfo.moneyBet,
+                            totalWinLoss: betInfo.moneyWin - betInfo.moneyBet,
                             userType: !playerLog.playerType ? 'user' : playerLog.playerType.toLowerCase(),
                             serviceId: message.internal,
                             date: timeStampData,
@@ -264,7 +264,7 @@ function collectTopWinnerSlot(message, rawMsg) {
             userId: message.userId,
             totalBet: betAmt,
             totalWin: winAmount,
-            totalWinLose: winAmount - betAmt,
+            totalWinLoss: winAmount - betAmt,
             userType: !message.userType ? 'user' : message.userType.toLowerCase(),
             serviceId: message.internal,
             date: timeStampData,
@@ -274,7 +274,15 @@ function collectTopWinnerSlot(message, rawMsg) {
             countWin: winAmount > betAmt ? 1 : 0,
             countDraw: winAmount === betAmt ? 1 : 0,
             countLose: winAmount === 0 ? 1 : 0,
-            countDeficit: winAmount > 0 && winAmount < betAmt ? 1 : 0
+            countDeficit: winAmount > 0 && winAmount < betAmt ? 1 : 0,
+            totalBetWin: winAmount > betAmt ? betAmt : 0,
+            totalWinWin: winAmount > betAmt ? winAmount : 0,
+            totalBetDraw: winAmount === betAmt ? betAmt : 0,
+            totalWinDraw: winAmount === betAmt ? winAmount : 0,
+            totalBetLose: winAmount === 0 ? betAmt : 0,
+            totalWinLose: winAmount === 0 ? winAmount : 0,
+            totalBetDeficit: winAmount > 0 && winAmount < betAmt ? betAmt : 0,
+            totalWinDeficit: winAmount > 0 && winAmount < betAmt ? winAmount : 0,
         }
     })
 
@@ -293,7 +301,7 @@ function collectTopWinnerFish(message, rawMsg) {
                 userId: message.userId,
                 totalBet: message.logInfo.result.betAmt,
                 totalWin: message.logInfo.result.winAmount,
-                totalWinLose: message.logInfo.result.winAmount - message.logInfo.result.betAmt,
+                totalWinLoss: message.logInfo.result.winAmount - message.logInfo.result.betAmt,
                 userType: !message.userType ? 'user' : message.userType.toLowerCase(),
                 serviceId: message.internal,
                 date: timeStampData,
@@ -313,7 +321,7 @@ function collectTopWinnerFish(message, rawMsg) {
                 userId: message.userId,
                 totalBet: message.logInfo.result.betAmount,
                 totalWin: message.logInfo.result.winAmount,
-                totalWinLose: message.logInfo.result.winAmount - message.logInfo.result.betAmount,
+                totalWinLoss: message.logInfo.result.winAmount - message.logInfo.result.betAmount,
                 userType: !message.userType ? 'user' : message.userType.toLowerCase(),
                 serviceId: message.internal,
                 date: timeStampData,
@@ -333,7 +341,7 @@ function collectTopWinnerFish(message, rawMsg) {
                 userId: message.userId,
                 totalBet: 0,
                 totalWin: message.logInfo.result.totalGoldWin,
-                totalWinLose: message.logInfo.result.totalGoldWin,
+                totalWinLoss: message.logInfo.result.totalGoldWin,
                 userType: !message.userType ? 'user' : message.userType.toLowerCase(),
                 serviceId: message.internal,
                 date: timeStampData,
@@ -431,12 +439,12 @@ async function buildBulkDataESRNGCard(collectDataList){
         collectData = collectData.msg;
         buildListBulkData.push({
             "script" : {
-                "source": "ctx._source.totalBet += params.totalBet; ctx._source.totalWin += params.totalWin; ctx._source.totalWinLose += params.totalWinLose; ctx._source.count += params.count; ctx._source.countWin += params.countWin",
+                "source": "ctx._source.totalBet += params.totalBet; ctx._source.totalWin += params.totalWin; ctx._source.totalWinLoss += params.totalWinLoss; ctx._source.count += params.count; ctx._source.countWin += params.countWin",
                 "lang": "painless",
                 "params" : {
                     "totalBet" : collectData.totalBet,
                     "totalWin" : collectData.totalWin,
-                    "totalWinLose" : collectData.totalWinLose,
+                    "totalWinLoss" : collectData.totalWinLoss,
                     "count" : collectData.count,
                     "countWin" : collectData.countWin
                 }
@@ -448,7 +456,7 @@ async function buildBulkDataESRNGCard(collectDataList){
                 "dt": collectData.date,
                 "totalBet" : collectData.totalBet,
                 "totalWin" : collectData.totalWin,
-                "totalWinLose" : collectData.totalWinLose,
+                "totalWinLoss" : collectData.totalWinLoss,
                 "gateId" : collectData.gateId,
                 "count" : collectData.count,
                 "countWin" : collectData.countWin, 
@@ -464,17 +472,26 @@ async function buildBulkDataESSlot(collectDataList){
         collectData = collectData.msg;
         buildListBulkData.push({
             "script" : {
-                "source": "ctx._source.betAmount += params.betAmount; ctx._source.totalWin += params.totalWin; ctx._source.totalWinLose += params.totalWinLose; ctx._source.count += params.count; ctx._source.countWin += params.countWin; ctx._source.countDraw += params.countDraw; ctx._source.countLose += params.countLose; ctx._source.countDeficit += params.countDeficit",
+                "source": "ctx._source.betAmount += params.betAmount; ctx._source.totalWin += params.totalWin; ctx._source.totalWinLoss += params.totalWinLoss; ctx._source.count += params.count; ctx._source.countWin += params.countWin; ctx._source.countDraw += params.countDraw; ctx._source.countLose += params.countLose; ctx._source.countDeficit += params.countDeficit; ctx._source.totalBetWin += params.totalBetWin; ctx._source.totalWinWin += params.totalWinWin; ctx._source.totalBetDraw += params.totalBetDraw; ctx._source.totalWinDraw += params.totalWinDraw; ctx._source.totalBetLose += params.totalBetLose; ctx._source.totalWinLose += params.totalWinLose; ctx._source.totalBetDeficit += params.totalBetDeficit; ctx._source.totalWinDeficit += params.totalWinDeficit",
                 "lang": "painless",
                 "params" : {
                     "totalBet" : collectData.totalBet,
                     "totalWin" : collectData.totalWin,
-                    "totalWinLose" : collectData.totalWinLose,
+                    "totalWinLoss" : collectData.totalWinLoss,
                     "count" : collectData.count,
                     "countWin" : collectData.countWin, 
                     "countDraw" : collectData.countDraw,
                     "countLose" : collectData.countLose,
-                    "countDeficit" : collectData.countDeficit
+                    "countDeficit" : collectData.countDeficit,
+                    "totalBetWin" : collectData.totalBetWin,
+                    "totalWinWin" : collectData.totalWinWin,
+                    "totalBetDraw" : collectData.totalBetDraw,
+                    "totalWinDraw" : collectData.totalWinDraw,
+                    "totalBetLose" : collectData.totalBetLose,
+                    "totalWinLose" : collectData.totalWinLose,
+                    "totalBetDeficit" : collectData.totalBetDeficit,
+                    "totalWinDeficit" : collectData.totalWinDeficit,
+
                 }
             },
             "upsert" : {
@@ -484,13 +501,21 @@ async function buildBulkDataESSlot(collectDataList){
                 "dt": collectData.date,
                 "totalBet" : collectData.totalBet,
                 "totalWin" : collectData.totalWin,
-                "totalWinLose" : collectData.totalWinLose,
+                "totalWinLoss" : collectData.totalWinLoss,
                 "betId" : collectData.betId,
                 "count" : collectData.count,
                 "countWin" : collectData.countWin, 
                 "countDraw" : collectData.countDraw,
                 "countLose" : collectData.countLose,
-                "countDeficit" : collectData.countDeficit
+                "countDeficit" : collectData.countDeficit,
+                "totalBetWin" : collectData.totalBetWin,
+                "totalWinWin" : collectData.totalWinWin,
+                "totalBetDraw" : collectData.totalBetDraw,
+                "totalWinDraw" : collectData.totalWinDraw,
+                "totalBetLose" : collectData.totalBetLose,
+                "totalWinLose" : collectData.totalWinLose,
+                "totalBetDeficit" : collectData.totalBetDeficit,
+                "totalWinDeficit" : collectData.totalWinDeficit
             }
         })
     })
@@ -503,12 +528,12 @@ async function buildBulkDataESFish(collectDataList){
         collectData = collectData.msg;
         buildListBulkData.push({
             "script" : {
-                "source": "ctx._source.totalBet += params.totalBet; ctx._source.totalWin += params.totalWin; ctx._source.totalWinLose += params.totalWinLose; ctx._source.count += params.count; ctx._source.countWin += params.countWin",
+                "source": "ctx._source.totalBet += params.totalBet; ctx._source.totalWin += params.totalWin; ctx._source.totalWinLoss += params.totalWinLoss; ctx._source.count += params.count; ctx._source.countWin += params.countWin",
                 "lang": "painless",
                 "params" : {
                     "totalBet" : collectData.totalBet,
                     "totalWin" : collectData.totalWin,
-                    "totalWinLose" : collectData.totalWinLose,
+                    "totalWinLoss" : collectData.totalWinLoss,
                     "count" : collectData.count,
                     "countWin" : collectData.countWin,
                 }
@@ -520,7 +545,7 @@ async function buildBulkDataESFish(collectDataList){
                 "dt": collectData.date,
                 "totalBet" : collectData.totalBet,
                 "totalWin" : collectData.totalWin,
-                "totalWinLose" : collectData.totalWinLose,
+                "totalWinLoss" : collectData.totalWinLoss,
                 "betId" : collectData.betId,
                 "fishId" : collectData.fishId,
                 "count" : collectData.count,
