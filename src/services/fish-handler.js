@@ -394,8 +394,12 @@ async function _collectFishResult(gameresult, rawMsg) {
 
   const miniBossInfo =  gameresult.logInfo.result.miniBossInfo;
 
-  if (miniBossInfo && !miniBossInfo.bonusItems) {
-    miniBossInfo.bonusItems = [];
+  if (miniBossInfo) {
+    if (!miniBossInfo.bonusItems) {
+      miniBossInfo.bonusItems = [];
+    } else if (miniBossInfo.bonusItems && miniBossInfo.bonusItems.length > 0 && miniBossInfo.bonusItems[0] == 0) {
+      miniBossInfo.bonusItems = [];
+    }
   }
 
   const validFishResult = {
