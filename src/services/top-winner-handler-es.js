@@ -588,7 +588,7 @@ async function buildBulkDataESFish(collectDataList){
                 serviceId : data.serviceId,
                 userId : data.userId,
                 userType: !data.userType ? 'user' : data.userType.toLowerCase(),
-                dt: data.date,
+                date: data.date,
                 totalBet : data.totalBet,
                 totalWin : data.totalWin,
                 totalWinLoss : data.totalWinLoss,
@@ -598,7 +598,7 @@ async function buildBulkDataESFish(collectDataList){
                 countWin : data.countWin,
                 roomType : data.roomType
             }
-            mapPlayerLog.set(data.serviceId + data.userId + data.dt + data.betId + data.fishId + data.roomType,playerLog);
+            mapPlayerLog.set(data.serviceId + data.userId + data.date + data.betId + data.fishId + data.roomType,playerLog);
         } else {
             playerLog.totalBet += data.totalBet;
             playerLog.totalWin += data.totalWin;
