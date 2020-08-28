@@ -611,7 +611,6 @@ async function buildBulkDataESFish(collectDataList){
     mapPlayerLog.clear();
     let buildListBulkData = []; 
     predictData.forEach(collectData=>{
-        collectData = collectData.msg;
         buildListBulkData.push({
             "script" : {
                 "source": "ctx._source.totalBet += params.totalBet; ctx._source.totalWin += params.totalWin; ctx._source.totalWinLoss += params.totalWinLoss; ctx._source.count += params.count; ctx._source.countWin += params.countWin",
