@@ -3,7 +3,7 @@ const _ = require('lodash');
 const esClient = require('../lib/elastic').getESClient();
 const indicesNameService = require('./indices-name-service');
 const telegram = require('../lib/telegram');
-
+const HashMap = require("hashmap");
 
 const logger = require('../lib/logger');
 const userService = require('./user-service');
@@ -12,6 +12,8 @@ const FISH_TABLE_TYPE_MAPPING = {
     1: 'normal',
     3: 'vip',
 };
+
+const mapPlayerLog = new HashMap();
 
 const moment = require('moment-timezone');
 const listPlayerLog = [];
@@ -577,8 +579,38 @@ async function buildBulkDataESSlot(collectDataList){
 }
 
 async function buildBulkDataESFish(collectDataList){
+    let predictData = [];
+    collectDataList.forEach(data=>{
+        data = data.msg;
+        let playerLog =  mapPlayerLog.get(data.serviceId + data.userId + data.date + data.betId + data.fishId + data.roomType);
+        if (!playerLog) {
+            let playerLog = {
+                serviceId : data.serviceId,
+                userId : data.userId,
+                userType: !data.userType ? 'user' : data.userType.toLowerCase(),
+                dt: data.date,
+                totalBet : data.totalBet,
+                totalWin : data.totalWin,
+                totalWinLoss : data.totalWinLoss,
+                betId : data.betId,
+                fishId : data.fishId,
+                count : data.count,
+                countWin : data.countWin,
+                roomType : data.roomType
+            }
+            mapPlayerLog.set(data.serviceId + data.userId + data.dt + data.betId + data.fishId + data.roomType,playerLog);
+        } else {
+            playerLog.totalBet += data.totalBet;
+            playerLog.totalWin += data.totalWin;
+            playerLog.totalWinLose += data.totalWinLoss;
+            playerLog.count += 1;
+            playerLog.countWin += data.totalWin > 0 ? 1 : 0;
+        }
+    })
+    predictData = mapPlayerLog.values();
+    mapPlayerLog.clear();
     let buildListBulkData = []; 
-    collectDataList.forEach(collectData=>{
+    predictData.forEach(collectData=>{
         collectData = collectData.msg;
         buildListBulkData.push({
             "script" : {
