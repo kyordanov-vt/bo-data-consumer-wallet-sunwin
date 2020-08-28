@@ -1,0 +1,108 @@
+require('dotenv').config();
+const esClient = require('../lib/elastic').getESClient();
+const topWinnerHandler = require('../services/top-winner-handler-es-migrate');
+const NUMBER_MAX_MSG = 20000;
+const moment = require('moment-timezone');
+
+let fromDate = 1596214800000; // 08/01/2020, 00:00:00
+let toDate = 1598893199999; // 08/31/2020, 23:59:59
+
+const size = 5000;
+
+let type = ''; step = 100000;
+
+topWinnerHandler.setCommitMessage(() => { });
+topWinnerHandler.setEmitErrorMessage(() => { });
+
+async function execute() {
+    while (fromDate < toDate) {
+        console.log("------Migrate %s-------", type);
+        console.log(
+            "fromDate : %s -> toDate : %s",
+            moment(fromDate).format("YYYY-MM-DD HH:mm:ss"),
+            moment(toDate).format("YYYY-MM-DD HH:mm:ss")
+        );
+        await migrate(fromDate, fromDate + step, type);
+        fromDate += step;
+    }
+}
+
+const migrate = async (fromDate, toDate, type) => {
+    let from = 0;
+    let total = from + size
+    while (from < total) {
+        if (topWinnerHandler.getNbOfMessages() >= NUMBER_MAX_MSG){
+            console.log('delay');
+            await delay(500);
+            continue;
+        }
+        const queryBody = getQueryEs(type, from, size, fromDate, toDate);
+        // console.log('%j', queryBody);
+        try {
+            let response = await esClient.search(queryBody);
+            if (response.statusCode == 200) {
+                total = response.body.hits.total;
+                response.body.hits.hits
+                    .map(source => {
+                        return source._source;
+                    })
+                    .forEach(async (message) => {
+                        let rawMsg = { message };
+                        message.category = type;
+                        topWinnerHandler.processData(message, rawMsg);
+                    });
+                console.log("------Process Query-------");
+                console.log(
+                    "fromDate : %s -> toDate : %s",
+                    moment(fromDate).format("YYYY-MM-DD HH:mm:ss"),
+                    moment(toDate).format("YYYY-MM-DD HH:mm:ss")
+                );
+                console.log(
+                    "from : %s - total: %s",
+                    from,
+                    total
+                );
+                from += size;
+            }
+        } catch (err) {
+            console.log(err);
+        }
+    }
+}
+
+function getQueryEs(type, from, size, fromDate, toDate) {
+    switch (type) {
+        case 'slot' :
+            return { ignore_unavailable : true, index : 'slot-result-202031,slot-result-202032,slot-result-202033,slot-result-202034,slot-result-202035,slot-result-202036', body : {"query":{"bool":{"must":[{"range":{"timestamp":{"gte":fromDate,"lte":toDate}}}],"must_not":[],"should":[]}},"from":from,"size":size,"sort":[],"aggs":{}}};
+        case 'rng' :
+            return { ignore_unavailable : true, index : 'rng-result-202031,rng-result-202032,rng-result-202033,rng-result-202034,rng-result-202035,rng-result-202036', body : {"query":{"bool":{"must":[{"range":{"sessionEndTime":{"gte":fromDate,"lte":toDate}}}],"must_not":[],"should":[]}},"from":from,"size":size,"sort":[],"aggs":{}}};
+        case 'card' :
+            return { ignore_unavailable : true, index : 'card-result-202031,card-result-202032,card-result-202033,card-result-202034,card-result-202035,card-result-202036', body : {"query":{"bool":{"must":[{"range":{"endTime":{"gte":fromDate,"lte":toDate}}}],"must_not":[],"should":[]}},"from":from,"size":size,"sort":[],"aggs":{}}};
+        case 'fish' :
+            return { ignore_unavailable : true, index : 'fish-result-202031,fish-result-202032,fish-result-202033,fish-result-202034,fish-result-202035,fish-result-202036', body : {"query":{"bool":{"must":[{"range":{"timestamp":{"gte":fromDate,"lte":toDate}}}],"must_not":[],"should":[]}},"from":from,"size":size,"sort":[],"aggs":{}}};
+        default : 
+            return null;
+    }
+    
+}
+
+function delay(timeout) {
+    return new Promise( resolve => {
+        setTimeout( () => {
+            resolve();
+        }, timeout);
+    })
+}
+
+async function run () {
+    type = 'slot'; step = 1800000;
+    await execute(type);
+    type = 'rng'; step = 3600000;
+    await execute(type);
+    type = 'card'; step = 3600000;
+    await execute(type);
+    type = 'fish'; step = 100000;
+    await execute(type);
+}
+
+run();

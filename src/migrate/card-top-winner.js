@@ -9,14 +9,16 @@ const TABLE_NAME = 'top_winner_daily_card';
 const mysqlPool = require('../lib/mysql-top-winner-pool-client');
 
 const CARD_SERVICE_ID = [
-    '7995', '7998'];
+    '7995', '7998'
+];
 
 const ES_SIZE = 5000;
 
-let fromDate = 1593561600000;
-let toDate = 1596239999000;
+let fromDate = 1596214800000;// 08/01/2020, 00:00:00
+let toDate = 1597510799999; // 08/15/2020, 00:00:00
 
-const step = 3600000;
+const step = 900000; // 15m
+
 const index = 'card-result';
 async function execute() {
     while (fromDate < toDate) {
@@ -63,7 +65,7 @@ async function executePartial(fromDate, toDate) {
                 "aggs": {}
             }
         })
-        if (response.statusCode == 200) {
+        if (response.statusCode == 200 && response.body._shards.failed == 0) {
             total = response.body.hits.total;
             response.body.hits.hits
                 .map(source => {
@@ -84,14 +86,16 @@ async function executePartial(fromDate, toDate) {
                                 serviceId: gameResult.serviceId,
                                 date: timeStampData,
                                 gateId,
-                                count: 1
+                                count: 1,
+                                countWin: gameResult.totalWin > 0 ? 1 : 0,
                             }
                             mapPlayerLog.set(gameResult.userId + gameResult.serviceId + timeStampData + gateId, playerLog);
                         } else {
                             playerLog.totalBet += gameResult.totalBet;
                             playerLog.totalWin += gameResult.totalWin;
                             playerLog.totalWinLose += gameResult.totalWin - gameResult.totalBet;
-                            playerLog.count = playerLog.count + 1
+                            playerLog.count += 1;
+                            playerLog.countWin += gameResult.totalWin > 0 ? 1 : 0;
                         }
                     } else {
                         gameResult.betInfo.betGates.forEach(betInfo => {
@@ -108,13 +112,15 @@ async function executePartial(fromDate, toDate) {
                                         date: timeStampData,
                                         gateId: betInfo.gateId,
                                         count: 1,
+                                        countWin: betInfo.winAmount > 0 ? 1 : 0
                                     }
                                     mapPlayerLog.set(gameResult.userId + gameResult.serviceId + timeStampData + betInfo.gateId, playerLog);
                                 } else {
                                     playerLog.totalBet += betInfo.betAmount;
                                     playerLog.totalWin += betInfo.winAmount;
                                     playerLog.totalWinLose += betInfo.winAmount - betInfo.betAmount;
-                                    playerLog.count = playerLog.count + 1
+                                    playerLog.count += 1;
+                                    playerLog.countWin += betInfo.winAmount > 0 ? 1 : 0;
                                 }
                             }
                         })
@@ -135,7 +141,8 @@ async function executePartial(fromDate, toDate) {
             console.log('Query done');
             from += ES_SIZE;
         } else {
-            console.log(response.body);
+            console.error('%j', response.body);
+            process.exit(0);
         }
     }
 }
@@ -149,10 +156,10 @@ function insertCardTopWinner(playerList) {
             } else {
                 if (playerList.length > 0) {
                     let playerListQuery = playerList.map(playerLog => {
-                        return `('${playerLog.userId}',${playerLog.totalWin},${playerLog.totalBet},${playerLog.totalWinLose},'${playerLog.userType}','${playerLog.serviceId}','${playerLog.date}',${playerLog.gateId},${playerLog.count})`;
+                        return `('${playerLog.userId}',${playerLog.totalWin},${playerLog.totalBet},${playerLog.totalWinLose},'${playerLog.userType}','${playerLog.serviceId}','${playerLog.date}','${playerLog.gateId}','${playerLog.count}','${playerLog.countWin}')`;
                     });
 
-                    let query = `insert into ${TABLE_NAME} (userId,totalWin,totalBet,totalWinLose,userType,serviceId,dt,gateId,count) Values ${playerListQuery.join(',')} ON DUPLICATE KEY UPDATE totalBet = values(totalBet)+ totalBet, totalWin = values(totalWin) + totalWin, totalWinlose = values(totalWinlose) + totalWinLose, count = values(count) + count`;
+                    let query = `insert into ${TABLE_NAME} (userId,totalWin,totalBet,totalWinLose,userType,serviceId,dt,gateId,count,countWin) Values ${playerListQuery.join(',')} ON DUPLICATE KEY UPDATE totalBet = values(totalBet)+ totalBet, totalWin = values(totalWin) + totalWin, totalWinlose = values(totalWinlose) + totalWinLose, count = values(count) + count, countWin = values(countWin) + countWin`;
 
                     connection.query(query, playerListQuery, (error, results, fields) => {
                         connection.release();

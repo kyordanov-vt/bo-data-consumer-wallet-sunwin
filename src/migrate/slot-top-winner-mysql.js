@@ -13,15 +13,18 @@ const TABLE_NAME_SLOT = 'top_winner_daily_slot';
 const mysqlPool = require('../lib/mysql-top-winner-pool-client');
 
 const SLOT_SERVICE_ID = [
-    '5996', '5999','9980', '9981', '9982', '9983', '9984', '9985', '9986', '9987', '9988', '9989', '9990', '9991', '9992', '9993', '9994', '9995', '9996', '9997', '9999'
+    '5996', '5999',
+    '9970', '9971', '9972', '9973', '9974', '9975', '9976', '9977', '9978', '9979',
+    '9980', '9981', '9982', '9983', '9984', '9985', '9986', '9987', '9988', '9989',
+    '9990', '9991', '9992', '9993', '9994', '9995', '9996', '9997', '9998', '9999'
 ]
 
 const ES_SIZE = 5000;
 
-let fromDate = 1593561600000;// 07/01/2020, 00:00:00
-let toDate = 1596214799999; // 07/31/2020, 23:59:59
+let fromDate = 1596214800000;// 08/01/2020, 00:00:00
+let toDate = 1597510799999; // 08/15/2020, 00:00:00
 
-const step = 3600000; // 1h
+const step = 900000; // 15m
 const index = 'slot-result';
 async function execute() {
     while(fromDate < toDate) {
@@ -69,7 +72,7 @@ async function executePartial(fromDate, toDate) {
             }
         })
         console.log()
-        if (response.statusCode == 200) {
+        if (response.statusCode == 200 && response.body._shards.failed == 0) {
             total = response.body.hits.total;
             response.body.hits.hits
                 .map(source => {
@@ -88,14 +91,22 @@ async function executePartial(fromDate, toDate) {
                             serviceId: gameResult.serviceId,
                             date: timeStampData,
                             betId: gameResult.betId,
-                            count: 1
+                            count: 1,
+                            countWin: gameResult.totalWinAmount > gameResult.totalBetAmount ? 1 : 0,
+                            countDraw: gameResult.totalWinAmount === gameResult.totalBetAmount ? 1 : 0,
+                            countLose: gameResult.totalWinAmount === 0 ? 1 : 0,
+                            countDeficit: gameResult.totalWinAmount > 0 && gameResult.totalWinAmount < gameResult.totalBetAmount ? 1 : 0
                         }
                         mapPlayerLog.set(gameResult.userId+gameResult.serviceId+timeStampData+gameResult.betId, playerLog);
                     } else {
                             playerLog.totalBet += gameResult.totalBetAmount;
                             playerLog.totalWin += gameResult.totalWinAmount;
                             playerLog.totalWinLose += gameResult.totalWinAmount - gameResult.totalBetAmount;
-                            playerLog.count = playerLog.count + 1
+                            playerLog.count = playerLog.count + 1;
+                            playerLog.countWin += gameResult.totalWinAmount > gameResult.totalBetAmount ?  1 : 0;
+                            playerLog.countDraw += gameResult.totalWinAmount === gameResult.totalBetAmount ? 1 : 0;
+                            playerLog.countLose += gameResult.totalWinAmount === 0 ? 1 : 0;
+                            playerLog.countDeficit += gameResult.totalWinAmount > 0 && gameResult.totalWinAmount < gameResult.totalBetAmount ? 1 : 0;
                     }
                 });
 
@@ -121,7 +132,8 @@ async function executePartial(fromDate, toDate) {
             
             from += ES_SIZE;
         } else {
-            console.log(response.body);
+            console.error('%j', response.body);
+            process.exit(0);
         }
     }
 }
@@ -135,9 +147,9 @@ function insertSlotTopWinner(playerList) {
             } else {
                 if(playerList.length>0){
                     let playerListQuery = playerList.map( playerLog => {
-                        return `('${playerLog.userId}',${playerLog.totalWin},${playerLog.totalBet},${playerLog.totalWinLose},'${playerLog.userType}','${playerLog.serviceId}','${playerLog.date}','${playerLog.betId}','${playerLog.count}')`;
+                        return `('${playerLog.userId}',${playerLog.totalWin},${playerLog.totalBet},${playerLog.totalWinLose},'${playerLog.userType}','${playerLog.serviceId}','${playerLog.date}','${playerLog.betId}',${playerLog.count},${playerLog.countWin},${playerLog.countDraw},${playerLog.countLose},${playerLog.countDeficit})`;
                     });
-                    let query =  `insert into ${TABLE_NAME_SLOT} (userId,totalWin,totalBet,totalWinLose,userType,serviceId,dt,betId,count) Values ${playerListQuery.join(',')} ON DUPLICATE KEY UPDATE totalBet = values(totalBet)+ totalBet, totalWin = values(totalWin) + totalWin, totalWinlose = values(totalWinlose) + totalWinLose, count = values(count) + count`;
+                    let query =  `insert into ${TABLE_NAME_SLOT} (userId,totalWin,totalBet,totalWinLose,userType,serviceId,dt,betId,count,countWin,countDraw,countLose,countDeficit) Values ${playerListQuery.join(',')} ON DUPLICATE KEY UPDATE totalBet = values(totalBet)+ totalBet, totalWin = values(totalWin) + totalWin, totalWinlose = values(totalWinlose) + totalWinLose, count = values(count) + count, countWin = values(countWin) + countWin, countDraw = values(countDraw) + countDraw, countLose = values(countLose) + countLose, countDeficit = values(countDeficit) + countDeficit`;
                     
                     connection.query(query, playerListQuery, (error, results, fields) => {
                         connection.release();

@@ -447,3 +447,25 @@ function insertFishTopWinner(fishData, connection) {
         })
     }
 }
+
+function insertFishTopWinner(groupByType, connection) {
+    return new Promise((resolve, reject) => {
+        if (groupByType.fish) {
+            let playerListQuery = groupByType.fish.map(item => {
+                const playerLog = item.msg;
+                return `('${playerLog.userId}',${playerLog.totalWin},${playerLog.totalBet},${playerLog.totalWinLose},'${playerLog.userType}','${playerLog.serviceId}','${playerLog.date}','${playerLog.betId}','${playerLog.count}')`;
+            });
+            connection.query(`insert into ${TABLE_NAME_FISH} (userId,totalWin,totalBet,totalWinLose,userType,serviceId,dt,betId,count) Values${playerListQuery.join(',')} ON DUPLICATE KEY UPDATE totalBet = values(totalBet)+ totalBet, totalWin = values(totalWin) + totalWin, totalWinlose = values(totalWinlose) + totalWinLose, count = values(count) + count`, (error, results, fields) => {
+                if (error) {
+                    listPlayerLog.push(...groupByType.fish);
+                    console.error(error);
+                    reject()
+                } else if (results.affectedRows > 0) {
+                    resolve();
+                }
+            })
+        } else {
+            resolve();
+        }
+    })
+}
