@@ -490,7 +490,7 @@ async function buildBulkDataESRNGCard(collectDataList){
         collectData = collectData.msg;
         buildListBulkData.push({
             "script" : {
-                "source": "ctx._source.totalBet += params.totalBet; ctx._source.totalWin += params.totalWin; ctx._source.totalWinLoss += params.totalWinLoss; ctx._source.count += params.count; ctx._source.countWin += params.countWin",
+                "source": "ctx._source.totalBet = (double)  ctx._source.totalBet + (double) params.totalBet; ctx._source.totalWin = (double)  ctx._source.totalWin + (double) params.totalWin; ctx._source.totalWinLoss = (double) ctx._source.totalWinLoss + (double) params.totalWinLoss; ctx._source.count = (double) ctx._source.count + (double) params.count; ctx._source.countWin = (double) ctx._source.countWin + (double) params.countWin",
                 "lang": "painless",
                 "params" : {
                     "totalBet" : collectData.totalBet,
@@ -523,7 +523,7 @@ async function buildBulkDataESSlot(collectDataList){
         collectData = collectData.msg;
         buildListBulkData.push({
             "script" : {
-                "source": "ctx._source.totalBet += params.totalBet; ctx._source.totalWin += params.totalWin; ctx._source.totalWinLoss += params.totalWinLoss; ctx._source.count += params.count; ctx._source.countWin += params.countWin; ctx._source.countDraw += params.countDraw; ctx._source.countLose += params.countLose; ctx._source.countDeficit += params.countDeficit; ctx._source.totalBetWin += params.totalBetWin; ctx._source.totalWinWin += params.totalWinWin; ctx._source.totalBetDraw += params.totalBetDraw; ctx._source.totalWinDraw += params.totalWinDraw; ctx._source.totalBetLose += params.totalBetLose; ctx._source.totalWinLose += params.totalWinLose; ctx._source.totalBetDeficit += params.totalBetDeficit; ctx._source.totalWinDeficit += params.totalWinDeficit",
+                "source": "ctx._source.totalBet = (double) ctx._source.totalBet + (double) params.totalBet; ctx._source.totalWin = (double) ctx._source.totalWin + (double) params.totalWin; ctx._source.totalWinLoss = (double) ctx._source.totalWinLoss + (double) params.totalWinLoss; ctx._source.count = (double) ctx._source.count + (double) params.count; ctx._source.countWin = (double) ctx._source.countWin + (double) params.countWin; ctx._source.countDraw = (double) ctx._source.countDraw + (double) params.countDraw; ctx._source.countLose = (double) ctx._source.countLose + (double) params.countLose; ctx._source.countDeficit = (double) ctx._source.countDeficit + (double) params.countDeficit; ctx._source.totalBetWin = (double) ctx._source.totalBetWin + (double) params.totalBetWin; ctx._source.totalWinWin = (double) ctx._source.totalWinWin + (double) params.totalWinWin; ctx._source.totalBetDraw = (double) ctx._source.totalBetDraw + (double) params.totalBetDraw; ctx._source.totalWinDraw = (double) ctx._source.totalWinDraw + (double) params.totalWinDraw; ctx._source.totalBetLose = (double) ctx._source.totalBetLose + (double) params.totalBetLose; ctx._source.totalWinLose = (double) ctx._source.totalWinLose + (double) params.totalWinLose; ctx._source.totalBetDeficit = (double) ctx._source.totalBetDeficit + (double) params.totalBetDeficit; ctx._source.totalWinDeficit = (double) ctx._source.totalWinDeficit + (double) params.totalWinDeficit",
                 "lang": "painless",
                 "params" : {
                     "totalBet" : collectData.totalBet,
@@ -608,7 +608,7 @@ async function buildBulkDataESFish(collectDataList){
     predictData.forEach(collectData=>{
         buildListBulkData.push({
             "script" : {
-                "source": "ctx._source.totalBet += params.totalBet; ctx._source.totalWin += params.totalWin; ctx._source.totalWinLoss += params.totalWinLoss; ctx._source.count += params.count; ctx._source.countWin += params.countWin",
+                "source": "ctx._source.totalBet = (double) ctx._source.totalBet + (double) params.totalBet; ctx._source.totalWin = (double) ctx._source.totalWin + (double) params.totalWin; ctx._source.totalWinLoss = (double) ctx._source.totalWinLoss + (double) params.totalWinLoss; ctx._source.count = (double) ctx._source.count + (double) params.count; ctx._source.countWin = (double) ctx._source.countWin + (double) params.countWin",
                 "lang": "painless",
                 "params" : {
                     "totalBet" : collectData.totalBet,
