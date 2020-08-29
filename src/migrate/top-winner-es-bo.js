@@ -4,8 +4,8 @@ const topWinnerHandler = require('../services/top-winner-handler-es-migrate');
 const NUMBER_MAX_MSG = 20000;
 const moment = require('moment-timezone');
 
-let fromDate = 1596214800000; // 08/01/2020, 00:00:00
-let toDate = 1598893199999; // 08/31/2020, 23:59:59
+let orginFromDate = fromDate = 1596214800000; // 08/01/2020, 00:00:00
+let originToDate = toDate = 1598893199999; // 08/31/2020, 23:59:59
 
 const size = 5000;
 
@@ -95,12 +95,23 @@ function delay(timeout) {
 }
 
 async function run () {
+    fromDate = orginFromDate;
+    toDate = originToDate;
     type = 'slot'; step = 1800000;
     await execute(type);
+
+    fromDate = orginFromDate;
+    toDate = originToDate;
     type = 'rng'; step = 3600000;
     await execute(type);
+
+    fromDate = orginFromDate;
+    toDate = originToDate;
     type = 'card'; step = 3600000;
     await execute(type);
+
+    fromDate = orginFromDate;
+    toDate = originToDate;
     type = 'fish'; step = 100000;
     await execute(type);
 }
