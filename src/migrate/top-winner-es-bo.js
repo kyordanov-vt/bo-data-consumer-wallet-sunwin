@@ -114,6 +114,10 @@ async function run () {
     toDate = originToDate;
     type = 'fish'; step = 100000;
     await execute(type);
+
+    topWinnerHandler.stop( () => {
+        console.log("Migrate done.");
+    })
 }
 
 run();
