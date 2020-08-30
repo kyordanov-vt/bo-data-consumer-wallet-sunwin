@@ -20,8 +20,8 @@ const CARD_SERVICE_ID = [
 
 const ES_SIZE = 50;
 
-let fromDate = 1594746000000;
-let toDate = 1597040840000;
+let fromDate = 1596214800000; // 2020-08-01 00:00:00
+let toDate = 1597078799000;// 2020-08-10 00:00:00
 
 const step = 3600000;
 const srcIndexName = 'staging-gameresult_7995';
@@ -88,17 +88,20 @@ async function executePartial(fromDate, toDate) {
                             const {playerId, displayName, pairResults, playerMoney: { betMoney = {value : 0}, winMoney = {value : 0}, loseMoney = {value : 0}, tieMoney = {value : 0}, tax, sideBetMoney = {value : 0}, sideWinMoney = {value : 0} }} = playerLog;
     
                             const totalBet = betMoney.value + sideBetMoney.value;
-                            const totalWin = (winMoney.value > 0? winMoney.value + betMoney.value : 0) + sideWinMoney.value;
+                            let totalWin = -1;
 
                             const winlossSideBet = sideWinMoney.value - sideBetMoney.value;
 
                             let winloss = 0;
                             if (loseMoney.value > 0) {
                                 winloss = -loseMoney.value;
+                                totalWin = 0;
                             } else if (tieMoney.value > 0) {
                                 winloss = 0;
+                                totalWin = tieMoney.value;
                             } else {
                                 winloss = winMoney.value;
+                                totalWin = winMoney.value + betMoney.value
                             }
 
                             winloss += winlossSideBet;
