@@ -572,7 +572,8 @@ function buildBulkDataESFish(collectDataList){
     let predictData = [];
     collectDataList.forEach(data=>{
         data = data.msg;
-        let playerLog =  mapPlayerLog.get(data.serviceId + data.userId + data.date + data.betId + data.fishId + data.roomType);
+        let playerId = data.serviceId + data.userId + data.date + data.betId + data.fishId + data.roomType;
+        let playerLog =  mapPlayerLog.get(playerId);
         if (!playerLog) {
             let playerLog = {
                 serviceId : data.serviceId,
@@ -588,7 +589,7 @@ function buildBulkDataESFish(collectDataList){
                 countWin : data.countWin,
                 roomType : data.roomType
             }
-            mapPlayerLog.set(data.serviceId + data.userId + data.dt + data.betId + data.fishId + data.roomType,playerLog);
+            mapPlayerLog.set(playerId, playerLog);
         } else {
             playerLog.totalBet += data.totalBet;
             playerLog.totalWin += data.totalWin;
