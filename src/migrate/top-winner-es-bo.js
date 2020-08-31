@@ -15,14 +15,19 @@ let type = ''; step = 100000;
 topWinnerHandler.setCommitMessage(() => { });
 topWinnerHandler.setEmitErrorMessage(() => { });
 
-async function execute() {
+async function execute(newType, newStep, newFromDate, newToDate) {
     try {
+        type = newType || type;
+        step = newStep || step;
+        fromDate = newFromDate || fromDate;
+        toDate = newToDate || toDate;
+        
         while (fromDate < toDate) {
             console.log("------Migrate %s-------", type);
             console.log(
                 "fromDate : %s -> toDate : %s",
-                moment(fromDate).format("YYYY-MM-DD HH:mm:ss"),
-                moment(toDate).format("YYYY-MM-DD HH:mm:ss")
+                moment(fromDate).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD HH:mm:ss"),
+                moment(toDate).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD HH:mm:ss")
             );
             await migrate(fromDate, fromDate + step, type);
             fromDate += step;
@@ -70,8 +75,8 @@ const migrate = async (fromDate, toDate, type) => {
             console.log("------Process Query-------");
             console.log(
                 "fromDate : %s -> toDate : %s",
-                moment(fromDate).format("YYYY-MM-DD HH:mm:ss"),
-                moment(toDate).format("YYYY-MM-DD HH:mm:ss")
+                moment(fromDate).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD HH:mm:ss"),
+                moment(toDate).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD HH:mm:ss")
             );
             console.log(
                 "from : %s - total: %s",
@@ -107,6 +112,7 @@ function delay(timeout) {
     })
 }
 
+/*
 async function run () {
     fromDate = orginFromDate;
     toDate = originToDate;
@@ -134,3 +140,9 @@ async function run () {
 }
 
 run();
+
+*/
+
+module.exports = {
+    execute
+}
