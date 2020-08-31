@@ -593,7 +593,7 @@ function buildBulkDataESFish(collectDataList){
         } else {
             playerLog.totalBet += data.totalBet;
             playerLog.totalWin += data.totalWin;
-            playerLog.totalWinLose += data.totalWinLoss;
+            playerLog.totalWinLoss += data.totalWinLoss;
             playerLog.count += 1;
             playerLog.countWin += data.totalWin > 0 ? 1 : 0;
         }
