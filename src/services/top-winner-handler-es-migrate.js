@@ -43,8 +43,8 @@ const CARD_SERVICE_ID = [
 const MYSQL_MAX_RUNNING_CONNECTION = config.TOP_WINNER_MAX_CONNECTION || 1;
 const NB_PROCESS_MSG = config.TOP_WINNER_NB_PROCESS_MSG || 50;
 
-const processData = async (message, rawMsg) => {
-        await _collectTopWinner(message, rawMsg);
+const processData = (message, rawMsg) => {
+        _collectTopWinner(message, rawMsg);
         _startThreadProcessData();
 }
 
@@ -89,15 +89,13 @@ module.exports = {
  */
 async function _startThreadProcessData() {
     if (!isThreadProcessDataRunning) {
-        //   logger.logDebug('Start thread process data');
         isThreadProcessDataRunning = true;
         while (!_.isEmpty(listPlayerLog) && (listPlayerLog.length >= NB_PROCESS_MSG || forceProcess) && totalRunning < MYSQL_MAX_RUNNING_CONNECTION) {
-            let listInsertPlayerlog = listPlayerLog.splice(0, NB_PROCESS_MSG)
+            let listInsertPlayerlog = listPlayerLog.splice(0, NB_PROCESS_MSG);
 
             let groupByType = _.groupBy(listInsertPlayerlog, function (playerLog) {
                 return playerLog.msg.logType;
             })
-            //Insert list rng
             totalRunning++;
             try{
                 const failRngDataList = await functionInsertRNGTopWinner(groupByType.rng);
@@ -125,19 +123,16 @@ async function _startThreadProcessData() {
                 logger.logError(err);
             }
             totalRunning--;
-            _startThreadProcessData();
         }
         isThreadProcessDataRunning = false;
-        //   logger.logDebug('Stop thread process data');
     }
     return true;
 }
 
-async function _collectTopWinner(message, rawMsg) {
+function _collectTopWinner(message, rawMsg) {
     if (message.category === "rng" || RNG_SERVICE_ID.includes(message.serviceId)) {
-        let listPlayerLogRNG = await collectTopWinnerRNG(message, rawMsg);
-        listPlayerLog.push(...listPlayerLogRNG)
-
+        let listPlayerLogRNG = collectTopWinnerRNG(message, rawMsg);
+        listPlayerLog.push(...listPlayerLogRNG);
     } else if ((message.category === "slot" || SLOT_SERVICE_ID.includes(message.serviceId)) ) {
         let listPlayerLogSlot = collectTopWinnerSlot(message, rawMsg);
         listPlayerLog.push(...listPlayerLogSlot)
@@ -150,32 +145,32 @@ async function _collectTopWinner(message, rawMsg) {
     }
 }
 
-async function collectTopWinnerRNG(message, rawMsg) {
+function collectTopWinnerRNG(message, rawMsg) {
     let listPlayerLogRNG = [];
 
     if (message) {
         let timeStampData = moment(message.sessionEndTime).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD");
 
-            if (message.totalJpWinAmount > 0) {
-                    listPlayerLogRNG.push({
-                        rawMsg,
-                        msg: {
-                            userId: message.userId,
-                            totalBet: 0,
-                            totalWin: message.totalJpWinAmount,
-                            totalWinLoss: message.totalJpWinAmount,
-                            userType: !message.userType ? 'user' : message.userType.toLowerCase(),
-                            serviceId: message.serviceId,
-                            date: timeStampData,
-                            gateId: message.totalJpWinIds[0],
-                            count: 1,
-                            logType: 'rng',
-                            countWin: 1,
-                        }
-                    })
-            }
-            message.betInfo.betGates.forEach(betInfo => {
-                if (!_.isEmpty(betInfo)) {
+        if (message.totalJpWinAmount > 0) {
+            listPlayerLogRNG.push({
+                rawMsg,
+                msg: {
+                    userId: message.userId,
+                    totalBet: 0,
+                    totalWin: message.totalJpWinAmount,
+                    totalWinLoss: message.totalJpWinAmount,
+                    userType: !message.userType ? 'user' : message.userType.toLowerCase(),
+                    serviceId: message.serviceId,
+                    date: timeStampData,
+                    gateId: message.totalJpWinIds[0],
+                    count: 1,
+                    logType: 'rng',
+                    countWin: 1,
+                }
+            })
+        }
+        message.betInfo.betGates.forEach(betInfo => {
+            if (!_.isEmpty(betInfo)) {
                 listPlayerLogRNG.push({
                     rawMsg,
                     msg: {
@@ -189,7 +184,7 @@ async function collectTopWinnerRNG(message, rawMsg) {
                         gateId: betInfo.gateId,
                         count: 1,
                         logType: 'rng',
-                        countWin: message.totalWinAmount > 0 ? 1 : 0
+                        countWin: betInfo.winAmount > 0 ? 1 : 0
                     }
                 })
             }
@@ -344,7 +339,7 @@ function collectTopWinnerFish(message, rawMsg) {
                 roomType: message.tableType
             }
         })
-    } else if (message.requestType === "DragonBallInfo") {
+    } else if (message.sessionType === "dragon") {
         let timeStampData = moment(message.timestamp).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD");
         listPlayerLogFish.push({
             rawMsg,
@@ -365,13 +360,13 @@ function collectTopWinnerFish(message, rawMsg) {
             }
         })
     }
-    return listPlayerLogFish
+    return listPlayerLogFish;
 }
 
 async function functionInsertRNGTopWinner(rngData){
     if(rngData){
         try{
-            let buldDataRNG = await buildBulkDataESRNGCard(rngData)
+            let buldDataRNG = buildBulkDataESRNGCard(rngData)
             let body = buldDataRNG.flatMap( (data) => {
                 return buildBulkCommandRNG(data);
             });
@@ -394,7 +389,7 @@ async function functionInsertRNGTopWinner(rngData){
 async function functionInsertCardTopWinner(cardData){
     if(cardData){
         try{
-            let buldDataCard = await buildBulkDataESRNGCard(cardData)
+            let buldDataCard = buildBulkDataESRNGCard(cardData)
             let body = buldDataCard.flatMap( (data) => {
                 return buildBulkCommandCard(data);
             });
@@ -418,7 +413,7 @@ async function functionInsertCardTopWinner(cardData){
 async function functionInsertSlotTopWinner(slotData){
     if(slotData){
         try{
-            let buldDataSlot = await buildBulkDataESSlot(slotData)
+            let buldDataSlot = buildBulkDataESSlot(slotData)
             let body = buldDataSlot.flatMap( (data) => {
                 return buildBulkCommandSlot(data);
             });
@@ -442,7 +437,7 @@ async function functionInsertSlotTopWinner(slotData){
 async function functionInsertFishTopWinner(fishData){
     if(fishData){
         try{
-            let buldDataFish = await buildBulkDataESFish(fishData)
+            let buldDataFish = buildBulkDataESFish(fishData)
             let body = buldDataFish.flatMap( (data) => {
                 return buildBulkCommandFish(data);
             });
@@ -484,13 +479,13 @@ function handleBulkESReponse(response, collectDataList) {
     return failDataList;
 }
 
-async function buildBulkDataESRNGCard(collectDataList){
+function buildBulkDataESRNGCard(collectDataList){
     let buildListBulkData = []; 
     collectDataList.forEach(collectData=>{
         collectData = collectData.msg;
         buildListBulkData.push({
             "script" : {
-                "source": "ctx._source.totalBet += params.totalBet; ctx._source.totalWin += params.totalWin; ctx._source.totalWinLoss += params.totalWinLoss; ctx._source.count += params.count; ctx._source.countWin += params.countWin",
+                "source": "ctx._source.totalBet = (double)  ctx._source.totalBet + (double) params.totalBet; ctx._source.totalWin = (double)  ctx._source.totalWin + (double) params.totalWin; ctx._source.totalWinLoss = (double) ctx._source.totalWinLoss + (double) params.totalWinLoss; ctx._source.count = (double) ctx._source.count + (double) params.count; ctx._source.countWin = (double) ctx._source.countWin + (double) params.countWin",
                 "lang": "painless",
                 "params" : {
                     "totalBet" : collectData.totalBet,
@@ -517,13 +512,13 @@ async function buildBulkDataESRNGCard(collectDataList){
     return buildListBulkData;
 }
 
-async function buildBulkDataESSlot(collectDataList){
+function buildBulkDataESSlot(collectDataList){
     let buildListBulkData = []; 
     collectDataList.forEach(collectData=>{
         collectData = collectData.msg;
         buildListBulkData.push({
             "script" : {
-                "source": "ctx._source.totalBet += params.totalBet; ctx._source.totalWin += params.totalWin; ctx._source.totalWinLoss += params.totalWinLoss; ctx._source.count += params.count; ctx._source.countWin += params.countWin; ctx._source.countDraw += params.countDraw; ctx._source.countLose += params.countLose; ctx._source.countDeficit += params.countDeficit; ctx._source.totalBetWin += params.totalBetWin; ctx._source.totalWinWin += params.totalWinWin; ctx._source.totalBetDraw += params.totalBetDraw; ctx._source.totalWinDraw += params.totalWinDraw; ctx._source.totalBetLose += params.totalBetLose; ctx._source.totalWinLose += params.totalWinLose; ctx._source.totalBetDeficit += params.totalBetDeficit; ctx._source.totalWinDeficit += params.totalWinDeficit",
+                "source": "ctx._source.totalBet = (double) ctx._source.totalBet + (double) params.totalBet; ctx._source.totalWin = (double) ctx._source.totalWin + (double) params.totalWin; ctx._source.totalWinLoss = (double) ctx._source.totalWinLoss + (double) params.totalWinLoss; ctx._source.count = (double) ctx._source.count + (double) params.count; ctx._source.countWin = (double) ctx._source.countWin + (double) params.countWin; ctx._source.countDraw = (double) ctx._source.countDraw + (double) params.countDraw; ctx._source.countLose = (double) ctx._source.countLose + (double) params.countLose; ctx._source.countDeficit = (double) ctx._source.countDeficit + (double) params.countDeficit; ctx._source.totalBetWin = (double) ctx._source.totalBetWin + (double) params.totalBetWin; ctx._source.totalWinWin = (double) ctx._source.totalWinWin + (double) params.totalWinWin; ctx._source.totalBetDraw = (double) ctx._source.totalBetDraw + (double) params.totalBetDraw; ctx._source.totalWinDraw = (double) ctx._source.totalWinDraw + (double) params.totalWinDraw; ctx._source.totalBetLose = (double) ctx._source.totalBetLose + (double) params.totalBetLose; ctx._source.totalWinLose = (double) ctx._source.totalWinLose + (double) params.totalWinLose; ctx._source.totalBetDeficit = (double) ctx._source.totalBetDeficit + (double) params.totalBetDeficit; ctx._source.totalWinDeficit = (double) ctx._source.totalWinDeficit + (double) params.totalWinDeficit",
                 "lang": "painless",
                 "params" : {
                     "totalBet" : collectData.totalBet,
@@ -573,11 +568,12 @@ async function buildBulkDataESSlot(collectDataList){
     return buildListBulkData;
 }
 
-async function buildBulkDataESFish(collectDataList){
+function buildBulkDataESFish(collectDataList){
     let predictData = [];
     collectDataList.forEach(data=>{
         data = data.msg;
-        let playerLog =  mapPlayerLog.get(data.serviceId + data.userId + data.date + data.betId + data.fishId + data.roomType);
+        let playerId = data.serviceId + data.userId + data.date + data.betId + data.fishId + data.roomType;
+        let playerLog =  mapPlayerLog.get(playerId);
         if (!playerLog) {
             let playerLog = {
                 serviceId : data.serviceId,
@@ -593,7 +589,7 @@ async function buildBulkDataESFish(collectDataList){
                 countWin : data.countWin,
                 roomType : data.roomType
             }
-            mapPlayerLog.set(data.serviceId + data.userId + data.dt + data.betId + data.fishId + data.roomType,playerLog);
+            mapPlayerLog.set(playerId, playerLog);
         } else {
             playerLog.totalBet += data.totalBet;
             playerLog.totalWin += data.totalWin;
@@ -608,7 +604,7 @@ async function buildBulkDataESFish(collectDataList){
     predictData.forEach(collectData=>{
         buildListBulkData.push({
             "script" : {
-                "source": "ctx._source.totalBet += params.totalBet; ctx._source.totalWin += params.totalWin; ctx._source.totalWinLoss += params.totalWinLoss; ctx._source.count += params.count; ctx._source.countWin += params.countWin",
+                "source": "ctx._source.totalBet = (double) ctx._source.totalBet + (double) params.totalBet; ctx._source.totalWin = (double) ctx._source.totalWin + (double) params.totalWin; ctx._source.totalWinLoss = (double) ctx._source.totalWinLoss + (double) params.totalWinLoss; ctx._source.count = (double) ctx._source.count + (double) params.count; ctx._source.countWin = (double) ctx._source.countWin + (double) params.countWin",
                 "lang": "painless",
                 "params" : {
                     "totalBet" : collectData.totalBet,
