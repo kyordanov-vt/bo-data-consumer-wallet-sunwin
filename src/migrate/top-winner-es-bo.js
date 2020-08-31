@@ -62,9 +62,6 @@ const migrate = async (fromDate, toDate, type) => {
             total = response.body.hits.total;
             response.body.hits.hits
                 .map(source => {
-                    if (source._id == 'ktek_user1030-86bd94548d8b4202b7e4c084f41693ed') {
-                        console.log('%j', source._source);
-                    }
                     return source._source;
                 })
                 .forEach(async (message) => {
