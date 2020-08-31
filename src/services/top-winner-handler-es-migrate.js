@@ -339,7 +339,7 @@ function collectTopWinnerFish(message, rawMsg) {
                 roomType: message.tableType
             }
         })
-    } else if (message.requestType === "DragonBallInfo") {
+    } else if (message.sessionType === "dragon") {
         let timeStampData = moment(message.timestamp).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD");
         listPlayerLogFish.push({
             rawMsg,
@@ -360,7 +360,7 @@ function collectTopWinnerFish(message, rawMsg) {
             }
         })
     }
-    return listPlayerLogFish
+    return listPlayerLogFish;
 }
 
 async function functionInsertRNGTopWinner(rngData){
