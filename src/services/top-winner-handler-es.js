@@ -96,6 +96,17 @@ async function _startThreadProcessData() {
         while (!_.isEmpty(listPlayerLog) && (listPlayerLog.length >= NB_PROCESS_MSG || forceProcess) && totalRunning < MYSQL_MAX_RUNNING_CONNECTION) {
             let listInsertPlayerlog = listPlayerLog.splice(0, NB_PROCESS_MSG)
 
+            listInsertPlayerlog.forEach(playerLog => {
+                let rawMsg = playerLog.rawMsg;
+                playerLog = playerLog.msg;
+                if (isNaN(playerLog.totalBet)) {
+                    logger.logError('Null totalBet: %j', rawMsg);
+                }
+                if (isNaN(playerLog.totalWin)) {
+                    logger.logError('Null totalWin: %j', rawMsg);
+                }
+            });
+
             let groupByType = _.groupBy(listInsertPlayerlog, function (playerLog) {
                 return playerLog.msg.logType;
             })
