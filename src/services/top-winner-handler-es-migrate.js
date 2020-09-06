@@ -277,7 +277,10 @@ function collectTopWinnerSlot(message, rawMsg) {
 
 function collectTopWinnerFish(message, rawMsg) {
     let listPlayerLogFish = [];
-    const tableId = message.logInfo && message.logInfo.result && message.logInfo.result.gameServerKind;
+
+    if (message.serviceId == '1995') { // ignore zombie at that time.
+        return listPlayerLogFish; 
+    }
 
     if (message.sessionType === 'bullet') {
         let timeStampData = moment(message.timestamp).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD");
