@@ -88,13 +88,13 @@ const migrate = async (fromDate, toDate, type) => {
 function getQueryEs(type, from, size, fromDate, toDate) {
     switch (type) {
         case 'slot' :
-            return { ignore_unavailable : true, index : 'slot-result-202031,slot-result-202032,slot-result-202033,slot-result-202034,slot-result-202035,slot-result-202036', body : {"query":{"bool":{"must":[{"range":{"timestamp":{"gte":fromDate,"lt":toDate}}}],"must_not":[],"should":[]}},"from":from,"size":size,"sort":[],"aggs":{}}};
+            return { ignore_unavailable : true, index : 'slot-result-202036,slot-result-202037', body : {"query":{"bool":{"must":[{"range":{"timestamp":{"gte":fromDate,"lt":toDate}}}],"must_not":[],"should":[]}},"from":from,"size":size,"sort":[],"aggs":{}}};
         case 'rng' :
-            return { ignore_unavailable : true, index : 'rng-result-202031,rng-result-202032,rng-result-202033,rng-result-202034,rng-result-202035,rng-result-202036', body : {"query":{"bool":{"must":[{"range":{"sessionEndTime":{"gte":fromDate,"lt":toDate}}}],"must_not":[],"should":[]}},"from":from,"size":size,"sort":[],"aggs":{}}};
+            return { ignore_unavailable : true, index : 'rng-result-202036,rng-result-202037', body : {"query":{"bool":{"must":[{"range":{"sessionEndTime":{"gte":fromDate,"lt":toDate}}}],"must_not":[],"should":[]}},"from":from,"size":size,"sort":[],"aggs":{}}};
         case 'card' :
-            return { ignore_unavailable : true, index : 'card-result-202031,card-result-202032,card-result-202033,card-result-202034,card-result-202035,card-result-202036', body : {"query":{"bool":{"must":[{"range":{"endTime":{"gte":fromDate,"lt":toDate}}}],"must_not":[],"should":[]}},"from":from,"size":size,"sort":[],"aggs":{}}};
+            return { ignore_unavailable : true, index : 'card-result-202036,card-result-202037', body : {"query":{"bool":{"must":[{"range":{"endTime":{"gte":fromDate,"lt":toDate}}}],"must_not":[],"should":[]}},"from":from,"size":size,"sort":[],"aggs":{}}};
         case 'fish' :
-            return { ignore_unavailable : true, index : 'fish-result-202031,fish-result-202032,fish-result-202033,fish-result-202034,fish-result-202035,fish-result-202036', body : {"query":{"bool":{"must":[{"range":{"timestamp":{"gte":fromDate,"lt":toDate}}}],"must_not":[],"should":[]}},"from":from,"size":size,"sort":[],"aggs":{}}};
+            return { ignore_unavailable : true, index : 'fish-result-202036,fish-result-202037', body : {"query":{"bool":{"must":[{"range":{"timestamp":{"gte":fromDate,"lt":toDate}}}],"must_not":[],"should":[]}},"from":from,"size":size,"sort":[],"aggs":{}}};
         default : 
             return null;
     }
