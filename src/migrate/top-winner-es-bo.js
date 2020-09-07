@@ -92,17 +92,29 @@ const migrate = async (fromDate, toDate, type) => {
 function getQueryEs(type, from, size, fromDate, toDate) {
     switch (type) {
         case 'slot' :
-            return { ignore_unavailable : true, index : 'slot-result-202036,slot-result-202037', body : {"query":{"bool":{"must":[{"range":{"timestamp":{"gte":fromDate,"lt":toDate}}}],"must_not":[],"should":[]}},"from":from,"size":size,"sort":[],"aggs":{}}};
+            return { ignore_unavailable : true, index : getESIndicesByWeek('slot-result', fromDate, toDate), body : {"query":{"bool":{"must":[{"range":{"timestamp":{"gte":fromDate,"lt":toDate}}}],"must_not":[],"should":[]}},"from":from,"size":size,"sort":[],"aggs":{}}};
         case 'rng' :
-            return { ignore_unavailable : true, index : 'rng-result-202036,rng-result-202037', body : {"query":{"bool":{"must":[{"range":{"sessionEndTime":{"gte":fromDate,"lt":toDate}}}],"must_not":[],"should":[]}},"from":from,"size":size,"sort":[],"aggs":{}}};
+            return { ignore_unavailable : true, index : getESIndicesByWeek('rng-result', fromDate, toDate), body : {"query":{"bool":{"must":[{"range":{"sessionEndTime":{"gte":fromDate,"lt":toDate}}}],"must_not":[],"should":[]}},"from":from,"size":size,"sort":[],"aggs":{}}};
         case 'card' :
-            return { ignore_unavailable : true, index : 'card-result-202036,card-result-202037', body : {"query":{"bool":{"must":[{"range":{"endTime":{"gte":fromDate,"lt":toDate}}}],"must_not":[],"should":[]}},"from":from,"size":size,"sort":[],"aggs":{}}};
+            return { ignore_unavailable : true, index : getESIndicesByWeek('card-result', fromDate, toDate), body : {"query":{"bool":{"must":[{"range":{"endTime":{"gte":fromDate,"lt":toDate}}}],"must_not":[],"should":[]}},"from":from,"size":size,"sort":[],"aggs":{}}};
         case 'fish' :
-            return { ignore_unavailable : true, index : 'fish-result-202036,fish-result-202037', body : {"query":{"bool":{"must":[{"range":{"timestamp":{"gte":fromDate,"lt":toDate}}}],"must_not":[],"should":[]}},"from":from,"size":size,"sort":[],"aggs":{}}};
+            return { ignore_unavailable : true, index : getESIndicesByWeek('fish-result', fromDate, toDate), body : {"query":{"bool":{"must":[{"range":{"timestamp":{"gte":fromDate,"lt":toDate}}}],"must_not":[],"should":[]}},"from":from,"size":size,"sort":[],"aggs":{}}};
         default : 
             return null;
     }
     
+}
+
+function getESIndicesByWeek(prefix, fromDate, toDate) {
+    let indices = [];
+
+    while (fromDate < toDate) {
+        indices.push(`${prefix}-${moment(fromDate).format('YYYYWW')}`);
+        fromDate += 7 * 24 * 60 * 60 * 1000;
+    }
+    indices.push(`${prefix}-${moment(fromDate).format('YYYYWW')}`);
+
+    return indices.join(',');
 }
 
 function delay(timeout) {
