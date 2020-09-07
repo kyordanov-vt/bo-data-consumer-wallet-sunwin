@@ -13,8 +13,6 @@ const FISH_TABLE_TYPE_MAPPING = {
     3: 'vip',
 };
 
-const mapPlayerLog = new HashMap();
-
 const moment = require('moment-timezone');
 const listPlayerLog = [];
 
@@ -53,6 +51,11 @@ function stop(cb) {
     _startThreadProcessData();
     setTimeout(() => { _checkStatusHandler(cb); }, 0);
 }
+
+function start() {
+    forceProcess = false;
+}
+
 function _checkStatusHandler(cb) {
     if (_.isEmpty(listPlayerLog) && totalRunning === 0) {
         logger.logInfo('Top winner handler stopped');
@@ -78,6 +81,7 @@ function setEmitErrorMessage(func) {
 
 module.exports = {
     processData,
+    start,
     stop,
     getNbOfMessages,
     setCommitMessage,
@@ -572,7 +576,8 @@ function buildBulkDataESSlot(collectDataList){
 }
 
 function buildBulkDataESFish(collectDataList){
-    let predictData = [];
+    const mapPlayerLog = new HashMap();
+    
     collectDataList.forEach(data=>{
         data = data.msg;
         let playerId = data.serviceId + data.userId + data.date + data.betId + data.fishId + data.roomType;
@@ -601,8 +606,9 @@ function buildBulkDataESFish(collectDataList){
             playerLog.countWin += data.totalWin > 0 ? 1 : 0;
         }
     })
-    predictData = mapPlayerLog.values();
+    let predictData = mapPlayerLog.values();
     mapPlayerLog.clear();
+
     let buildListBulkData = []; 
     predictData.forEach(collectData=>{
         buildListBulkData.push({

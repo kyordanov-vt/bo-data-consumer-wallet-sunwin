@@ -21,6 +21,8 @@ async function execute(newType, newStep, newFromDate, newToDate) {
         step = newStep || step;
         fromDate = newFromDate || fromDate;
         toDate = newToDate || toDate;
+
+        topWinnerHandler.start();
         
         while (fromDate < toDate) {
             console.log("------Migrate %s-------", type);
@@ -32,6 +34,8 @@ async function execute(newType, newStep, newFromDate, newToDate) {
             await migrate(fromDate, fromDate + step, type);
             fromDate += step;
         } 
+
+        topWinnerHandler.stop();
     } catch (err) {
         console.error('%s', err);
         console.error('%j', err);
