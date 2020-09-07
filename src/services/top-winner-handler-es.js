@@ -13,8 +13,6 @@ const FISH_TABLE_TYPE_MAPPING = {
     3: 'vip',
 };
 
-const mapPlayerLog = new HashMap();
-
 const moment = require('moment-timezone');
 const listPlayerLog = [];
 
@@ -594,7 +592,7 @@ async function buildBulkDataESSlot(collectDataList){
 }
 
 async function buildBulkDataESFish(collectDataList){
-    let predictData = [];
+    const mapPlayerLog = new HashMap();
     collectDataList.forEach(data=>{
         data = data.msg;
         let playerLog =  mapPlayerLog.get(data.serviceId + data.userId + data.date + data.betId + data.fishId + data.roomType);
@@ -622,8 +620,9 @@ async function buildBulkDataESFish(collectDataList){
             playerLog.countWin += data.totalWin > 0 ? 1 : 0;
         }
     })
-    predictData = mapPlayerLog.values();
+    let predictData = mapPlayerLog.values();
     mapPlayerLog.clear();
+    
     let buildListBulkData = []; 
     predictData.forEach(collectData=>{
         buildListBulkData.push({
