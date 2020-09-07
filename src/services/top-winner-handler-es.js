@@ -595,9 +595,10 @@ async function buildBulkDataESFish(collectDataList){
     const mapPlayerLog = new HashMap();
     collectDataList.forEach(data=>{
         data = data.msg;
-        let playerLog =  mapPlayerLog.get(data.serviceId + data.userId + data.date + data.betId + data.fishId + data.roomType);
+        const playerId = data.serviceId + data.userId + data.date + data.betId + data.fishId + data.roomType;
+        let playerLog =  mapPlayerLog.get(playerId);
         if (!playerLog) {
-            let playerLog = {
+            playerLog = {
                 serviceId : data.serviceId,
                 userId : data.userId,
                 userType: !data.userType ? 'user' : data.userType.toLowerCase(),
@@ -611,7 +612,7 @@ async function buildBulkDataESFish(collectDataList){
                 countWin : data.countWin,
                 roomType : data.roomType
             }
-            mapPlayerLog.set(data.serviceId + data.userId + data.date + data.betId + data.fishId + data.roomType,playerLog);
+            mapPlayerLog.set(playerId, playerLog);
         } else {
             playerLog.totalBet += data.totalBet;
             playerLog.totalWin += data.totalWin;
@@ -622,7 +623,7 @@ async function buildBulkDataESFish(collectDataList){
     })
     let predictData = mapPlayerLog.values();
     mapPlayerLog.clear();
-    
+
     let buildListBulkData = []; 
     predictData.forEach(collectData=>{
         buildListBulkData.push({
