@@ -319,7 +319,7 @@ function collectTopWinnerFish(message, rawMsg) {
     const tableId = message.logInfo && message.logInfo.result && message.logInfo.result.gameServerKind;
 
     if (message.internal == '1995') { // ignore zombie at that time.
-        return; 
+        return listPlayerLogFish; 
     }
 
     if (message.requestType === 'Command') {
