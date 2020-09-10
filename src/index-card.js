@@ -12,6 +12,6 @@ subscribeLog.start({
   subscribeGroupId : config.CARD_CONSUMER_GROUP_ID || 'subscribe-tracking-card-report-es-7',
   subscribeHandler : cardHandler,
   subscribeMaxMsg  : config.CARD_MAX_NB_MSG,
-  serviceIds       : ['ktc_7995', 'ktcg_7998'],
+  serviceIds       : ['ktcg_7998', 'ktc_7'],
   retryTopic       : 'bo-card-retry',
 });
