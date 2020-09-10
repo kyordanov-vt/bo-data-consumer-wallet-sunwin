@@ -248,50 +248,50 @@ async function buildBulkDataESSlotRTP(collectDataList) {
     collectDataList.forEach(collectData => {
         buildListBulkData.push({
             "script": {
-                "source": `ctx._source.total_bet = (double) ctx._source.total_bet + (double) params.total_bet;
-                           ctx._source.total_win = (double)  ctx._source.total_win + (double) params.total_win; 
-                           ctx._source.total_normal_count = (double) ctx._source.total_normal_count + (double) params.total_normal_count; 
-                           ctx._source.total_normal_win_count = (double) ctx._source.total_normal_win_count + (double) params.total_normal_win_count; 
-                           ctx._source.total_normal_win_amount = (double) ctx._source.total_normal_win_amount + (double) params.total_normal_win_amount;
-                           ctx._source.total_bonus_win_count = (double) ctx._source.total_bonus_win_count + (double) params.total_bonus_win_count;
-                           ctx._source.total_bonus_win_total = (double) ctx._source.total_bonus_win_total + (double) params.total_bonus_win_total;
-                           ctx._source.total_bonus_win_amount = (double) ctx._source.total_bonus_win_amount + (double) params.total_bonus_win_amount;
-                           ctx._source.total_free_game_win_count = (double) ctx._source.total_free_game_win_count + (double) params.total_free_game_win_count;
-                           ctx._source.total_free_game_win_total = (double) ctx._source.total_free_game_win_total + (double) params.total_free_game_win_total;
-                           ctx._source.total_free_game_win_amount = (double) ctx._source.total_free_game_win_amount + (double) params.total_free_game_win_amount;
-                           ctx._source.total_jackpot_win_amount = (double) ctx._source.total_jackpot_win_amount + (double) params.total_jackpot_win_amount;
-                           ctx._source.total_jackpot_win_count = (double) ctx._source.total_jackpot_win_count + (double) params.total_jackpot_win_count;
-                           ctx._source.total_jackpot_mini_amount = (double) ctx._source.total_jackpot_mini_amount + (double) params.total_jackpot_mini_amount;
-                           ctx._source.total_jackpot_mini_count = (double) ctx._source.total_jackpot_mini_count + (double) params.total_jackpot_mini_count;
-                           ctx._source.total_jackpot_minor_amount = (double) ctx._source.total_jackpot_minor_amount + (double) params.total_jackpot_minor_amount;
-                           ctx._source.total_jackpot_minor_count = (double) ctx._source.total_jackpot_minor_count + (double) params.total_jackpot_minor_count;
-                           ctx._source.total_jackpot_major_amount = (double) ctx._source.total_jackpot_major_amount + (double) params.total_jackpot_major_amount;
-                           ctx._source.total_jackpot_major_count = (double) ctx._source.total_jackpot_major_count + (double) params.total_jackpot_major_count;
-                           ctx._source.total_jackpot_grand_amount = (double) ctx._source.total_jackpot_grand_amount + (double) params.total_jackpot_grand_amount;
-                           ctx._source.total_jackpot_grand_count = (double) ctx._source.total_jackpot_grand_count + (double) params.total_jackpot_grand_count`,
+                "source": `ctx._source.totalBet = (double) ctx._source.totalBet + (double) params.totalBet;
+                           ctx._source.totalWin = (double)  ctx._source.totalWin + (double) params.totalWin; 
+                           ctx._source.totalNormalCount = (double) ctx._source.totalNormalCount + (double) params.totalNormalCount; 
+                           ctx._source.totalNormalWinCount = (double) ctx._source.totalNormalWinCount + (double) params.totalNormalWinCount; 
+                           ctx._source.totalNormalWinAmount = (double) ctx._source.totalNormalWinAmount + (double) params.totalNormalWinAmount;
+                           ctx._source.totalBonusWinCount = (double) ctx._source.totalBonusWinCount + (double) params.totalBonusWinCount;
+                           ctx._source.totalBonusWinTotal = (double) ctx._source.totalBonusWinTotal + (double) params.totalBonusWinTotal;
+                           ctx._source.totalBonusWinAmount = (double) ctx._source.totalBonusWinAmount + (double) params.totalBonusWinAmount;
+                           ctx._source.totalFreeGameCount = (double) ctx._source.totalFreeGameCount + (double) params.totalFreeGameCount;
+                           ctx._source.totalFreeGameWinTotal = (double) ctx._source.totalFreeGameWinTotal + (double) params.totalFreeGameWinTotal;
+                           ctx._source.totalFreeGameWinAmount = (double) ctx._source.totalFreeGameWinAmount + (double) params.totalFreeGameWinAmount;
+                           ctx._source.totalJacpotWinAmount = (double) ctx._source.totalJacpotWinAmount + (double) params.totalJacpotWinAmount;
+                           ctx._source.totalJacpotWinCount = (double) ctx._source.totalJacpotWinCount + (double) params.totalJacpotWinCount;
+                           ctx._source.totalJackpotMiniAmount = (double) ctx._source.totalJackpotMiniAmount + (double) params.totalJackpotMiniAmount;
+                           ctx._source.totalJackpotMiniCount = (double) ctx._source.totalJackpotMiniCount + (double) params.totalJackpotMiniCount;
+                           ctx._source.totalJackpotMinorAmount = (double) ctx._source.totalJackpotMinorAmount + (double) params.totalJackpotMinorAmount;
+                           ctx._source.totalJackpotMinorCount = (double) ctx._source.totalJackpotMinorCount + (double) params.totalJackpotMinorCount;
+                           ctx._source.totalJackpotMajorAmount = (double) ctx._source.totalJackpotMajorAmount + (double) params.totalJackpotMajorAmount;
+                           ctx._source.totalJackpotMajorCount = (double) ctx._source.totalJackpotMajorCount + (double) params.totalJackpotMajorCount;
+                           ctx._source.totalJackpotGrandAmount = (double) ctx._source.totalJackpotGrandAmount + (double) params.totalJackpotGrandAmount;
+                           ctx._source.totalJackpotGrandCount = (double) ctx._source.totalJackpotGrandCount + (double) params.totalJackpotGrandCount`,
                            "lang": "painless",
                 "params": {
-                    "total_bet": collectData.totalBet,
-                    "total_win": collectData.totalWin,
-                    "total_normal_count": collectData.totalNormalCount,
-                    "total_normal_win_count": collectData.totalNormalWinCount,
-                    "total_normal_win_amount": collectData.totalNormalWinAmount,
-                    "total_bonus_win_count": collectData.totalBonusWinCount,
-                    "total_bonus_win_total": collectData.totalBonusWinTotal,
-                    "total_bonus_win_amount": collectData.totalBonusWinAmount,
-                    "total_free_game_win_count": collectData.totalFreeGameCount,
-                    "total_free_game_win_total": collectData.totalFreeGameWinTotal,
-                    "total_free_game_win_amount": collectData.totalFreeGameWinAmount,
-                    "total_jackpot_win_amount": collectData.totalJacpotWinAmount,
-                    "total_jackpot_win_count": collectData.totalJacpotWinCount,
-                    "total_jackpot_mini_amount": collectData.totalJackpotMiniAmount,
-                    "total_jackpot_mini_count": collectData.totalJackpotMiniCount,
-                    "total_jackpot_minor_amount": collectData.totalJackpotMinorAmount,
-                    "total_jackpot_minor_count": collectData.totalJackpotMinorCount,
-                    "total_jackpot_major_amount": collectData.totalJackpotMajorAmount,
-                    "total_jackpot_major_count": collectData.totalJackpotMajorCount,
-                    "total_jackpot_grand_amount": collectData.totalJackpotGrandAmount,
-                    "total_jackpot_grand_count": collectData.totalJackpotGrandCount
+                    "totalBet": collectData.totalBet,
+                    "totalWin": collectData.totalWin,
+                    "totalNormalCount": collectData.totalNormalCount,
+                    "totalNormalWinCount": collectData.totalNormalWinCount,
+                    "totalNormalWinAmount": collectData.totalNormalWinAmount,
+                    "totalBonusWinCount": collectData.totalBonusWinCount,
+                    "totalBonusWinTotal": collectData.totalBonusWinTotal,
+                    "totalBonusWinAmount": collectData.totalBonusWinAmount,
+                    "totalFreeGameCount": collectData.totalFreeGameCount,
+                    "totalFreeGameWinTotal": collectData.totalFreeGameWinTotal,
+                    "totalFreeGameWinAmount": collectData.totalFreeGameWinAmount,
+                    "totalJacpotWinAmount": collectData.totalJacpotWinAmount,
+                    "totalJacpotWinCount": collectData.totalJacpotWinCount,
+                    "totalJackpotMiniAmount": collectData.totalJackpotMiniAmount,
+                    "totalJackpotMiniCount": collectData.totalJackpotMiniCount,
+                    "totalJackpotMinorAmount": collectData.totalJackpotMinorAmount,
+                    "totalJackpotMinorCount": collectData.totalJackpotMinorCount,
+                    "totalJackpotMajorAmount": collectData.totalJackpotMajorAmount,
+                    "totalJackpotMajorCount": collectData.totalJackpotMajorCount,
+                    "totalJackpotGrandAmount": collectData.totalJackpotGrandAmount,
+                    "totalJackpotGrandCount": collectData.totalJackpotGrandCount
                 }
             },
             "upsert": {
@@ -300,27 +300,27 @@ async function buildBulkDataESSlotRTP(collectDataList) {
                 "exServiceId": collectData.exServiceId,
                 "dt": collectData.timeStampData,
                 "userType": collectData.userType,
-                "total_bet": collectData.totalBet,
-                "total_win": collectData.totalWin,
-                "total_normal_count": collectData.totalNormalCount,
-                "total_normal_win_count": collectData.totalNormalWinCount,
-                "total_normal_win_amount": collectData.totalNormalWinAmount,
-                "total_bonus_win_count": collectData.totalBonusWinCount,
-                "total_bonus_win_total": collectData.totalBonusWinTotal,
-                "total_bonus_win_amount": collectData.totalBonusWinAmount,
-                "total_free_game_win_count": collectData.totalFreeGameCount,
-                "total_free_game_win_total": collectData.totalFreeGameWinTotal,
-                "total_free_game_win_amount": collectData.totalFreeGameWinAmount,
-                "total_jackpot_win_amount": collectData.totalJacpotWinAmount,
-                "total_jackpot_win_count": collectData.totalJacpotWinCount,
-                "total_jackpot_mini_amount": collectData.totalJackpotMiniAmount,
-                "total_jackpot_mini_count": collectData.totalJackpotMiniCount,
-                "total_jackpot_minor_amount": collectData.totalJackpotMinorAmount,
-                "total_jackpot_minor_count": collectData.totalJackpotMinorCount,
-                "total_jackpot_major_amount": collectData.totalJackpotMajorAmount,
-                "total_jackpot_major_count": collectData.totalJackpotMajorCount,
-                "total_jackpot_grand_amount": collectData.totalJackpotGrandAmount,
-                "total_jackpot_grand_count": collectData.totalJackpotGrandAmount
+                "totalBet": collectData.totalBet,
+                "totalWin": collectData.totalWin,
+                "totalNormalCount": collectData.totalNormalCount,
+                "totalNormalWinCount": collectData.totalNormalWinCount,
+                "totalNormalWinAmount": collectData.totalNormalWinAmount,
+                "totalBonusWinCount": collectData.totalBonusWinCount,
+                "totalBonusWinTotal": collectData.totalBonusWinTotal,
+                "totalBonusWinAmount": collectData.totalBonusWinAmount,
+                "totalFreeGameCount": collectData.totalFreeGameCount,
+                "totalFreeGameWinTotal": collectData.totalFreeGameWinTotal,
+                "totalFreeGameWinAmount": collectData.totalFreeGameWinAmount,
+                "totalJacpotWinAmount": collectData.totalJacpotWinAmount,
+                "totalJacpotWinCount": collectData.totalJacpotWinCount,
+                "totalJackpotMiniAmount": collectData.totalJackpotMiniAmount,
+                "totalJackpotMiniCount": collectData.totalJackpotMiniCount,
+                "totalJackpotMinorAmount": collectData.totalJackpotMinorAmount,
+                "totalJackpotMinorCount": collectData.totalJackpotMinorCount,
+                "totalJackpotMajorAmount": collectData.totalJackpotMajorAmount,
+                "totalJackpotMajorCount": collectData.totalJackpotMajorCount,
+                "totalJackpotGrandAmount": collectData.totalJackpotGrandAmount,
+                "totalJackpotGrandCount": collectData.totalJackpotGrandAmount
             }
         })
     })
