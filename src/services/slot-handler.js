@@ -294,6 +294,8 @@ async function _insertOrUpdateSlotResult(arrSlotResultData) {
     if (response.body.errors) {
       let remainingMessageBeforeCollected = arrSlotResultData.length;
       let errorList = [];
+
+      response.body.items.reverse();
       response.body.items.forEach( (item, idx) => { // item = { index : {status, error : {type, reason}}}
         let command = item.index || item.update;
 
@@ -376,6 +378,8 @@ async function _insertSlotResultDetail(arrSlotResultData) {
     if (response.body.errors) {
       let remainingMessageBeforeCollected = arrSlotResultData.length;
       let errorList = [];
+      
+      response.body.items.reverse();
       response.body.items.forEach( (item, idx) => { // item = { index : {status, error : {type, reason}}}
         let command = item.index || item.update;
 

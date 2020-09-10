@@ -19,7 +19,7 @@ let pgNbOfRunningConnection = 0;
 let funcCommitMessage;
 let funcEmitErrorMessage;
 
-async function transformResultByKTC7995(gameResult, rawMsg) {
+async function transformResultByCard(gameResult, rawMsg) {
   const { logInfo: {result, payload}, playSessionId, timeUTC, service, internal } = gameResult
   let arrCardResult = [];
   for(const playerLog of result.playerLogs) {
@@ -178,8 +178,8 @@ async function _collectCardResult(gameResult = {}, rawMsg) {
   let validCardResult = {}
   if (gameResult.service === 'ktcg_7998') {
     validCardResult = await transformResultByKTCG7998(gameResult, rawMsg);
-  } else if (gameResult.service === 'ktc_7995'){
-    validCardResult = await transformResultByKTC7995(gameResult, rawMsg);
+  } else if (gameResult.category == 'card'){
+    validCardResult = await transformResultByCard(gameResult, rawMsg);
   }
   return validCardResult;
 }

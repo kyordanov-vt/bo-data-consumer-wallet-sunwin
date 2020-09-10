@@ -13,8 +13,6 @@ const FISH_TABLE_TYPE_MAPPING = {
     3: 'vip',
 };
 
-const mapPlayerLog = new HashMap();
-
 const moment = require('moment-timezone');
 const listPlayerLog = [];
 
@@ -44,7 +42,7 @@ const MYSQL_MAX_RUNNING_CONNECTION = config.TOP_WINNER_MAX_CONNECTION || 1;
 const NB_PROCESS_MSG = config.TOP_WINNER_NB_PROCESS_MSG || 50;
 
 const processData = async (message, rawMsg) => {
-    if (message.timeUTC >= 1597683600000) { // only process log from '2020-08-18T00:00:00+07:00'
+    if (message.timeUTC >= 1599670800000) { // only process log from '2020-09-10T00:00:00+07:00'
         await _collectTopWinner(message, rawMsg);
         _startThreadProcessData();
     }
@@ -95,6 +93,17 @@ async function _startThreadProcessData() {
         isThreadProcessDataRunning = true;
         while (!_.isEmpty(listPlayerLog) && (listPlayerLog.length >= NB_PROCESS_MSG || forceProcess) && totalRunning < MYSQL_MAX_RUNNING_CONNECTION) {
             let listInsertPlayerlog = listPlayerLog.splice(0, NB_PROCESS_MSG)
+
+            listInsertPlayerlog.forEach(playerLog => {
+                let rawMsg = playerLog.rawMsg;
+                playerLog = playerLog.msg;
+                if (isNaN(playerLog.totalBet)) {
+                    logger.logError('Null totalBet: %j', rawMsg);
+                }
+                if (isNaN(playerLog.totalWin)) {
+                    logger.logError('Null totalWin: %j', rawMsg);
+                }
+            });
 
             let groupByType = _.groupBy(listInsertPlayerlog, function (playerLog) {
                 return playerLog.msg.logType;
@@ -308,6 +317,10 @@ function collectTopWinnerSlot(message, rawMsg) {
 function collectTopWinnerFish(message, rawMsg) {
     let listPlayerLogFish = [];
     const tableId = message.logInfo && message.logInfo.result && message.logInfo.result.gameServerKind;
+
+    if (message.internal == '1995') { // ignore zombie at that time.
+        return listPlayerLogFish; 
+    }
 
     if (message.requestType === 'Command') {
         let timeStampData = moment(message.timeUTC).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD");
@@ -579,12 +592,13 @@ async function buildBulkDataESSlot(collectDataList){
 }
 
 async function buildBulkDataESFish(collectDataList){
-    let predictData = [];
+    const mapPlayerLog = new HashMap();
     collectDataList.forEach(data=>{
         data = data.msg;
-        let playerLog =  mapPlayerLog.get(data.serviceId + data.userId + data.date + data.betId + data.fishId + data.roomType);
+        const playerId = data.serviceId + data.userId + data.date + data.betId + data.fishId + data.roomType;
+        let playerLog =  mapPlayerLog.get(playerId);
         if (!playerLog) {
-            let playerLog = {
+            playerLog = {
                 serviceId : data.serviceId,
                 userId : data.userId,
                 userType: !data.userType ? 'user' : data.userType.toLowerCase(),
@@ -598,7 +612,7 @@ async function buildBulkDataESFish(collectDataList){
                 countWin : data.countWin,
                 roomType : data.roomType
             }
-            mapPlayerLog.set(data.serviceId + data.userId + data.date + data.betId + data.fishId + data.roomType,playerLog);
+            mapPlayerLog.set(playerId, playerLog);
         } else {
             playerLog.totalBet += data.totalBet;
             playerLog.totalWin += data.totalWin;
@@ -607,8 +621,9 @@ async function buildBulkDataESFish(collectDataList){
             playerLog.countWin += data.totalWin > 0 ? 1 : 0;
         }
     })
-    predictData = mapPlayerLog.values();
+    let predictData = mapPlayerLog.values();
     mapPlayerLog.clear();
+
     let buildListBulkData = []; 
     predictData.forEach(collectData=>{
         buildListBulkData.push({
