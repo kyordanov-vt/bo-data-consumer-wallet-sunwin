@@ -71,32 +71,51 @@ async function getSlotResultIndexName(timestamp, docId, isForceNew) {
 }
 
 async function buildSlotResultBulkCommand(slotResult) {
+  const data = {
+    sessionId: slotResult.sessionId,
+    serviceId: slotResult.serviceId,
+    timestamp: slotResult.timestamp,
+    sessionStatus: slotResult.sessionStatus,
+    userId: slotResult.userId,
+    userType: slotResult.userType,
+    userBrand: slotResult.userBrand,
+    betId: slotResult.betId,
+    totalBetAmount: slotResult.totalBetAmount,
+    totalWinAmount: slotResult.totalWinAmount,
+    totalWinloss: slotResult.totalWinloss,
+    totalNormalWinAmount: slotResult.totalNormalWinAmount,
+    totalFreeWinAmount: slotResult.totalFreeWinAmount,
+    totalBonusWinAmount: slotResult.totalBonusWinAmount,
+    totalJpWinAmount: slotResult.totalJpWinAmount,
+    totalJpWinIds: slotResult.totalJpWinIds,
+    bettingLines: slotResult.bettingLines,
+    betDenom: slotResult.betDenom,
+    freeGameTotal: slotResult.freeGameTotal,
+    bonusGameTotal: slotResult.bonusGameTotal,
+    promotion: slotResult.promotion,
+  };
+
   return [
-    { "index" : {"_index" : await getSlotResultIndexName(slotResult.timestamp, slotResult.sessionId, isNewDocument(slotResult)), "_id" : slotResult.sessionId, "routing" : slotResult.serviceId}},
     {
-      sessionId : slotResult.sessionId,
-      serviceId : slotResult.serviceId,
-      timestamp : slotResult.timestamp,
-      sessionStatus : slotResult.sessionStatus,
-      userId : slotResult.userId,
-      userType : slotResult.userType,
-      userBrand : slotResult.userBrand,
-      betId : slotResult.betId,
-      totalBetAmount : slotResult.totalBetAmount,
-      totalWinAmount : slotResult.totalWinAmount,
-      totalWinloss : slotResult.totalWinloss,
-      totalNormalWinAmount : slotResult.totalNormalWinAmount,
-      totalFreeWinAmount : slotResult.totalFreeWinAmount,
-      totalBonusWinAmount : slotResult.totalBonusWinAmount,
-      totalJpWinAmount : slotResult.totalJpWinAmount,
-      totalJpWinIds : slotResult.totalJpWinIds,
-      bettingLines : slotResult.bettingLines,
-      betDenom : slotResult.betDenom,
-      freeGameTotal : slotResult.freeGameTotal,
-      bonusGameTotal : slotResult.bonusGameTotal,
-      promotion : slotResult.promotion
-    }
-  ]
+      update: {
+        _index: await getSlotResultIndexName(
+          slotResult.timestamp,
+          slotResult.sessionId,
+          isNewDocument(slotResult)
+        ),
+        _id: slotResult.sessionId,
+        routing: slotResult.serviceId,
+      },
+    },
+    {
+      script: {
+        source: `if (ctx._source.timestamp < params.data.timestamp) { ctx._source = params.data }`,
+        lang: "painless",
+        params: { data },
+      },
+      upsert: data
+    },
+  ];
 }
 
 async function getSlotDetailIndexName(timestamp, docId) {
