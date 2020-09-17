@@ -11,7 +11,7 @@ subscribeLog.start({
   subscribeTopics  : config.SOURCE_KAFKA_BATTLE_TOPICS,
   subscribeGroupId : config.BATTLE_CONSUMER_GROUP_ID || 'subscribe-tracking-battle-result-es-1',
   subscribeHandler : battleHandler,
-  serviceIds       : [ 'ktb_6999' ],
+  serviceIds       : [ 'ktb_' ],
   retryTopic       : 'bo-battle-retry',
 });
 
