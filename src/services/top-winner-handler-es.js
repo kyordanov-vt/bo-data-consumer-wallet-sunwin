@@ -169,7 +169,7 @@ async function _collectTopWinner(message, rawMsg) {
     else if (message.category === 'fish' || FISH_SERVICE_ID.includes(message.internal)) {
 
         // Support prod
-        if (message.timeUTC >= 1600102800000) { // only process fish log from '2020-09-15T00:00:00+07:00'
+        if (message.timeUTC >= 1600448400000) { // only process fish log from '2020-09-19T00:00:00+07:00'
             let listPlayerLogFish = collectTopWinnerFish(message, rawMsg);
             listPlayerLog.push(...listPlayerLogFish);
         }
