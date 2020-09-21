@@ -12,7 +12,6 @@ const fishCache = new MemoryCache(3000);
 const userService = require('./user-service');
 
 const logger = require('../lib/logger');
-const userService = require('./user-service');
 
 const FISH_TABLE_TYPE_MAPPING = {
     1: 'normal',
@@ -157,7 +156,7 @@ async function _collectTopWinner(message, rawMsg) {
     } else if ((message.category === "slot" || SLOT_SERVICE_ID.includes(message.internal))
         && message.logInfo && message.logInfo.result && message.logInfo.result.isFinish
     ) {
-        let listPlayerLogSlot = collectTopWinnerSlot(message, rawMsg);
+        let listPlayerLogSlot = await collectTopWinnerSlot(message, rawMsg);
         listPlayerLog.push(...listPlayerLogSlot)
     } else if ((message.category === "card" || CARD_SERVICE_ID.includes(message.internal))
     ) {
@@ -297,7 +296,7 @@ function collectTopWinnerCard(message, rawMsg) {
     }
 }
 
-function collectTopWinnerSlot(message, rawMsg) {
+async function collectTopWinnerSlot(message, rawMsg) {
     if (slotCache.exists(message.logInfo.result.commandId)) {
         logger.logDebug(`Duplicate message with command id :%s`, message.logInfo.result.commandId);
         return [];
@@ -309,7 +308,7 @@ function collectTopWinnerSlot(message, rawMsg) {
         const betAmt = message.logInfo.result.betAmt;
         const winAmount = message.logInfo.result.totalWinAmount;
         if(!message.userType){
-            const userInfo  = await userService.populateBasicUser({ userId: message.userId });
+            const userInfo = await userService.populateBasicUser({ userId: message.userId });
             message.userType = userInfo.userType;
         }
         listPlayerLogSlot.push({
