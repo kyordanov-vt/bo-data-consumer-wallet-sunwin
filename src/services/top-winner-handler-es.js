@@ -308,12 +308,9 @@ function collectTopWinnerSlot(message, rawMsg) {
 
         const betAmt = message.logInfo.result.betAmt;
         const winAmount = message.logInfo.result.totalWinAmount;
-        let userType = '';
-        if(message.userType == undefined){
+        if(!message.userType){
             const userInfo  = await userService.populateBasicUser({ userId: message.userId });
-            userType = userInfo.userType ? userInfo.userType.toLowerCase() : 'user';
-        } else {
-            userType = !message.userType ? 'user' : message.userType.toLowerCase();
+            message.userType = userInfo.userType;
         }
         listPlayerLogSlot.push({
             rawMsg,
@@ -322,7 +319,7 @@ function collectTopWinnerSlot(message, rawMsg) {
                 totalBet: betAmt,
                 totalWin: winAmount,
                 totalWinLoss: winAmount - betAmt,
-                userType,
+                userType: !message.userType ? 'user' : message.userType.toLowerCase(),
                 serviceId: message.internal,
                 date: timeStampData,
                 betId: message.logInfo.result.betId,
