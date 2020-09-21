@@ -9,7 +9,7 @@ const rngCache = new MemoryCache(500);
 const cardCache = new MemoryCache(500);
 const slotCache = new MemoryCache(3000);
 const fishCache = new MemoryCache(3000);
-
+const userService = require('./user-service');
 
 const logger = require('../lib/logger');
 const userService = require('./user-service');
@@ -308,7 +308,10 @@ function collectTopWinnerSlot(message, rawMsg) {
 
         const betAmt = message.logInfo.result.betAmt;
         const winAmount = message.logInfo.result.totalWinAmount;
-
+        if(!message.userType){
+            const userInfo  = await userService.populateBasicUser({ userId: message.userId });
+            message.userType = userInfo.userType;
+        }
         listPlayerLogSlot.push({
             rawMsg,
             msg: {
