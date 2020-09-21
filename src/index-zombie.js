@@ -12,7 +12,7 @@ subscribeLog.start({
   subscribeGroupId:
     config.ZOMBIE_CONSUMER_GROUP_ID || "subscribe-tracking-zombie-result-es-1",
   subscribeHandler: zombieHandler,
-  serviceIds: ["ktb_"],
+  serviceIds: ["ktf_1995"],
   retryTopic: "bo-zombie-retry",
 });
 
