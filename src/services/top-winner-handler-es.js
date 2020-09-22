@@ -9,6 +9,7 @@ const rngCache = new MemoryCache(500);
 const cardCache = new MemoryCache(500);
 const slotCache = new MemoryCache(3000);
 const fishCache = new MemoryCache(3000);
+const battleCache = new MemoryCache(3000);
 const userService = require('./user-service');
 
 const logger = require('../lib/logger');
@@ -40,6 +41,10 @@ const FISH_SERVICE_ID = [
 
 const CARD_SERVICE_ID = [
     '7995', '7998'
+]
+
+const BATTLE_SERVICE_ID = [
+    '6999'
 ]
 
 
@@ -120,6 +125,7 @@ async function _startThreadProcessData() {
                 const failCardDataList = await functionInsertCardTopWinner(groupByType.card);
                 const failSlotDataList = await functionInsertSlotTopWinner(groupByType.slot);
                 const failFishDataList = await functionInsertFishTopWinner(groupByType.fish);
+                const failBattleDataList = await functionInsertBattleTopWinner(groupByType.battle);
 
                 if (failRngDataList && failRngDataList.length > 0) {
                     listInsertPlayerlog.unshift(...failRngDataList);
@@ -132,6 +138,9 @@ async function _startThreadProcessData() {
                 }
                 if (failFishDataList && failFishDataList.length > 0) {
                     listInsertPlayerlog.unshift(...failFishDataList);
+                }
+                if (failBattleDataList && failBattleDataList.length > 0) {
+                    listInsertPlayerlog.unshift(...failBattleDataList);
                 }
 
                 funcCommitMessage(listInsertPlayerlog[listInsertPlayerlog.length - 1].rawMsg);
@@ -171,6 +180,12 @@ async function _collectTopWinner(message, rawMsg) {
         if (message.timeUTC >= 1600448400000) { // only process fish log from '2020-09-19T00:00:00+07:00'
             let listPlayerLogFish = collectTopWinnerFish(message, rawMsg);
             listPlayerLog.push(...listPlayerLogFish);
+        }
+    }
+    else if (message.category === 'battle' || BATTLE_SERVICE_ID.includes(message.internal)) {
+        if (message.logInfo && message.logInfo.result && message.logInfo.result.playerLogs) {
+            let listPlayerLogBattle = collectTopWinnerBattle(message, rawMsg);
+            listPlayerLog.push(...listPlayerLogBattle);
         }
     }
 }
@@ -419,7 +434,44 @@ function collectTopWinnerFish(message, rawMsg) {
         }
         return listPlayerLogFish
     }
+}
 
+function collectTopWinnerBattle(message, rawMsg) {
+    if (battleCache.exists(message.playSessionId)) {
+        logger.logDebug(`Duplicate message with playsession id :%s`, message.playSessionId);
+        return [];
+    } else {
+        battleCache.insert(message.playSessionId);
+        let listPlayerLogBattle = [];
+        if (message.logInfo && message.logInfo.result && message.logInfo.result.playerLogs) {
+            let timeStampData = moment(message.timeUTC).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD");
+            message.logInfo.result.playerLogs.forEach((playerLog) => {
+                if (playerLog.betInfos && Array.isArray(playerLog.betInfos)) {
+                    playerLog.betInfos.forEach(betInfo => {
+                        listPlayerLogBattle.push({
+                            rawMsg,
+                            msg: {
+                                userId: playerLog.playerId,
+                                totalBet: betInfo.moneyBet,
+                                totalWin: betInfo.moneyWin,
+                                totalWinLoss: betInfo.moneyWin - betInfo.moneyBet,
+                                userType: !playerLog.playerType ? 'user' : playerLog.playerType.toLowerCase(),
+                                serviceId: message.internal,
+                                date: timeStampData,
+                                gateId: betInfo.gate,
+                                round: betInfo.round,
+                                rate: betInfo.rate,
+                                count: 1,
+                                countWin: betInfo.moneyWin > 0 ? 1 : 0,
+                                logType: 'battle'
+                            }
+                        })
+                    })
+                }
+            })
+        }
+        return listPlayerLogBattle
+    }
 }
 
 async function functionInsertRNGTopWinner(rngData) {
@@ -513,6 +565,30 @@ async function functionInsertFishTopWinner(fishData) {
             logger.logError('functionInsertFishTopWinner has error: %s', err.message);
             logger.logDebug('functionInsertFishTopWinner has error: %s', err);
             return fishData;
+        }
+    }
+}
+
+async function functionInsertBattleTopWinner(battleData) {
+    if (battleData) {
+        try {
+            let buildDataBattle = await buildBulkDataESBattle(battleData)
+            let body = buildDataBattle.flatMap((data) => {
+                return buildBulkCommandBattle(data);
+            });
+            let response = await esClient.bulk({
+                index: 'battle-top-winner',
+                type: 'log',
+                body
+            })
+
+            const failDataList = handleBulkESReponse(response, battleData);
+            return failDataList;
+
+        } catch (err) {
+            logger.logError('functionInsertBattleTopWinner has error: %s', err.message);
+            logger.logDebug('functionInsertBattleTopWinner has error: %s', err);
+            return battleData;
         }
     }
 }
@@ -693,10 +769,53 @@ async function buildBulkDataESFish(collectDataList) {
     return buildListBulkData;
 }
 
+async function buildBulkDataESBattle(collectDataList) {
+    let buildListBulkData = [];
+    collectDataList.forEach(collectData => {
+        collectData = collectData.msg;
+        buildListBulkData.push({
+            "script": {
+                "source": "ctx._source.totalBet = (double) ctx._source.totalBet + (double) params.totalBet; ctx._source.totalWin = (double) ctx._source.totalWin + (double) params.totalWin; ctx._source.totalWinLoss = (double) ctx._source.totalWinLoss + (double) params.totalWinLoss; ctx._source.count = (double) ctx._source.count + (double) params.count; ctx._source.countWin = (double) ctx._source.countWin + (double) params.countWin",
+                "lang": "painless",
+                "params": {
+                    "totalBet": collectData.totalBet,
+                    "totalWin": collectData.totalWin,
+                    "totalWinLoss": collectData.totalWinLoss,
+                    "count": collectData.count,
+                    "countWin": collectData.countWin,
+                }
+            },
+            "upsert": {
+                "serviceId": collectData.serviceId,
+                "userId": collectData.userId,
+                "userType": !collectData.userType ? 'user' : collectData.userType.toLowerCase(),
+                "dt": collectData.date,
+                "gateId": collectData.gateId,
+                "rate": collectData.rate,
+                "round": collectData.round,
+                "totalBet": collectData.totalBet,
+                "totalWin": collectData.totalWin,
+                "totalWinLoss": collectData.totalWinLoss,
+                "count": collectData.count,
+                "countWin": collectData.countWin,
+            }
+        })
+    })
+    return buildListBulkData;
+}
+
 function buildBulkCommandRNG(data) {
     let index = indicesNameService.getIndexNameTopWinner('rng-top-winner-', data.upsert.dt);
     return [
         { "update": { "_index": index, "_id": data.upsert.serviceId + "-" + data.upsert.userId + "-" + data.upsert.dt + "-" + data.upsert.gateId } },
+        data
+    ]
+}
+
+function buildBulkCommandBattle(data) {
+    let index = indicesNameService.getIndexNameTopWinner('battle-top-winner-', data.upsert.dt);
+    return [
+        { "update": { "_index": index, "_id": data.upsert.serviceId + "-" + data.upsert.userId + "-" + data.upsert.dt + "-" + data.upsert.gateId + "-" + data.upsert.round} },
         data
     ]
 }
