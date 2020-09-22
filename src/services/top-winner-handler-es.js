@@ -10,11 +10,9 @@ const cardCache = new MemoryCache(500);
 const slotCache = new MemoryCache(3000);
 const fishCache = new MemoryCache(3000);
 const battleCache = new MemoryCache(3000);
-const zombieCache = new MemoryCache(3000);
-
+const userService = require('./user-service');
 
 const logger = require('../lib/logger');
-const userService = require('./user-service');
 
 const FISH_TABLE_TYPE_MAPPING = {
     1: 'normal',
@@ -47,10 +45,6 @@ const CARD_SERVICE_ID = [
 
 const BATTLE_SERVICE_ID = [
     '6999'
-]
-
-const ZOMBIE_SERVICE_ID = [
-    '1995'
 ]
 
 
@@ -132,7 +126,6 @@ async function _startThreadProcessData() {
                 const failSlotDataList = await functionInsertSlotTopWinner(groupByType.slot);
                 const failFishDataList = await functionInsertFishTopWinner(groupByType.fish);
                 const failBattleDataList = await functionInsertBattleTopWinner(groupByType.battle);
-                const failZombieDataList = await functionInsertZombieTopWinner(groupByType.battle);
 
                 if (failRngDataList && failRngDataList.length > 0) {
                     listInsertPlayerlog.unshift(...failRngDataList);
@@ -148,9 +141,6 @@ async function _startThreadProcessData() {
                 }
                 if (failBattleDataList && failBattleDataList.length > 0) {
                     listInsertPlayerlog.unshift(...failBattleDataList);
-                }
-                if (failZombieDataList && failZombieDataList.length > 0) {
-                    listInsertPlayerlog.unshift(...failZombieDataList);
                 }
 
                 funcCommitMessage(listInsertPlayerlog[listInsertPlayerlog.length - 1].rawMsg);
@@ -175,7 +165,7 @@ async function _collectTopWinner(message, rawMsg) {
     } else if ((message.category === "slot" || SLOT_SERVICE_ID.includes(message.internal))
         && message.logInfo && message.logInfo.result && message.logInfo.result.isFinish
     ) {
-        let listPlayerLogSlot = collectTopWinnerSlot(message, rawMsg);
+        let listPlayerLogSlot = await collectTopWinnerSlot(message, rawMsg);
         listPlayerLog.push(...listPlayerLogSlot)
     } else if ((message.category === "card" || CARD_SERVICE_ID.includes(message.internal))
     ) {
@@ -185,18 +175,16 @@ async function _collectTopWinner(message, rawMsg) {
         }
     }
     else if (message.category === 'fish' || FISH_SERVICE_ID.includes(message.internal)) {
-        let listPlayerLogFish = collectTopWinnerFish(message, rawMsg);
-        listPlayerLog.push(...listPlayerLogFish);
+
+        // Support prod
+        if (message.timeUTC >= 1600448400000) { // only process fish log from '2020-09-19T00:00:00+07:00'
+            let listPlayerLogFish = collectTopWinnerFish(message, rawMsg);
+            listPlayerLog.push(...listPlayerLogFish);
+        }
     }
     else if (message.category === 'battle' || BATTLE_SERVICE_ID.includes(message.internal)) {
         if (message.logInfo && message.logInfo.result && message.logInfo.result.playerLogs) {
             let listPlayerLogBattle = collectTopWinnerBattle(message, rawMsg);
-            listPlayerLog.push(...listPlayerLogBattle);
-        }
-    }
-    else if (message.category === 'zombie' || BATTLE_SERVICE_ID.includes(message.internal)) {
-        if (message.logInfo && message.logInfo.result) {
-            let listPlayerLogBattle = collectTopWinnerZombie(message, rawMsg);
             listPlayerLog.push(...listPlayerLogBattle);
         }
     }
@@ -323,7 +311,7 @@ function collectTopWinnerCard(message, rawMsg) {
     }
 }
 
-function collectTopWinnerSlot(message, rawMsg) {
+async function collectTopWinnerSlot(message, rawMsg) {
     if (slotCache.exists(message.logInfo.result.commandId)) {
         logger.logDebug(`Duplicate message with command id :%s`, message.logInfo.result.commandId);
         return [];
@@ -334,7 +322,10 @@ function collectTopWinnerSlot(message, rawMsg) {
 
         const betAmt = message.logInfo.result.betAmt;
         const winAmount = message.logInfo.result.totalWinAmount;
-
+        if(!message.userType){
+            const userInfo = await userService.populateBasicUser({ userId: message.userId });
+            message.userType = userInfo.userType;
+        }
         listPlayerLogSlot.push({
             rawMsg,
             msg: {
@@ -483,45 +474,6 @@ function collectTopWinnerBattle(message, rawMsg) {
     }
 }
 
-function collectTopWinnerZombie(message, rawMsg) {
-    let zombieCacheId = message.userId + '-' + message.service + '-' + message.timeUTC;
-    if (zombieCache.exists(zombieCacheId)) {
-        logger.logDebug(`Duplicate message with playsession id :%s`, message.playSessionId);
-        return [];
-    } else {
-        zombieCache.insert(message.playSessionId);
-        let listPlayerLogZombie = [];
-        if (message.logInfo && message.logInfo.result && message.logInfo.result.playerLogs) {
-            let timeStampData = moment(message.timeUTC).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD");
-            message.logInfo.result.playerLogs.forEach((playerLog) => {
-                if (playerLog.betInfos && Array.isArray(playerLog.betInfos)) {
-                    playerLog.betInfos.forEach(betInfo => {
-                        listPlayerLogZombie.push({
-                            rawMsg,
-                            msg: {
-                                userId: playerLog.playerId,
-                                totalBet: betInfo.moneyBet,
-                                totalWin: betInfo.moneyWin,
-                                totalWinLoss: betInfo.moneyWin - betInfo.moneyBet,
-                                userType: !playerLog.playerType ? 'user' : playerLog.playerType.toLowerCase(),
-                                serviceId: message.internal,
-                                date: timeStampData,
-                                gateId: betInfo.gate,
-                                round: betInfo.round,
-                                rate: betInfo.rate,
-                                count: 1,
-                                countWin: betInfo.moneyWin > 0 ? 1 : 0,
-                                logType: 'battle'
-                            }
-                        })
-                    })
-                }
-            })
-        }
-        return listPlayerLogZombie
-    }
-}
-
 async function functionInsertRNGTopWinner(rngData) {
     if (rngData) {
         try {
@@ -641,30 +593,6 @@ async function functionInsertBattleTopWinner(battleData) {
     }
 }
 
-async function functionInsertZombieTopWinner(zombieData) {
-    if (zombieData) {
-        try {
-            let buildDataBattle = await buildBulkDataESZombie(zombieData)
-            let body = buildDataBattle.flatMap((data) => {
-                return buildBulkCommandZombie(data);
-            });
-            let response = await esClient.bulk({
-                index: 'zombie-top-winner',
-                type: 'log',
-                body
-            })
-
-            const failDataList = handleBulkESReponse(response, zombieData);
-            return failDataList;
-
-        } catch (err) {
-            logger.logError('functionInsertZombieTopWinner has error: %s', err.message);
-            logger.logDebug('functionInsertZombieTopWinner has error: %s', err);
-            return zombieData;
-        }
-    }
-}
-
 function handleBulkESReponse(response, collectDataList) {
     const failDataList = [];
     if (response.body.errors) {
@@ -769,39 +697,6 @@ async function buildBulkDataESSlot(collectDataList) {
                 "totalWinLose": collectData.totalWinLose,
                 "totalBetDeficit": collectData.totalBetDeficit,
                 "totalWinDeficit": collectData.totalWinDeficit
-            }
-        })
-    })
-    return buildListBulkData;
-}
-
-async function buildBulkDataESZombie(collectDataList) {
-    let buildListBulkData = [];
-    collectDataList.forEach(collectData => {
-        collectData = collectData.msg;
-        buildListBulkData.push({
-            "script": {
-                "source": "ctx._source.totalBet = (double) ctx._source.totalBet + (double) params.totalBet; ctx._source.totalWin = (double)  ctx._source.totalWin + (double) params.totalWin; ctx._source.totalWinLoss = (double) ctx._source.totalWinLoss + (double) params.totalWinLoss; ctx._source.count = (double) ctx._source.count + (double) params.count; ctx._source.countWin = (double) ctx._source.countWin + (double) params.countWin",
-                "lang": "painless",
-                "params": {
-                    "totalBet": collectData.totalBet,
-                    "totalWin": collectData.totalWin,
-                    "totalWinLoss": collectData.totalWinLoss,
-                    "count": collectData.count,
-                    "countWin": collectData.countWin
-                }
-            },
-            "upsert": {
-                "serviceId": collectData.serviceId,
-                "userId": collectData.userId,
-                "userType": !collectData.userType ? 'user' : collectData.userType.toLowerCase(),
-                "dt": collectData.date,
-                "totalBet": collectData.totalBet,
-                "totalWin": collectData.totalWin,
-                "totalWinLoss": collectData.totalWinLoss,
-                "gateId": collectData.gateId,
-                "count": collectData.count,
-                "countWin": collectData.countWin,
             }
         })
     })
@@ -920,7 +815,7 @@ function buildBulkCommandRNG(data) {
 function buildBulkCommandBattle(data) {
     let index = indicesNameService.getIndexNameTopWinner('battle-top-winner-', data.upsert.dt);
     return [
-        { "update": { "_index": index, "_id": data.upsert.serviceId + "-" + data.upsert.userId + "-" + data.upsert.dt + "-" + data.upsert.gateId } },
+        { "update": { "_index": index, "_id": data.upsert.serviceId + "-" + data.upsert.userId + "-" + data.upsert.dt + "-" + data.upsert.gateId + "-" + data.upsert.round} },
         data
     ]
 }
@@ -943,14 +838,6 @@ function buildBulkCommandSlot(data) {
 
 function buildBulkCommandFish(data) {
     let index = indicesNameService.getIndexNameTopWinner('fish-top-winner-', data.upsert.dt);
-    return [
-        { "update": { "_index": index, "_id": data.upsert.serviceId + "-" + data.upsert.userId + "-" + data.upsert.dt + "-" + data.upsert.betId + "-" + data.upsert.fishId + "-" + data.upsert.roomType } },
-        data
-    ]
-}
-
-function buildBulkCommandZombie(data) {
-    let index = indicesNameService.getIndexNameTopWinner('zombie-top-winner-', data.upsert.dt);
     return [
         { "update": { "_index": index, "_id": data.upsert.serviceId + "-" + data.upsert.userId + "-" + data.upsert.dt + "-" + data.upsert.betId + "-" + data.upsert.fishId + "-" + data.upsert.roomType } },
         data
