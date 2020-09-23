@@ -235,7 +235,9 @@ async function _collectZombieResult(gameresult, rawMsg) {
     }
 
     // betIdsCount
-    result.betIdsCount[betDetail.betId] = result.betIdsCount[betDetail.betId]? (result.betIdsCount[betDetail.betId] +1) : 1;
+    if (betDetail.betId !== '') {
+      result.betIdsCount[betDetail.betId] = result.betIdsCount[betDetail.betId]? (result.betIdsCount[betDetail.betId] +1) : 1;
+    }
 
     return result;
   }, {
