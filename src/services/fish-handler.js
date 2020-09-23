@@ -235,6 +235,9 @@ async function _batchUpdate(arrFishResult) {
  * @param gameresult.logInfo.result.totalGoldUserFire [Dragon] Total bet amount
  */
 async function _collectFishResult(gameresult, rawMsg) {
+  if (gameresult.category !== 'fish') { //ignore category is not fish
+    return {msg: { isSkipped: true }};
+  }
   gameresult = gameresult || {};
   gameresult.logInfo = gameresult.logInfo || {};
   gameresult.logInfo.result = gameresult.logInfo.result || {};
