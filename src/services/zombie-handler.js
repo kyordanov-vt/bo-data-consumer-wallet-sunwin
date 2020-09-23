@@ -158,6 +158,7 @@ async function _batchUpdate(arrZombieResult) {
           } else { // other error will be push to service retry.
             funcEmitErrorMessage([arrZombieResult[idx]], ERR_MSG_REASON.DATA_INVALID);
             logger.logError('Index ES has error: %j', command.error);
+            command.error.document = arrZombieResult[idx].msg;
             errorList.push(command.error);
           }
         } else {
