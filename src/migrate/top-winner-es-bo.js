@@ -92,7 +92,7 @@ const migrate = async (fromDate, toDate, type) => {
 function getQueryEs(type, from, size, fromDate, toDate) {
     switch (type) {
         case 'slot' :
-            return { ignore_unavailable : true, index : getESIndicesByWeek('slot-result', fromDate, toDate), body : {"query":{"bool":{"must":[{"range":{"timestamp":{"gte":fromDate,"lt":toDate}}}],"must_not":[],"should":[]}},"from":from,"size":size,"sort":[],"aggs":{}}};
+            return { ignore_unavailable : true, index : 'slot-result', body : {"query":{"bool":{"must":[{"range":{"timestamp":{"gte":fromDate,"lt":toDate}}}],"must_not":[{"match":{"sessionStatus":"running"}}],"should":[]}},"from":from,"size":size,"sort":[],"aggs":{}}};
         case 'rng' :
             return { ignore_unavailable : true, index : getESIndicesByWeek('rng-result', fromDate, toDate), body : {"query":{"bool":{"must":[{"range":{"sessionEndTime":{"gte":fromDate,"lt":toDate}}}],"must_not":[],"should":[]}},"from":from,"size":size,"sort":[],"aggs":{}}};
         case 'card' :
@@ -112,8 +112,10 @@ function getESIndicesByWeek(prefix, fromDate, toDate) {
         indices.push(`${prefix}-${moment(fromDate).format('YYYYWW')}`);
         fromDate += 7 * 24 * 60 * 60 * 1000;
     }
-    indices.push(`${prefix}-${moment(fromDate).format('YYYYWW')}`);
-
+    let lastIndex = `${prefix}-${moment(toDate).format('YYYYWW')}`;
+    if (!indices.includes(lastIndex)) {
+        indices.push(lastIndex);
+    }
     return indices.join(',');
 }
 

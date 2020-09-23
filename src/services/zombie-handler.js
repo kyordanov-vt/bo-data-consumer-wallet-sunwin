@@ -158,6 +158,7 @@ async function _batchUpdate(arrZombieResult) {
           } else { // other error will be push to service retry.
             funcEmitErrorMessage([arrZombieResult[idx]], ERR_MSG_REASON.DATA_INVALID);
             logger.logError('Index ES has error: %j', command.error);
+            command.error.document = arrZombieResult[idx].msg;
             errorList.push(command.error);
           }
         } else {
@@ -234,7 +235,9 @@ async function _collectZombieResult(gameresult, rawMsg) {
     }
 
     // betIdsCount
-    result.betIdsCount[betDetail.betId] = result.betIdsCount[betDetail.betId]? (result.betIdsCount[betDetail.betId] +1) : 1;
+    if (betDetail.betId !== '') {
+      result.betIdsCount[betDetail.betId] = result.betIdsCount[betDetail.betId]? (result.betIdsCount[betDetail.betId] +1) : 1;
+    }
 
     return result;
   }, {
