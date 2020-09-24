@@ -216,6 +216,7 @@ async function _batchUpdate(arrBattleResult) {
 async function _collectBattleResult(gameresult, rawMsg) {
   gameresult = gameresult || {};
   gameresult.logInfo = gameresult.logInfo || {};
+  gameresult.logInfo.payload = gameresult.logInfo.payload || {};
   gameresult.logInfo.result = gameresult.logInfo.result || {};
   gameresult.logInfo.result.history = gameresult.logInfo.result.history || {};
 
@@ -287,6 +288,7 @@ async function _collectBattleResult(gameresult, rawMsg) {
         serviceId,
         sessionId         : gameresult.playSessionId,
         gameNum           : gameresult.logInfo.result.gameNum,
+        tableId           : gameresult.logInfo.payload.tableId,
         sessionStartTime  : gameresult.logInfo.result.startTime,
         sessionEndTime    : gameresult.logInfo.result.endTime,
         sessionResult,
