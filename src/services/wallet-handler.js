@@ -105,6 +105,7 @@ async function _collectWalletResult(gameResult = {}, rawMsg) {
 
   return {
     rawMsg,
+    gameResult,
     msg               : validWalletResult,
     transformVersion  : '1.0',
   };
@@ -113,7 +114,7 @@ async function _collectWalletResult(gameResult = {}, rawMsg) {
 const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.WEEK;
 
 const INDEX_PREFIX = config.ES_PREFIX + 'wallet-ticket-';
-const INDEX_FAIL_PREFIX = config.ES_PREFIX + 'fail-wallet-ticket';
+const INDEX_FAIL_PREFIX = config.ES_PREFIX + 'fail-wallet-ticket-v2';
 
 indicesNameService.setMaxSizeCache(5000);
 
@@ -134,13 +135,19 @@ function clearCachedIndexName(docId) {
   indicesNameService.clearCachedIndexName(docId, INDEX_PREFIX);
 }
 
-async function buildBulkCommand(walletResult) {
+async function buildBulkCommand(walletResult, gameResult) {
   let docId = getDocId(walletResult);
-  let index = walletResult.responseStatus == 'success' ? await getIndexName(walletResult.session_timestamp, docId) : getFailWalletIndexName(walletResult.session_timestamp, docId);
-  return [
-    { "index" : {"_index" : index, "_id" : docId, "routing" : walletResult.service_id }},
-    walletResult
-  ]
+  if (walletResult.responseStatus == 'success') {
+    return [
+      { "index" : {"_index" : await getIndexName(walletResult.session_timestamp, docId), "_id" : docId, "routing" : walletResult.service_id }},
+      walletResult
+    ]
+  } else {
+    return [
+      { "index" : {"_index" : getFailWalletIndexName(walletResult.session_timestamp, docId), "_id" : docId, "routing" : walletResult.service_id }},
+      gameResult
+    ]
+  }
 }
 
 function isLastDocument(walletResult) {
@@ -157,7 +164,7 @@ async function _batchUpdate(arrWalletResult) {
 
   try {
     let promisesBuildBulkCommand = arrWalletResult.map( (result) => {
-      return buildBulkCommand(result.msg);
+      return buildBulkCommand(result.msg, result.gameResult);
     })
 
     let bulkCommandResultList = await Promise.all(promisesBuildBulkCommand)
