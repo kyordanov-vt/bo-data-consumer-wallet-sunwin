@@ -114,7 +114,7 @@ async function _collectWalletResult(gameResult = {}, rawMsg) {
 const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.WEEK;
 
 const INDEX_PREFIX = config.ES_PREFIX + 'wallet-ticket-';
-const INDEX_FAIL_PREFIX = config.ES_PREFIX + 'fail-wallet-ticket-v2';
+const INDEX_FAIL_PREFIX = config.ES_PREFIX + 'wallet-fail';
 
 indicesNameService.setMaxSizeCache(5000);
 
