@@ -28,21 +28,37 @@ async function getIndexName(timestamp, docId, indexPrefix = '', timeFormat = 'YY
     }
 }
 
-function clearCachedIndexName(docId, indexPrefix) {
-    redisClient.delAsync(indexPrefix + docId);
+function buildIndexName(indexPrefix, timestamp, timeFormat){
+    return indexPrefix + moment(timestamp).format(timeFormat);
+}
+
+async function cachedIndexName(docId, indexName) {
+    indexNameCache.insert(docId, indexName);
+    await redisClient.setAsync(docId, indexName);
+}
+
+async function getCachedIndexName(docId) {
+    if (indexNameCache.exists(docId)) {
+        return indexNameCache.get(docId);
+    } else {
+       return await redisClient.getAsync(docId);
+    }
+}
+
+async function clearCachedIndexName(docId) {
+    await redisClient.delAsync(docId);
 }
 
 function setMaxSizeCache(maxSize) {
     indexNameCache.setMaxSize(maxSize);
 }
 
-function getIndexNameTopWinner(indexPrefix, timestamp){
-    return indexPrefix+ moment(timestamp).format('YYYYMM')
-}
 
 module.exports = {
     getIndexName,
-    clearCachedIndexName,
     setMaxSizeCache,
-    getIndexNameTopWinner
+    buildIndexName,
+    cachedIndexName,
+    getCachedIndexName,
+    clearCachedIndexName,
 }

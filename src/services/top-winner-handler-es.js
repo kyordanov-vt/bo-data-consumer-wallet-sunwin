@@ -11,6 +11,7 @@ const slotCache = new MemoryCache(3000);
 const fishCache = new MemoryCache(3000);
 const battleCache = new MemoryCache(3000);
 const userService = require('./user-service');
+const { ERR_MSG_REASON, TIME_FRAME_FORMAT } = require('../source/subscribe-constants');
 
 const logger = require('../lib/logger');
 
@@ -18,6 +19,8 @@ const FISH_TABLE_TYPE_MAPPING = {
     1: 'normal',
     3: 'vip',
 };
+
+const TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.MONTH;
 
 const moment = require('moment-timezone');
 const listPlayerLog = [];
@@ -52,7 +55,7 @@ const MYSQL_MAX_RUNNING_CONNECTION = config.TOP_WINNER_MAX_CONNECTION || 1;
 const NB_PROCESS_MSG = config.TOP_WINNER_NB_PROCESS_MSG || 50;
 
 const processData = async (message, rawMsg) => {
-    if (message.timeUTC >= 1599670800000) { // only process log from '2020-09-10T00:00:00+07:00'
+    if (message.timeUTC >= 1601053200000) { // only process log from '2020-09-26T00:00:00+07:00'
         await _collectTopWinner(message, rawMsg);
         _startThreadProcessData();
     }
@@ -175,12 +178,8 @@ async function _collectTopWinner(message, rawMsg) {
         }
     }
     else if (message.category === 'fish' || FISH_SERVICE_ID.includes(message.internal)) {
-
-        // Support prod
-        if (message.timeUTC >= 1600448400000) { // only process fish log from '2020-09-19T00:00:00+07:00'
             let listPlayerLogFish = collectTopWinnerFish(message, rawMsg);
             listPlayerLog.push(...listPlayerLogFish);
-        }
     }
     else if (message.category === 'battle' || BATTLE_SERVICE_ID.includes(message.internal)) {
         if (message.logInfo && message.logInfo.result && message.logInfo.result.playerLogs) {
@@ -805,7 +804,7 @@ async function buildBulkDataESBattle(collectDataList) {
 }
 
 function buildBulkCommandRNG(data) {
-    let index = indicesNameService.getIndexNameTopWinner('rng-top-winner-', data.upsert.dt);
+    let index = indicesNameService.buildIndexName('rng-top-winner-', data.upsert.dt, TIME_FRAME_FORMAT);
     return [
         { "update": { "_index": index, "_id": data.upsert.serviceId + "-" + data.upsert.userId + "-" + data.upsert.dt + "-" + data.upsert.gateId } },
         data
@@ -813,7 +812,7 @@ function buildBulkCommandRNG(data) {
 }
 
 function buildBulkCommandBattle(data) {
-    let index = indicesNameService.getIndexNameTopWinner('battle-top-winner-', data.upsert.dt);
+    let index = indicesNameService.buildIndexName('battle-top-winner-', data.upsert.dt, TIME_FRAME_FORMAT);
     return [
         { "update": { "_index": index, "_id": data.upsert.serviceId + "-" + data.upsert.userId + "-" + data.upsert.dt + "-" + data.upsert.gateId + "-" + data.upsert.round} },
         data
@@ -821,7 +820,7 @@ function buildBulkCommandBattle(data) {
 }
 
 function buildBulkCommandCard(data) {
-    let index = indicesNameService.getIndexNameTopWinner('card-top-winner-', data.upsert.dt);
+    let index = indicesNameService.buildIndexName('card-top-winner-', data.upsert.dt, TIME_FRAME_FORMAT);
     return [
         { "update": { "_index": index, "_id": data.upsert.serviceId + "-" + data.upsert.userId + "-" + data.upsert.dt + "-" + data.upsert.gateId } },
         data
@@ -829,7 +828,7 @@ function buildBulkCommandCard(data) {
 }
 
 function buildBulkCommandSlot(data) {
-    let index = indicesNameService.getIndexNameTopWinner('slot-top-winner-', data.upsert.dt);
+    let index = indicesNameService.buildIndexName('slot-top-winner-', data.upsert.dt, TIME_FRAME_FORMAT);
     return [
         { "update": { "_index": index, "_id": data.upsert.serviceId + "-" + data.upsert.userId + "-" + data.upsert.dt + "-" + data.upsert.betId } },
         data
@@ -837,7 +836,7 @@ function buildBulkCommandSlot(data) {
 }
 
 function buildBulkCommandFish(data) {
-    let index = indicesNameService.getIndexNameTopWinner('fish-top-winner-', data.upsert.dt);
+    let index = indicesNameService.buildIndexName('fish-top-winner-', data.upsert.dt, TIME_FRAME_FORMAT);
     return [
         { "update": { "_index": index, "_id": data.upsert.serviceId + "-" + data.upsert.userId + "-" + data.upsert.dt + "-" + data.upsert.betId + "-" + data.upsert.fishId + "-" + data.upsert.roomType } },
         data
