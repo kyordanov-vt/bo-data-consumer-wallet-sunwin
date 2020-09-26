@@ -52,7 +52,7 @@ const MYSQL_MAX_RUNNING_CONNECTION = config.TOP_WINNER_MAX_CONNECTION || 1;
 const NB_PROCESS_MSG = config.TOP_WINNER_NB_PROCESS_MSG || 50;
 
 const processData = async (message, rawMsg) => {
-    if (message.timeUTC >= 1599670800000) { // only process log from '2020-09-10T00:00:00+07:00'
+    if (message.timeUTC >= 1601053200000) { // only process log from '2020-09-26T00:00:00+07:00'
         await _collectTopWinner(message, rawMsg);
         _startThreadProcessData();
     }
@@ -175,12 +175,8 @@ async function _collectTopWinner(message, rawMsg) {
         }
     }
     else if (message.category === 'fish' || FISH_SERVICE_ID.includes(message.internal)) {
-
-        // Support prod
-        if (message.timeUTC >= 1600448400000) { // only process fish log from '2020-09-19T00:00:00+07:00'
             let listPlayerLogFish = collectTopWinnerFish(message, rawMsg);
             listPlayerLog.push(...listPlayerLogFish);
-        }
     }
     else if (message.category === 'battle' || BATTLE_SERVICE_ID.includes(message.internal)) {
         if (message.logInfo && message.logInfo.result && message.logInfo.result.playerLogs) {
