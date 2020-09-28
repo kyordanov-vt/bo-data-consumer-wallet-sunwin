@@ -636,7 +636,7 @@ function _getMatrixCode(gameresult) {
       break;
     }
     case SLOT_ACTION.GAMBLE: {
-      matrixCodeResult = [gameresult.logInfo.result.extraData.sysSelected, gameresult.logInfo.result.extraData.sysSelected]
+      matrixCodeResult = [gameresult.logInfo.result.extraData.userSelected, gameresult.logInfo.result.extraData.sysSelected]
       break;
     }
     case SLOT_ACTION.POWER_UP: {
@@ -673,7 +673,7 @@ function _getMatrixName(gameresult) {
       break;
     }
     case SLOT_ACTION.GAMBLE: {
-      matrixNameResult = [gameresult.logInfo.result.extraData.sysSelected, gameresult.logInfo.result.extraData.sysSelected];
+      matrixNameResult = [gameresult.logInfo.result.extraData.userSelected, gameresult.logInfo.result.extraData.sysSelected];
       break;
     }
     case SLOT_ACTION.POWER_UP: {
