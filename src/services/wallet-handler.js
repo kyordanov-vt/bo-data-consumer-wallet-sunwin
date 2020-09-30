@@ -331,6 +331,41 @@ async function _startThreadProcessData() {
         logger.logError('_startThreadProcessData err: %s', err);
       }
     }
+
+    while (listDeleteCommand.length > 0) {
+      try{
+        let listBuildDelete = listDeleteCommand.splice(0);
+        let body = listBuildDelete.flatMap(data => {
+          return buildBulkCommandWalletDelete(data);
+        })
+        let response = await esClient.bulk({
+          index: '',
+          type: 'log',
+          body
+        })
+        if (response.body.errors) {
+          response.body.items.forEach( (item, idx) =>{
+            let command = item.index || item.update || item.delete;
+            if(command.error){
+              if (command.error.type === 'index_not_found_exception') {
+                logger.logDebug('Delete command has error but acceptable: %s', command.error.type);
+              } else {
+                logger.logError(`Error when delete the slot result: %s`, command.error);
+                logger.logError(`Error data: %j`, command.error);
+                listDeleteCommand.push(listBuildDelete[idx]);
+              }
+            }
+          })
+        }
+      } catch(err){
+        logger.logError(`Error when delete the slot result: %s`, err);
+        logger.logError(`Error data: %j`, listBuildDelete);
+        listDeleteCommand.push(...listBuildDelete);
+      } finally {
+        _startThreadProcessData();
+      }
+    }
+
     isThreadProcessDataRunning = false;
     logger.logDebug('Stop thread process data');
   }
@@ -372,7 +407,7 @@ function stop(cb) {
 }
 
 function _checkStatusHandler(cb) {
-  if (_.isEmpty(queueWalletResult) && pgNbOfRunningConnection === 0) {
+  if (_.isEmpty(queueWalletResult) && pgNbOfRunningConnection === 0 && _.isEmpty(listDeleteCommand)) {
     logger.logInfo('Wallet handler stopped');
     if (_.isFunction(cb)) {
       cb();
@@ -432,4 +467,10 @@ function _startThreadProcessDataInterval() {
 function _ignoreWalletResult(gameresult) {
   const userType = gameresult.userType ? gameresult.userType.toLowerCase() : '';
   return userType === 'bot';
+}
+
+function buildBulkCommandWalletDelete(data) { // {id:"a5b08e8f-4d1b-4a59-963b-8d99d6a15cff",index:"wallet-ticket-202040",routing:"9999"}
+  return [
+      { "delete": { "_index": data.index, "_id": data.id, "routing": data.routing} }
+  ]
 }
