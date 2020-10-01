@@ -21,6 +21,20 @@ const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.WEEK;
 
 const INDEX_PREFIX = config.ES_PREFIX + 'zombie-result-';
 
+const ZOMBIE_ACTION = {
+  TIME_OUT_ITEM: 'timeoutItem',
+  WINGOLD: 'wingold'
+}
+
+const SESSION_STATUS = {
+  UNKNOWN: 'unknown',
+  KILLED: 'killed',
+  CONTRIBUTED: 'contributed',
+  ITEM_EXPIRED: 'itemExpired'
+}
+
+const UNKNOWN = 'unknown';
+
 function getIndexName(timestamp) {
   return INDEX_PREFIX + moment(timestamp).format(INDEX_TIME_FRAME_FORMAT);
 }
@@ -99,10 +113,10 @@ async function _startThreadProcessData() {
         zombieNbOfRunningConnection++;
         /* run async -> not await */
         _batchUpdate(queueZombieResult.splice(0, NB_PROCESS_MSG))
-        .finally (() => {
-          zombieNbOfRunningConnection--;
-          _startThreadProcessData();
-        })
+          .finally (() => {
+            zombieNbOfRunningConnection--;
+            _startThreadProcessData();
+          })
         logger.logInfo(`Remaining data [length=%s]`, queueZombieResult.length);
 
       } catch (err) {
@@ -122,6 +136,10 @@ async function _startThreadProcessData() {
  * @param {*} zombieGameResult : {rawMsg, msg}
  */
 function getDocumentId(zombieGameResult) {
+  if(zombieGameResult.msg.sessionStatus === SESSION_STATUS.ITEM_EXPIRED) {
+    const expiredItemIds = zombieGameResult.msg.expiredBonusDetails.map(({ id }) => id);
+    return `${zombieGameResult.msg.userId}-${zombieGameResult.msg.serviceId}-${zombieGameResult.msg.tableId}-${expiredItemIds.join('_')}-${zombieGameResult.msg.timestamp}`;
+  }
   return `${zombieGameResult.msg.userId}-${zombieGameResult.msg.serviceId}-${zombieGameResult.msg.zombieId}-${zombieGameResult.msg.timestamp}`;
 }
 
@@ -138,10 +156,10 @@ async function _batchUpdate(arrZombieResult) {
       index : '',
       type : 'log',
       body : arrZombieResult.flatMap( (result) => {
-          return [
-            { "index" : { "_index" : getIndexName(result.msg.sessionEndTime), "_id" : getDocumentId(result), "routing" : result.msg.serviceId}},
-            result.msg
-          ]
+        return [
+          { "index" : { "_index" : getIndexName(result.msg.sessionEndTime), "_id" : getDocumentId(result), "routing" : result.msg.serviceId}},
+          result.msg
+        ]
       })
     })
     let listMessageSavedSuccess = [];
@@ -150,7 +168,7 @@ async function _batchUpdate(arrZombieResult) {
       let remainingMessageBeforeCollected = queueZombieResult.length;
       let errorList = [];
       response.body.items.forEach( (item, idx) => { // item = { index : {status, error : {type, reason}}}
-      let command = item.index || item.update;
+        let command = item.index || item.update;
         if (command && command.error) {
           if (command.error.type == 'es_rejected_execution_exception') { // over queue capacity, retry message
             arrZombieResult[idx].numberRetry = arrZombieResult[idx].numberRetry ? arrZombieResult[idx].numberRetry++ : 1;
@@ -208,29 +226,67 @@ async function _batchUpdate(arrZombieResult) {
   return true;
 }
 
-async function _collectZombieResult(gameresult, rawMsg) {
+async function _collectTimeOutItemZombieResult(gameresult) {
+  gameresult = gameresult || {};
+  gameresult.logInfo = gameresult.logInfo || {};
+  gameresult.logInfo.result = gameresult.logInfo.result || {};
+
+  const { userBrand } = await userService.populateBasicUser({ userId: gameresult.userId });
+  const { gameServerKind, roomKind, itemDetails } = gameresult.logInfo.result;
+
+  return {
+    serviceId           : gameresult.internal || '',
+    exServiceId         : gameresult.service || '',
+    sessionId           : gameresult.playSessionId,
+    timestamp           : gameresult.timeUTC,
+    userId              : gameresult.userId,
+    userType            : (gameresult.userType || 'USER').toLowerCase(),
+    userBrand,
+    // gameVersion      : undefined,
+    gameServerKind,
+    // zombieId         : undefined,
+    // zombieKind       : undefined,
+    tableId             : roomKind || UNKNOWN,
+    // totalBullet      : undefined,
+    // betIds           : [],
+    // betIdsCount      : [],
+    // bonusDetails     : [],
+    // betDetails       : [],
+    // winAmount        : undefined,
+    // payout           : undefined,
+    // betAmount        : undefined,
+    // winloss          : undefined,
+    sessionStatus       : SESSION_STATUS.ITEM_EXPIRED,
+    // totalDamHit      : undefined,
+    expiredBonusDetails : (itemDetails || []).map(itemDetail => ({
+      id: itemDetail.id,
+      totalBullet: itemDetail.bullet,
+      createDate: itemDetail.createDate,
+      endDate: itemDetail.endDate,
+      timeExpired: itemDetail.timeExpired
+    }))
+  }
+}
+
+async function _collectWingoldZombieResult(gameresult) {
   gameresult = gameresult || {};
   gameresult.logInfo = gameresult.logInfo || {};
   gameresult.logInfo.result = gameresult.logInfo.result || {};
 
   // betAmt, winAmount
-  const { betAmt: betAmount, winAmt: winAmount, gameServerKind, payout, betDetails, bonusDetails, totalDamHit  } = gameresult.logInfo.result
+  const { betAmt: betAmount, winAmt: winAmount, gameServerKind, payout, betDetails, bonusDetails, totalDamHit } = gameresult.logInfo.result
 
   // winloss
   const winloss = (winAmount - betAmount) || 0;
 
   // session status, betIdsCount
-  const SESSION_STATUS = {
-    UNKNOW: 'unknow',
-    KILLED: 'killed',
-    CONTRIBUTED: 'contributed'
-  }
-  const {sessionStatus, betIdsCount} = (betDetails || []).reduce((result, betDetail) => {
+
+  const { sessionStatus, betIdsCount } = (betDetails || []).reduce((result, betDetail) => {
     // sessionStatus
-    if(betDetail.isKillZoombie) {
+    if (betDetail.isKillZoombie) {
       result.sessionStatus = SESSION_STATUS.KILLED;
     }
-    if(!betDetail.isKillZoombie && result.sessionStatus !== SESSION_STATUS.KILLED) {
+    if (!betDetail.isKillZoombie && result.sessionStatus !== SESSION_STATUS.KILLED) {
       result.sessionStatus = SESSION_STATUS.CONTRIBUTED;
     }
 
@@ -241,37 +297,37 @@ async function _collectZombieResult(gameresult, rawMsg) {
 
     return result;
   }, {
-    sessionStatus: SESSION_STATUS.UNKNOW,
+    sessionStatus: SESSION_STATUS.UNKNOWN,
     betIdsCount: {},
     totalBullet: 0
   });
 
-  const {userBrand} = await userService.populateBasicUser({ userId: gameresult.userId });
+  const { userBrand } = await userService.populateBasicUser({ userId: gameresult.userId });
 
-  const zombieResult = {
-    serviceId             : gameresult.internal || '',
-    exServiceId           : gameresult.service || '',
-    sessionId             : gameresult.playSessionId,
-    timestamp             : gameresult.timeUTC,
-    userId                : gameresult.userId,
-    userType              : (gameresult.userType || 'USER').toLowerCase(),
+  return {
+    serviceId       : gameresult.internal || '',
+    exServiceId     : gameresult.service || '',
+    sessionId       : gameresult.playSessionId,
+    timestamp       : gameresult.timeUTC,
+    userId          : gameresult.userId,
+    userType        : (gameresult.userType || 'USER').toLowerCase(),
     userBrand,
-    gameVersion           : gameresult.game_version,
+    gameVersion     : gameresult.game_version,
     gameServerKind,
-    zombieId              : gameresult.logInfo.result.zombieId,
-    zombieKind            : gameresult.logInfo.result.zombieKind,
-    tableId               : gameresult.logInfo.result.desk || 'unknown',
-    totalBullet           : (betDetails || []).length,
-    betIds                : Object.keys(_.groupBy(gameresult.logInfo.result.betDetails, 'betId')),
+    zombieId        : gameresult.logInfo.result.zombieId,
+    zombieKind      : gameresult.logInfo.result.zombieKind,
+    tableId         : gameresult.logInfo.result.desk || UNKNOWN,
+    totalBullet     : (betDetails || []).length,
+    betIds          : Object.keys(_.groupBy(gameresult.logInfo.result.betDetails, 'betId')),
     betIdsCount,
-    bonusDetails          : (bonusDetails || []).map(bonusDetail => {
-                              const expireAt = gameresult.timeUTC + bonusDetail.tmep;
-                              delete bonusDetail.tmep;
-                              return {
-                                ...bonusDetail,
-                                expireAt
-                              }
-                            }),
+    bonusDetails    : (bonusDetails || []).map(bonusDetail => {
+      const expireAt = gameresult.timeUTC + bonusDetail.tmep;
+      delete bonusDetail.tmep;
+      return {
+        ...bonusDetail,
+        expireAt
+      }
+    }),
     betDetails,
     winAmount,
     payout,
@@ -279,11 +335,28 @@ async function _collectZombieResult(gameresult, rawMsg) {
     winloss,
     sessionStatus,
     totalDamHit,
+    // expiredBonusDetails: undefined
+  }
+}
+
+async function _collectZombieResult(gameresult, rawMsg) {
+  let msg;
+
+  const action = gameresult.action;
+  switch (action) {
+    case ZOMBIE_ACTION.TIME_OUT_ITEM:
+      msg = await _collectTimeOutItemZombieResult(gameresult);
+      break;
+    case ZOMBIE_ACTION.WINGOLD:
+      msg = await _collectWingoldZombieResult(gameresult);
+      break;
+    default:
+      break;
   }
 
-  return { 
+  return {
     rawMsg,
-    msg: zombieResult,
-    transformVersion  : '1.0',
+    msg,
+    transformVersion: '1.0',
   }
 }
