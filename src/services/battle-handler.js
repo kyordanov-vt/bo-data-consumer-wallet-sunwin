@@ -275,12 +275,17 @@ async function _collectBattleResult(gameresult, rawMsg) {
 
   let sessionResult = {};
   let actDetails = "";
+  let fighterIds = [];
   if (gameresult.logInfo.result.currentResultObj) {
     sessionResult = gameresult.logInfo.result.currentResultObj;
   }
 
   if(gameresult.logInfo.result.details && gameresult.logInfo.result.details.acts){
     actDetails = gameresult.logInfo.result.details.acts;
+  }
+
+  if(gameresult.logInfo.result.history && gameresult.logInfo.result.history.fighterIds){
+    fighterIds = gameresult.logInfo.result.history.fighterIds;
   }
 
   return users.map( (user) => {
@@ -297,6 +302,7 @@ async function _collectBattleResult(gameresult, rawMsg) {
         sessionEndTime    : gameresult.logInfo.result.endTime,
         sessionResult,
         actDetails,
+        fighterIds,
         isSkipped: _ignoreBattleResult(user),
       },
       transformVersion  : '1.0',
