@@ -38,7 +38,7 @@ const CARD_SERVICE_ID = [
     '7995', '7998'
 ]
 
-const TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.MONTH;
+const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.MONTH;
 
 
 
@@ -647,7 +647,7 @@ function buildBulkDataESFish(collectDataList){
 }
 
 function buildBulkCommandRNG(data) {
-    let index = indicesNameService.buildIndexName('rng-top-winner-',data.upsert.dt, TIME_FRAME_FORMAT);
+    let index = indicesNameService.buildIndexName('rng-top-winner-',data.upsert.dt, INDEX_TIME_FRAME_FORMAT);
     return [
       { "update" : {"_index" : index, "_id" : data.upsert.serviceId + "-" + data.upsert.userId + "-" + data.upsert.dt + "-" + data.upsert.gateId}},
         data
@@ -655,7 +655,7 @@ function buildBulkCommandRNG(data) {
 }
 
 function buildBulkCommandCard(data) {
-    let index = indicesNameService.buildIndexName('card-top-winner-', data.upsert.dt, TIME_FRAME_FORMAT);
+    let index = indicesNameService.buildIndexName('card-top-winner-', data.upsert.dt, INDEX_TIME_FRAME_FORMAT);
     return [
       { "update" : {"_index" : index, "_id" : data.upsert.serviceId + "-" + data.upsert.userId + "-" + data.upsert.dt + "-" + data.upsert.gateId}},
         data
@@ -663,7 +663,7 @@ function buildBulkCommandCard(data) {
 }
 
 function buildBulkCommandSlot(data) {
-    let index = indicesNameService.buildIndexName('slot-top-winner-', data.upsert.dt, TIME_FRAME_FORMAT);
+    let index = indicesNameService.buildIndexName('slot-top-winner-', data.upsert.dt, INDEX_TIME_FRAME_FORMAT);
     return [
       { "update" : {"_index" : index, "_id" : data.upsert.serviceId + "-" + data.upsert.userId + "-" + data.upsert.dt + "-" + data.upsert.betId}},
         data
@@ -671,7 +671,7 @@ function buildBulkCommandSlot(data) {
 }
 
 function buildBulkCommandFish(data) {
-    let index = indicesNameService.buildIndexName('fish-top-winner-',data.upsert.dt, TIME_FRAME_FORMAT);
+    let index = indicesNameService.buildIndexName('fish-top-winner-',data.upsert.dt, INDEX_TIME_FRAME_FORMAT);
     return [
       { "update" : {"_index" : index, "_id" : data.upsert.serviceId + "-" + data.upsert.userId + "-" + data.upsert.dt + "-" + data.upsert.betId + "-" + data.upsert.fishId + "-" + data.upsert.roomType}},
         data
