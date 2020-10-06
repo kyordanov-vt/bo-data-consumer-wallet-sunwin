@@ -27,6 +27,7 @@ const NB_PROCESS_MSG = config.SLOT_NB_PROCESS_MSG || 50;
 const queueSlotResult = [];
 
 const listDeleteCommand = [];
+const listUpdateCommand = [];
 
 let isThreadProcessDataRunning = false;
 let pgNbOfRunningConnection = 0;
@@ -111,7 +112,7 @@ async function buildSlotResultBulkCommand(slotResult) {
     psRefId : slotResult.psRefId,
     level : slotResult.level
   };
-
+  
   return [
     {
       update: {
@@ -201,7 +202,7 @@ function stop(cb) {
 }
 
 function _checkStatusHandler(cb) {
-  if (_.isEmpty(queueSlotResult) && pgNbOfRunningConnection === 0 && _.isEmpty(listDeleteCommand)) {
+  if (_.isEmpty(queueSlotResult) && pgNbOfRunningConnection === 0 && _.isEmpty(listDeleteCommand) && _.isEmpty(listUpdateCommand)) {
     logger.logInfo('Slot handler stopped');
     if (_.isFunction(cb)) {
       cb();
@@ -240,6 +241,7 @@ async function _startThreadProcessData() {
     logger.logDebug('Start thread process data');
     isThreadProcessDataRunning = true;
 
+    // slot queue
     while(!_.isEmpty(queueSlotResult) && (queueSlotResult.length >= NB_PROCESS_MSG || forceProcess) && pgNbOfRunningConnection < MAX_RUNNING_CONNECTION) {
       try {
         pgNbOfRunningConnection++;
@@ -254,6 +256,10 @@ async function _startThreadProcessData() {
         logger.logError('_startThreadProcessData err: %s', err);
       }
     }
+
+    _processUpdateSlotData();
+
+    // delete queue
     while (listDeleteCommand.length > 0) {
       try{
         let listBuildDelete = listDeleteCommand.splice(0);
@@ -306,6 +312,7 @@ async function _batchUpdate(arrSlotResult) {
   try {
     let arrSlotResultSuccess = await _insertOrUpdateSlotResult(arrSlotResult); // arrSlotResultSuccess = [{msg, rawMsg, transformVersion}]
     let arrSlotDetailResultSuccess = await _insertSlotResultDetail(arrSlotResult); // arrSlotDetailResultSuccess = [{msg, rawMsg, transformVersion}]
+    await _updateLevelGambleSlotResult(arrSlotResult);
     await _deleteSlotResultInOldIndex(arrSlotResult);
     funcCommitMessage(arrSlotResult[arrSlotResult.length - 1].rawMsg);
 
@@ -528,6 +535,14 @@ async function _deleteSlotResultInOldIndex(arrSlotResultData){
       await indicesNameService.cachedIndexName(docId, timeStampSaved);
     } else {
       await indicesNameService.cachedIndexName(docId, timeStampFormated);
+    }
+  }
+}
+
+async function _updateLevelGambleSlotResult(arrSlotResultData){
+  for (let data of arrSlotResultData) {
+    if(data.gambleInfo) {
+      listUpdateCommand.push(data);
     }
   }
 }
@@ -802,4 +817,77 @@ function buildBulkCommandSlotDelete(data) { // {id:"a5b08e8f-4d1b-4a59-963b-8d99
   return [
       { "delete": { "_index": data.index, "_id": data.id, "routing": data.routing} }
   ]
+}
+
+function buildUpddateGamebleInfoSlotResultBulkCommand(slotResult) {
+  if(slotResult.level > 0) {
+    const gambleInfo = {
+      level: slotResult.level,
+      status: slotResult.sessionStatus,
+      totalBetAmount: slotResult.totalBetAmount,
+      totalWinAmount: slotResult.totalWinAmount,
+    }
+    
+   return [
+    {
+      update: {
+        _index: 'slot-result',
+        _id: slotResult.psRefId,
+        routing: slotResult.serviceId,
+      },
+    },
+    {
+      script: {
+        source: `if(ctx._source.gambleInfo == null || ctx._source.gambleInfo != null && (ctx._source.gambleInfo.level == null ||  ctx._source.gambleInfo.level < params.data.level)) {ctx._source.gambleInfo = params.data;}`,
+        lang: "painless",
+        params: { data: gambleInfo },
+      },
+    }
+   ]
+  }
+  return [];
+}
+
+
+async function _processUpdateSlotData() {
+  // update queue
+  while (listUpdateCommand.length > 0) {
+    const listBuildUpdate = listUpdateCommand.splice(0);
+    try{
+      const body = listBuildUpdate.flatMap(data => {
+        return buildUpddateGamebleInfoSlotResultBulkCommand(data.msg);
+      });
+
+      if(body.length === 0) {
+        continue;
+      }
+
+      const response = await esClient.bulk({
+        index: '',
+        type: 'log',
+        body
+      });
+
+      if (response.body.errors) {
+        response.body.items.forEach( (item, idx) =>{
+          let command = item.index || item.update;
+          if(command.error){
+            if (command.error.type === 'index_not_found_exception') {
+              logger.logDebug('Update command has error but acceptable: %s', command.error.type);
+            } else {
+              logger.logError(`Error when update the slot result: %s`, command.error);
+              logger.logError(`Error data: %j`, command.error);
+              listUpdateCommand.push(listBuildUpdate[idx]);
+            }
+          }
+        })
+      }
+    } catch(err){
+      logger.logError(`Error when update the slot result: %s`, err);
+      logger.logError(`Error data: %j`, listBuildUpdate);
+      listUpdateCommand.push(...listBuildUpdate);
+    } finally {
+      _startThreadProcessData();
+    }
+  }
 }
