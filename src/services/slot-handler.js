@@ -819,19 +819,38 @@ function buildBulkCommandSlotDelete(data) { // {id:"a5b08e8f-4d1b-4a59-963b-8d99
   ]
 }
 
-function buildUpddateGamebleInfoSlotResultBulkCommand(slotResult) {
+async function buildUpddateGamebleInfoSlotResultBulkCommand(slotResult) {
   if(slotResult.level > 0) {
+    const response = await esClient.search({
+      index : 'slot-result',
+      type : 'log',
+      body : {
+        "query": {
+          "bool": {
+            "filter": [{ "term" : { "sessionId": slotResult.psRefId }}],
+          }
+        },
+        "from": 0,
+        "size": 1,
+      }
+    });
+
+    const hits = _.get(response, 'body.hits.hits', []);
+    if(hits.length === 0) return [];
+
+    const psRefIdIndex = hits[0]._index;
+
     const gambleInfo = {
       level: slotResult.level,
       status: slotResult.sessionStatus,
       totalBetAmount: slotResult.totalBetAmount,
       totalWinAmount: slotResult.totalWinAmount,
     }
-    
+
    return [
     {
       update: {
-        _index: 'slot-result',
+        _index: psRefIdIndex,
         _id: slotResult.psRefId,
         routing: slotResult.serviceId,
       },
@@ -845,7 +864,6 @@ function buildUpddateGamebleInfoSlotResultBulkCommand(slotResult) {
     }
    ]
   }
-  return [];
 }
 
 
@@ -854,9 +872,14 @@ async function _processUpdateSlotData() {
   while (listUpdateGambleLevel.length > 0) {
     const listBuildUpdate = listUpdateGambleLevel.splice(0);
     try{
-      const body = listBuildUpdate.flatMap(data => {
-        return buildUpddateGamebleInfoSlotResultBulkCommand(data.msg);
+
+      const promises = listBuildUpdate.map( (slotResult) => {
+        return buildUpddateGamebleInfoSlotResultBulkCommand(slotResult.msg);
       });
+
+      const listCommand =  await Promise.all(promises);
+
+      const body = _.flattenDeep(listCommand)
 
       if(body.length === 0) {
         continue;
