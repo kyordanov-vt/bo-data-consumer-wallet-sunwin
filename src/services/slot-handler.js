@@ -27,7 +27,7 @@ const NB_PROCESS_MSG = config.SLOT_NB_PROCESS_MSG || 50;
 const queueSlotResult = [];
 
 const listDeleteCommand = [];
-const listUpdateCommand = [];
+const listUpdateGambleLevel = [];
 
 let isThreadProcessDataRunning = false;
 let pgNbOfRunningConnection = 0;
@@ -202,7 +202,7 @@ function stop(cb) {
 }
 
 function _checkStatusHandler(cb) {
-  if (_.isEmpty(queueSlotResult) && pgNbOfRunningConnection === 0 && _.isEmpty(listDeleteCommand) && _.isEmpty(listUpdateCommand)) {
+  if (_.isEmpty(queueSlotResult) && pgNbOfRunningConnection === 0 && _.isEmpty(listDeleteCommand) && _.isEmpty(listUpdateGambleLevel)) {
     logger.logInfo('Slot handler stopped');
     if (_.isFunction(cb)) {
       cb();
@@ -312,7 +312,7 @@ async function _batchUpdate(arrSlotResult) {
   try {
     let arrSlotResultSuccess = await _insertOrUpdateSlotResult(arrSlotResult); // arrSlotResultSuccess = [{msg, rawMsg, transformVersion}]
     let arrSlotDetailResultSuccess = await _insertSlotResultDetail(arrSlotResult); // arrSlotDetailResultSuccess = [{msg, rawMsg, transformVersion}]
-    await _updateLevelGambleSlotResult(arrSlotResult);
+    _updateLevelGambleSlotResult(arrSlotResult);
     await _deleteSlotResultInOldIndex(arrSlotResult);
     funcCommitMessage(arrSlotResult[arrSlotResult.length - 1].rawMsg);
 
@@ -539,10 +539,10 @@ async function _deleteSlotResultInOldIndex(arrSlotResultData){
   }
 }
 
-async function _updateLevelGambleSlotResult(arrSlotResultData){
+function _updateLevelGambleSlotResult(arrSlotResultData){
   for (let data of arrSlotResultData) {
-    if(data.gambleInfo) {
-      listUpdateCommand.push(data);
+    if(data.msg.mode == SLOT_MODE_MAPPING.GambleGame) {
+      listUpdateGambleLevel.push(data);
     }
   }
 }
@@ -851,8 +851,8 @@ function buildUpddateGamebleInfoSlotResultBulkCommand(slotResult) {
 
 async function _processUpdateSlotData() {
   // update queue
-  while (listUpdateCommand.length > 0) {
-    const listBuildUpdate = listUpdateCommand.splice(0);
+  while (listUpdateGambleLevel.length > 0) {
+    const listBuildUpdate = listUpdateGambleLevel.splice(0);
     try{
       const body = listBuildUpdate.flatMap(data => {
         return buildUpddateGamebleInfoSlotResultBulkCommand(data.msg);
@@ -877,7 +877,7 @@ async function _processUpdateSlotData() {
             } else {
               logger.logError(`Error when update the slot result: %s`, command.error);
               logger.logError(`Error data: %j`, command.error);
-              listUpdateCommand.push(listBuildUpdate[idx]);
+              listUpdateGambleLevel.push(listBuildUpdate[idx]);
             }
           }
         })
@@ -885,7 +885,7 @@ async function _processUpdateSlotData() {
     } catch(err){
       logger.logError(`Error when update the slot result: %s`, err);
       logger.logError(`Error data: %j`, listBuildUpdate);
-      listUpdateCommand.push(...listBuildUpdate);
+      listUpdateGambleLevel.push(...listBuildUpdate);
     } finally {
       _startThreadProcessData();
     }
