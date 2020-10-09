@@ -1,0 +1,84 @@
+const _ = require('lodash');
+
+const esClient = require('../../lib/elastic').getESClient();
+const { Command, ES_ERROR_PROCESS_TYPE } = require('../command-service/command');
+const indicesNameService = require('../indices-name-service');
+
+indicesNameService.setMaxSizeCache(5000);
+
+class SlotResultUpdateGambleCommand extends Command {
+  constructor({ data }) {
+    super({ data, type: 'slot-result-count' });
+  }
+
+  async execute() {
+    return this._buildEsQuery();
+  }
+
+  async _buildEsQuery() {
+    const slotResult = _.get(this, 'data.msg', {});
+    if (slotResult.level > 0) {
+      const response = await esClient.search({
+        index: 'slot-result',
+        type: 'log',
+        body: {
+          "query": {
+            "bool": {
+              "filter": [{ "term": { "sessionId": slotResult.psRefId } }],
+            }
+          },
+          "from": 0,
+          "size": 1,
+        }
+      });
+
+      const hits = _.get(response, 'body.hits.hits', []);
+      if (hits.length === 0) return [];
+
+      const psRefIdIndex = hits[0]._index;
+
+      const gambleInfo = {
+        level: slotResult.level,
+        status: slotResult.sessionStatus,
+        totalBetAmount: slotResult.totalBetAmount,
+        totalWinAmount: slotResult.totalWinAmount,
+      }
+
+      return [
+        {
+          update: {
+            _index: psRefIdIndex,
+            _id: slotResult.psRefId,
+            routing: slotResult.serviceId,
+          },
+        },
+        {
+          script: {
+            source: `if(ctx._source.gambleInfo == null || ctx._source.gambleInfo != null && (ctx._source.gambleInfo.level == null ||  ctx._source.gambleInfo.level < params.data.level)) {ctx._source.gambleInfo = params.data;}`,
+            lang: "painless",
+            params: { data: gambleInfo },
+          },
+        }
+      ]
+    }
+  }
+
+  processEsErr(esError) {
+    // acceptable
+    if(esError.type === 'index_not_found_exception') {
+      return ES_ERROR_PROCESS_TYPE.ACCEPTABLE;
+    }
+
+    // retry
+    if(esError.type === 'es_rejected_execution_exception') {
+      return ES_ERROR_PROCESS_TYPE.RETRYABLE;
+    }
+
+    // fail
+    return ES_ERROR_PROCESS_TYPE.FAIL;
+  }
+}
+
+module.exports = {
+  SlotResultUpdateGambleCommand
+}

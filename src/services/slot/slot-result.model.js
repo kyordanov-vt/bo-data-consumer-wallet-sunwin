@@ -1,0 +1,297 @@
+const utils = require('../../lib/utils');
+const _ = require('lodash');
+const userService = require('../user-service');
+
+const SLOT_ACTION = {
+    NORMAL      : 'NormalGame',
+    FREE        : 'FreeGame',
+    FREE_OPTION : 'FreeGameOption',
+    BONUS       : 'BonusGame',
+    GAMBLE      : 'GambleGame',
+    LIGHTNING   : 'LightningGame',
+    POWER_UP    : 'PowerUpGame',
+};
+const SLOT_MODE_MAPPING = {
+    'NormalGame'      : 'normal',
+    'FreeGame'        : 'free',
+    'FreeGameOption'  : 'free_option',
+    'BonusGame'       : 'bonus',
+    'GambleGame'      : 'gamble',
+    'LightningGame'   : 'lightning',
+    'PowerUpGame'     : 'power_up',
+};
+
+const SLOT_MODE_MATRIX_FORMAT_FIELD_MAPPING = { // the format of result
+    'NormalGame'      : ['normalGameTableFormat'],
+    'FreeGame'        : ['freeGameTableFormat'],
+    'BonusGame'       : ['bonusGameTableFormat'],
+    'LightningGame'   : ['extraData', 'lightningMatrixFormat'],
+    // 'GambleGame'   // not exists in this action
+    // 'PowerUpGame'  // not exists in this action
+};
+
+class SlotResultModel {
+    constructor(data) {
+      Object.assign(this, data);
+    }
+
+    static async build(gameresult, rawMsg) {
+        gameresult = gameresult || {};
+        gameresult.logInfo = gameresult.logInfo || {};
+        gameresult.logInfo.result = gameresult.logInfo.result || {};
+        gameresult.logInfo.result.extraData = gameresult.logInfo.result.extraData || {};
+
+        await userService.populateBasicUser(gameresult);
+
+        let betId = gameresult.logInfo.result.betId;
+
+        const totalBetAmount = gameresult.logInfo.result.betAmt;
+        const totalWinAmount = gameresult.logInfo.result.totalWinAmount;
+        const totalWinloss = totalWinAmount - totalBetAmount;
+        const multiplier = gameresult.logInfo.result.multiplier || 0;
+        let sessionStatus = 'unknown';
+        sessionStatus = totalWinloss > 0 ? 'win'  : sessionStatus;
+        sessionStatus = totalWinloss < 0 ? 'lose' : sessionStatus;
+        sessionStatus = totalWinloss === 0 ? 'draw' : sessionStatus;
+        sessionStatus = !gameresult.logInfo.result.isFinish ? 'running' : sessionStatus;
+        let totalJpWinAmount = 0;
+        let totalJpWinIds = [];
+
+        let latestWinJackpotInfo = null;
+        const paylines = gameresult.logInfo.result.latestPaylines;
+
+        /* jackpot */
+        if (!_.isEmpty(gameresult.logInfo.result.jackpotInfo)) {
+            for (const jpInfo of gameresult.logInfo.result.jackpotInfo) {
+            totalJpWinAmount += jpInfo.jackpotAmount;
+            totalJpWinIds.push(jpInfo.jackpotId);
+            }
+        }
+
+        if (!_.isEmpty(gameresult.logInfo.result.latestJackpotInfo)) {
+            let latestJackpotInfo = gameresult.logInfo.result.latestJackpotInfo;
+            latestWinJackpotInfo = {
+            jackpotId : latestJackpotInfo.jackpotId,
+            jackpotAmount : latestJackpotInfo.jackpotAmount
+            }
+        }
+
+        /* last win amount */
+        let winAmount = gameresult.logInfo.result.lastWinAmount;
+        if (SLOT_ACTION.NORMAL === gameresult.action) {
+            winAmount = gameresult.logInfo.result.normalWinAmount;
+        }
+
+        let promotion = null;
+
+        if (gameresult.logInfo.result.promotionCode) {
+            promotion = {
+            code : gameresult.logInfo.result.promotionCode,
+            total : gameresult.logInfo.result.promotionTotal,
+            remain : gameresult.logInfo.result.promotionRemain,
+            betId : gameresult.logInfo.result.promotionBetId,
+            }
+        }
+
+        const validSlotResult = {
+            serviceId            : gameresult.internal,
+            sessionId            : gameresult.playSessionId,
+            sessionStatus        : sessionStatus,
+            timestamp            : gameresult.timeUTC,
+            mode                 : SLOT_MODE_MAPPING[gameresult.action] || 'unknown',
+            matrixFormat         : utils.getValueField(gameresult.logInfo.result, SLOT_MODE_MATRIX_FORMAT_FIELD_MAPPING[gameresult.action]) || [],
+            matrixName           : SlotResultModel.getMatrixName(gameresult),
+            matrixResult         : SlotResultModel.getMatrixCode(gameresult),
+            matrix               : SlotResultModel.getMatrixByUser(gameresult),
+            winAmount,
+            remainingFreeSpins   : gameresult.logInfo.result.freeGameRemain,
+            remainingBonusSpins  : gameresult.logInfo.result.bonusGameRemain,
+            remainingBonusPlays  : gameresult.logInfo.result.bonusGamePlayRemain || 0,
+            userId               : gameresult.userId,
+            userType             : gameresult.userType,
+            userBrand            : gameresult.userBrand,
+            betId,
+            totalBetAmount,
+            totalWinAmount,
+            totalWinloss,
+            totalNormalWinAmount : gameresult.logInfo.result.normalWinAmount,
+            totalFreeWinAmount   : gameresult.logInfo.result.freeGameWinAmount,
+            totalBonusWinAmount  : gameresult.logInfo.result.bonusGameWinAmount,
+            totalJpWinAmount,
+            totalJpWinIds,
+            freeGameTotal        : gameresult.logInfo.result.freeGameTotal || 0,
+            bonusGameTotal       : gameresult.logInfo.result.bonusGameTotal || 0,
+            isFinished           : gameresult.logInfo.result.isFinish,
+            extraData            : gameresult.logInfo.result.extraData,
+            commandId            : gameresult.logInfo.result.commandId,
+            betDenom             : gameresult.logInfo.result.betDenom,
+            bettingLines         : SlotResultModel.getBettingLines(gameresult),
+            multiplier,
+            latestWinJackpotInfo,
+            paylines,
+            promotion,
+            psRefId              : gameresult.logInfo.result.extraData.psRefId,
+            level                : gameresult.logInfo.result.extraData.level,
+            selectedOption       : gameresult.logInfo.result.selectedOption,
+            isSkipped            : SlotResultModel.ignoreSlotResult(gameresult),
+        };
+
+        return new SlotResultModel({
+            rawMsg,
+            msg               : validSlotResult,
+            transformVersion  : '1.0',
+        });
+    }
+
+    // 
+    static getMatrixName(gameresult) {
+        let matrixNameResult = [];
+      
+        switch (gameresult.action) {
+          case SLOT_ACTION.NORMAL: {
+            matrixNameResult = gameresult.logInfo.result.normalMatrixName;
+            break;
+          }
+          case SLOT_ACTION.FREE: {
+            matrixNameResult = gameresult.logInfo.result.freeMatrixName;
+            break;
+          }
+          case SLOT_ACTION.FREE_OPTION: {
+            // not exists in this action
+            break;
+          }
+          case SLOT_ACTION.BONUS: {
+            matrixNameResult = gameresult.logInfo.result.bonusMatrixName || gameresult.logInfo.result.extraData.bonusMatrixName;
+            break;
+          }
+          case SLOT_ACTION.LIGHTNING: {
+            matrixNameResult = gameresult.logInfo.result.extraData.lightningMatrixName;
+            break;
+          }
+          case SLOT_ACTION.GAMBLE: {
+            matrixNameResult = [gameresult.logInfo.result.extraData.userSelected, gameresult.logInfo.result.extraData.sysSelected];
+            break;
+          }
+          case SLOT_ACTION.POWER_UP: {
+            // not exists in this action
+            break;
+          }
+        }
+      
+        return (matrixNameResult || []).filter(item => !_.isEmpty(item));
+    }
+
+    static getMatrixCode(gameresult) {
+        let matrixCodeResult = [];
+      
+        switch (gameresult.action) {
+          case SLOT_ACTION.NORMAL: {
+            matrixCodeResult = gameresult.logInfo.result.normalMatrixCode;
+            break;
+          }
+          case SLOT_ACTION.FREE: {
+            matrixCodeResult = gameresult.logInfo.result.freeMatrixCode;
+            break;
+          }
+          case SLOT_ACTION.FREE_OPTION: {
+            matrixCodeResult = [gameresult.logInfo.result.selectedOption];
+            break;
+          }
+          case SLOT_ACTION.BONUS: {
+            matrixCodeResult = gameresult.logInfo.result.bonusMatrixCode || gameresult.logInfo.result.bonusMatrix;
+      
+            /* specific TXBX */
+            if (gameresult.internal === '9994') {
+              matrixCodeResult = gameresult.logInfo.result.extraData.bonusMatrixCode;
+            }
+            break;
+          }
+          case SLOT_ACTION.LIGHTNING: {
+            matrixCodeResult = gameresult.logInfo.result.extraData.lightningMatrixCode;
+            break;
+          }
+          case SLOT_ACTION.GAMBLE: {
+            matrixCodeResult = [gameresult.logInfo.result.extraData.userSelected, gameresult.logInfo.result.extraData.sysSelected]
+            break;
+          }
+          case SLOT_ACTION.POWER_UP: {
+            // not exists in this action
+            break;
+          }
+        }
+      
+        return matrixCodeResult;
+    }
+
+    static getMatrixByUser(gameresult) {
+        let matrixByUser = [];
+      
+        switch (gameresult.action) {
+          case SLOT_ACTION.NORMAL: {
+            break;
+          }
+          case SLOT_ACTION.FREE: {
+            break;
+          }
+          case SLOT_ACTION.FREE_OPTION: {
+            break;
+          }
+          case SLOT_ACTION.BONUS: {
+            break;
+          }
+          case SLOT_ACTION.LIGHTNING: {
+            break;
+          }
+          case SLOT_ACTION.GAMBLE: {
+            matrixByUser = [gameresult.logInfo.result.extraData.userSelected, gameresult.logInfo.result.extraData.sysSelected];
+            break;
+          }
+          case SLOT_ACTION.POWER_UP: {
+            break;
+          }
+        }
+      
+        return (matrixByUser || []).filter(item => !_.isEmpty(item));
+    }
+
+    static getBettingLines(gameresult) {
+        let bettingLines = gameresult.logInfo.result.bettingLines;
+        bettingLines = (_.isString(bettingLines) && !_.isEmpty(bettingLines)) ? bettingLines.trim() : '';
+      
+        if (bettingLines.charAt(0) === '[' || bettingLines.charAt(0) === '{') {
+          try {
+            bettingLines = JSON.parse(bettingLines);
+          } catch (err) {
+            logger.logDebug('%s', err);
+            logger.logError('_getBettingLines error, cannot parse bettingLines=%s', bettingLines);
+          }
+        }
+      
+        return bettingLines || [];
+    }
+
+    /**
+    * Ignore if
+    *  - nothing for now
+    *
+    * @param gameresult
+    */
+    static ignoreSlotResult(gameresult) {
+     const userId = gameresult.userId ? gameresult.userId.toLowerCase() : '';
+     const userType = gameresult.userType ? gameresult.userType.toLowerCase() : '';
+     return (userId && userId.includes('botslot')) || (userType === 'bot');
+   }
+
+   // 
+   checkGambleMode() {
+    return _.get(this, 'msg.mode', '') === SLOT_MODE_MAPPING.GambleGame;
+  }
+
+  isSkipped() {
+    return this.msg.isSkipped;
+  }
+}
+
+module.exports = {
+  SlotResultModel
+}

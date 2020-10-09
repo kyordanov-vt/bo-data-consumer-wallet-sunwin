@@ -1,0 +1,72 @@
+const _ = require('lodash');
+const config = require('../../config');
+const logger = require('../../lib/logger');
+
+const { Command, ES_ERROR_PROCESS_TYPE } = require('../command-service/command');
+const { TIME_FRAME_FORMAT } = require('../../source/subscribe-constants');
+const indicesNameService = require('../indices-name-service');
+
+indicesNameService.setMaxSizeCache(5000);
+
+const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.WEEK;
+const SLOT_RESULT_INDEX_PREFIX = config.ES_PREFIX + 'slot-result-';
+
+class SlotResultDeleteOldIndexCommand extends Command {
+    constructor({ data, isValidCommand }) {
+        super({ data, type: 'slot-result-count' });
+        this.isValidCommand = isValidCommand || false;
+    }
+
+    isValid() {
+      return this.isValidCommand
+    }
+
+    async execute() {
+        return this._buildEsQuery();
+    }
+
+    static async build(data) {
+      const slotResult = _.get(data, 'data.msg', {});
+      const docId = SLOT_RESULT_INDEX_PREFIX + slotResult.sessionId;
+      const cachedTimeStampFormated = await indicesNameService.getCachedIndexName(docId); //get index name in redis. redis store timestamp only. ex result: 202038
+      const timeStampFormated = indicesNameService.buildIndexName('', slotResult.timestamp, INDEX_TIME_FRAME_FORMAT) // only build timestamp format => prefix is empty. ex result: 202039
+      logger.logDebug('cachedTimeStampFormated vs timeStampFormated: %s - %s - %s', cachedTimeStampFormated, timeStampFormated, docId);
+
+      if(cachedTimeStampFormated && timeStampFormated && cachedTimeStampFormated !== timeStampFormated) {
+        const timeStampDeleted = timeStampFormated > cachedTimeStampFormated ? cachedTimeStampFormated : timeStampFormated; // delete timestamp is smaller index.
+        const timeStampSaved = timeStampFormated > cachedTimeStampFormated ? timeStampFormated : cachedTimeStampFormated; // save timestamp greater than.
+        await indicesNameService.cachedIndexName(docId, timeStampSaved);
+        return new SlotResultDeleteOldIndexCommand({ isValidCommand: true, data : { index: SLOT_RESULT_INDEX_PREFIX + timeStampDeleted, id: slotResult.sessionId, routing: slotResult.serviceId} })
+      } else {
+        await indicesNameService.cachedIndexName(docId, timeStampFormated);
+        return new SlotResultDeleteOldIndexCommand({ isValidCommand: false, data : {} });
+      }
+    }
+
+    async _buildEsQuery() {
+      const slotResult = _.get(this, 'data', {});
+      return [
+        { "delete": { "_index": slotResult.index, "_id": slotResult.id, "routing": slotResult.routing} }
+      ]
+    }
+
+    processEsErr(esError) {
+      // acceptable
+      if(esError.type === 'index_not_found_exception') {
+        return ES_ERROR_PROCESS_TYPE.ACCEPTABLE;
+      }
+
+      // retry
+      if(esError.type === 'es_rejected_execution_exception') {
+        return ES_ERROR_PROCESS_TYPE.RETRYABLE;
+      }
+
+      // fail
+      return ES_ERROR_PROCESS_TYPE.FAIL;
+    }
+
+}
+
+module.exports = {
+  SlotResultDeleteOldIndexCommand
+}

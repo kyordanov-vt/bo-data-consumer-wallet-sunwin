@@ -1,0 +1,190 @@
+const _ = require('lodash');
+
+const NB_PROCESS_MSG = 50;
+const INTERVAL_PROCESS_TIME = 2000;
+const logger = require('../../lib/logger');
+const { ERR_MSG_REASON } = require('../../source/subscribe-constants');
+const telegram = require('../../lib/telegram');
+const redisClient = require('../../lib/redis-client');
+const esClient = require('../../lib/elastic').getESClient();
+const { ES_ERROR_PROCESS_TYPE } = require('./command');
+
+const COUNT_MESSAGE_REDIS_KEY_EXPIRE_TIME = 2 * 24 * 60 * 60; // 2 days
+
+class CommandManager {
+    constructor({
+        numberProcessMessages,
+        intervalProcessTime,
+    }) {
+        // default
+        this._commandQueue = [];
+        this._isProcessQueueDataRunning = false;
+        this._forceProcess = false;
+        this.emitErrorMessage = () => { };
+        this.commitMessage = () => { };
+
+        // 
+        this._numberProcessMessages = numberProcessMessages || NB_PROCESS_MSG;
+        this._intervalProcessTime = intervalProcessTime || INTERVAL_PROCESS_TIME;
+
+        // init action
+        this._startInterval();
+    };
+
+    push(commands) {
+        const commandData = commands.length ? commands : [commands];
+        commandData.forEach(command => {
+            this._commandQueue.push(command);
+        });
+    }
+
+    getQueueLength() {
+        return this._commandQueue.length;
+    }
+
+    async stop(cb) {
+        this._forceProcess = true;
+        this._processQueueData();
+        setTimeout(() => { this._checkStatusHandler(cb); }, 0);
+    }
+
+    setCommitMessageFunc(func) {
+        this.commitMessage = func;
+    }
+
+    setEmitErrorMessage(func) {
+        this.emitErrorMessage = func;
+    }
+
+    _setForceProcess(isForce) {
+        this._forceProcess = isForce;
+    }
+
+    async _startInterval() {
+        setInterval(() => {
+            if (this._commandQueue.length > 0 && !this._isProcessQueueDataRunning) {
+                this._setForceProcess(true);
+                this._processQueueData();
+                this._setForceProcess(false);
+            }
+        }, this._intervalProcessTime);
+    }
+
+    async _processQueueData() {
+        if (!this._isProcessQueueDataRunning) {
+            logger.logDebug('Start thread process data - normal queue');
+            this._isProcessQueueDataRunning = true;
+
+            while (this._checkAvailableProcess()) {
+                try {
+                    await this._batchProcess(this._commandQueue.splice(0, this._numberProcessMessages));
+                    logger.logInfo(`Remaining data [length=%s]`, this._commandQueue.length);
+                } catch (error) {
+                    logger.logError('_batchProcess err: %s', error);
+                }
+            }
+
+            this._isProcessQueueDataRunning = false;
+        }
+    }
+
+    _checkAvailableProcess() {
+        return this._commandQueue.length >= this._numberProcessMessages || this._forceProcess;
+    }
+
+    async _batchProcess(commands) {
+        throw new Error('Need implement this function _batchProcess!');
+    }
+
+    _checkStatusHandler(cb) {
+        if (_.isEmpty(this._commandQueue)) {
+            logger.logInfo('Command handler stopped');
+            if (_.isFunction(cb)) {
+                cb();
+            }
+        } else {
+            logger.logInfo(`Remaining data [length=%s]`, this._commandQueue.length);
+            setTimeout(() => { _checkStatusHandler(cb); }, 2000);
+        }
+    }
+
+    // 
+    async batchEsProcess(commands) {
+        const errorData = [];
+        const successCommands = [];
+
+        try {
+            const bulkQueries = await Promise.all(commands.map((command) => command.execute()));
+            const esBulks = _.flattenDeep(bulkQueries);
+
+            const response = await esClient.bulk({
+                index: '',
+                type: 'log',
+                body: esBulks
+            });
+
+            if (response.body.errors) {
+                const remainingMsgBeforeCollected = this._commandQueue.length;
+
+                const items = response.body.items;
+                items.reverse();
+                commands.reverse();
+                // [{ index : {status, error : {type, reason}}}]
+                items.forEach((item, index) => {
+                    const esCommand = item.index || item.update || item.delete;
+
+                    if (esCommand && esCommand.error) {
+                        const esProcessType = commands[index].processEsErr(esCommand.error);
+                        if (esProcessType === ES_ERROR_PROCESS_TYPE.ACCEPTABLE) {
+                            return;
+                        }
+
+                        logger.logError('Index ES has error: %j', esCommand.error);
+                        errorData.push(esCommand.error);
+
+                        if (esProcessType === ES_ERROR_PROCESS_TYPE.RETRYABLE) {
+                            return this._commandQueue.unshift(commands[index]);
+                        }
+
+                        this.emitErrorMessage([commands[idx].getData().rawMsg], ERR_MSG_REASON.DATA_INVALID);
+                    } else {
+                        successCommands.push(commands[idx]);
+                    }
+                })
+
+                if (errorData.length > 0) {
+                    telegram.sendMessage(config.TELEGRAM_USER_ID, `BO consumer: Error bulk request ${JSON.stringify(errorList)}`);
+                }
+                const remainingMsgAfterCollected = this._commandQueue.length;
+                logger.logError('Insert result fail. Collect data to retry. Remaining message before collect [%s], after collect [%s]', remainingMsgBeforeCollected, remainingMsgAfterCollected);
+            } else {
+                logger.logDebug('Insert result success.');
+                successCommands.concat(commands);
+            }
+
+            this.commitMessage(commands[commands.length - 1].getData().rawMsg);
+            logger.logDebug(`Successfully handle the result.`);
+            const totalSendingMessage = successCommands.reduce((result, successCommand) => {
+                const timeFrame = successCommand.getRedisKey();
+                result[timeFrame] = result[timeFrame] ? result[timeFrame] + 1 : 1;
+            }, {});
+
+            Object.keys(totalSendingMessage).forEach((timeFrame) => {
+                redisClient.multi().incrby(timeFrame, totalSendingMessage[timeFrame]).expire(timeFrame, COUNT_MESSAGE_REDIS_KEY_EXPIRE_TIME).execAsync();
+            });
+        } catch (error) {
+            logger.logError(`Error when handling: %s`, error);
+            logger.logError(`Error data: %j`, commands.map(command => command.getData()));
+            telegram.sendMessage(config.TELEGRAM_USER_ID, `BO consumer: Error bulk request ${error.message}`);
+            commands.reverse();
+            commands.forEach((command) => {
+                command.increaseRetryNumber();
+                this._commandQueue.unshift(command);
+            })
+        }
+    }
+}
+
+module.exports = {
+    CommandManager,
+};
