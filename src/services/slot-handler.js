@@ -158,7 +158,8 @@ async function buildSlotDetailBulkCommand(slotResult) {
       betDenom : slotResult.betDenom,
       multiplier : slotResult.multiplier,
       latestWinJackpotInfo : slotResult.latestWinJackpotInfo,
-      paylines : slotResult.paylines
+      paylines : slotResult.paylines,
+      selectedOption : slotResult.selectedOption
     }
   ]
 }
@@ -645,6 +646,7 @@ async function _collectSlotResult(gameresult, rawMsg) {
     promotion,
     psRefId              : gameresult.logInfo.result.extraData.psRefId,
     level                : gameresult.logInfo.result.extraData.level,
+    selectedOption       : gameresult.logInfo.result.selectedOption,
     isSkipped            : _ignoreSlotResult(gameresult),
   };
 
