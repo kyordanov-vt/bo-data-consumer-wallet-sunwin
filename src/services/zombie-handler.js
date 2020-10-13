@@ -136,6 +136,10 @@ async function _startThreadProcessData() {
  * @param {*} zombieGameResult : {rawMsg, msg}
  */
 function getDocumentId(zombieGameResult) {
+  if(zombieGameResult.msg.sessionStatus === SESSION_STATUS.ITEM_EXPIRED) {
+    const expiredItemIds = zombieGameResult.msg.expiredBonusDetails.map(({ id }) => id);
+    return `${zombieGameResult.msg.userId}-${zombieGameResult.msg.serviceId}-${zombieGameResult.msg.tableId}-${expiredItemIds.join('_')}-${zombieGameResult.msg.timestamp}`;
+  }
   return `${zombieGameResult.msg.userId}-${zombieGameResult.msg.serviceId}-${zombieGameResult.msg.zombieId}-${zombieGameResult.msg.timestamp}`;
 }
 
