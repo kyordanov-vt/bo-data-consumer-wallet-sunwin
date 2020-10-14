@@ -2,10 +2,10 @@ const logger = require('../lib/logger');
 const commandManager = require('./command-service/normal-commands-manager');
 
 const { SlotResultModel } = require('./slot/slot-result.model');
-const { SlotResultCommand } = require('./slot/slot-result.command');
-const { SlotResultUpdateGambleCommand } = require('./slot/slot-result-update-gamble.command');
-const { SlotResultDetailCommand } = require('./slot/slot-result-detail.command');
-const { SlotResultDeleteOldIndexCommand } = require('./slot/slot-result-delete-old-index.command');
+const SlotResultCommand = require('./slot/slot-result.command');
+const SlotResultUpdateGambleCommand = require('./slot/slot-result-update-gamble.command');
+const SlotResultDetailCommand = require('./slot/slot-result-detail.command');
+const SlotResultDeleteOldIndexCommand = require('./slot/slot-result-delete-old-index.command');
 
 const processData = async (gameresult, rawMsg) => {
   logger.logDebug(`Received new Command %j`, gameresult);

@@ -2,7 +2,7 @@ const _ = require('lodash');
 const config = require('../../config');
 const logger = require('../../lib/logger');
 
-const { Command, ES_ERROR_PROCESS_TYPE } = require('../command-service/command');
+const Command = require('../command-service/command');
 const { TIME_FRAME_FORMAT } = require('../../source/subscribe-constants');
 const indicesNameService = require('../indices-name-service');
 
@@ -53,20 +53,23 @@ class SlotResultDeleteOldIndexCommand extends Command {
     processEsErr(esError) {
       // acceptable
       if(esError.type === 'index_not_found_exception') {
-        return ES_ERROR_PROCESS_TYPE.ACCEPTABLE;
+        return Command.ERROR_PROCESS_TYPE.ACCEPTABLE;
       }
 
       // retry
       if(esError.type === 'es_rejected_execution_exception') {
-        return ES_ERROR_PROCESS_TYPE.RETRYABLE;
+        return Command.ERROR_PROCESS_TYPE.RETRYABLE;
+      }
+      
+      if(this.retryNumber < config.MAX_RETRY_NUMBER) {
+        this.increaseRetryNumber();
+        return Command.ERROR_PROCESS_TYPE.RETRYABLE;
       }
 
       // fail
-      return ES_ERROR_PROCESS_TYPE.FAIL;
+      return Command.ERROR_PROCESS_TYPE.FAIL;
     }
 
 }
 
-module.exports = {
-  SlotResultDeleteOldIndexCommand
-}
+module.exports = SlotResultDeleteOldIndexCommand

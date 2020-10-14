@@ -1,7 +1,8 @@
 const _ = require('lodash');
 
 const esClient = require('../../lib/elastic').getESClient();
-const { Command, ES_ERROR_PROCESS_TYPE } = require('../command-service/command');
+const Command = require('../command-service/command');
+const config = require('../../config');
 const indicesNameService = require('../indices-name-service');
 
 indicesNameService.setMaxSizeCache(5000);
@@ -66,19 +67,22 @@ class SlotResultUpdateGambleCommand extends Command {
   processEsErr(esError) {
     // acceptable
     if(esError.type === 'index_not_found_exception') {
-      return ES_ERROR_PROCESS_TYPE.ACCEPTABLE;
+      return Command.ERROR_PROCESS_TYPE.ACCEPTABLE;
     }
 
     // retry
     if(esError.type === 'es_rejected_execution_exception') {
-      return ES_ERROR_PROCESS_TYPE.RETRYABLE;
+      return Command.ERROR_PROCESS_TYPE.RETRYABLE;
+    }
+
+    if(this.retryNumber < config.MAX_RETRY_NUMBER) {
+      this.increaseRetryNumber();
+      return Command.ERROR_PROCESS_TYPE.RETRYABLE;
     }
 
     // fail
-    return ES_ERROR_PROCESS_TYPE.FAIL;
+    return Command.ERROR_PROCESS_TYPE.FAIL;
   }
 }
 
-module.exports = {
-  SlotResultUpdateGambleCommand
-}
+module.exports = SlotResultUpdateGambleCommand

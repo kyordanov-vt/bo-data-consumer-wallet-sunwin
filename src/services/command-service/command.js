@@ -1,5 +1,5 @@
 const _ = require('lodash');
-const ES_ERROR_PROCESS_TYPE = {
+const ERROR_PROCESS_TYPE = {
     ACCEPTABLE: 'acceptable',
     RETRYABLE: 'retryable',
     FAIL: 'fail'
@@ -34,13 +34,12 @@ class Command {
         this.retryNumber += 1;
     }
 
-    processEsErr(esError) {
-        return ES_ERROR_PROCESS_TYPE.FAIL;
+    processErr(error) {
+        return ERROR_PROCESS_TYPE.FAIL;
     }
 
 }
 
-module.exports = {
-    Command,
-    ES_ERROR_PROCESS_TYPE
-}
+Command.ERROR_PROCESS_TYPE = ERROR_PROCESS_TYPE;
+
+module.exports = Command;

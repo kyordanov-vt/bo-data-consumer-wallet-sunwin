@@ -1,4 +1,4 @@
-const { CommandManager } = require('./command-manager');
+const CommandManager = require('./command-manager');
 const _ = require('lodash');
 const config = require('../../config');
 const NB_PROCESS_MSG = 50;

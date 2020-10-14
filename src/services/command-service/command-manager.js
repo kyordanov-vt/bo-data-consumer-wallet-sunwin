@@ -185,6 +185,4 @@ class CommandManager {
     }
 }
 
-module.exports = {
-    CommandManager,
-};
+module.exports = CommandManager

@@ -1,4 +1,4 @@
-const { Command, ES_ERROR_PROCESS_TYPE } = require('../command-service/command');
+const Command = require('../command-service/command');
 const indicesNameService = require('../indices-name-service');
 const moment = require('moment');
 const _ = require('lodash');
@@ -8,7 +8,6 @@ const { TIME_FRAME_FORMAT } = require('../../source/subscribe-constants');
 indicesNameService.setMaxSizeCache(5000);
 const SLOT_RESULT_INDEX_PREFIX = config.ES_PREFIX + 'slot-result-';
 const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.WEEK;
-const RETRY_NUMBER_LIMIT = 5;
 
 class SlotResultCommand extends Command {
     constructor({ data }) {
@@ -76,11 +75,16 @@ class SlotResultCommand extends Command {
 
         // retry
         if(esError.type === 'es_rejected_execution_exception') {
-          return ES_ERROR_PROCESS_TYPE.RETRYABLE;
+          return Command.ERROR_PROCESS_TYPE.RETRYABLE;
+        }
+
+        if(this.retryNumber < config.MAX_RETRY_NUMBER) {
+          this.increaseRetryNumber();
+          return Command.ERROR_PROCESS_TYPE.RETRYABLE;
         }
 
         // fail
-        return ES_ERROR_PROCESS_TYPE.FAIL;
+        return Command.ERROR_PROCESS_TYPE.FAIL;
     }
 
     //
@@ -89,6 +93,4 @@ class SlotResultCommand extends Command {
     }
 }
 
-module.exports = {
-    SlotResultCommand
-}
+module.exports = SlotResultCommand;
