@@ -15,7 +15,7 @@ class Command {
     }
 
     isValid() {
-        return _.get(this, 'isValid', !!data.msg);
+        return _.get(this, 'isValid', data && !!data.msg);
     }
 
     execute() {
