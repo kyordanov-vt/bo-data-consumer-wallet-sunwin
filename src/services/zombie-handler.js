@@ -248,7 +248,7 @@ async function _collectTimeOutItemZombieResult(gameresult) {
     userType            : (gameresult.userType || 'USER').toLowerCase(),
     userBrand,
     // gameVersion      : undefined,
-    // gameServerKind      : undefined,
+    // gameServerKind   : undefined,
     // zombieId         : undefined,
     // zombieKind       : undefined,
     // tableId          : undefined,
@@ -360,7 +360,7 @@ async function _collectWingoldZombieResult(gameresult) {
 
           // minigun or boom
           bullet        : bonusDetail.bullet,
-          expiredTime   : bonusDetail.tmep,
+          timeExpired   : bonusDetail.tmep,
           expireAt      : gameresult.timeUTC + bonusDetail.tmep,
     })),
     betDetails: betDetailsData,
