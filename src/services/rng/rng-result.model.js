@@ -1,0 +1,189 @@
+const utils = require('../../lib/utils');
+const _ = require('lodash');
+const userService = require('../user-service');
+
+class RngResultModel {
+    constructor(data) {
+      Object.assign(this, data);
+    }
+
+    static async build(gameresult, rawMsg) {
+      gameresult = gameresult || {};
+      gameresult.logInfo = gameresult.logInfo || {};
+      gameresult.logInfo.payload = gameresult.logInfo.payload || {};
+      gameresult.logInfo.result = gameresult.logInfo.result || {};
+      gameresult.logInfo.result.history = gameresult.logInfo.result.history || {};
+    
+      const serviceId = gameresult.internal;
+      let users = [];
+    
+      for (const playerLog of gameresult.logInfo.result.playerLogs) {
+        const userId = playerLog.playerId;
+        const totalBetAmount = playerLog.totalBet;
+        const totalWinAmount = playerLog.totalWin;
+        const totalJpWinAmount = playerLog.jackpotWinAmount || 0;
+        const totalWinloss = totalWinAmount - totalBetAmount;
+        const totalNormalWinAmount = totalWinAmount - totalJpWinAmount;
+        let sessionStatus = 'unknown';
+        sessionStatus = totalWinloss > 0   ? 'win'  : sessionStatus;
+        sessionStatus = totalWinloss < 0   ? 'lose' : sessionStatus;
+        sessionStatus = totalWinloss === 0 ? 'draw' : sessionStatus;
+    
+        let betInfo = {
+          betStartTime      : playerLog.betStartTime,
+          betEndTime        : playerLog.betEndTime,
+          betGates: []
+        };
+        let totalJpWinIds = [];
+        let totalJpWinGateIds = [];
+        let metadata = {};
+        let meta = {};
+    
+        if (!_.isEmpty(gameresult.logInfo.result.jackpotInfo)) {
+          for (const jpInfo of gameresult.logInfo.result.jackpotInfo) {
+            if (_.isArray(jpInfo.playerInfos)) {
+              const plInfo = jpInfo.playerInfos.find(item => item.playerId === userId);
+              if (_.isObject(plInfo) && !_.isEmpty(plInfo)) {
+                totalJpWinIds.push(jpInfo.jackpotId);
+                totalJpWinGateIds.push(jpInfo.gateType);
+              }
+            }  else if (jpInfo.userId && jpInfo.userId === userId) {
+              totalJpWinIds.push(jpInfo.jackpotId);
+            }
+          }
+        }
+    
+        if (!_.isEmpty(playerLog.betInfos)) {
+          for (const bi of playerLog.betInfos) {
+            betInfo.betGates.push({
+              gateId    : bi.gate,
+              betAmount : bi.moneyBet,
+              winAmount : bi.moneyWin
+            });
+          }
+        }
+    
+        /* metadata */
+        if (serviceId === '5998') { // baucua
+          metadata = {
+            beginSeqJp : playerLog.beginSeqJp,
+            endSeqJp   : playerLog.endSeqJp,
+            jpTn       : gameresult.logInfo.result.jpTn,
+          };
+        } else if(serviceId === '3993') { // hilo
+          const {firstCard, lastCard} = gameresult.logInfo.result.gameResultObj;
+          metadata = {
+            rate: playerLog.betInfos && playerLog.betInfos.length > 0 ? playerLog.betInfos[0].rate : 0,
+            firstCardId: !_.isEmpty(firstCard) ? firstCard.id : '',
+            lastCardId: !_.isEmpty(lastCard) ? lastCard.id : ''
+          };
+    
+          meta = {
+            [serviceId] : {
+              isBetting : playerLog.isBetting,
+              isClosed : playerLog.isClosed,
+              status : playerLog.status,
+              ticketId : playerLog.ticketId,
+              betLevelAmount : playerLog.betLevelAmount
+            }
+          }
+        } else if (serviceId === '3999') { // LLQP
+          metadata = {
+            payoutDynamic: gameresult.logInfo.result.payoutDynamic
+          };
+        }
+    
+        const userInfo = await userService.populateBasicUser({ userId });
+    
+        users.push({
+          userId,
+          userType          : userInfo.userType,
+          userBrand         : userInfo.userBrand,
+          sessionStatus,
+          betInfo,
+          totalBetAmount,
+          totalWinAmount,
+          totalWinloss,
+          totalNormalWinAmount,
+          totalJpWinAmount,
+          totalJpWinIds,
+          totalJpWinGateIds,
+          metadata,
+          meta
+        });
+      }
+    
+      let sessionResult = {};
+    
+      if (gameresult.logInfo.result.gameResultObj) {
+        sessionResult = gameresult.logInfo.result.gameResultObj;
+      } else {
+        if (serviceId === '5998') { // baucua
+          if (_.isArray(gameresult.logInfo.result.history.symbolList)) {
+            sessionResult.facesList = gameresult.logInfo.result.history.symbolList.map(symbol => symbol.code);
+          }
+    
+          sessionResult.facesList = sessionResult.facesList || [];
+        } else if (serviceId === '3999') { // llqp
+          sessionResult.mainGates = gameresult.logInfo.result.history.mainGates;
+        } else if (serviceId === '3997') { // baccarat
+          const crBanker = gameresult.logInfo.result.crBanker;
+          const crPlayer = gameresult.logInfo.result.crPlayer;
+    
+          sessionResult.bCodes = crBanker
+                                   .substring(crBanker.indexOf('[') + 1, crBanker.indexOf(']'))
+                                   .replace(/\s/g, '')
+                                   .split(',');
+          sessionResult.bIds = sessionResult.bCodes.map(code => CARD_CODE_ID_MAP[code]);
+          sessionResult.bScore = gameresult.logInfo.result.history.bankerScore;
+          sessionResult.pCodes = crPlayer
+                                   .substring(crPlayer.indexOf('[') + 1, crPlayer.indexOf(']'))
+                                   .replace(/\s/g, '')
+                                   .split(',');
+          sessionResult.pIds = sessionResult.pCodes.map(code => CARD_CODE_ID_MAP[code]);
+          sessionResult.pScore = gameresult.logInfo.result.history.playerScore;
+        } else if (serviceId === '3998' || serviceId === '3996') { // sicbo, sicbo phoenix
+          if (_.isArray(gameresult.logInfo.result.gameResult)) {
+            sessionResult.facesList = gameresult.logInfo.result.gameResult.map(symbo => symbo.code);
+          }
+    
+          sessionResult.facesList = sessionResult.facesList || [];
+          sessionResult.resultType = gameresult.logInfo.result.history.resultType;
+          sessionResult.score = gameresult.logInfo.result.history.score;
+        } else {
+          /* do nothing */
+        }
+      }
+    
+      return users.map( (user) => {
+        return new RngResultModel({
+          rawMsg,
+          msg : {
+            ...user,
+            serviceCategory   : gameresult.service,
+            serviceId,
+            sessionId         : gameresult.playSessionId,
+            gameNum           : gameresult.logInfo.result.gameNum,
+            tableId           : gameresult.logInfo.payload.tableId,
+            sessionStartTime  : gameresult.logInfo.result.startTime,
+            sessionEndTime    : gameresult.logInfo.result.endTime,
+            sessionResult,
+            isSkipped: RngResultModel.ignoreRngResult(user),
+          },
+          transformVersion  : '1.0',
+        })
+      })
+    }
+
+  isSkipped() {
+    return this.msg.isSkipped;
+  }
+  static ignoreRngResult(user) {
+    const userType = user.userType ? user.userType.toLowerCase() : '';
+    return userType === 'bot';
+  }
+}
+
+module.exports = {
+  RngResultModel
+}

@@ -8,6 +8,7 @@ const telegram = require('../../lib/telegram');
 const redisClient = require('../../lib/redis-client');
 const esClient = require('../../lib/elastic').getESClient();
 const { ES_ERROR_PROCESS_TYPE } = require('./command');
+const config = require('../../config')
 
 const COUNT_MESSAGE_REDIS_KEY_EXPIRE_TIME = 2 * 24 * 60 * 60; // 2 days
 

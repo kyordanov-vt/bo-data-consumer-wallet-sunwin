@@ -1,5 +1,5 @@
 require('dotenv').config({path: `${__dirname}/../.env`});
-const subscribeLog = require('./source/subscribe-log');
+const subscribeLog = require('./source/subscribe-log-sync');
 const slotHandler = require('./services/slot-handler-test');
 const config = require('./config');
 require('./lib/server')({
@@ -9,7 +9,7 @@ require('./lib/server')({
 
 subscribeLog.start({
   subscribeTopics  : config.SOURCE_KAFKA_SLOT_TOPICS,
-  subscribeGroupId : config.SLOT_CONSUMER_GROUP_ID || 'subscribe-tracking-slot-result-es-5',
+  subscribeGroupId : config.SLOT_CONSUMER_GROUP_ID || 'subscribe-tracking-slot-result-es-577',
   subscribeHandler : slotHandler,
   subscribeMaxMsg  : config.SLOT_MAX_NB_MSG,
   serviceIds       : [ 'kts_9', 'ktmn_5999' ],
