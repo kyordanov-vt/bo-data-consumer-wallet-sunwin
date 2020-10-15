@@ -35,6 +35,11 @@ const SESSION_STATUS = {
 
 const UNKNOWN = 'unknown';
 
+const SPECIAL_BET_ID = {
+  MINIGUN: 'minigun',
+  BOOM: 'boom'
+}
+
 function getIndexName(timestamp) {
   return INDEX_PREFIX + moment(timestamp).format(INDEX_TIME_FRAME_FORMAT);
 }
@@ -232,7 +237,7 @@ async function _collectTimeOutItemZombieResult(gameresult) {
   gameresult.logInfo.result = gameresult.logInfo.result || {};
 
   const { userBrand } = await userService.populateBasicUser({ userId: gameresult.userId });
-  const { gameServerKind, roomKind, itemDetails } = gameresult.logInfo.result;
+  const { roomKind, itemDetails } = gameresult.logInfo.result;
 
   return {
     serviceId           : gameresult.internal || '',
@@ -243,10 +248,11 @@ async function _collectTimeOutItemZombieResult(gameresult) {
     userType            : (gameresult.userType || 'USER').toLowerCase(),
     userBrand,
     // gameVersion      : undefined,
-    gameServerKind,
+    // gameServerKind      : undefined,
     // zombieId         : undefined,
     // zombieKind       : undefined,
-    tableId             : roomKind || UNKNOWN,
+    // tableId          : undefined,
+    roomKind             : roomKind || UNKNOWN,
     // totalBullet      : undefined,
     // betIds           : [],
     // betIdsCount      : [],
@@ -274,14 +280,33 @@ async function _collectWingoldZombieResult(gameresult) {
   gameresult.logInfo.result = gameresult.logInfo.result || {};
 
   // betAmt, winAmount
-  const { betAmt: betAmount, winAmt: winAmount, gameServerKind, payout, betDetails, bonusDetails, totalDamHit } = gameresult.logInfo.result
+  const { betAmt: betAmount, winAmt: winAmount, gameServerKind, payout, betDetails, bonusDetails, totalDamHit, itemInfos } = gameresult.logInfo.result
 
   // winloss
   const winloss = (winAmount - betAmount) || 0;
 
-  // session status, betIdsCount
+  // betDetails
+  const betDetailsData = (betDetails || []).map(betDetail => ({
+      betAmt        : betDetail.betAmt,
+      betId         : (({ betId, isMiniGun, isBomb }) => {
+                        if(betId) return betId;
+                        if(isMiniGun) return SPECIAL_BET_ID.MINIGUN;
+                        if(isBomb) return SPECIAL_BET_ID.BOOM;
+                      })({betId: betDetail.betId, isMiniGun: betDetail.isMiniGun, isBomb: betDetail.isBomb }),
+      betKind       : betDetail.betKind,
+      dam           : betDetail.dam,
+      damEffect     : betDetail.damEffect,
+      damTarget     : betDetail.damTarget,
+      factorDam     : betDetail.factorDam,
+      isKillZoombie : betDetail.isKillZoombie,
+      isMiniGun     : betDetail.isMiniGun,
+      isBomb        : betDetail.isBomb,
+      bombId        : betDetail.bombId,
+      isSkill       : betDetail.isSkill,
+  }))
 
-  const { sessionStatus, betIdsCount } = (betDetails || []).reduce((result, betDetail) => {
+  // session status, betIdsCount
+  const { sessionStatus, betIdsCount } = (betDetailsData || []).reduce((result, betDetail) => {
     // sessionStatus
     if (betDetail.isKillZoombie) {
       result.sessionStatus = SESSION_STATUS.KILLED;
@@ -302,6 +327,11 @@ async function _collectWingoldZombieResult(gameresult) {
     totalBullet: 0
   });
 
+  // itemInfos
+  let listItemInfo = [];
+  listItemInfo = listItemInfo.concat(Object.values(itemInfos.listGoodGun));
+  listItemInfo = listItemInfo.concat(Object.values(itemInfos.listSpecialGun));
+
   const { userBrand } = await userService.populateBasicUser({ userId: gameresult.userId });
 
   return {
@@ -317,25 +347,31 @@ async function _collectWingoldZombieResult(gameresult) {
     zombieId        : gameresult.logInfo.result.zombieId,
     zombieKind      : gameresult.logInfo.result.zombieKind,
     tableId         : gameresult.logInfo.result.desk || UNKNOWN,
-    totalBullet     : (betDetails || []).length,
-    betIds          : Object.keys(_.groupBy(gameresult.logInfo.result.betDetails, 'betId')),
+    roomKind        : gameresult.logInfo.result.roomKind || UNKNOWN,
+    totalBullet     : (betDetailsData || []).length,
+    betIds          : Object.keys(_.groupBy(betDetailsData, 'betId')),
     betIdsCount,
-    bonusDetails    : (bonusDetails || []).map(bonusDetail => {
-      const expireAt = gameresult.timeUTC + bonusDetail.tmep;
-      delete bonusDetail.tmep;
-      return {
-        ...bonusDetail,
-        expireAt
-      }
-    }),
-    betDetails,
+    bonusDetails    : (bonusDetails || []).map(bonusDetail => ({
+          id             : bonusDetail.id,
+
+          // special item
+          itemBoxIndex  : bonusDetail.itemBoxIndex,
+          goldReward    : bonusDetail.goldReward,
+
+          // minigun or boom
+          bullet        : bonusDetail.bullet,
+          expiredTime   : bonusDetail.tmep,
+          expireAt      : gameresult.timeUTC + bonusDetail.tmep,
+    })),
+    betDetails: betDetailsData,
     winAmount,
     payout,
     betAmount,
     winloss,
     sessionStatus,
     totalDamHit,
-    // expiredBonusDetails: undefined
+    // expiredBonusDetails: undefined,
+    itemInfos: listItemInfo,
   }
 }
 
@@ -351,6 +387,7 @@ async function _collectZombieResult(gameresult, rawMsg) {
       msg = await _collectWingoldZombieResult(gameresult);
       break;
     default:
+      msg = await _collectWingoldZombieResult(gameresult);
       break;
   }
 
