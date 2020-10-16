@@ -33,8 +33,6 @@ const SESSION_STATUS = {
   ITEM_EXPIRED: 'itemExpired'
 }
 
-const UNKNOWN = 'unknown';
-
 const SPECIAL_BET_ID = {
   MINIGUN: 'minigun',
   BOOM: 'boom'
@@ -346,8 +344,8 @@ async function _collectWingoldZombieResult(gameresult) {
     gameServerKind,
     zombieId        : gameresult.logInfo.result.zombieId,
     zombieKind      : gameresult.logInfo.result.zombieKind,
-    tableId         : gameresult.logInfo.result.desk || UNKNOWN,
-    roomKind        : gameresult.logInfo.result.roomKind || UNKNOWN,
+    tableId         : gameresult.logInfo.result.desk,
+    roomKind        : gameresult.logInfo.result.roomKind,
     totalBullet     : (betDetailsData || []).length,
     betIds          : Object.keys(_.groupBy(betDetailsData, 'betId')),
     betIdsCount,
