@@ -252,7 +252,7 @@ async function _collectTimeOutItemZombieResult(gameresult) {
     // zombieId         : undefined,
     // zombieKind       : undefined,
     // tableId          : undefined,
-    roomKind             : roomKind || UNKNOWN,
+    roomKind            : roomKind,
     // totalBullet      : undefined,
     // betIds           : [],
     // betIdsCount      : [],
