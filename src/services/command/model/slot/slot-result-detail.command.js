@@ -1,8 +1,8 @@
 const _ = require('lodash');
-const config = require('../../config');
-const { TIME_FRAME_FORMAT } = require('../../source/subscribe-constants');
-const Command = require('../command-service/command');
-const indicesNameService = require('../indices-name-service');
+const config = require('../../../../config');
+const { TIME_FRAME_FORMAT } = require('../../../../source/subscribe-constants');
+const Command = require('../command');
+const indicesNameService = require('../../../indices-name-service');
 
 const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.WEEK;
 const SLOT_DETAIL_RESULT_INDEX_PREFIX = config.ES_PREFIX + 'slot-detail-result-';

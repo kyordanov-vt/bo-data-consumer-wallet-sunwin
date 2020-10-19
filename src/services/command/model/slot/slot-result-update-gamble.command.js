@@ -1,9 +1,9 @@
 const _ = require('lodash');
 
-const esClient = require('../../lib/elastic').getESClient();
-const Command = require('../command-service/command');
-const config = require('../../config');
-const indicesNameService = require('../indices-name-service');
+const esClient = require('../../../../lib/elastic').getESClient();
+const Command = require('../command');
+const config = require('../../../../config');
+const indicesNameService = require('../../../indices-name-service');
 
 indicesNameService.setMaxSizeCache(5000);
 

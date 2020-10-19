@@ -1,5 +1,5 @@
 const logger = require('../lib/logger');
-const commandManager = require('./command-service/normal-commands-manager');
+const commandManager = require('./command-service/buffer-commands-manager');
 
 const { SlotResultModel } = require('./slot/slot-result.model');
 const SlotResultCommand = require('./slot/slot-result.command');

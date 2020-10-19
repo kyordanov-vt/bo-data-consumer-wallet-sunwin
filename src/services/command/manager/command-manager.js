@@ -2,13 +2,13 @@ const _ = require('lodash');
 
 const NB_PROCESS_MSG = 50;
 const INTERVAL_PROCESS_TIME = 2000;
-const logger = require('../../lib/logger');
-const { ERR_MSG_REASON } = require('../../source/subscribe-constants');
-const telegram = require('../../lib/telegram');
-const redisClient = require('../../lib/redis-client');
-const esClient = require('../../lib/elastic').getESClient();
-const { ES_ERROR_PROCESS_TYPE } = require('./command');
-const config = require('../../config')
+const logger = require('../../../lib/logger');
+const { ERR_MSG_REASON } = require('../../../source/subscribe-constants');
+const telegram = require('../../../lib/telegram');
+const redisClient = require('../../../lib/redis-client');
+const esClient = require('../../../lib/elastic').getESClient();
+const { ES_ERROR_PROCESS_TYPE } = require('../model/command');
+const config = require('../../../config')
 
 const COUNT_MESSAGE_REDIS_KEY_EXPIRE_TIME = 2 * 24 * 60 * 60; // 2 days
 
@@ -61,7 +61,7 @@ class CommandManager {
         this._forceProcess = isForce;
     }
 
-    async _startInterval() {
+    _startInterval() {
         setInterval(() => {
             if (this._commandQueue.length > 0 && !this._isProcessQueueDataRunning) {
                 this._setForceProcess(true);
@@ -73,7 +73,7 @@ class CommandManager {
 
     async _processQueueData() {
         if (!this._isProcessQueueDataRunning) {
-            logger.logDebug('Start thread process data - normal queue');
+            logger.logDebug('Start thread process data - %s', this.name);
             this._isProcessQueueDataRunning = true;
 
             while (this._checkAvailableProcess()) {

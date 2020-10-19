@@ -1,6 +1,6 @@
 require('dotenv').config({path: `${__dirname}/../.env`});
 const subscribeLog = require('./source/subscribe-log-sync');
-const consumerHandler = require('./services/consumer-forward-handler');
+const consumerHandler = require('./services/handler/forward-handler');
 const config = require('./config');
 require('./lib/server')({
   serverPort  : config.SERVER_PORT,

@@ -3,8 +3,8 @@ const { KafkaConsumer, KafkaProducer } = require('kafka-lib');
 const { ERR_MSG_REASON } = require('./subscribe-constants');
 const logger = require('../lib/logger');
 const config = require('../config');
-const normalCommandsManager = require('../services/command-service/normal-commands-manager');
-const shortCommandsManager = require('../services/command-service/short-commands-manager');
+const bufferCommandsManager = require('../services/command/manager/buffer-commands-manager');
+const noBufferCommandsManager = require('../services/command/manager/nobuffer-commands-manager');
 
 const kafkaOptions = {
   clientId   : 'subscribe-tracking-log-game-worker',
@@ -87,8 +87,8 @@ function start({ subscribeTopics = [], subscribeGroupId, subscribeHandler, servi
 function stop(cb) {
   forceStop = true;
   _pauseConsumer();
-  normalCommandsManager.stop(cb);
-  shortCommandsManager.stop(cb);
+  bufferCommandsManager.stop(cb);
+  noBufferCommandsManager.stop(cb);
 }
 
 module.exports = {
@@ -100,7 +100,7 @@ module.exports = {
  * Pause/Resume consumer based on the number of received messages
  */
 function _checkAndTurnConsumerStatus() {
-  const nbOfMessages = normalCommandsManager.getQueueLength() + shortCommandsManager.getQueueLength();
+  const nbOfMessages = bufferCommandsManager.getQueueLength() + noBufferCommandsManager.getQueueLength();
   if (nbOfMessages > maxNbOfMessages) {
     _pauseConsumer();
     setTimeout(_checkAndTurnConsumerStatus, 5 * 1000);

@@ -1,6 +1,5 @@
-const utils = require('../../lib/utils');
 const _ = require('lodash');
-const userService = require('../user-service');
+const userService = require('../../../user-service');
 
 class RngResultModel {
     constructor(data) {

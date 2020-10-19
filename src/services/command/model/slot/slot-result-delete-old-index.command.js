@@ -1,10 +1,10 @@
 const _ = require('lodash');
-const config = require('../../config');
-const logger = require('../../lib/logger');
+const config = require('../../../../config');
+const logger = require('../../../../lib/logger');
 
-const Command = require('../command-service/command');
-const { TIME_FRAME_FORMAT } = require('../../source/subscribe-constants');
-const indicesNameService = require('../indices-name-service');
+const Command = require('../command');
+const { TIME_FRAME_FORMAT } = require('../../../../source/subscribe-constants');
+const indicesNameService = require('../../../indices-name-service');
 
 indicesNameService.setMaxSizeCache(5000);
 

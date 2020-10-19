@@ -1,6 +1,6 @@
-const utils = require('../../lib/utils');
+const utils = require('../../../../lib/utils');
 const _ = require('lodash');
-const userService = require('../user-service');
+const userService = require('../../../user-service');
 
 const SLOT_ACTION = {
     NORMAL      : 'NormalGame',

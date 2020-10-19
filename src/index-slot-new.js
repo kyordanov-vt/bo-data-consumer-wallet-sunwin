@@ -1,6 +1,6 @@
 require('dotenv').config({path: `${__dirname}/../.env`});
 const subscribeLog = require('./source/subscribe-log-sync');
-const slotHandler = require('./services/slot-handler-test');
+const slotHandler = require('./services/slot-handler-new');
 const config = require('./config');
 require('./lib/server')({
   serverPort  : config.SLOT_SERVER_PORT,
