@@ -1,4 +1,3 @@
-const logger = require('../../lib/logger');
 const bufferCommandManager = require('../command/manager/buffer-commands-manager');
 const nobufferCommandManager = require('../command/manager/nobuffer-commands-manager');
 

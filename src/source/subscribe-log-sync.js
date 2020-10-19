@@ -87,8 +87,18 @@ function start({ subscribeTopics = [], subscribeGroupId, subscribeHandler, servi
 function stop(cb) {
   forceStop = true;
   _pauseConsumer();
-  bufferCommandsManager.stop(cb);
-  noBufferCommandsManager.stop(cb);
+
+  const cbStopCommandManager = (() => {
+      let count = 0;
+    return () => {
+      count++;
+      if (count == 2) {
+        cb();
+      }
+    }
+  })();
+  bufferCommandsManager.stop(cbStopCommandManager);
+  noBufferCommandsManager.stop(cbStopCommandManager);
 }
 
 module.exports = {

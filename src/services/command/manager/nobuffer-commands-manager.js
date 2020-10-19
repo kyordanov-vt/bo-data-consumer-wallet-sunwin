@@ -14,11 +14,14 @@ class NoBufferCommandsManager extends CommandManager {
     };
 
     _batchProcess(commands) {
-        return this.batchEsProcess(commands)
+        this.numberProcessingBatch++;
+        return this.batchEsProcess(commands).finally(() => {
+            this.numberProcessingBatch--;
+        })
     }
 
     _checkAvailableProcess() {
-        return this._commandQueue.length > 0;
+        return !_.isEmpty(this._commandQueue) && (this._commandQueue.length >= 0 || this._forceProcess);
     }
 }
 

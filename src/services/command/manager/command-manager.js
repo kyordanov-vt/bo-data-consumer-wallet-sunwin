@@ -1,7 +1,5 @@
 const _ = require('lodash');
 
-const NB_PROCESS_MSG = 50;
-const INTERVAL_PROCESS_TIME = 2000;
 const logger = require('../../../lib/logger');
 const { ERR_MSG_REASON } = require('../../../source/subscribe-constants');
 const telegram = require('../../../lib/telegram');
@@ -10,12 +8,17 @@ const esClient = require('../../../lib/elastic').getESClient();
 const { ES_ERROR_PROCESS_TYPE } = require('../model/command');
 const config = require('../../../config')
 
+const NB_PROCESS_MSG = 50;
+const INTERVAL_PROCESS_TIME = 2000;
+const MAX_NUMBER_PROCESS_BATCH = 1;
+
 const COUNT_MESSAGE_REDIS_KEY_EXPIRE_TIME = 2 * 24 * 60 * 60; // 2 days
 
 class CommandManager {
     constructor({
         numberProcessMessages,
         intervalProcessTime,
+        maxNumberProcessBatch
     }) {
         // default
         this._commandQueue = [];
@@ -27,7 +30,9 @@ class CommandManager {
         // 
         this._numberProcessMessages = numberProcessMessages || NB_PROCESS_MSG;
         this._intervalProcessTime = intervalProcessTime || INTERVAL_PROCESS_TIME;
+        this._maxNumberProcessBatch = maxNumberProcessBatch || MAX_NUMBER_PROCESS_BATCH;
 
+        this.numberProcessingBatch = 0;
         // init action
         this._startInterval();
     };
@@ -90,7 +95,7 @@ class CommandManager {
     }
 
     _checkAvailableProcess() {
-        return this._commandQueue.length >= this._numberProcessMessages || this._forceProcess;
+        return !_.isEmpty(this._commandQueue) && (this._commandQueue.length >= this._numberProcessMessages || this._forceProcess);
     }
 
     async _batchProcess(commands) {
@@ -98,14 +103,14 @@ class CommandManager {
     }
 
     _checkStatusHandler(cb) {
-        if (_.isEmpty(this._commandQueue)) {
+        if (_.isEmpty(this._commandQueue) &&  this.numberProcessingBatch == 0) {
             logger.logInfo('Command handler stopped');
             if (_.isFunction(cb)) {
                 cb();
             }
         } else {
             logger.logInfo(`Remaining data [length=%s]`, this._commandQueue.length);
-            setTimeout(() => { _checkStatusHandler(cb); }, 2000);
+            setTimeout(() => { this._checkStatusHandler(cb); }, 2000);
         }
     }
 
@@ -117,6 +122,10 @@ class CommandManager {
         try {
             const bulkQueries = await Promise.all(commands.map((command) => command.execute()));
             const esBulks = _.flattenDeep(bulkQueries);
+
+            if (_.isEmpty(esBulks)) {
+                return;
+            }
 
             const response = await esClient.bulk({
                 index: '',
@@ -164,7 +173,7 @@ class CommandManager {
             }
 
             this.commitMessage(commands[commands.length - 1].getData().rawMsg);
-            logger.logDebug(`Successfully handle the result.`);
+            logger.logDebug(`Successfully handle batchEsProcess.`);
             const totalSendingMessage = successCommands.reduce((result, successCommand) => {
                 const timeFrame = successCommand.getRedisKey();
                 result[timeFrame] = result[timeFrame] ? result[timeFrame] + 1 : 1;

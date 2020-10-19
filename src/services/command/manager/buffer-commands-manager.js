@@ -15,7 +15,11 @@ class NormalCommandsManager extends CommandManager {
     };
 
     _batchProcess(commands) {
+        this.numberProcessingBatch++;
         return this.batchEsProcess(commands)
+                .finally( () => {
+                    this.numberProcessingBatch--;
+                })
     }
 }
 
