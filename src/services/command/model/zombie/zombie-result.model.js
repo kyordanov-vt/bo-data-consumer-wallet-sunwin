@@ -1,0 +1,226 @@
+const _ = require('lodash');
+
+const userService = require('../../../user-service');
+
+const ZOMBIE_ACTION = {
+    TIME_OUT_ITEM: 'timeoutItem',
+    WINGOLD: 'wingold'
+}
+
+const SESSION_STATUS = {
+  UNKNOWN: 'unknown',
+  KILLED: 'killed',
+  CONTRIBUTED: 'contributed',
+  ITEM_EXPIRED: 'itemExpired'
+}
+
+const SPECIAL_BET_ID = {
+  MINIGUN: 'minigun',
+  BOOM: 'boom'
+}
+
+const SPECIAL_BONUS_ID = {
+  MINIGUN: 3,
+  BOOM: 101
+}
+
+class ZombieResultModel {
+    constructor(data) {
+        Object.assign(this, data);
+    }
+
+    static async build(gameresult, rawMsg) {
+        let msg;
+
+        const action = gameresult.action;
+        switch (action) {
+            case ZOMBIE_ACTION.TIME_OUT_ITEM:
+                msg = await ZombieResultModel.collectTimeOutItemZombieResult(gameresult);
+                break;
+            case ZOMBIE_ACTION.WINGOLD:
+                msg = await ZombieResultModel.collectWingoldZombieResult(gameresult);
+                break;
+            default:
+                msg = await ZombieResultModel.collectWingoldZombieResult(gameresult);
+                break;
+        }
+
+        return new ZombieResultModel({
+            rawMsg,
+            msg,
+            transformVersion: '1.0',
+        });
+    }
+
+    static async collectTimeOutItemZombieResult(gameresult) {
+        gameresult = gameresult || {};
+        gameresult.logInfo = gameresult.logInfo || {};
+        gameresult.logInfo.result = gameresult.logInfo.result || {};
+      
+        const { userBrand } = await userService.populateBasicUser({ userId: gameresult.userId });
+        const { roomKind, itemDetails } = gameresult.logInfo.result;
+
+        const getBetIdFromTimeOutZombie = (betId) => {
+          if(betId === SPECIAL_BONUS_ID.BOOM) return SPECIAL_BET_ID.BOOM;
+          if(betId === SPECIAL_BONUS_ID.MINIGUN) return SPECIAL_BET_ID.MINIGUN;
+          return betId;
+        };
+      
+        return {
+          serviceId           : gameresult.internal || '',
+          exServiceId         : gameresult.service || '',
+          sessionId           : gameresult.playSessionId,
+          timestamp           : gameresult.timeUTC,
+          userId              : gameresult.userId,
+          userType            : (gameresult.userType || 'USER').toLowerCase(),
+          userBrand,
+          // gameVersion      : undefined,
+          // gameServerKind   : undefined,
+          // zombieId         : undefined,
+          // zombieKind       : undefined,
+          // tableId          : undefined,
+          roomKind            : roomKind,
+          // totalBullet      : undefined,
+          // betIds           : [],
+          // betIdsCount      : [],
+          // bonusDetails     : [],
+          // betDetails       : [],
+          // winAmount        : undefined,
+          // payout           : undefined,
+          // betAmount        : undefined,
+          // winloss          : undefined,
+          sessionStatus       : SESSION_STATUS.ITEM_EXPIRED,
+          // totalDamHit      : undefined,
+          expiredBonusDetails : (itemDetails || []).map(itemDetail => ({
+            id: getBetIdFromTimeOutZombie(itemDetail.id),
+            totalBullet: itemDetail.bullet,
+            createDate: itemDetail.createDate,
+            endDate: itemDetail.endDate,
+            timeExpired: itemDetail.timeExpired
+          }))
+        }
+    }
+
+    static async collectWingoldZombieResult(gameresult) {
+        gameresult = gameresult || {};
+        gameresult.logInfo = gameresult.logInfo || {};
+        gameresult.logInfo.result = gameresult.logInfo.result || {};
+      
+        // betAmt, winAmount
+        const { betAmt: betAmount, winAmt: winAmount, gameServerKind, payout, betDetails, bonusDetails, totalDamHit, itemInfos } = gameresult.logInfo.result
+      
+        // winloss
+        const winloss = (winAmount - betAmount) || 0;
+
+        // betDetails
+        const getBetIdFromBetDetail = ({ betId, isMiniGun, isBomb }) => {
+          if(betId) return betId;
+          if(isMiniGun) return SPECIAL_BET_ID.MINIGUN;
+          if(isBomb) return SPECIAL_BET_ID.BOOM;
+        };
+        const betDetailsData = (betDetails || []).map(betDetail => ({
+            betAmt        : betDetail.betAmt,
+            betId         : getBetIdFromBetDetail({ betId: betDetail.betId, isMiniGun: betDetail.isMiniGun, isBomb: betDetail.isBomb }),
+            betKind       : betDetail.betKind,
+            dam           : betDetail.dam,
+            damEffect     : betDetail.damEffect,
+            damTarget     : betDetail.damTarget,
+            factorDam     : betDetail.factorDam,
+            isKillZoombie : betDetail.isKillZoombie,
+            isMiniGun     : betDetail.isMiniGun,
+            isBomb        : betDetail.isBomb,
+            bombId        : betDetail.bombId,
+            isSkill       : betDetail.isSkill,
+        }));
+
+        // bonusDetails
+        const getBetIdFromBonusDetail = (betId) => {
+          if(betId === SPECIAL_BONUS_ID.BOOM) return SPECIAL_BET_ID.BOOM;
+          if(betId === SPECIAL_BONUS_ID.MINIGUN) return SPECIAL_BET_ID.MINIGUN;
+          return betId;
+        };
+
+        const bonusDetailsData = (bonusDetails || []).map(bonusDetail => ({
+              id             : getBetIdFromBonusDetail(bonusDetail.id),
+
+              // special item
+              itemBoxIndex  : bonusDetail.itemBoxIndex,
+              goldReward    : bonusDetail.goldReward,
+
+              // minigun or boom
+              bullet        : bonusDetail.bullet,
+              timeExpired   : bonusDetail.tmep,
+              expireAt      : gameresult.timeUTC + bonusDetail.tmep,
+        }));
+      
+        // session status, betIdsCount
+        const { sessionStatus, betIdsCount } = (betDetailsData || []).reduce((result, betDetail) => {
+          // sessionStatus
+          if (betDetail.isKillZoombie) {
+            result.sessionStatus = SESSION_STATUS.KILLED;
+          }
+          if (!betDetail.isKillZoombie && result.sessionStatus !== SESSION_STATUS.KILLED) {
+            result.sessionStatus = SESSION_STATUS.CONTRIBUTED;
+          }
+      
+          // betIdsCount
+          if (betDetail.betId !== '') {
+            result.betIdsCount[betDetail.betId] = result.betIdsCount[betDetail.betId]? (result.betIdsCount[betDetail.betId] +1) : 1;
+          }
+      
+          return result;
+        }, {
+          sessionStatus: SESSION_STATUS.UNKNOWN,
+          betIdsCount: {},
+          totalBullet: 0
+        });
+      
+        // itemInfos
+        let listItemInfo = [];
+        listItemInfo = listItemInfo.concat(Object.values(itemInfos.listGoodGun));
+        listItemInfo = listItemInfo.concat(Object.values(itemInfos.listSpecialGun));
+      
+        const { userBrand } = await userService.populateBasicUser({ userId: gameresult.userId });
+
+        return {
+          serviceId       : gameresult.internal || '',
+          exServiceId     : gameresult.service || '',
+          sessionId       : gameresult.playSessionId,
+          timestamp       : gameresult.timeUTC,
+          userId          : gameresult.userId,
+          userType        : (gameresult.userType || 'USER').toLowerCase(),
+          userBrand,
+          gameVersion     : gameresult.game_version,
+          gameServerKind,
+          zombieId        : gameresult.logInfo.result.zombieId,
+          zombieKind      : gameresult.logInfo.result.zombieKind,
+          tableId         : gameresult.logInfo.result.desk,
+          roomKind        : gameresult.logInfo.result.roomKind,
+          totalBullet     : (betDetailsData || []).length,
+          betIds          : Object.keys(_.groupBy(betDetailsData, 'betId')),
+          betIdsCount,
+          bonusDetails    : bonusDetailsData,
+          betDetails      : betDetailsData,
+          winAmount,
+          payout,
+          betAmount,
+          winloss,
+          sessionStatus,
+          totalDamHit,
+          // expiredBonusDetails: undefined,
+          itemInfos: listItemInfo,
+        }
+    }
+
+    //
+    isSkipped() {
+        return this.msg.isSkipped;
+    }
+}
+
+ZombieResultModel.SESSION_STATUS = SESSION_STATUS;
+ZombieResultModel.SPECIAL_BET_ID = SPECIAL_BET_ID;
+
+module.exports = {
+    ZombieResultModel
+}
