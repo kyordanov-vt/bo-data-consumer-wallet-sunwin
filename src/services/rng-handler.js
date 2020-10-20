@@ -254,6 +254,7 @@ async function _collectRNGResult(gameresult, rawMsg) {
     let totalJpWinGateIds = [];
     let metadata = {};
     let meta = {};
+    let sessionRefId = "";
 
     if (!_.isEmpty(gameresult.logInfo.result.jackpotInfo)) {
       for (const jpInfo of gameresult.logInfo.result.jackpotInfo) {
@@ -288,6 +289,7 @@ async function _collectRNGResult(gameresult, rawMsg) {
       };
     } else if(serviceId === '3993') { // hilo
       const {firstCard, lastCard} = gameresult.logInfo.result.gameResultObj;
+      sessionRefId = playerLog.ticketId ? playerLog.ticketId : "";
       metadata = {
         rate: playerLog.betInfos && playerLog.betInfos.length > 0 ? playerLog.betInfos[0].rate : 0,
         firstCardId: !_.isEmpty(firstCard) ? firstCard.id : '',
@@ -310,7 +312,6 @@ async function _collectRNGResult(gameresult, rawMsg) {
     }
 
     const userInfo = await userService.populateBasicUser({ userId });
-
     users.push({
       userId,
       userType          : userInfo.userType,
@@ -325,7 +326,8 @@ async function _collectRNGResult(gameresult, rawMsg) {
       totalJpWinIds,
       totalJpWinGateIds,
       metadata,
-      meta
+      meta,
+      sessionRefId
     });
   }
 
