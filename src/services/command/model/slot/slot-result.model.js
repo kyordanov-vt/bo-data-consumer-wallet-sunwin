@@ -292,6 +292,4 @@ class SlotResultModel {
   }
 }
 
-module.exports = {
-  SlotResultModel
-}
+module.exports = SlotResultModel

@@ -183,6 +183,4 @@ class RngResultModel {
   }
 }
 
-module.exports = {
-  RngResultModel
-}
+module.exports = RngResultModel

@@ -51,7 +51,7 @@ class CommandManager {
     async stop(cb) {
         this._forceProcess = true;
         this._processQueueData();
-        setTimeout(() => { this._checkStatusHandler(cb); }, 0);
+        this._checkStatusHandler(cb);
     }
 
     setCommitMessageFunc(func) {
@@ -99,8 +99,7 @@ class CommandManager {
     }
 
     async _batchProcess(commands) {
-        // throw new Error('Need implement this function _batchProcess!');
-        this.batchEsProcess(commands)
+        throw new Error('Need implement this function _batchProcess!');
     }
 
     _checkStatusHandler(cb) {
