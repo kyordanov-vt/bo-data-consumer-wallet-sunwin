@@ -18,8 +18,9 @@ class RngHandler {
         const rngResultDatas = await RngResultModel.build(gameresult, rawMsg);
     
         for (let i = 0; i < rngResultDatas.length; i++) {
-            if (rngResultDatas[i].isSkipped()) 
-                return;
+            if (rngResultDatas[i].isSkipped()) {
+                continue;
+            }
             const rngResultCommand = new RngResultCommand({ data: rngResultDatas[i] });
             if (rngResultCommand.isValid()) {
                 commandManager.push(rngResultCommand);
