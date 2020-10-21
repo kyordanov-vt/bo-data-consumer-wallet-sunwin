@@ -99,7 +99,8 @@ class CommandManager {
     }
 
     async _batchProcess(commands) {
-        throw new Error('Need implement this function _batchProcess!');
+        // throw new Error('Need implement this function _batchProcess!');
+        this.batchEsProcess(commands)
     }
 
     _checkStatusHandler(cb) {

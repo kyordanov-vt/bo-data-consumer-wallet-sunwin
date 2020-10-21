@@ -68,7 +68,7 @@ function start({ subscribeTopics = [], subscribeGroupId, subscribeHandler, servi
     messageList.forEach( (messageData) => {
       promise = promise.then( () => {
         heartbeat();
-        return msgHandler.fowardHandler(messageData.message, messageData);
+        return msgHandler.processData(messageData.message, messageData);
       })
     })
 

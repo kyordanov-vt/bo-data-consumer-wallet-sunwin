@@ -1,5 +1,9 @@
 const logger = require('../../lib/logger');
-const commandManager = require('../command/manager/nobuffer-commands-manager');
+let commandManager = require('../command/manager/command-manager');
+const NB_PROCESS_MSG = 50;
+const INTERVAL_PROCESS_TIME = 2000;
+const MAX_NUMBER_PROCESS_BATCH = 1;
+commandManager = new commandManager({numberProcessMessages:NB_PROCESS_MSG,intervalProcessTime:INTERVAL_PROCESS_TIME,maxNumberProcessBatch:MAX_NUMBER_PROCESS_BATCH})
 
 const { RngResultModel } = require('../command/model/rng/rng-result.model');
 const RngResultCommand = require('../command/model/rng/rng-result.command');
