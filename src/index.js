@@ -11,7 +11,7 @@ require('./lib/server')({
 
 subscribeLog.start({
   subscribeTopics  : config.SOURCE_KAFKA_RNG_TOPICS,
-  subscribeGroupId : config.CONSUMER_GROUP_ID || 'subscribe-tracking-rng-result-es-1',
+  subscribeGroupId : config.RNG_CONSUMER_GROUP_ID || 'subscribe-tracking-rng-result-es-1',
   subscribeHandler : rngHandler,
   subscribeMaxMsg  : config.MAX_NB_MSG,
   serviceIds       : [ 'kt' ],
@@ -20,7 +20,7 @@ subscribeLog.start({
 
 subscribeLog.start({
   subscribeTopics  : config.SOURCE_KAFKA_SLOT_TOPICS,
-  subscribeGroupId : config.CONSUMER_GROUP_ID || 'subscribe-tracking-slot-result-es-1',
+  subscribeGroupId : config.SLOT_CONSUMER_GROUP_ID || 'subscribe-tracking-slot-result-es-1',
   subscribeHandler : slotHandler,
   subscribeMaxMsg  : config.MAX_NB_MSG,
   serviceIds       : [ 'kts' ],
