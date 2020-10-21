@@ -1,6 +1,7 @@
 require('dotenv').config({path: `${__dirname}/../.env`});
 const SubscribeLog = require('./source/subscribe-log-sync-class');
 const SlotMessageHandler = require('./services/handler/slot-handler');
+const RngMessageHandler = require('./services/handler/rng-handler');
 
 const config = require('./config');
 
@@ -18,7 +19,7 @@ serverReload.addHandler(slotSubscribeLog);
 slotSubscribeLog.start();
 
 const rngSubscribeLog = new SubscribeLog(
-    new SlotMessageHandler(), 
+    new RngMessageHandler(), 
     config.SOURCE_KAFKA_RNG_TOPICS, 
     config.RNG_CONSUMER_GROUP_ID || 'subscribe-tracking-rng-result-es-1',
     config.MAX_NB_MSG,

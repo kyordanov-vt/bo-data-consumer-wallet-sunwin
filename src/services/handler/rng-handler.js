@@ -1,13 +1,16 @@
+const MessageHandler = require('./message-hanlder');
 const RngResultModel = require('../command/model/rng/rng-result.model');
 const RngResultCommand = require('../command/model/rng/rng-result.command');
 const NoBufferCommandManager = require('../command/manager/nobuffer-commands-manager');
 
 const logger = require('../../lib/logger');
+const config = require('../../config');
+
 const NB_PROCESS_MSG = config.NB_PROCESS_MSG || 50;
 const INTERVAL_PROCESS_TIME = config.INTERVAL_PROCESS_TIME || 2000;
 const MAX_NUMBER_PROCESS_BATCH = 5;
 
-class RngHandler {
+class RngMessageHandler extends MessageHandler{
     constructor() {
         super(new NoBufferCommandManager({numberProcessMessages:NB_PROCESS_MSG,intervalProcessTime:INTERVAL_PROCESS_TIME,maxNumberProcessBatch:MAX_NUMBER_PROCESS_BATCH}));
     }
@@ -23,10 +26,10 @@ class RngHandler {
             }
             const rngResultCommand = new RngResultCommand({ data: rngResultDatas[i] });
             if (rngResultCommand.isValid()) {
-                commandManager.push(rngResultCommand);
+                this.commandManager.push(rngResultCommand);
             }
         }
     };
 }
 
-module.exports = RngHandler;
+module.exports = RngMessageHandler;
