@@ -19,7 +19,7 @@ const SPECIAL_BET_ID = {
   BOOM: 'boom'
 }
 
-const SPECIAL_BONUS_ID = {
+const SPECIAL_ITEM_ID = {
   MINIGUN: 3,
   BOOM: 101
 }
@@ -59,12 +59,6 @@ class ZombieResultModel {
       
         const { userBrand } = await userService.populateBasicUser({ userId: gameresult.userId });
         const { roomKind, itemDetails } = gameresult.logInfo.result;
-
-        const getBetIdFromTimeOutZombie = (betId) => {
-          if(betId === SPECIAL_BONUS_ID.BOOM) return SPECIAL_BET_ID.BOOM;
-          if(betId === SPECIAL_BONUS_ID.MINIGUN) return SPECIAL_BET_ID.MINIGUN;
-          return betId;
-        };
       
         return {
           serviceId           : gameresult.internal || '',
@@ -92,7 +86,7 @@ class ZombieResultModel {
           sessionStatus       : SESSION_STATUS.ITEM_EXPIRED,
           // totalDamHit      : undefined,
           expiredBonusDetails : (itemDetails || []).map(itemDetail => ({
-            id: getBetIdFromTimeOutZombie(itemDetail.id),
+            id: itemDetail.id,
             totalBullet: itemDetail.bullet,
             createDate: itemDetail.createDate,
             endDate: itemDetail.endDate,
@@ -134,14 +128,8 @@ class ZombieResultModel {
         }));
 
         // bonusDetails
-        const getBetIdFromBonusDetail = (betId) => {
-          if(betId === SPECIAL_BONUS_ID.BOOM) return SPECIAL_BET_ID.BOOM;
-          if(betId === SPECIAL_BONUS_ID.MINIGUN) return SPECIAL_BET_ID.MINIGUN;
-          return betId;
-        };
-
         const bonusDetailsData = (bonusDetails || []).map(bonusDetail => ({
-              id             : getBetIdFromBonusDetail(bonusDetail.id),
+              id             : bonusDetail.id,
 
               // special item
               itemBoxIndex  : bonusDetail.itemBoxIndex,
@@ -220,7 +208,6 @@ class ZombieResultModel {
 
 ZombieResultModel.SESSION_STATUS = SESSION_STATUS;
 ZombieResultModel.SPECIAL_BET_ID = SPECIAL_BET_ID;
+ZombieResultModel.SPECIAL_ITEM_ID = SPECIAL_ITEM_ID;
 
-module.exports = {
-    ZombieResultModel
-}
+module.exports = ZombieResultModel;

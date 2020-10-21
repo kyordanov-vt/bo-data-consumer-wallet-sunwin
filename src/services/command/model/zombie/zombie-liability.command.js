@@ -7,7 +7,7 @@ const config = require('../../../../config');
 
 indicesNameService.setMaxSizeCache(5000);
 
-const { ZombieResultModel } = require('./zombie-result.model');
+const ZombieResultModel = require('./zombie-result.model');
 const { TIME_FRAME_FORMAT } = require('../../../../source/subscribe-constants');
 const ZOMBIE_LIABILITY_INDEX_PREFIX = config.ES_PREFIX + 'zombie-liability-';
 const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.WEEK;
@@ -26,19 +26,20 @@ class ZombieLiabilityCommand extends Command {
 
         let result = {};
 
-        const boomMinigunIds = [ZombieResultModel.SPECIAL_BET_ID.BOOM, ZombieResultModel.SPECIAL_BET_ID.MINIGUN];
         // totalUsed
         (zombieResult.betDetails || []).forEach((betDetail) => {
-          if(!boomMinigunIds.includes(betDetail.betId)) return;
+          if(![ZombieResultModel.SPECIAL_BET_ID.BOOM, ZombieResultModel.SPECIAL_BET_ID.MINIGUN].includes(betDetail.betId)) return;
 
-          result[betDetail.betId] = result[betDetail.betId] ? 
+          const itemId = betDetail.betId === SPECIAL_BET_ID.BOOM? ZombieResultModel.SPECIAL_ITEM_ID.BOOM : ZombieResultModel.SPECIAL_ITEM_ID.MINIGUN;
+          result[itemId] = result[itemId] ? 
             {
-              ...result[betDetail.betId],
-              totalUsed        : result[betDetail.betId].totalUsed + 1
+              ...result[itemId],
+              totalUsed        : result[itemId].totalUsed + 1
             } : {
-              itemId              : betDetail.betId,
+              itemId              : itemId,
               serviceId           : zombieResult.serviceId || '',
               exServiceId         : zombieResult.exServiceId || '',
+              roomKind            : zombieResult.roomKind || '',
               date                : momentTz(zombieResult.timestamp).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD"),
               userId              : zombieResult.userId,
               userType            : (zombieResult.userType || 'USER').toLowerCase(),
@@ -49,7 +50,7 @@ class ZombieLiabilityCommand extends Command {
 
         // totalBonus
         (zombieResult.bonusDetails || []).forEach((bonusDetail) => {
-          if(!boomMinigunIds.includes(bonusDetail.id)) return;
+          if(![ZombieResultModel.SPECIAL_ITEM_ID.BOOM, ZombieResultModel.SPECIAL_ITEM_ID.MINIGUN].includes(bonusDetail.id)) return;
 
           result[bonusDetail.id] = result[bonusDetail.id] ? 
             {
@@ -60,6 +61,7 @@ class ZombieLiabilityCommand extends Command {
               itemId              : bonusDetail.id,
               serviceId           : zombieResult.serviceId || '',
               exServiceId         : zombieResult.exServiceId  || '',
+              roomKind            : zombieResult.roomKind || '',
               date                : momentTz(zombieResult.timestamp).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD"),
               userId              : zombieResult.userId,
               userType            : (zombieResult.userType || 'USER').toLowerCase(),
@@ -70,17 +72,18 @@ class ZombieLiabilityCommand extends Command {
 
         // totalExpired
         (zombieResult.expiredBonusDetails || []).forEach((expiredBonusDetail) => {
-          if(!boomMinigunIds.includes(bonusDetail.id)) return;
+          if(![ZombieResultModel.SPECIAL_ITEM_ID.BOOM, ZombieResultModel.SPECIAL_ITEM_ID.MINIGUN].includes(expiredBonusDetail.id)) return;
 
-          result[ZombieResultModel.SPECIAL_BET_ID.BOOM] = result[ZombieResultModel.SPECIAL_BET_ID.BOOM] ? 
+          result[expiredBonusDetail.id] = result[expiredBonusDetail.id] ? 
             {
-              ...result[ZombieResultModel.SPECIAL_BET_ID.BOOM],
-              totalExpired        : result[ZombieResultModel.SPECIAL_BET_ID.BOOM].totalExpired + expiredBonusDetail.totalBullet
+              ...result[expiredBonusDetail.id],
+              totalExpired        : result[expiredBonusDetail.id].totalExpired + expiredBonusDetail.totalBullet
             } : 
             {
-              itemId              : ZombieResultModel.SPECIAL_BET_ID.BOOM,
+              itemId              : expiredBonusDetail.id,
               serviceId           : zombieResult.serviceId || '',
               exServiceId         : zombieResult.exServiceId || '',
+              roomKind            : zombieResult.roomKind || '',
               date                : momentTz(zombieResult.timestamp).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD"),
               userId              : zombieResult.userId,
               userType            : (zombieResult.userType || 'USER').toLowerCase(),
@@ -88,6 +91,12 @@ class ZombieLiabilityCommand extends Command {
               totalExpired        : expiredBonusDetail.totalBullet
             };
         });
+
+        (zombieResult.itemInfos || []).forEach((itemInfo) => {
+          if(result[itemInfo.id]) {
+            result[itemInfo.id].expiredAt = itemInfo.endDate;
+          }
+        })
 
         return Object.values(result).map((zombieLiability) => {
           const zombieLiabilityData = {
@@ -98,9 +107,11 @@ class ZombieLiabilityCommand extends Command {
             userBrand: zombieLiability.userBrand,
             date: zombieLiability.date,
             itemId: zombieLiability.itemId,
+            roomKind: zombieLiability.roomKind,
             totalBonus: zombieLiability.totalBonus || 0,
             totalUsed: zombieLiability.totalUsed || 0,
             totalExpired: zombieLiability.totalExpired || 0,
+            expiredAt: zombieLiability.expiredAt,
             // totalRemained: zombieLiability.totalRemained || 0,
             // totalYesterdayRemained: zombieLiability.totalYesterdayRemained || 0,
           };
@@ -117,7 +128,7 @@ class ZombieLiabilityCommand extends Command {
             },
             {
               script: {
-                source: `ctx._source.totalBonus = ctx._source.totalBonus + params.totalBonus; ctx._source.totalUsed = ctx._source.totalUsed + params.totalUsed; ctx._source.totalExpired = ctx._source.totalExpired + params.totalExpired; ctx._source.totalRemained = ctx._source.totalYesterdayRemained + ctx._source.totalBonus - ctx._source.totalUsed - ctx._source.totalExpired;`,
+                source: `ctx._source.totalBonus = ctx._source.totalBonus + params.totalBonus; ctx._source.totalUsed = ctx._source.totalUsed + params.totalUsed; ctx._source.totalExpired = ctx._source.totalExpired + params.totalExpired; ctx._source.totalRemained = ctx._source.totalYesterdayRemained + ctx._source.totalBonus - ctx._source.totalUsed - ctx._source.totalExpired; if(ctx._source.expiredAt < params.expiredAt) { ctx._source.expiredAt = params.expiredAt; }`,
                 lang: "painless",
                 params: { ...zombieLiabilityData },
               },
@@ -137,9 +148,9 @@ class ZombieLiabilityCommand extends Command {
             },
             {
               script: {
-                source: `ctx._source.totalYesterdayRemained = ctx._source.totalYesterdayRemained + params.totalBonus - params.totalUsed - params.totalExpired; ctx._source.totalRemained = ctx._source.totalYesterdayRemained + ctx._source.totalBonus - ctx._source.totalUsed - ctx._source.totalExpired;`,
+                source: `ctx._source.totalYesterdayRemained = ctx._source.totalYesterdayRemained + params.totalBonus - params.totalUsed - params.totalExpired; ctx._source.totalRemained = ctx._source.totalYesterdayRemained + ctx._source.totalBonus - ctx._source.totalUsed - ctx._source.totalExpired; if(ctx._source.expiredAt < params.expiredAt) { ctx._source.expiredAt = params.expiredAt; }`,
                 lang: "painless",
-                params: { totalBonus: zombieLiabilityData.totalBonus, totalUsed: zombieLiabilityData.totalUsed, totalExpired: zombieLiabilityData.totalExpired },
+                params: { totalBonus: zombieLiabilityData.totalBonus, totalUsed: zombieLiabilityData.totalUsed, totalExpired: zombieLiabilityData.totalExpired, expiredAt: zombieLiabilityData.expiredAt },
               },
               upsert: {
                 ...zombieLiabilityData,
@@ -183,6 +194,15 @@ class ZombieLiabilityCommand extends Command {
 
     _getDocumentId(serviceId, userId, itemId, date) {
       return `${serviceId}-${userId}-${itemId}-${date}`;
+    }
+
+    getUniqSessionId() {
+      const zombieResult = _.get(this, 'data.msg', {});
+      if(zombieResult.sessionStatus === ZombieResultModel.SESSION_STATUS.ITEM_EXPIRED) {
+        const expiredItemIds = zombieResult.expiredBonusDetails.map(({ id }) => id);
+        return `${zombieResult.userId}-${zombieResult.serviceId}-${zombieResult.tableId}-${expiredItemIds.join('_')}-${zombieResult.timestamp}`;
+      }
+      return `${zombieResult.userId}-${zombieResult.serviceId}-${zombieResult.zombieId}-${zombieResult.timestamp}`;
     }
 }
 

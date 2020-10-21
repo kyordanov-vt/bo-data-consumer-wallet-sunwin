@@ -1,40 +1,46 @@
-const logger = require('../../lib/logger');
-const commandManager = require('../command/manager/buffer-commands-manager');
+const MessageHandler = require('./message-hanlder');
+const CommandManager = require('../command/manager/buffer-commands-manager');
 
-const { ZombieResultModel } = require('../command/model/zombie/zombie-result.model');
+const ZombieResultModel = require('../command/model/zombie/zombie-result.model');
 
 const ZombieResultCommand = require('../command/model/zombie/zombie-result.command');
 const ZombieLiabilityCommand = require('../command/model/zombie/zombie-liability.command');
 
-const processData = async (gameresult, rawMsg) => {
-  logger.logDebug(`Received new Command %j`, gameresult);
+const MemoryCache = require('../../utils/memory-cache');
 
-  const zombieData = await ZombieResultModel.build(gameresult, rawMsg);
-  if(zombieData.isSkipped()) return;
+const logger = require('../../lib/logger');
+
+const config = require('../../config');
+
+const NB_PROCESS_MSG = config.NB_PROCESS_MSG || 50;
+const INTERVAL_PROCESS_TIME = config.INTERVAL_PROCESS_TIME || 2000;
+const MAX_NUMBER_PROCESS_BATCH = 1;
+
+class ZombieMessageHandler extends MessageHandler{
+  constructor() {
+    super(new CommandManager({numberProcessMessages: NB_PROCESS_MSG, intervalProcessTime: INTERVAL_PROCESS_TIME, maxNumberProcessBatch: MAX_NUMBER_PROCESS_BATCH}));
+    this.zombieLiabilityCache = new MemoryCache(500);
+  }
+
+  async processData(gameresult, rawMsg) {
+    logger.logDebug(`Received new Command %j`, gameresult);
   
-  // zombie result
-  const zombieResultCommand = new ZombieResultCommand({ data: zombieData });
-  if(zombieResultCommand.isValid()) {
-    commandManager.push(zombieResultCommand);
-  }
+    const zombieData = await ZombieResultModel.build(gameresult, rawMsg);
+    if(zombieData.isSkipped()) return;
+    
+    // zombie result
+    const zombieResultCommand = new ZombieResultCommand({ data: zombieData });
+    if(zombieResultCommand.isValid()) {
+      this.commandManager.push(zombieResultCommand);
+    }
+  
+    // zombie liability
+    const zombieLiabilityCommand = new ZombieLiabilityCommand({ data: zombieData });
+    if(zombieLiabilityCommand.isValid() && !this.zombieLiabilityCache.exists(zombieLiabilityCommand.getUniqSessionId())) {
+      this.commandManager.push(zombieLiabilityCommand);
+      this.zombieLiabilityCache.insert(zombieLiabilityCommand.getUniqSessionId());
+    }
+  };
+}
 
-  // zombie liability
-  const zombieLiabilityCommand = new ZombieLiabilityCommand({ data: zombieData });
-  if(zombieLiabilityCommand.isValid()) {
-    commandManager.push(zombieLiabilityCommand);
-  }
-
-};
-
-const setCommitMessage = (func) => {
-  commandManager.setCommitMessageFunc(func);
-};
-const setEmitErrorMessage = (func) => {
-  commandManager.setEmitErrorMessage(func);
-};
-
-module.exports = {
-  processData,
-  setCommitMessage,
-  setEmitErrorMessage,
-};
+module.exports = ZombieMessageHandler;

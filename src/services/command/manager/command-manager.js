@@ -5,7 +5,7 @@ const { ERR_MSG_REASON } = require('../../../source/subscribe-constants');
 const telegram = require('../../../lib/telegram');
 const redisClient = require('../../../lib/redis-client');
 const esClient = require('../../../lib/elastic').getESClient();
-const { ES_ERROR_PROCESS_TYPE } = require('../model/command');
+const { ERROR_PROCESS_TYPE } = require('../model/command');
 const config = require('../../../config')
 
 const NB_PROCESS_MSG = 50;
@@ -145,14 +145,14 @@ class CommandManager {
 
                     if (esCommand && esCommand.error) {
                         const esProcessType = commands[index].processEsErr(esCommand.error);
-                        if (esProcessType === ES_ERROR_PROCESS_TYPE.ACCEPTABLE) {
+                        if (esProcessType === ERROR_PROCESS_TYPE.ACCEPTABLE) {
                             return;
                         }
 
                         logger.logError('Index ES has error: %j', esCommand.error);
                         errorData.push(esCommand.error);
 
-                        if (esProcessType === ES_ERROR_PROCESS_TYPE.RETRYABLE) {
+                        if (esProcessType === ERROR_PROCESS_TYPE.RETRYABLE) {
                             return this._commandQueue.unshift(commands[index]);
                         }
 

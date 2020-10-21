@@ -2,11 +2,13 @@ require('dotenv').config({path: `${__dirname}/../.env`});
 const SubscribeLog = require('./source/subscribe-log-sync-class');
 const SlotMessageHandler = require('./services/handler/slot-handler');
 const RngMessageHandler = require('./services/handler/rng-handler');
+const ZombieMessageHandler = require('./services/handler/zombie-handler');
 
 const config = require('./config');
 
 const serverReload = require('./lib/server')(config.SERVER_PORT);
 
+// slot
 const slotSubscribeLog = new SubscribeLog(
     new SlotMessageHandler(), 
     config.SOURCE_KAFKA_SLOT_TOPICS, 
@@ -18,6 +20,7 @@ const slotSubscribeLog = new SubscribeLog(
 serverReload.addHandler(slotSubscribeLog);
 slotSubscribeLog.start();
 
+// rng
 const rngSubscribeLog = new SubscribeLog(
     new RngMessageHandler(), 
     config.SOURCE_KAFKA_RNG_TOPICS, 
@@ -28,3 +31,17 @@ const rngSubscribeLog = new SubscribeLog(
 );
 serverReload.addHandler(rngSubscribeLog);
 rngSubscribeLog.start();
+
+// zombie
+const zombieSubscribeLog = new SubscribeLog(
+    new ZombieMessageHandler(), 
+    config.SOURCE_KAFKA_RNG_TOPICS, 
+    config.ZOMBIE_CONSUMER_GROUP_ID || 'subscribe-tracking-zombie-result-es-1',
+    config.MAX_NB_MSG,
+    [ 'ktrng', 'ktmn_5998'],
+    'bo-forward-retry'
+);
+serverReload.addHandler(rngSubscribeLog);
+zombieSubscribeLog.start();
+
+//
