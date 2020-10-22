@@ -7,11 +7,13 @@ module.exports = (serverPort) => {
     app.get('/reload', async (req, res) => {
       console.error('Stopping consumer & tracking game result');
       
-      await listSubscribeLog.map( (subscribeLog) => {
-        return new Promise( (resolve) => {
-          subscribeLog.stop(resolve);
+      await Promise.all(
+        listSubscribeLog.map( (subscribeLog) => {
+          return new Promise( (resolve) => {
+            subscribeLog.stop(resolve);
+          })
         })
-      })
+      )
 
       res.send("OK\n");
       setTimeout(() => {
