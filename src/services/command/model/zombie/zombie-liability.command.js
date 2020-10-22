@@ -30,7 +30,7 @@ class ZombieLiabilityCommand extends Command {
         (zombieResult.betDetails || []).forEach((betDetail) => {
           if(![ZombieResultModel.SPECIAL_BET_ID.BOOM, ZombieResultModel.SPECIAL_BET_ID.MINIGUN].includes(betDetail.betId)) return;
 
-          const itemId = betDetail.betId === SPECIAL_BET_ID.BOOM? ZombieResultModel.SPECIAL_ITEM_ID.BOOM : ZombieResultModel.SPECIAL_ITEM_ID.MINIGUN;
+          const itemId = betDetail.betId === ZombieResultModel.SPECIAL_BET_ID.BOOM? ZombieResultModel.SPECIAL_ITEM_ID.BOOM : ZombieResultModel.SPECIAL_ITEM_ID.MINIGUN;
           result[itemId] = result[itemId] ? 
             {
               ...result[itemId],

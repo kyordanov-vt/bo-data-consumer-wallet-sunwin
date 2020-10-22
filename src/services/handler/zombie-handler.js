@@ -23,7 +23,7 @@ class ZombieMessageHandler extends MessageHandler{
   }
 
   async processData(gameresult, rawMsg) {
-    logger.logDebug(`Received new Command %j`, gameresult);
+    logger.logDebug(`Received Zombie new Command %j`);
   
     const zombieData = await ZombieResultModel.build(gameresult, rawMsg);
     if(zombieData.isSkipped()) return;

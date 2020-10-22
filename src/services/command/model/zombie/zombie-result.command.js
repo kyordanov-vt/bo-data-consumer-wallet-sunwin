@@ -6,7 +6,7 @@ const config = require('../../../../config');
 
 indicesNameService.setMaxSizeCache(5000);
 
-const { ZombieResultModel } = require('../zombie/zombie-result.model');
+const ZombieResultModel = require('../zombie/zombie-result.model');
 const { TIME_FRAME_FORMAT } = require('../../../../source/subscribe-constants');
 const ZOMBIE_RESULT_INDEX_PREFIX = config.ES_PREFIX + 'zombie-result-';
 const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.WEEK;

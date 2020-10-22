@@ -156,14 +156,14 @@ class CommandManager {
                             return this._commandQueue.unshift(commands[index]);
                         }
 
-                        this.emitErrorMessage([commands[idx].getData().rawMsg], ERR_MSG_REASON.DATA_INVALID);
+                        this.emitErrorMessage([commands[index].getData().rawMsg], ERR_MSG_REASON.DATA_INVALID);
                     } else {
-                        successCommands.push(commands[idx]);
+                        successCommands.push(commands[index]);
                     }
                 })
 
                 if (errorData.length > 0) {
-                    telegram.sendMessage(config.TELEGRAM_USER_ID, `BO consumer: Error bulk request ${JSON.stringify(errorList)}`);
+                    telegram.sendMessage(config.TELEGRAM_USER_ID, `BO consumer: Error bulk request ${JSON.stringify(errorData)}`);
                 }
                 const remainingMsgAfterCollected = this._commandQueue.length;
                 logger.logError('Insert result fail. Collect data to retry. Remaining message before collect [%s], after collect [%s]', remainingMsgBeforeCollected, remainingMsgAfterCollected);

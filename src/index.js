@@ -35,13 +35,13 @@ rngSubscribeLog.start();
 // zombie
 const zombieSubscribeLog = new SubscribeLog(
     new ZombieMessageHandler(), 
-    config.SOURCE_KAFKA_RNG_TOPICS, 
+    config.SOURCE_KAFKA_ZOMBIE_TOPICS, 
     config.ZOMBIE_CONSUMER_GROUP_ID || 'subscribe-tracking-zombie-result-es-1',
     config.MAX_NB_MSG,
-    [ 'ktrng', 'ktmn_5998'],
+    [ 'ktf_1995'],
     'bo-forward-retry'
 );
-serverReload.addHandler(rngSubscribeLog);
+serverReload.addHandler(zombieSubscribeLog);
 zombieSubscribeLog.start();
 
 //
