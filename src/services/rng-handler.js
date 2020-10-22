@@ -302,7 +302,8 @@ async function _collectRNGResult(gameresult, rawMsg) {
           isClosed : playerLog.isClosed,
           status : playerLog.status,
           ticketId : playerLog.ticketId,
-          betLevelAmount : playerLog.betLevelAmount
+          betLevelAmount : playerLog.betLevelAmount,
+          jackpotSessionId : playerLog.jackpotSessionId
         }
       }
     } else if (serviceId === '3999') { // LLQP
