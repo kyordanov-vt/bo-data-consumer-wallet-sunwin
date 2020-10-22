@@ -121,13 +121,13 @@ class SubscribeLogSync {
 
       this.kafkaProducer.send(boRetryTopic, messageList);
     } catch (err) {
-      logger.error(err);
+      logger.logError(err);
     }
   }
 
   _resumeConsumer() {
     if (!this.kafkaConsumer.isRuning() && !forceStop) {
-      logger.error("Consumer resumed.");
+      logger.logError("Consumer resumed.");
       this.kafkaConsumer.resume();
     }
   }
@@ -143,7 +143,7 @@ class SubscribeLogSync {
     let gameresult = null;
 
     if (!messageData || !messageData.message) {
-      return logger.error(
+      return logger.logError(
         `Get error messsage from Kafka. ${JSON.stringify(messageData)}`
       );
     }
@@ -155,7 +155,7 @@ class SubscribeLogSync {
         gameresult = gameresult.GameResult;
       }
     } catch (err) {
-      return logger.error(
+      return logger.logError(
         `Invalid message. Cannot parse message to object: ${messageData.message}`
       );
     }
