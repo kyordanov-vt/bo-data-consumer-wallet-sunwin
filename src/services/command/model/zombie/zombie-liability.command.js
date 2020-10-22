@@ -37,9 +37,9 @@ class ZombieLiabilityCommand extends Command {
               totalUsed        : result[itemId].totalUsed + 1
             } : {
               itemId              : itemId,
-              serviceId           : zombieResult.serviceId || '',
-              exServiceId         : zombieResult.exServiceId || '',
-              roomKind            : zombieResult.roomKind || '',
+              serviceId           : zombieResult.serviceId,
+              exServiceId         : zombieResult.exServiceId,
+              roomKind            : zombieResult.roomKind,
               date                : momentTz(zombieResult.timestamp).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD"),
               userId              : zombieResult.userId,
               userType            : (zombieResult.userType || 'USER').toLowerCase(),
@@ -59,9 +59,9 @@ class ZombieLiabilityCommand extends Command {
             } : 
             {
               itemId              : bonusDetail.id,
-              serviceId           : zombieResult.serviceId || '',
-              exServiceId         : zombieResult.exServiceId  || '',
-              roomKind            : zombieResult.roomKind || '',
+              serviceId           : zombieResult.serviceId,
+              exServiceId         : zombieResult.exServiceId ,
+              roomKind            : zombieResult.roomKind,
               date                : momentTz(zombieResult.timestamp).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD"),
               userId              : zombieResult.userId,
               userType            : (zombieResult.userType || 'USER').toLowerCase(),
@@ -81,9 +81,9 @@ class ZombieLiabilityCommand extends Command {
             } : 
             {
               itemId              : expiredBonusDetail.id,
-              serviceId           : zombieResult.serviceId || '',
-              exServiceId         : zombieResult.exServiceId || '',
-              roomKind            : zombieResult.roomKind || '',
+              serviceId           : zombieResult.serviceId,
+              exServiceId         : zombieResult.exServiceId,
+              roomKind            : zombieResult.roomKind,
               date                : momentTz(zombieResult.timestamp).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD"),
               userId              : zombieResult.userId,
               userType            : (zombieResult.userType || 'USER').toLowerCase(),

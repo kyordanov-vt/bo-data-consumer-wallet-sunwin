@@ -121,13 +121,13 @@ class SubscribeLogSync {
 
       this.kafkaProducer.send(boRetryTopic, messageList);
     } catch (err) {
-      error(err);
+      logger.error(err);
     }
   }
 
   _resumeConsumer() {
     if (!this.kafkaConsumer.isRuning() && !forceStop) {
-      error("Consumer resumed.");
+      logger.error("Consumer resumed.");
       this.kafkaConsumer.resume();
     }
   }
