@@ -61,6 +61,7 @@ async function processData(gameresult, rawMsg) {
         userBrand : validFishResult.userBrand,
         serviceId : validFishResult.serviceId,
         timestamp : validFishResult.timestamp,
+        betAmount : validFishResult.betAmount,
         goldReward : validFishResult.eventSanta.goldReward
       },
       rawMsg : fishResultData.rawMsg
@@ -152,7 +153,7 @@ async function _startThreadProcessData() {
       }
     }
 
-    while ((!_.isEmpty(queueEventSanta) || forceProcess) && pgNbOfRunningConnection < PG_MAX_RUNNING_CONNECTION) {
+    while (!_.isEmpty(queueEventSanta) && pgNbOfRunningConnection < PG_MAX_RUNNING_CONNECTION) {
       try {
         pgNbOfRunningConnection++;
         /* run async -> not await */
