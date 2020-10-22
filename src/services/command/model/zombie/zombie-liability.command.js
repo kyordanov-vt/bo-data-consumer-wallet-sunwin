@@ -111,7 +111,7 @@ class ZombieLiabilityCommand extends Command {
             totalBonus: zombieLiability.totalBonus || 0,
             totalUsed: zombieLiability.totalUsed || 0,
             totalExpired: zombieLiability.totalExpired || 0,
-            expiredAt: zombieLiability.expiredAt,
+            expiredAt: zombieLiability.expiredAt || 0,
             // totalRemained: zombieLiability.totalRemained || 0,
             // totalYesterdayRemained: zombieLiability.totalYesterdayRemained || 0,
           };
