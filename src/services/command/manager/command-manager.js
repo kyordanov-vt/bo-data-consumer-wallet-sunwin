@@ -177,6 +177,7 @@ class CommandManager {
             const totalSendingMessage = successCommands.reduce((result, successCommand) => {
                 const timeFrame = successCommand.getRedisKey();
                 result[timeFrame] = result[timeFrame] ? result[timeFrame] + 1 : 1;
+                return result;
             }, {});
 
             Object.keys(totalSendingMessage).forEach((timeFrame) => {
