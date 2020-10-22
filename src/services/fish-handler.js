@@ -405,6 +405,16 @@ async function _collectFishResult(gameresult, rawMsg) {
     }
   }
 
+  const eventSantaInfo = gameresult.logInfo.result.eventSantaInfo;
+  let eventSanta = null;
+  if (eventSantaInfo) {
+    eventSanta = {
+      goldReward : eventSantaInfo.goldReward,
+      itemId : eventSantaInfo.itemId,
+      listCurrentItem : eventSantaInfo.listCurrentItem
+    }
+  }
+
   const validFishResult = {
     serviceId,
     sessionId            : gameresult.playSessionId,
@@ -433,6 +443,7 @@ async function _collectFishResult(gameresult, rawMsg) {
     metaData,
     isFinishedDragon,
     miniBossInfo,
+    eventSanta,
     isAuto               : gameresult.logInfo.result.isAuto || false,
     isSkipped            : _ignoreFishResult(gameresult),
   };
