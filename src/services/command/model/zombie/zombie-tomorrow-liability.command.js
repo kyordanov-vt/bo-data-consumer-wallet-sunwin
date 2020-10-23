@@ -41,6 +41,7 @@ class ZombieTomorrowLiabilityCommand extends Command {
               },
               upsert: {
                 ...zombieLiabilityData,
+                date: tomorrow,
                 totalBonus: 0,
                 totalUsed: 0,
                 totalExpired: 0,
