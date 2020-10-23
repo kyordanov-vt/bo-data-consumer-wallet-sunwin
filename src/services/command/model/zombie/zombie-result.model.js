@@ -193,6 +193,7 @@ class ZombieResultModel {
           gameServerKind,
           zombieId        : gameresult.logInfo.result.zombieId,
           zombieKind      : gameresult.logInfo.result.zombieKind,
+          displayId       : gameresult.logInfo.result.displayID,
           tableId         : gameresult.logInfo.result.desk,
           roomKind        : gameresult.logInfo.result.roomKind,
           totalBullet     : (betDetailsData || []).length,
