@@ -6,7 +6,7 @@ const config = require('../../../../config');
 
 indicesNameService.setMaxSizeCache(5000);
 
-const ZombieResultModel = require('../zombie/zombie-result.model');
+const ZombieResultModel = require('./zombie-result.model');
 const { TIME_FRAME_FORMAT } = require('../../../../source/subscribe-constants');
 const ZOMBIE_RESULT_INDEX_PREFIX = config.ES_PREFIX + 'zombie-result-';
 const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.WEEK;
@@ -56,11 +56,11 @@ class ZombieResultCommand extends Command {
     }
 
     _getDocumentId(zombieResult) {
-      if(zombieResult.sessionStatus === ZombieResultModel.SESSION_STATUS.ITEM_EXPIRED) {
-        const expiredItemIds = zombieResult.expiredBonusDetails.map(({ id }) => id);
-        return `${zombieResult.userId}-${zombieResult.serviceId}-${zombieResult.tableId}-${expiredItemIds.join('_')}-${zombieResult.timestamp}`;
-      }
-      return `${zombieResult.userId}-${zombieResult.serviceId}-${zombieResult.zombieId}-${zombieResult.timestamp}`;
+        if(zombieResult.sessionStatus === ZombieResultModel.SESSION_STATUS.ITEM_EXPIRED) {
+          const expiredItemIds = zombieResult.expiredBonusDetails.map(({ id }) => id);
+          return `${zombieResult.userId}-${zombieResult.serviceId}-${zombieResult.tableId}-${expiredItemIds.join('_')}-${zombieResult.timestamp}`;
+        }
+        return `${zombieResult.userId}-${zombieResult.serviceId}-${zombieResult.zombieId}-${zombieResult.timestamp}`;
     }
 }
 

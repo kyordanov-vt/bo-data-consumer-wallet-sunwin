@@ -1,5 +1,6 @@
 const _ = require('lodash');
-
+const momentTz = require('moment-timezone');
+const ZombieLiabilityModel = require('./zombie-liability.model');
 const userService = require('../../../user-service');
 
 const ZOMBIE_ACTION = {
@@ -27,6 +28,16 @@ const SPECIAL_ITEM_ID = {
 class ZombieResultModel {
     constructor(data) {
         Object.assign(this, data);
+        this.id = this.getId();
+    }
+
+    getId() {
+      const msg = this.msg || {};
+      if(msg.sessionStatus === ZombieResultModel.SESSION_STATUS.ITEM_EXPIRED) {
+        const expiredItemIds = msg.expiredBonusDetails.map(({ id }) => id);
+        return `${msg.userId}-${msg.serviceId}-${msg.tableId}-${expiredItemIds.join('_')}-${msg.timestamp}`;
+      }
+      return `${msg.userId}-${msg.serviceId}-${msg.zombieId}-${msg.timestamp}`;
     }
 
     static async build(gameresult, rawMsg) {
@@ -228,6 +239,108 @@ class ZombieResultModel {
 
       return isLiability;
     };
+
+    buildZombieLiabilities() {
+      const zombieResultData = _.get(this, 'msg', {});
+      let result = {};
+
+      // totalUsed
+      (zombieResultData.betDetails || []).forEach((betDetail) => {
+        if(![ZombieResultModel.SPECIAL_BET_ID.BOOM, ZombieResultModel.SPECIAL_BET_ID.MINIGUN].includes(betDetail.betId)) return;
+
+        const itemId = betDetail.betId === ZombieResultModel.SPECIAL_BET_ID.BOOM? ZombieResultModel.SPECIAL_ITEM_ID.BOOM : ZombieResultModel.SPECIAL_ITEM_ID.MINIGUN;
+        result[itemId] = result[itemId] ? 
+          {
+            ...result[itemId],
+            totalUsed        : result[itemId].totalUsed + 1
+          } : {
+            itemId              : itemId,
+            serviceId           : zombieResultData.serviceId,
+            exServiceId         : zombieResultData.exServiceId,
+            roomKind            : zombieResultData.roomKind,
+            date                : momentTz(zombieResultData.timestamp).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD"),
+            userId              : zombieResultData.userId,
+            userType            : (zombieResultData.userType || 'USER').toLowerCase(),
+            userBrand           : zombieResultData.userBrand,
+            totalUsed           : 1
+          };
+      });
+
+      // totalBonus
+      (zombieResultData.bonusDetails || []).forEach((bonusDetail) => {
+        if(![ZombieResultModel.SPECIAL_ITEM_ID.BOOM, ZombieResultModel.SPECIAL_ITEM_ID.MINIGUN].includes(bonusDetail.id)) return;
+
+        result[bonusDetail.id] = result[bonusDetail.id] ? 
+          {
+            ...result[bonusDetail.id],
+            totalBonus        : result[bonusDetail.id].totalBonus + bonusDetail.bullet
+          } : 
+          {
+            itemId              : bonusDetail.id,
+            serviceId           : zombieResultData.serviceId,
+            exServiceId         : zombieResultData.exServiceId ,
+            roomKind            : zombieResultData.roomKind,
+            date                : momentTz(zombieResultData.timestamp).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD"),
+            userId              : zombieResultData.userId,
+            userType            : (zombieResultData.userType || 'USER').toLowerCase(),
+            userBrand           : zombieResultData.userBrand,
+            totalBonus          : bonusDetail.bullet
+          };
+      });
+
+      // totalExpired
+      (zombieResultData.expiredBonusDetails || []).forEach((expiredBonusDetail) => {
+        if(![ZombieResultModel.SPECIAL_ITEM_ID.BOOM, ZombieResultModel.SPECIAL_ITEM_ID.MINIGUN].includes(expiredBonusDetail.id)) return;
+
+        result[expiredBonusDetail.id] = result[expiredBonusDetail.id] ? 
+          {
+            ...result[expiredBonusDetail.id],
+            totalExpired        : result[expiredBonusDetail.id].totalExpired + expiredBonusDetail.totalBullet
+          } : 
+          {
+            itemId              : expiredBonusDetail.id,
+            serviceId           : zombieResultData.serviceId,
+            exServiceId         : zombieResultData.exServiceId,
+            roomKind            : zombieResultData.roomKind,
+            date                : momentTz(zombieResultData.timestamp).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD"),
+            userId              : zombieResultData.userId,
+            userType            : (zombieResultData.userType || 'USER').toLowerCase(),
+            userBrand           : zombieResultData.userBrand,
+            totalExpired        : expiredBonusDetail.totalBullet
+          };
+      });
+
+      (zombieResultData.itemInfos || []).forEach((itemInfo) => {
+        if(result[itemInfo.id]) {
+          result[itemInfo.id].expiredAt = itemInfo.endDate;
+        }
+      });
+
+      return Object.keys(result).map((key) => {
+        const zombieLiabilityData = result[key];
+        return new ZombieLiabilityModel({
+          sessionId: `zombie-liability-session-${key}-${this.getId()}`,
+          rawMsg: this.rawMsg,
+          msg: {
+            serviceId: zombieLiabilityData.serviceId,
+            exServiceId: zombieLiabilityData.exServiceId,
+            userId: zombieLiabilityData.userId,
+            userType: zombieLiabilityData.userType,
+            userBrand: zombieLiabilityData.userBrand,
+            date: zombieLiabilityData.date,
+            itemId: zombieLiabilityData.itemId,
+            roomKind: zombieLiabilityData.roomKind,
+            totalBonus: zombieLiabilityData.totalBonus || 0,
+            totalUsed: zombieLiabilityData.totalUsed || 0,
+            totalExpired: zombieLiabilityData.totalExpired || 0,
+            expiredAt: zombieLiabilityData.expiredAt || 0,
+            // totalRemained: zombieLiabilityData.totalRemained || 0,
+            // totalYesterdayRemained: zombieLiabilityData.totalYesterdayRemained || 0,
+          },
+          transformVersion: '1.0',
+        });
+      });
+    }
 }
 
 ZombieResultModel.SESSION_STATUS = SESSION_STATUS;

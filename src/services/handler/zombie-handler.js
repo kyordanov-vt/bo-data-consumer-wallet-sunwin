@@ -37,19 +37,23 @@ class ZombieMessageHandler extends MessageHandler{
   
     // zombie liability
     if(zombieData.isLiability()) {
-      // current liability
-      const zombieLiabilityCommand = new ZombieLiabilityCommand({ data: zombieData });
-      if(zombieLiabilityCommand.isValid() && !this.zombieLiabilityCache.exists(zombieLiabilityCommand.getUniqSessionId())) {
-        this.commandManager.push(zombieLiabilityCommand);
-        this.zombieLiabilityCache.insert(zombieLiabilityCommand.getUniqSessionId());
-      }
+      const zombieLiabilities = zombieData.buildZombieLiabilities();
 
-      // tomorrow liability
-      const zombieTomorrowLiabilityCommand = new ZombieTomorrowLiabilityCommand({ data: zombieData });
-      if(zombieTomorrowLiabilityCommand.isValid() && !this.zombieLiabilityCache.exists(zombieTomorrowLiabilityCommand.getUniqSessionId())) {
-        this.commandManager.push(zombieTomorrowLiabilityCommand);
-        this.zombieLiabilityCache.insert(zombieTomorrowLiabilityCommand.getUniqSessionId());
-      }
+      (zombieLiabilities || []).forEach(zombieLiability => {
+        // current liability
+        const zombieLiabilityCommand = new ZombieLiabilityCommand({ data: zombieLiability });
+        if(zombieLiabilityCommand.isValid() && !this.zombieLiabilityCache.exists(zombieLiabilityCommand.getUniqSessionId())) {
+          this.commandManager.push(zombieLiabilityCommand);
+          this.zombieLiabilityCache.insert(zombieLiabilityCommand.getUniqSessionId());
+        }
+
+        // tomorrow liability
+        const zombieTomorrowLiabilityCommand = new ZombieTomorrowLiabilityCommand({ data: zombieLiability });
+        if(zombieTomorrowLiabilityCommand.isValid() && !this.zombieLiabilityCache.exists(zombieTomorrowLiabilityCommand.getUniqSessionId())) {
+          this.commandManager.push(zombieTomorrowLiabilityCommand);
+          this.zombieLiabilityCache.insert(zombieTomorrowLiabilityCommand.getUniqSessionId());
+        }
+      });
     }
   };
 }
