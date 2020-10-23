@@ -210,7 +210,7 @@ async function collectTopWinnerRNG(message, rawMsg) {
                         listPlayerLogRNG.push({
                             rawMsg,
                             msg: {
-                                userId: userInfo.type === 'bot' ? 'userbot' : jackpotData.playerInfos[j].playerId,
+                                userId: jackpotData.playerInfos[j].playerId,
                                 totalBet: 0,
                                 totalWin: jackpotData.playerInfos[j].winAmount,
                                 totalWinLoss: jackpotData.playerInfos[j].winAmount,
@@ -230,7 +230,7 @@ async function collectTopWinnerRNG(message, rawMsg) {
                     listPlayerLogRNG.push({
                         rawMsg,
                         msg: {
-                            userId: userInfo.type === 'bot' ? 'userbot' : jackpotData.userId,
+                            userId: jackpotData.userId,
                             totalBet: 0,
                             totalWin: jackpotData.jackpotAmount,
                             totalWinLoss: jackpotData.jackpotAmount,
@@ -251,15 +251,14 @@ async function collectTopWinnerRNG(message, rawMsg) {
             let timeStampData = moment(message.timeUTC).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD");
             message.logInfo.result.playerLogs.forEach((playerLog) => {
                 playerLog.betInfos.forEach(betInfo => {
-                    let userType = !playerLog.playerType ? 'user' : playerLog.playerType.toLowerCase()
                     listPlayerLogRNG.push({
                         rawMsg,
                         msg: {
-                            userId: userType === 'bot' ? 'userbot' : playerLog.playerId,
+                            userId: playerLog.playerId,
                             totalBet: betInfo.moneyBet,
                             totalWin: betInfo.moneyWin,
                             totalWinLoss: betInfo.moneyWin - betInfo.moneyBet,
-                            userType: userType,
+                            userType: !playerLog.playerType ? 'user' : playerLog.playerType.toLowerCase(),
                             serviceId: message.internal,
                             date: timeStampData,
                             gateId: betInfo.gate,
@@ -287,15 +286,14 @@ function collectTopWinnerCard(message, rawMsg) {
             message.logInfo.result.playerLogs.forEach((playerLog) => {
                 if (playerLog.betInfos && Array.isArray(playerLog.betInfos)) {
                     playerLog.betInfos.forEach(betInfo => {
-                        let userType = !playerLog.playerType ? 'user' : playerLog.playerType.toLowerCase();
                         listPlayerLog.push({
                             rawMsg,
                             msg: {
-                                userId: userType === 'bot' ? 'userbot' : playerLog.playerId,
+                                userId: playerLog.playerId,
                                 totalBet: betInfo.moneyBet,
                                 totalWin: betInfo.moneyWin,
                                 totalWinLoss: betInfo.moneyWin - betInfo.moneyBet,
-                                userType: userType,
+                                userType: !playerLog.playerType ? 'user' : playerLog.playerType.toLowerCase(),
                                 serviceId: message.internal,
                                 date: timeStampData,
                                 gateId: betInfo.gate,
@@ -327,15 +325,14 @@ async function collectTopWinnerSlot(message, rawMsg) {
             const userInfo = await userService.populateBasicUser({ userId: message.userId });
             message.userType = userInfo.userType;
         }
-        let userType = !message.userType ? 'user' : message.userType.toLowerCase()
         listPlayerLogSlot.push({
             rawMsg,
             msg: {
-                userId: userType === 'bot' ? 'userbot' : message.userId,
+                userId: message.userId,
                 totalBet: betAmt,
                 totalWin: winAmount,
                 totalWinLoss: winAmount - betAmt,
-                userType: userType,
+                userType: !message.userType ? 'user' : message.userType.toLowerCase(),
                 serviceId: message.internal,
                 date: timeStampData,
                 betId: message.logInfo.result.betId,
@@ -372,17 +369,17 @@ function collectTopWinnerFish(message, rawMsg) {
         if (message.internal == '1995') { // ignore zombie at that time.
             return listPlayerLogFish;
         }
-        let userType = !message.userType ? 'user' : message.userType.toLowerCase();
+
         if (message.requestType === 'Command') {
             let timeStampData = moment(message.timeUTC).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD");
             listPlayerLogFish.push({
                 rawMsg,
                 msg: {
-                    userId: userType === 'bot' ? 'userbot' : message.userId,
+                    userId: message.userId,
                     totalBet: message.logInfo.result.betAmt,
                     totalWin: message.logInfo.result.winAmount,
                     totalWinLoss: message.logInfo.result.winAmount - message.logInfo.result.betAmt,
-                    userType: userType,
+                    userType: !message.userType ? 'user' : message.userType.toLowerCase(),
                     serviceId: message.internal,
                     date: timeStampData,
                     betId: message.logInfo.result.betId,
@@ -398,11 +395,11 @@ function collectTopWinnerFish(message, rawMsg) {
             listPlayerLogFish.push({
                 rawMsg,
                 msg: {
-                    userId: userType === 'bot' ? 'userbot' : message.userId,
+                    userId: message.userId,
                     totalBet: message.logInfo.result.betAmount,
                     totalWin: message.logInfo.result.winAmount,
                     totalWinLoss: message.logInfo.result.winAmount - message.logInfo.result.betAmount,
-                    userType: userType,
+                    userType: !message.userType ? 'user' : message.userType.toLowerCase(),
                     serviceId: message.internal,
                     date: timeStampData,
                     betId: message.logInfo.result.skillBetId,
@@ -418,11 +415,11 @@ function collectTopWinnerFish(message, rawMsg) {
             listPlayerLogFish.push({
                 rawMsg,
                 msg: {
-                    userId: userType === 'bot' ? 'userbot' : message.userId,
+                    userId: message.userId,
                     totalBet: 0,
                     totalWin: message.logInfo.result.totalGoldWin,
                     totalWinLoss: message.logInfo.result.totalGoldWin,
-                    userType: userType,
+                    userType: !message.userType ? 'user' : message.userType.toLowerCase(),
                     serviceId: message.internal,
                     date: timeStampData,
                     betId: "0",
@@ -450,15 +447,14 @@ function collectTopWinnerBattle(message, rawMsg) {
             message.logInfo.result.playerLogs.forEach((playerLog) => {
                 if (playerLog.betInfos && Array.isArray(playerLog.betInfos)) {
                     playerLog.betInfos.forEach(betInfo => {
-                        let userType = !playerLog.playerType ? 'user' : playerLog.playerType.toLowerCase();
                         listPlayerLogBattle.push({
                             rawMsg,
                             msg: {
-                                userId: userType === 'bot' ? 'userbot' : userType,
+                                userId: playerLog.playerId,
                                 totalBet: betInfo.moneyBet,
                                 totalWin: betInfo.moneyWin,
                                 totalWinLoss: betInfo.moneyWin - betInfo.moneyBet,
-                                userType: userType,
+                                userType: !playerLog.playerType ? 'user' : playerLog.playerType.toLowerCase(),
                                 serviceId: message.internal,
                                 date: timeStampData,
                                 gateId: betInfo.gate,
