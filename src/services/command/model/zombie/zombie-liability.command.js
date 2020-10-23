@@ -115,10 +115,8 @@ class ZombieLiabilityCommand extends Command {
             // totalRemained: zombieLiability.totalRemained || 0,
             // totalYesterdayRemained: zombieLiability.totalYesterdayRemained || 0,
           };
-          const tomorrow = momentTz(zombieLiabilityData.date).add(1, 'days').format('YYYY-MM-DD');
-      
+
           return [
-            // current
             {
               update: {
                 _index: this._getIndexName(zombieLiabilityData.date),
@@ -137,30 +135,7 @@ class ZombieLiabilityCommand extends Command {
                 totalRemained: zombieLiabilityData.totalBonus - zombieLiabilityData.totalUsed - zombieLiabilityData.totalExpired,
                 totalYesterdayRemained: 0
               }
-            },
-            // tomorrow
-            {
-              update: {
-                _index: this._getIndexName(tomorrow),
-                _id: this._getDocumentId(zombieLiabilityData.serviceId, zombieLiabilityData.userId, zombieLiabilityData.itemId, tomorrow),
-                routing: zombieLiabilityData.serviceId,
-              },
-            },
-            {
-              script: {
-                source: `ctx._source.totalYesterdayRemained = ctx._source.totalYesterdayRemained + params.totalBonus - params.totalUsed - params.totalExpired; ctx._source.totalRemained = ctx._source.totalYesterdayRemained + ctx._source.totalBonus - ctx._source.totalUsed - ctx._source.totalExpired; if(ctx._source.expiredAt < params.expiredAt) { ctx._source.expiredAt = params.expiredAt; }`,
-                lang: "painless",
-                params: { totalBonus: zombieLiabilityData.totalBonus, totalUsed: zombieLiabilityData.totalUsed, totalExpired: zombieLiabilityData.totalExpired, expiredAt: zombieLiabilityData.expiredAt },
-              },
-              upsert: {
-                ...zombieLiabilityData,
-                totalBonus: 0,
-                totalUsed: 0,
-                totalExpired: 0,
-                totalRemained: zombieLiabilityData.totalBonus - zombieLiabilityData.totalUsed - zombieLiabilityData.totalExpired,
-                totalYesterdayRemained: zombieLiabilityData.totalBonus - zombieLiabilityData.totalUsed - zombieLiabilityData.totalExpired,
-              }
-            },
+            }
           ]
         });
     }
@@ -200,9 +175,9 @@ class ZombieLiabilityCommand extends Command {
       const zombieResult = _.get(this, 'data.msg', {});
       if(zombieResult.sessionStatus === ZombieResultModel.SESSION_STATUS.ITEM_EXPIRED) {
         const expiredItemIds = zombieResult.expiredBonusDetails.map(({ id }) => id);
-        return `${zombieResult.userId}-${zombieResult.serviceId}-${zombieResult.tableId}-${expiredItemIds.join('_')}-${zombieResult.timestamp}`;
+        return `${this.type}-${zombieResult.userId}-${zombieResult.serviceId}-${zombieResult.tableId}-${expiredItemIds.join('_')}-${zombieResult.timestamp}`;
       }
-      return `${zombieResult.userId}-${zombieResult.serviceId}-${zombieResult.zombieId}-${zombieResult.timestamp}`;
+      return `${this.type}-${zombieResult.userId}-${zombieResult.serviceId}-${zombieResult.zombieId}-${zombieResult.timestamp}`;
     }
 }
 

@@ -5,6 +5,7 @@ const ZombieResultModel = require('../command/model/zombie/zombie-result.model')
 
 const ZombieResultCommand = require('../command/model/zombie/zombie-result.command');
 const ZombieLiabilityCommand = require('../command/model/zombie/zombie-liability.command');
+const ZombieTomorrowLiabilityCommand = require('../command/model/zombie/zombie-tomorrow-liability.command');
 
 const MemoryCache = require('../../utils/memory-cache');
 
@@ -35,10 +36,20 @@ class ZombieMessageHandler extends MessageHandler{
     }
   
     // zombie liability
-    const zombieLiabilityCommand = new ZombieLiabilityCommand({ data: zombieData });
-    if(zombieLiabilityCommand.isValid() && !this.zombieLiabilityCache.exists(zombieLiabilityCommand.getUniqSessionId())) {
-      this.commandManager.push(zombieLiabilityCommand);
-      this.zombieLiabilityCache.insert(zombieLiabilityCommand.getUniqSessionId());
+    if(zombieData.isLiability()) {
+      // current liability
+      const zombieLiabilityCommand = new ZombieLiabilityCommand({ data: zombieData });
+      if(zombieLiabilityCommand.isValid() && !this.zombieLiabilityCache.exists(zombieLiabilityCommand.getUniqSessionId())) {
+        this.commandManager.push(zombieLiabilityCommand);
+        this.zombieLiabilityCache.insert(zombieLiabilityCommand.getUniqSessionId());
+      }
+
+      // tomorrow liability
+      const zombieTomorrowLiabilityCommand = new ZombieTomorrowLiabilityCommand({ data: zombieData });
+      if(zombieTomorrowLiabilityCommand.isValid() && !this.zombieLiabilityCache.exists(zombieTomorrowLiabilityCommand.getUniqSessionId())) {
+        this.commandManager.push(zombieTomorrowLiabilityCommand);
+        this.zombieLiabilityCache.insert(zombieTomorrowLiabilityCommand.getUniqSessionId());
+      }
     }
   };
 }

@@ -204,6 +204,30 @@ class ZombieResultModel {
     isSkipped() {
         return this.msg.isSkipped;
     }
+
+    isLiability() {
+      let isLiability = false;
+
+      (this.msg.betDetails || []).forEach((betDetail) => {
+        if([ZombieResultModel.SPECIAL_BET_ID.BOOM, ZombieResultModel.SPECIAL_BET_ID.MINIGUN].includes(betDetail.id)) {
+          isLiability = true;
+        };
+      });
+
+      (this.msg.bonusDetails || []).forEach((bonusDetail) => {
+        if([ZombieResultModel.SPECIAL_ITEM_ID.BOOM, ZombieResultModel.SPECIAL_ITEM_ID.MINIGUN].includes(bonusDetail.id)) {
+          isLiability = true;
+        }
+      });
+
+      (this.msg.expiredBonusDetails || []).forEach((expiredBonusDetail) => {
+        if([ZombieResultModel.SPECIAL_ITEM_ID.BOOM, ZombieResultModel.SPECIAL_ITEM_ID.MINIGUN].includes(expiredBonusDetail.id)) {
+          isLiability = true;
+        }
+      });
+
+      return isLiability;
+    };
 }
 
 ZombieResultModel.SESSION_STATUS = SESSION_STATUS;
