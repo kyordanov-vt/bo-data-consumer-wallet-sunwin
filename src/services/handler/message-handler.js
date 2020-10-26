@@ -4,7 +4,7 @@ class MessageHandler {
     }
 
     getQueueLength() {
-        this.commandManager.getQueueLength();
+        return this.commandManager.getQueueLength();
     }
 
     stop(cb) {

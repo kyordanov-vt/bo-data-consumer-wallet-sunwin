@@ -1,4 +1,4 @@
-const MessageHandler = require('./message-hanlder');
+const MessageHandler = require('./message-handler');
 const CommandManager = require('../command/manager/buffer-commands-manager');
 const SlotResultModel = require('../command/model/slot/slot-result.model');
 const SlotResultCommand = require('../command/model/slot/slot-result.command');

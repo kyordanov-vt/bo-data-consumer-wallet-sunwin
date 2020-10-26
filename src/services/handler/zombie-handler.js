@@ -1,4 +1,4 @@
-const MessageHandler = require('./message-hanlder');
+const MessageHandler = require('./message-handler');
 const CommandManager = require('../command/manager/buffer-commands-manager');
 
 const ZombieResultModel = require('../command/model/zombie/zombie-result.model');

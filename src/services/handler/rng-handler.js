@@ -1,4 +1,4 @@
-const MessageHandler = require('./message-hanlder');
+const MessageHandler = require('./message-handler');
 const RngResultModel = require('../command/model/rng/rng-result.model');
 const RngResultCommand = require('../command/model/rng/rng-result.command');
 const NoBufferCommandManager = require('../command/manager/nobuffer-commands-manager');
