@@ -274,14 +274,9 @@ async function _collectBattleResult(gameresult, rawMsg) {
   }
 
   let sessionResult = {};
-  let actDetails = "";
   let fighterIds = [];
   if (gameresult.logInfo.result.currentResultObj) {
     sessionResult = gameresult.logInfo.result.currentResultObj;
-  }
-
-  if(gameresult.logInfo.result.details && gameresult.logInfo.result.details.acts){
-    actDetails = gameresult.logInfo.result.details.acts;
   }
 
   if(gameresult.logInfo.result.history && gameresult.logInfo.result.history.fighterIds){
@@ -301,7 +296,6 @@ async function _collectBattleResult(gameresult, rawMsg) {
         sessionStartTime  : gameresult.logInfo.result.startTime,
         sessionEndTime    : gameresult.logInfo.result.endTime,
         sessionResult,
-        actDetails,
         fighterIds,
         isSkipped: _ignoreBattleResult(user),
       },
