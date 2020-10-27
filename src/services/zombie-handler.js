@@ -344,13 +344,14 @@ async function _collectWingoldZombieResult(gameresult) {
     gameServerKind,
     zombieId        : gameresult.logInfo.result.zombieId,
     zombieKind      : gameresult.logInfo.result.zombieKind,
+    displayZombieId : gameresult.logInfo.result.displayID,
     tableId         : gameresult.logInfo.result.desk,
     roomKind        : gameresult.logInfo.result.roomKind,
     totalBullet     : (betDetailsData || []).length,
     betIds          : Object.keys(_.groupBy(betDetailsData, 'betId')),
     betIdsCount,
     bonusDetails    : (bonusDetails || []).map(bonusDetail => ({
-          id             : bonusDetail.id,
+          id            : bonusDetail.id,
 
           // special item
           itemBoxIndex  : bonusDetail.itemBoxIndex,
