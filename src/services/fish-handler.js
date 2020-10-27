@@ -368,7 +368,7 @@ async function _collectFishResult(gameresult, rawMsg) {
       LAZER & BOOM -> 0
   */
   if (sessionType === FISH_SESSION_TYPE.DRAGON) {
-    betAmount = gameresult.logInfo.result.totalGoldUserFire;
+    betAmount = gameresult.logInfo.result.totalGoldUserFire || gameresult.logInfo.result.betAmt;
   } else if (sessionType === FISH_SESSION_TYPE.BULLET) {
     betAmount = gameresult.logInfo.result.betAmt;
   }
