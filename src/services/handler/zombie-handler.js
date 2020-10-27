@@ -2,10 +2,11 @@ const MessageHandler = require('./message-handler');
 const CommandManager = require('../command/manager/buffer-commands-manager');
 
 const ZombieResultModel = require('../command/model/zombie/zombie-result.model');
-
+const ZombieTopWinnerModel = require('../command/model/zombie/zombie-top-winner.model')
 const ZombieResultCommand = require('../command/model/zombie/zombie-result.command');
 const ZombieLiabilityCommand = require('../command/model/zombie/zombie-liability.command');
 const ZombieTomorrowLiabilityCommand = require('../command/model/zombie/zombie-tomorrow-liability.command');
+const ZombieTopWinnerCommand = require('../command/model/zombie/zombie-top-winner.command');
 
 const MemoryCache = require('../../utils/memory-cache');
 
@@ -27,6 +28,12 @@ class ZombieMessageHandler extends MessageHandler{
     logger.logDebug(`Received Zombie new Command: %j`, gameresult);
   
     const zombieData = await ZombieResultModel.build(gameresult, rawMsg);
+    const zombieTopWinnerDatas = await ZombieTopWinnerModel.build(gameresult, rawMsg);
+
+    for (const zombieTopWinnerData of zombieTopWinnerDatas){
+      const zombieTopWinnerCommandResult  = new ZombieTopWinnerCommand({data : zombieTopWinnerData})
+        this.commandManager.push(zombieTopWinnerCommandResult);
+    }
     if(zombieData.isSkipped()) return;
     
     // zombie result
