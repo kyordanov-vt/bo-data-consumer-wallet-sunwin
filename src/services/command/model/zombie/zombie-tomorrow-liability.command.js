@@ -35,9 +35,12 @@ class ZombieTomorrowLiabilityCommand extends Command {
             },
             {
               script: {
-                source: `ctx._source.totalYesterdayRemained = ctx._source.totalYesterdayRemained + params.totalBonus - params.totalUsed - params.totalExpired; if(ctx._source.totalYesterdayRemained < 0 ) { ctx._source.totalYesterdayRemained = 0 }; ctx._source.totalRemained = ctx._source.totalYesterdayRemained + ctx._source.totalBonus - ctx._source.totalUsed - ctx._source.totalExpired; if(ctx._source.totalRemained) { ctx._source.totalRemained = 0 }; if(ctx._source.expiredAt < params.expiredAt) { ctx._source.expiredAt = params.expiredAt; }`,
+                source: `if(params.totalRemained != null) { ctx._source.totalYesterdayRemained = params.totalRemained; ctx._source.totalRemained = params.totalRemained; } if(ctx._source.expiredAt < params.expiredAt) { ctx._source.expiredAt = params.expiredAt; }`,
                 lang: "painless",
-                params: { totalBonus: zombieLiabilityData.totalBonus, totalUsed: zombieLiabilityData.totalUsed, totalExpired: zombieLiabilityData.totalExpired, expiredAt: zombieLiabilityData.expiredAt },
+                params: { 
+                  expiredAt: zombieLiabilityData.expiredAt, 
+                  totalRemained: zombieLiabilityData.totalRemained,
+                },
               },
               upsert: {
                 ...zombieLiabilityData,
@@ -45,8 +48,8 @@ class ZombieTomorrowLiabilityCommand extends Command {
                 totalBonus: 0,
                 totalUsed: 0,
                 totalExpired: 0,
-                totalRemained: zombieLiabilityData.totalBonus - zombieLiabilityData.totalUsed - zombieLiabilityData.totalExpired,
-                totalYesterdayRemained: zombieLiabilityData.totalBonus - zombieLiabilityData.totalUsed - zombieLiabilityData.totalExpired,
+                totalRemained: zombieLiabilityData.totalRemained,
+                totalYesterdayRemained: zombieLiabilityData.totalRemained,
               }
             },
           ]

@@ -1,4 +1,4 @@
-require('dotenv').config();
+require('dotenv').config({path: `${__dirname}/../.env`});
 const axios = require('axios').default;
 const config = require('./config');
 
@@ -79,9 +79,6 @@ initEs('fish-top-winner-template', 'fish-top-winner-*', 'fish-top-winner', fishT
 
 const cardTopWinnerMappings = {"log":{"properties":{"dt":{"type":"date"},"gateId":{"type":"keyword"},"totalWinLoss":{"type":"double"},"count":{"type":"long"},"totalBet":{"type":"double"},"userType":{"type":"keyword"},"serviceId":{"type":"keyword"},"userId":{"type":"keyword"},"countWin":{"type":"long"},"totalWin":{"type":"double"}}}};
 initEs('card-top-winner-template', 'card-top-winner-*', 'card-top-winner', cardTopWinnerMappings, '60s');
-
-const zombieTopWinnerMappings = {"log":{"properties":{"dt":{"type":"date"},"totalWinLoss":{"type":"long"},"betId":{"type":"keyword"},"count":{"type":"long"},"zombieId":{"type":"keyword"},"roomKind":{"type":"keyword"},"totalBet":{"type":"long"},"userType":{"type":"keyword"},"serviceId":{"type":"long"},"userId":{"type":"keyword"},"countWin":{"type":"long"},"totalWin":{"type":"long"}}}};
-initEs('zombie-top-winner-template', 'fish-top-winner-*', 'zombie-top-winner', zombieTopWinnerMappings, '60s');
 
 const zombieTopWinnerMappings = {"log":{"properties":{"dt":{"type":"date"},"totalWinLoss":{"type":"double"},"betId":{"type":"keyword"},"count":{"type":"long"},"fishId":{"type":"keyword"},"totalBet":{"type":"double"},"userType":{"type":"keyword"},"serviceId":{"type":"keyword"},"userId":{"type":"keyword"},"countWin":{"type":"long"},"roomType":{"type":"keyword"},"totalWin":{"type":"double"}}}};
 initEs('zombie-top-winner-template', 'zombie-top-winner-*', 'zombie-top-winner', zombieTopWinnerMappings, '60s');

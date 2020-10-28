@@ -314,6 +314,7 @@ class ZombieResultModel {
       (zombieResultData.itemInfos || []).forEach((itemInfo) => {
         if(result[itemInfo.id]) {
           result[itemInfo.id].expiredAt = itemInfo.endDate;
+          result[itemInfo.id].totalRemained = itemInfo.bullet;
         }
       });
 
@@ -335,8 +336,8 @@ class ZombieResultModel {
             totalUsed: zombieLiabilityData.totalUsed || 0,
             totalExpired: zombieLiabilityData.totalExpired || 0,
             expiredAt: zombieLiabilityData.expiredAt || 0,
-            // totalRemained: zombieLiabilityData.totalRemained || 0,
-            // totalYesterdayRemained: zombieLiabilityData.totalYesterdayRemained || 0,
+            totalRemained: zombieLiabilityData.totalRemained,
+            // totalYesterdayRemained: 0,
           },
           transformVersion: '1.0',
         });
