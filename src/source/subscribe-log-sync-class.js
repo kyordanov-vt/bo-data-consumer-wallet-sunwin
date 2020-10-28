@@ -22,6 +22,8 @@ class SubscribeLogSync {
 
     msgHandler.setCommitMessage(this._commitMessage.bind(this));
     msgHandler.setEmitErrorMessage(this._emitErrorMessage.bind(this));
+
+    this.forceStop = false;
   }
 
   start() {
@@ -97,6 +99,7 @@ class SubscribeLogSync {
   }
 
   stop(cb) {
+    this.forceStop = true;
     this._pauseConsumer();
     this.msgHandler.stop(cb);
   }
@@ -126,7 +129,7 @@ class SubscribeLogSync {
   }
 
   _resumeConsumer() {
-    if (!this.kafkaConsumer.isRuning() && !forceStop) {
+    if (!this.kafkaConsumer.isRuning() && !this.forceStop) {
       logger.logError("Consumer resumed.");
       this.kafkaConsumer.resume();
     }

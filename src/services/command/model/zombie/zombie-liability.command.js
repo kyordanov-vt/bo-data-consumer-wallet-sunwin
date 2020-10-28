@@ -22,6 +22,8 @@ class ZombieLiabilityCommand extends Command {
     _buildEsQuery() {
         const zombieLiabilityData = _.get(this, 'data.msg', {});
 
+        const totalRemained = zombieLiabilityData.totalBonus - zombieLiabilityData.totalUsed - zombieLiabilityData.totalExpired;
+
         return [
           {
             update: {
@@ -32,13 +34,13 @@ class ZombieLiabilityCommand extends Command {
           },
           {
             script: {
-              source: `ctx._source.totalBonus = ctx._source.totalBonus + params.totalBonus; ctx._source.totalUsed = ctx._source.totalUsed + params.totalUsed; ctx._source.totalExpired = ctx._source.totalExpired + params.totalExpired; ctx._source.totalRemained = ctx._source.totalYesterdayRemained + ctx._source.totalBonus - ctx._source.totalUsed - ctx._source.totalExpired; if(ctx._source.expiredAt < params.expiredAt) { ctx._source.expiredAt = params.expiredAt; }`,
+              source: `ctx._source.totalBonus = ctx._source.totalBonus + params.totalBonus; ctx._source.totalUsed = ctx._source.totalUsed + params.totalUsed; ctx._source.totalExpired = ctx._source.totalExpired + params.totalExpired; ctx._source.totalRemained = ctx._source.totalYesterdayRemained + ctx._source.totalBonus - ctx._source.totalUsed - ctx._source.totalExpired; if(ctx._source.totalRemained < 0) {ctx._source.totalRemained = 0}; if(ctx._source.expiredAt < params.expiredAt) { ctx._source.expiredAt = params.expiredAt; }`,
               lang: "painless",
               params: { ...zombieLiabilityData },
             },
             upsert: {
               ...zombieLiabilityData,
-              totalRemained: zombieLiabilityData.totalBonus - zombieLiabilityData.totalUsed - zombieLiabilityData.totalExpired,
+              totalRemained: totalRemained > 0 ? totalRemained : 0,
               totalYesterdayRemained: 0
             }
           }
