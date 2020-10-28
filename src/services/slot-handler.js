@@ -879,7 +879,10 @@ async function _processUpdateSlotData() {
         return buildUpddateGamebleInfoSlotResultBulkCommand(slotResult.msg);
       });
 
-      const listCommand =  await Promise.all(promises);
+      let listCommand =  await Promise.all(promises);
+      listCommand = listCommand.filter( (command) => {
+        return !!command;
+      })
 
       const body = _.flattenDeep(listCommand)
 
