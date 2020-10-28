@@ -1,4 +1,13 @@
+/**
+ * Noted:
+ * 
+ * Cached index:
+ *  - memory : docId -> timeStamp format. ex: wallet-ticket-48f4d50f-26ea-4ad0-8153-fd1e16d02f8f -> wallet-ticket-202038
+ *  - redis : docId -> timeStamp format. ex: wallet-ticket-48f4d50f-26ea-4ad0-8153-fd1e16d02f8f -> wallet-ticket-202038
+ */
+
 const _ = require('lodash');
+const HashMap = require('hashmap');
 const moment = require('moment');
 const indicesNameService = require('./indices-name-service');
 
@@ -12,7 +21,8 @@ const redisClient = require('../lib/redis-client');
 
 const { ERR_MSG_REASON, TIME_FRAME_FORMAT } = require('../source/subscribe-constants');
 const queueWalletResult = [];
-const PG_MAX_RUNNING_CONNECTION = config.WALLET_MAX_CONNECTION || 10;
+const listDeleteCommand = [];
+const MAX_RUNNING_CONNECTION = 1; // wallet need sync process -> max connection is 1.
 const NB_PROCESS_MSG = config.WALLET_NB_PROCESS_MSG || 50;
 
 const COUNT_MESSAGE_REDIS_KEY_EXPIRE_TIME = 2 * 24 * 60 * 60; // 2 days
@@ -105,6 +115,7 @@ async function _collectWalletResult(gameResult = {}, rawMsg) {
 
   return {
     rawMsg,
+    gameResult,
     msg               : validWalletResult,
     transformVersion  : '1.0',
   };
@@ -113,12 +124,12 @@ async function _collectWalletResult(gameResult = {}, rawMsg) {
 const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.WEEK;
 
 const INDEX_PREFIX = config.ES_PREFIX + 'wallet-ticket-';
-const INDEX_FAIL_PREFIX = config.ES_PREFIX + 'fail-wallet-ticket';
+const INDEX_FAIL_PREFIX = config.ES_PREFIX + 'wallet-fail';
 
 indicesNameService.setMaxSizeCache(5000);
 
-function getIndexName(timestamp, docId) {
-  return indicesNameService.getIndexName(timestamp, docId, INDEX_PREFIX, INDEX_TIME_FRAME_FORMAT);
+function getIndexName(timestamp) {
+  return indicesNameService.buildIndexName(INDEX_PREFIX, timestamp, INDEX_TIME_FRAME_FORMAT);
 }
 
 function getFailWalletIndexName(timestamp, docId) {
@@ -130,21 +141,70 @@ function getDocId(walletResult) {
   return walletResult.ticket_id || walletResult.transaction_id;
 }
 
-function clearCachedIndexName(docId) {
-  indicesNameService.clearCachedIndexName(docId, INDEX_PREFIX);
+function isSuccessWalletResult(walletResult) {
+  return walletResult.responseStatus == 'success';
 }
 
-async function buildBulkCommand(walletResult) {
+function clearCachedIndexName(docId) {
+  indicesNameService.clearCachedIndexName(INDEX_PREFIX + docId);
+}
+
+function buildBulkCommand(walletResult, gameResult) {
   let docId = getDocId(walletResult);
-  let index = walletResult.responseStatus == 'success' ? await getIndexName(walletResult.session_timestamp, docId) : getFailWalletIndexName(walletResult.session_timestamp, docId);
-  return [
-    { "index" : {"_index" : index, "_id" : docId, "routing" : walletResult.service_id }},
-    walletResult
-  ]
+  if (isSuccessWalletResult(walletResult)) {
+    return [
+      { "index" : {"_index" : getIndexName(walletResult.session_timestamp), "_id" : docId, "routing" : walletResult.service_id }},
+      walletResult
+    ]
+  } else {
+    return [
+      { "index" : {"_index" : getFailWalletIndexName(walletResult.session_timestamp, docId), "_id" : docId, "routing" : walletResult.service_id }},
+      gameResult
+    ]
+  }
 }
 
 function isLastDocument(walletResult) {
   return ACTION_FINISH.includes(walletResult.action);
+}
+
+function _uniqueWalletResult(arrWalletResult) {
+  let mapUniqueWalletResult = new HashMap();
+
+  arrWalletResult.forEach( (result) => {
+    const docId = getDocId(result.msg);
+    if (mapUniqueWalletResult.has(docId)) {
+      const existingResult = mapUniqueWalletResult.get(docId);
+      if (existingResult.msg.timestamp < result.msg.timestamp) {
+        mapUniqueWalletResult.set(docId, result);
+      }
+    } else {
+      mapUniqueWalletResult.set(docId, result);
+    }
+  })
+
+  return mapUniqueWalletResult.values();
+}
+
+async function _deleteWalletResultInOldIndex(arrWalletResult) {
+  for (let data of arrWalletResult) {
+    data = data.msg;
+    if (isSuccessWalletResult(data)) {
+      const docId = getDocId(data);
+      const cachedIndexName = await indicesNameService.getCachedIndexName(INDEX_PREFIX + docId); //get index name in redis. redis store index. ex result: wallet-ticket-202038
+      const newIndexName = indicesNameService.buildIndexName(INDEX_PREFIX, data.timestamp, INDEX_TIME_FRAME_FORMAT) // => wallet-ticket-202031
+      logger.logDebug('cachedIndexName vs newIndexName: %s - %s - %s', cachedIndexName, newIndexName, docId);
+  
+      if(cachedIndexName && newIndexName && cachedIndexName !== newIndexName) {
+        const indexNameDeleted = newIndexName > cachedIndexName ? cachedIndexName : newIndexName; // delete index is smaller index.
+        const indexNameSaved = newIndexName > cachedIndexName ? newIndexName : cachedIndexName; // save index greater than.
+        listDeleteCommand.push({index: indexNameDeleted, id: docId, routing: data.service_id});
+        await indicesNameService.cachedIndexName(INDEX_PREFIX + docId, indexNameSaved);
+      } else {
+        await indicesNameService.cachedIndexName(INDEX_PREFIX + docId, newIndexName);
+      }
+    }
+  }
 }
 
 /**
@@ -156,15 +216,13 @@ async function _batchUpdate(arrWalletResult) {
   logger.logDebug(`Handling walletResult %j`, arrWalletResult);
 
   try {
-    let promisesBuildBulkCommand = arrWalletResult.map( (result) => {
-      return buildBulkCommand(result.msg);
-    })
-
-    let bulkCommandResultList = await Promise.all(promisesBuildBulkCommand)
-    .then( (bulkCommandResultPartialList) => {
-      return bulkCommandResultPartialList.flatMap(bulkCommandResultPartial => {
-        return bulkCommandResultPartial;
-      })
+    arrWalletResult = _uniqueWalletResult(arrWalletResult);
+    await _deleteWalletResultInOldIndex(arrWalletResult);
+    
+    let bulkCommandResultList = arrWalletResult.map( (result) => {
+      return buildBulkCommand(result.msg, result.gameResult);
+    }).flatMap(bulkCommandResultPartial => {
+      return bulkCommandResultPartial;
     })
 
     let response = await esClient.bulk({
@@ -259,11 +317,10 @@ async function _startThreadProcessData() {
     while (
       !_.isEmpty(queueWalletResult) &&
       (queueWalletResult.length >= NB_PROCESS_MSG || forceProcess) &&
-      pgNbOfRunningConnection < PG_MAX_RUNNING_CONNECTION
+      pgNbOfRunningConnection < MAX_RUNNING_CONNECTION
     ) {
       try {
         pgNbOfRunningConnection++;
-
         _batchUpdate(queueWalletResult.splice(0, NB_PROCESS_MSG))
         .finally( () => {
           pgNbOfRunningConnection--;
@@ -274,6 +331,41 @@ async function _startThreadProcessData() {
         logger.logError('_startThreadProcessData err: %s', err);
       }
     }
+
+    while (listDeleteCommand.length > 0) {
+      try{
+        let listBuildDelete = listDeleteCommand.splice(0);
+        let body = listBuildDelete.flatMap(data => {
+          return buildBulkCommandWalletDelete(data);
+        })
+        let response = await esClient.bulk({
+          index: '',
+          type: 'log',
+          body
+        })
+        if (response.body.errors) {
+          response.body.items.forEach( (item, idx) =>{
+            let command = item.index || item.update || item.delete;
+            if(command.error){
+              if (command.error.type === 'index_not_found_exception') {
+                logger.logDebug('Delete command has error but acceptable: %s', command.error.type);
+              } else {
+                logger.logError(`Error when delete the slot result: %s`, command.error);
+                logger.logError(`Error data: %j`, command.error);
+                listDeleteCommand.push(listBuildDelete[idx]);
+              }
+            }
+          })
+        }
+      } catch(err){
+        logger.logError(`Error when delete the slot result: %s`, err);
+        logger.logError(`Error data: %j`, listBuildDelete);
+        listDeleteCommand.push(...listBuildDelete);
+      } finally {
+        _startThreadProcessData();
+      }
+    }
+
     isThreadProcessDataRunning = false;
     logger.logDebug('Stop thread process data');
   }
@@ -315,7 +407,7 @@ function stop(cb) {
 }
 
 function _checkStatusHandler(cb) {
-  if (_.isEmpty(queueWalletResult) && pgNbOfRunningConnection === 0) {
+  if (_.isEmpty(queueWalletResult) && pgNbOfRunningConnection === 0 && _.isEmpty(listDeleteCommand)) {
     logger.logInfo('Wallet handler stopped');
     if (_.isFunction(cb)) {
       cb();
@@ -375,4 +467,10 @@ function _startThreadProcessDataInterval() {
 function _ignoreWalletResult(gameresult) {
   const userType = gameresult.userType ? gameresult.userType.toLowerCase() : '';
   return userType === 'bot';
+}
+
+function buildBulkCommandWalletDelete(data) { // {id:"a5b08e8f-4d1b-4a59-963b-8d99d6a15cff",index:"wallet-ticket-202040",routing:"9999"}
+  return [
+      { "delete": { "_index": data.index, "_id": data.id, "routing": data.routing} }
+  ]
 }

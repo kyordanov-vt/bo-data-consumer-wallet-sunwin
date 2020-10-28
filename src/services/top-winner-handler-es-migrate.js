@@ -7,6 +7,7 @@ const telegram = require('../lib/telegram');
 const HashMap = require("hashmap");
 
 const logger = require('../lib/logger');
+const { ERR_MSG_REASON, TIME_FRAME_FORMAT } = require('../source/subscribe-constants');
 
 const FISH_TABLE_TYPE_MAPPING = {
     1: 'normal',
@@ -36,6 +37,9 @@ const FISH_SERVICE_ID = [
 const CARD_SERVICE_ID = [
     '7995', '7998'
 ]
+
+const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.MONTH;
+
 
 
 const MYSQL_MAX_RUNNING_CONNECTION = config.TOP_WINNER_MAX_CONNECTION || 1;
@@ -643,7 +647,7 @@ function buildBulkDataESFish(collectDataList){
 }
 
 function buildBulkCommandRNG(data) {
-    let index = indicesNameService.getIndexNameTopWinner('rng-top-winner-',data.upsert.dt);
+    let index = indicesNameService.buildIndexName('rng-top-winner-',data.upsert.dt, INDEX_TIME_FRAME_FORMAT);
     return [
       { "update" : {"_index" : index, "_id" : data.upsert.serviceId + "-" + data.upsert.userId + "-" + data.upsert.dt + "-" + data.upsert.gateId}},
         data
@@ -651,7 +655,7 @@ function buildBulkCommandRNG(data) {
 }
 
 function buildBulkCommandCard(data) {
-    let index = indicesNameService.getIndexNameTopWinner('card-top-winner-',data.upsert.dt);
+    let index = indicesNameService.buildIndexName('card-top-winner-', data.upsert.dt, INDEX_TIME_FRAME_FORMAT);
     return [
       { "update" : {"_index" : index, "_id" : data.upsert.serviceId + "-" + data.upsert.userId + "-" + data.upsert.dt + "-" + data.upsert.gateId}},
         data
@@ -659,7 +663,7 @@ function buildBulkCommandCard(data) {
 }
 
 function buildBulkCommandSlot(data) {
-    let index = indicesNameService.getIndexNameTopWinner('slot-top-winner-',data.upsert.dt);
+    let index = indicesNameService.buildIndexName('slot-top-winner-', data.upsert.dt, INDEX_TIME_FRAME_FORMAT);
     return [
       { "update" : {"_index" : index, "_id" : data.upsert.serviceId + "-" + data.upsert.userId + "-" + data.upsert.dt + "-" + data.upsert.betId}},
         data
@@ -667,7 +671,7 @@ function buildBulkCommandSlot(data) {
 }
 
 function buildBulkCommandFish(data) {
-    let index = indicesNameService.getIndexNameTopWinner('fish-top-winner-',data.upsert.dt);
+    let index = indicesNameService.buildIndexName('fish-top-winner-',data.upsert.dt, INDEX_TIME_FRAME_FORMAT);
     return [
       { "update" : {"_index" : index, "_id" : data.upsert.serviceId + "-" + data.upsert.userId + "-" + data.upsert.dt + "-" + data.upsert.betId + "-" + data.upsert.fishId + "-" + data.upsert.roomType}},
         data

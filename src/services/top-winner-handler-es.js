@@ -11,6 +11,7 @@ const slotCache = new MemoryCache(3000);
 const fishCache = new MemoryCache(3000);
 const battleCache = new MemoryCache(3000);
 const userService = require('./user-service');
+const { ERR_MSG_REASON, TIME_FRAME_FORMAT } = require('../source/subscribe-constants');
 
 const logger = require('../lib/logger');
 
@@ -18,6 +19,8 @@ const FISH_TABLE_TYPE_MAPPING = {
     1: 'normal',
     3: 'vip',
 };
+
+const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.MONTH;
 
 const moment = require('moment-timezone');
 const listPlayerLog = [];
@@ -202,8 +205,9 @@ async function collectTopWinnerRNG(message, rawMsg) {
 
                 if (jackpotData.playerInfos && Array.isArray(jackpotData.playerInfos) && jackpotData.playerInfos.length > 0) {
                     for (let j = 0; j < jackpotData.playerInfos.length; j++) {
-                        const userInfo = await userService.getUserById(jackpotData.playerInfos[j].playerId);
-
+                        let userInfo = await userService.populateBasicUser({ userId : jackpotData.playerInfos[j].playerId });
+                        let displayName = jackpotData.playerInfos[j].displayName ? jackpotData.playerInfos[j].displayName : userInfo.displayName;
+                        let userType = userInfo.userType ? userInfo.userType.toLowerCase() : 'user';
                         listPlayerLogRNG.push({
                             rawMsg,
                             msg: {
@@ -211,19 +215,21 @@ async function collectTopWinnerRNG(message, rawMsg) {
                                 totalBet: 0,
                                 totalWin: jackpotData.playerInfos[j].winAmount,
                                 totalWinLoss: jackpotData.playerInfos[j].winAmount,
-                                userType: userInfo.type,
+                                userType,
                                 serviceId: message.internal,
                                 date: timeStampData,
                                 gateId: jackpotData.jackpotId,
                                 count: 1,
                                 logType: 'rng',
                                 countWin: 1,
+                                displayName
                             }
                         })
                     }
                 } else {
-                    const userInfo = await userService.getUserById(jackpotData.userId);
-
+                    let userInfo = await userService.populateBasicUser({ userId : jackpotData.userId });
+                    let displayName = jackpotData.displayName ? jackpotData.displayName : userInfo.displayName;
+                    let userType = userInfo.userType ? userInfo.userType.toLowerCase() : 'user';
                     listPlayerLogRNG.push({
                         rawMsg,
                         msg: {
@@ -231,13 +237,14 @@ async function collectTopWinnerRNG(message, rawMsg) {
                             totalBet: 0,
                             totalWin: jackpotData.jackpotAmount,
                             totalWinLoss: jackpotData.jackpotAmount,
-                            userType: userInfo.type,
+                            userType,
                             serviceId: message.internal,
                             date: timeStampData,
                             gateId: jackpotData.jackpotId,
                             count: 1,
                             logType: 'rng',
                             countWin: 1,
+                            displayName
                         }
                     })
                 }
@@ -246,26 +253,32 @@ async function collectTopWinnerRNG(message, rawMsg) {
 
         if (message.logInfo && message.logInfo.result && message.logInfo.result.playerLogs) {
             let timeStampData = moment(message.timeUTC).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD");
-            message.logInfo.result.playerLogs.forEach((playerLog) => {
-                playerLog.betInfos.forEach(betInfo => {
-                    listPlayerLogRNG.push({
-                        rawMsg,
-                        msg: {
-                            userId: playerLog.playerId,
-                            totalBet: betInfo.moneyBet,
-                            totalWin: betInfo.moneyWin,
-                            totalWinLoss: betInfo.moneyWin - betInfo.moneyBet,
-                            userType: !playerLog.playerType ? 'user' : playerLog.playerType.toLowerCase(),
-                            serviceId: message.internal,
-                            date: timeStampData,
-                            gateId: betInfo.gate,
-                            count: 1,
-                            logType: 'rng',
-                            countWin: betInfo.moneyWin > 0 ? 1 : 0,
+                for (const playerLog of message.logInfo.result.playerLogs) {
+                    for (const betInfo of playerLog.betInfos) {
+                        if(!playerLog.displayName || !playerLog.userType){
+                            let userInfo = await userService.populateBasicUser({ userId : playerLog.playerId });
+                            playerLog.displayName = playerLog.displayName ? playerLog.displayName : userInfo.displayName;
+                            playerLog.playerType = playerLog.playerType ? playerLog.playerType : userInfo.userType;
                         }
-                    })
-                })
-            })
+                        listPlayerLogRNG.push({
+                            rawMsg,
+                            msg: {
+                                userId: playerLog.playerId,
+                                totalBet: betInfo.moneyBet,
+                                totalWin: betInfo.moneyWin,
+                                totalWinLoss: betInfo.moneyWin - betInfo.moneyBet,
+                                userType: !playerLog.playerType ? 'user' : playerLog.playerType.toLowerCase(),
+                                serviceId: message.internal,
+                                date: timeStampData,
+                                gateId: betInfo.gate,
+                                count: 1,
+                                logType: 'rng',
+                                countWin: betInfo.moneyWin > 0 ? 1 : 0,
+                                displayName: playerLog.displayName
+                            }
+                        })
+                    }
+            }
         }
         return listPlayerLogRNG
     }
@@ -637,6 +650,7 @@ async function buildBulkDataESRNGCard(collectDataList) {
                 "gateId": collectData.gateId,
                 "count": collectData.count,
                 "countWin": collectData.countWin,
+                "displayName": collectData.displayName
             }
         })
     })
@@ -801,7 +815,7 @@ async function buildBulkDataESBattle(collectDataList) {
 }
 
 function buildBulkCommandRNG(data) {
-    let index = indicesNameService.getIndexNameTopWinner('rng-top-winner-', data.upsert.dt);
+    let index = indicesNameService.buildIndexName('rng-top-winner-', data.upsert.dt, INDEX_TIME_FRAME_FORMAT);
     return [
         { "update": { "_index": index, "_id": data.upsert.serviceId + "-" + data.upsert.userId + "-" + data.upsert.dt + "-" + data.upsert.gateId } },
         data
@@ -809,7 +823,7 @@ function buildBulkCommandRNG(data) {
 }
 
 function buildBulkCommandBattle(data) {
-    let index = indicesNameService.getIndexNameTopWinner('battle-top-winner-', data.upsert.dt);
+    let index = indicesNameService.buildIndexName('battle-top-winner-', data.upsert.dt, INDEX_TIME_FRAME_FORMAT);
     return [
         { "update": { "_index": index, "_id": data.upsert.serviceId + "-" + data.upsert.userId + "-" + data.upsert.dt + "-" + data.upsert.gateId + "-" + data.upsert.round} },
         data
@@ -817,7 +831,7 @@ function buildBulkCommandBattle(data) {
 }
 
 function buildBulkCommandCard(data) {
-    let index = indicesNameService.getIndexNameTopWinner('card-top-winner-', data.upsert.dt);
+    let index = indicesNameService.buildIndexName('card-top-winner-', data.upsert.dt, INDEX_TIME_FRAME_FORMAT);
     return [
         { "update": { "_index": index, "_id": data.upsert.serviceId + "-" + data.upsert.userId + "-" + data.upsert.dt + "-" + data.upsert.gateId } },
         data
@@ -825,7 +839,7 @@ function buildBulkCommandCard(data) {
 }
 
 function buildBulkCommandSlot(data) {
-    let index = indicesNameService.getIndexNameTopWinner('slot-top-winner-', data.upsert.dt);
+    let index = indicesNameService.buildIndexName('slot-top-winner-', data.upsert.dt, INDEX_TIME_FRAME_FORMAT);
     return [
         { "update": { "_index": index, "_id": data.upsert.serviceId + "-" + data.upsert.userId + "-" + data.upsert.dt + "-" + data.upsert.betId } },
         data
@@ -833,7 +847,7 @@ function buildBulkCommandSlot(data) {
 }
 
 function buildBulkCommandFish(data) {
-    let index = indicesNameService.getIndexNameTopWinner('fish-top-winner-', data.upsert.dt);
+    let index = indicesNameService.buildIndexName('fish-top-winner-', data.upsert.dt, INDEX_TIME_FRAME_FORMAT);
     return [
         { "update": { "_index": index, "_id": data.upsert.serviceId + "-" + data.upsert.userId + "-" + data.upsert.dt + "-" + data.upsert.betId + "-" + data.upsert.fishId + "-" + data.upsert.roomType } },
         data

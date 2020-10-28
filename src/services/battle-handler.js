@@ -216,6 +216,7 @@ async function _batchUpdate(arrBattleResult) {
 async function _collectBattleResult(gameresult, rawMsg) {
   gameresult = gameresult || {};
   gameresult.logInfo = gameresult.logInfo || {};
+  gameresult.logInfo.payload = gameresult.logInfo.payload || {};
   gameresult.logInfo.result = gameresult.logInfo.result || {};
   gameresult.logInfo.result.history = gameresult.logInfo.result.history || {};
 
@@ -273,9 +274,13 @@ async function _collectBattleResult(gameresult, rawMsg) {
   }
 
   let sessionResult = {};
-
+  let fighterIds = [];
   if (gameresult.logInfo.result.currentResultObj) {
     sessionResult = gameresult.logInfo.result.currentResultObj;
+  }
+
+  if(gameresult.logInfo.result.history && gameresult.logInfo.result.history.fighterIds){
+    fighterIds = gameresult.logInfo.result.history.fighterIds;
   }
 
   return users.map( (user) => {
@@ -287,9 +292,11 @@ async function _collectBattleResult(gameresult, rawMsg) {
         serviceId,
         sessionId         : gameresult.playSessionId,
         gameNum           : gameresult.logInfo.result.gameNum,
+        tableId           : gameresult.logInfo.payload.tableId,
         sessionStartTime  : gameresult.logInfo.result.startTime,
         sessionEndTime    : gameresult.logInfo.result.endTime,
         sessionResult,
+        fighterIds,
         isSkipped: _ignoreBattleResult(user),
       },
       transformVersion  : '1.0',

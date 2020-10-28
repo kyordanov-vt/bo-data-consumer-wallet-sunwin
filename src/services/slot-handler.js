@@ -1,4 +1,13 @@
+/**
+ * Noted:
+ * 
+ * Cached index:
+ *  - memory : docId -> timeStamp format. ex: slot-result-e16bc2fc-9808-4ac2-8e53-230c88500bda -> 202038
+ *  - redis : docId -> timeStamp format. ex: slot-result-e16bc2fc-9808-4ac2-8e53-230c88500bda -> 202038
+ */
+
 const _ = require('lodash');
+const HashMap = require('hashmap');
 const indicesNameService = require('./indices-name-service');
 
 const utils = require('../lib/utils');
@@ -13,9 +22,13 @@ const COUNT_MESSAGE_REDIS_KEY_EXPIRE_TIME = 2 * 24 * 60 * 60; // 2 days
 
 const { ERR_MSG_REASON, TIME_FRAME_FORMAT } = require('../source/subscribe-constants');
 const config = require('../config');
-const PG_MAX_RUNNING_CONNECTION = config.SLOT_MAX_CONNECTION || 10;
+const MAX_RUNNING_CONNECTION = 1; // slot need sync process -> max connection is 1.
 const NB_PROCESS_MSG = config.SLOT_NB_PROCESS_MSG || 50;
 const queueSlotResult = [];
+
+const listDeleteCommand = [];
+const listUpdateGambleLevel = [];
+
 let isThreadProcessDataRunning = false;
 let pgNbOfRunningConnection = 0;
 let forceProcess = false;
@@ -65,9 +78,12 @@ function isLastDocument(slotResult) {
   return slotResult.isFinished;
 }
 
-async function getSlotResultIndexName(timestamp, docId, isForceNew) {
-  docId = SLOT_RESULT_INDEX_PREFIX + docId;
-  return SLOT_RESULT_INDEX_PREFIX + await indicesNameService.getIndexName(timestamp, docId, '', INDEX_TIME_FRAME_FORMAT, isForceNew);
+function getSlotResultIndexName( timestamp ) {
+  return indicesNameService.buildIndexName(SLOT_RESULT_INDEX_PREFIX, timestamp, INDEX_TIME_FRAME_FORMAT);
+}
+
+function getSlotDetailResultIndexName( timestamp) {
+  return indicesNameService.buildIndexName(SLOT_DETAIL_RESULT_INDEX_PREFIX, timestamp, INDEX_TIME_FRAME_FORMAT);
 }
 
 async function buildSlotResultBulkCommand(slotResult) {
@@ -93,16 +109,14 @@ async function buildSlotResultBulkCommand(slotResult) {
     freeGameTotal: slotResult.freeGameTotal,
     bonusGameTotal: slotResult.bonusGameTotal,
     promotion: slotResult.promotion,
+    psRefId : slotResult.psRefId,
+    level : slotResult.level
   };
-
+  
   return [
     {
       update: {
-        _index: await getSlotResultIndexName(
-          slotResult.timestamp,
-          slotResult.sessionId,
-          isNewDocument(slotResult)
-        ),
+        _index: getSlotResultIndexName(data.timestamp),
         _id: slotResult.sessionId,
         routing: slotResult.serviceId,
       },
@@ -118,14 +132,9 @@ async function buildSlotResultBulkCommand(slotResult) {
   ];
 }
 
-async function getSlotDetailIndexName(timestamp, docId) {
-  docId = SLOT_RESULT_INDEX_PREFIX + docId;
-  return SLOT_DETAIL_RESULT_INDEX_PREFIX + await indicesNameService.getIndexName(timestamp, docId, '', INDEX_TIME_FRAME_FORMAT, false);
-}
-
 async function buildSlotDetailBulkCommand(slotResult) {
   return [
-    { "index" : {"_index" : await getSlotDetailIndexName(slotResult.timestamp, slotResult.sessionId), "_id" : slotResult.commandId, "routing" : slotResult.serviceId}},
+    { "index" : {"_index" : getSlotDetailResultIndexName(slotResult.timestamp), "_id" : slotResult.commandId, "routing" : slotResult.serviceId}},
     {
       sessionId : slotResult.sessionId,
       serviceId : slotResult.serviceId,
@@ -149,14 +158,15 @@ async function buildSlotDetailBulkCommand(slotResult) {
       betDenom : slotResult.betDenom,
       multiplier : slotResult.multiplier,
       latestWinJackpotInfo : slotResult.latestWinJackpotInfo,
-      paylines : slotResult.paylines
+      paylines : slotResult.paylines,
+      selectedOption : slotResult.selectedOption
     }
   ]
 }
 
-function clearCachedIndexName(docId) {
-  docId = SLOT_RESULT_INDEX_PREFIX + docId;
-  indicesNameService.clearCachedIndexName(docId, '');
+function clearCachedIndexName(sessionId) {
+  logger.logDebug('clearCachedIndexName: %s', sessionId);
+  indicesNameService.clearCachedIndexName(SLOT_RESULT_INDEX_PREFIX + sessionId);
 }
 
 /**
@@ -168,7 +178,6 @@ async function processData(slotResult, rawMsg) {
   logger.logDebug(`Received new slotResult %j`, slotResult);
   const slotResultData = await _collectSlotResult(slotResult, rawMsg);
   const validSlotResult = slotResultData.msg;
-
   if (validSlotResult.isSkipped) {
     // funcEmitErrorMessage([slotResultData], ERR_MSG_REASON.DATA_SKIPPED);
   } else {
@@ -194,7 +203,7 @@ function stop(cb) {
 }
 
 function _checkStatusHandler(cb) {
-  if (_.isEmpty(queueSlotResult) && pgNbOfRunningConnection === 0) {
+  if (_.isEmpty(queueSlotResult) && pgNbOfRunningConnection === 0 && _.isEmpty(listDeleteCommand) && _.isEmpty(listUpdateGambleLevel)) {
     logger.logInfo('Slot handler stopped');
     if (_.isFunction(cb)) {
       cb();
@@ -233,7 +242,8 @@ async function _startThreadProcessData() {
     logger.logDebug('Start thread process data');
     isThreadProcessDataRunning = true;
 
-    while(!_.isEmpty(queueSlotResult) && (queueSlotResult.length >= NB_PROCESS_MSG || forceProcess) && pgNbOfRunningConnection < PG_MAX_RUNNING_CONNECTION) {
+    // slot queue
+    while(!_.isEmpty(queueSlotResult) && (queueSlotResult.length >= NB_PROCESS_MSG || forceProcess) && pgNbOfRunningConnection < MAX_RUNNING_CONNECTION) {
       try {
         pgNbOfRunningConnection++;
 
@@ -247,6 +257,44 @@ async function _startThreadProcessData() {
         logger.logError('_startThreadProcessData err: %s', err);
       }
     }
+
+    _processUpdateSlotData();
+
+    // delete queue
+    while (listDeleteCommand.length > 0) {
+      try{
+        let listBuildDelete = listDeleteCommand.splice(0);
+        let body = listBuildDelete.flatMap(data => {
+          return buildBulkCommandSlotDelete(data);
+        })
+        let response = await esClient.bulk({
+          index: '',
+          type: 'log',
+          body
+        })
+        if (response.body.errors) {
+          response.body.items.forEach( (item, idx) =>{
+            let command = item.index || item.update || item.delete;
+            if(command.error){
+              if (command.error.type === 'index_not_found_exception') {
+                logger.logDebug('Delete command has error but acceptable: %s', command.error.type);
+              } else {
+                logger.logError(`Error when delete the slot result: %s`, command.error);
+                logger.logError(`Error data: %j`, command.error);
+                listDeleteCommand.push(listBuildDelete[idx]);
+              }
+            }
+          })
+        }
+      } catch(err){
+        logger.logError(`Error when delete the slot result: %s`, err);
+        logger.logError(`Error data: %j`, listBuildDelete);
+        listDeleteCommand.push(...listBuildDelete);
+      } finally {
+        _startThreadProcessData();
+      }
+    }
+
     isThreadProcessDataRunning = false;
     logger.logDebug('Stop thread process data');
   }
@@ -265,6 +313,8 @@ async function _batchUpdate(arrSlotResult) {
   try {
     let arrSlotResultSuccess = await _insertOrUpdateSlotResult(arrSlotResult); // arrSlotResultSuccess = [{msg, rawMsg, transformVersion}]
     let arrSlotDetailResultSuccess = await _insertSlotResultDetail(arrSlotResult); // arrSlotDetailResultSuccess = [{msg, rawMsg, transformVersion}]
+    _updateLevelGambleSlotResult(arrSlotResult);
+    await _deleteSlotResultInOldIndex(arrSlotResult);
     funcCommitMessage(arrSlotResult[arrSlotResult.length - 1].rawMsg);
 
     arrSlotResultSuccess.forEach( slotResult => {
@@ -272,7 +322,7 @@ async function _batchUpdate(arrSlotResult) {
         clearCachedIndexName(slotResult.msg.sessionId);
       }
     })
-
+    
     logger.logDebug(`Successfully handle the slot result.`);
   } catch (err) {
     logger.logError(`Error when handling the slot result: %s`, err);
@@ -288,10 +338,28 @@ async function _batchUpdate(arrSlotResult) {
   return true;
 }
 
+function _uniqueSlotResult(arrSlotResultData) {
+  let mapUniqueSlotResult = new HashMap();
+
+  arrSlotResultData.forEach( (result) => {
+    if (mapUniqueSlotResult.has(result.msg.sessionId)) {
+      const existingResult = mapUniqueSlotResult.get(result.msg.sessionId);
+      if (existingResult.msg.timestamp < result.msg.timestamp) {
+        mapUniqueSlotResult.set(result.msg.sessionId, result);
+      }
+    } else {
+      mapUniqueSlotResult.set(result.msg.sessionId, result);
+    }
+  })
+
+  return mapUniqueSlotResult.values();
+}
+
 async function _insertOrUpdateSlotResult(arrSlotResultData) {
   let arrSlotResultDataSuccess = [];
   let listMessageSavedSuccess = [];
   try { 
+    arrSlotResultData = _uniqueSlotResult(arrSlotResultData);
     let promisesBuildBulkCommand = arrSlotResultData.map( (result) => {
       return buildSlotResultBulkCommand(result.msg);
     })
@@ -421,7 +489,7 @@ async function _insertSlotResultDetail(arrSlotResultData) {
       let remainingMessageAfterCollected = arrSlotResultData.length;
       logger.logError('Insert result fail. Collect data to retry. Remaining message before collect [%s], after collect [%s]', remainingMessageBeforeCollected, remainingMessageAfterCollected );
     } else {
-      logger.logDebug('Insert result success.');
+      logger.logDebug('Insert result detail success.');
       arrSlotResultDataSuccess = arrSlotResultData;
       arrSlotResultData.forEach(slotResult=>{
         listMessageSavedSuccess.push(slotResult.msg)
@@ -430,7 +498,7 @@ async function _insertSlotResultDetail(arrSlotResultData) {
   } catch (err) {
     logger.logError(`Error when handling the slot detail result: %s`, err);
     logger.logError(`Error data: %j`, arrSlotResultData);
-    telegram.sendMessage(config.TELEGRAM_USER_ID, `BO Slot consumer: Error bulk request ${err.message}`);
+    telegram.sendMessage(config.TELEGRAM_USER_ID, `BO Slot detail consumer: Error bulk request ${err.message}`);
 
     arrSlotResultData.reverse();
     arrSlotResultData.forEach( (result) => {
@@ -451,6 +519,33 @@ async function _insertSlotResultDetail(arrSlotResultData) {
     redisClient.multi().incrby(timeFrame, totalSendingMessage[timeFrame]).expire(timeFrame, COUNT_MESSAGE_REDIS_KEY_EXPIRE_TIME).execAsync();
   })
   return arrSlotResultDataSuccess;
+}
+
+async function _deleteSlotResultInOldIndex(arrSlotResultData){
+  for (let data of arrSlotResultData) {
+    data = data.msg;
+    const docId = SLOT_RESULT_INDEX_PREFIX + data.sessionId;
+    const cachedTimeStampFormated = await indicesNameService.getCachedIndexName(docId); //get index name in redis. redis store timestamp only. ex result: 202038
+    const timeStampFormated = indicesNameService.buildIndexName('', data.timestamp, INDEX_TIME_FRAME_FORMAT) // only build timestamp format => prefix is empty. ex result: 202039
+    logger.logDebug('cachedTimeStampFormated vs timeStampFormated: %s - %s - %s', cachedTimeStampFormated, timeStampFormated, docId);
+
+    if(cachedTimeStampFormated && timeStampFormated && cachedTimeStampFormated !== timeStampFormated) {
+      const timeStampDeleted = timeStampFormated > cachedTimeStampFormated ? cachedTimeStampFormated : timeStampFormated; // delete timestamp is smaller index.
+      const timeStampSaved = timeStampFormated > cachedTimeStampFormated ? timeStampFormated : cachedTimeStampFormated; // save timestamp greater than.
+      listDeleteCommand.push({index: SLOT_RESULT_INDEX_PREFIX + timeStampDeleted, id: data.sessionId, routing: data.serviceId});
+      await indicesNameService.cachedIndexName(docId, timeStampSaved);
+    } else {
+      await indicesNameService.cachedIndexName(docId, timeStampFormated);
+    }
+  }
+}
+
+function _updateLevelGambleSlotResult(arrSlotResultData){
+  for (let data of arrSlotResultData) {
+    if(data.msg.mode == SLOT_MODE_MAPPING.GambleGame) {
+      listUpdateGambleLevel.push(data);
+    }
+  }
 }
 
 async function _collectSlotResult(gameresult, rawMsg) {
@@ -522,7 +617,6 @@ async function _collectSlotResult(gameresult, rawMsg) {
     matrixName           : _getMatrixName(gameresult),
     matrixResult         : _getMatrixCode(gameresult),
     matrix               : _getMatrixByUser(gameresult),
-    totalWinAmount       : gameresult.logInfo.result.totalWinAmount,
     winAmount,
     remainingFreeSpins   : gameresult.logInfo.result.freeGameRemain,
     remainingBonusSpins  : gameresult.logInfo.result.bonusGameRemain,
@@ -550,6 +644,9 @@ async function _collectSlotResult(gameresult, rawMsg) {
     latestWinJackpotInfo,
     paylines,
     promotion,
+    psRefId              : gameresult.logInfo.result.extraData.psRefId,
+    level                : gameresult.logInfo.result.extraData.level,
+    selectedOption       : gameresult.logInfo.result.selectedOption,
     isSkipped            : _ignoreSlotResult(gameresult),
   };
 
@@ -592,7 +689,7 @@ function _getMatrixByUser(gameresult) {
       break;
     }
     case SLOT_ACTION.GAMBLE: {
-      matrixByUser = [gameresult.logInfo.result.extraData.userSelected];
+      matrixByUser = [gameresult.logInfo.result.extraData.userSelected, gameresult.logInfo.result.extraData.sysSelected];
       break;
     }
     case SLOT_ACTION.POWER_UP: {
@@ -633,7 +730,7 @@ function _getMatrixCode(gameresult) {
       break;
     }
     case SLOT_ACTION.GAMBLE: {
-      // not exists in this action
+      matrixCodeResult = [gameresult.logInfo.result.extraData.userSelected, gameresult.logInfo.result.extraData.sysSelected]
       break;
     }
     case SLOT_ACTION.POWER_UP: {
@@ -670,7 +767,7 @@ function _getMatrixName(gameresult) {
       break;
     }
     case SLOT_ACTION.GAMBLE: {
-      matrixNameResult = [gameresult.logInfo.result.extraData.sysSelected];
+      matrixNameResult = [gameresult.logInfo.result.extraData.userSelected, gameresult.logInfo.result.extraData.sysSelected];
       break;
     }
     case SLOT_ACTION.POWER_UP: {
@@ -716,4 +813,106 @@ function _startThreadProcessDataInterval() {
       forceProcess = false;
     }
   }, 2000);
+}
+
+function buildBulkCommandSlotDelete(data) { // {id:"a5b08e8f-4d1b-4a59-963b-8d99d6a15cff",index:"slot-result-202040",routing:"9999"}
+  return [
+      { "delete": { "_index": data.index, "_id": data.id, "routing": data.routing} }
+  ]
+}
+
+async function buildUpddateGamebleInfoSlotResultBulkCommand(slotResult) {
+  if(slotResult.level > 0) {
+    const response = await esClient.search({
+      index : 'slot-result',
+      type : 'log',
+      body : {
+        "query": {
+          "bool": {
+            "filter": [{ "term" : { "sessionId": slotResult.psRefId }}],
+          }
+        },
+        "from": 0,
+        "size": 1,
+      }
+    });
+
+    const hits = _.get(response, 'body.hits.hits', []);
+    if(hits.length === 0) return [];
+
+    const psRefIdIndex = hits[0]._index;
+
+    const gambleInfo = {
+      level: slotResult.level,
+      status: slotResult.sessionStatus,
+      totalBetAmount: slotResult.totalBetAmount,
+      totalWinAmount: slotResult.totalWinAmount,
+    }
+
+   return [
+    {
+      update: {
+        _index: psRefIdIndex,
+        _id: slotResult.psRefId,
+        routing: slotResult.serviceId,
+      },
+    },
+    {
+      script: {
+        source: `if(ctx._source.gambleInfo == null || ctx._source.gambleInfo != null && (ctx._source.gambleInfo.level == null ||  ctx._source.gambleInfo.level < params.data.level)) {ctx._source.gambleInfo = params.data;}`,
+        lang: "painless",
+        params: { data: gambleInfo },
+      },
+    }
+   ]
+  }
+}
+
+
+async function _processUpdateSlotData() {
+  // update queue
+  while (listUpdateGambleLevel.length > 0) {
+    const listBuildUpdate = listUpdateGambleLevel.splice(0);
+    try{
+
+      const promises = listBuildUpdate.map( (slotResult) => {
+        return buildUpddateGamebleInfoSlotResultBulkCommand(slotResult.msg);
+      });
+
+      const listCommand =  await Promise.all(promises);
+
+      const body = _.flattenDeep(listCommand)
+
+      if(body.length === 0) {
+        continue;
+      }
+
+      const response = await esClient.bulk({
+        index: '',
+        type: 'log',
+        body
+      });
+
+      if (response.body.errors) {
+        response.body.items.forEach( (item, idx) =>{
+          let command = item.index || item.update;
+          if(command.error){
+            if (command.error.type === 'index_not_found_exception') {
+              logger.logDebug('Update command has error but acceptable: %s', command.error.type);
+            } else {
+              logger.logError(`Error when update the slot result: %s`, command.error);
+              logger.logError(`Error data: %j`, command.error);
+              listUpdateGambleLevel.push(listBuildUpdate[idx]);
+            }
+          }
+        })
+      }
+    } catch(err){
+      logger.logError(`Error when update the slot result: %s`, err);
+      logger.logError(`Error data: %j`, listBuildUpdate);
+      listUpdateGambleLevel.push(...listBuildUpdate);
+    } finally {
+      _startThreadProcessData();
+    }
+  }
 }

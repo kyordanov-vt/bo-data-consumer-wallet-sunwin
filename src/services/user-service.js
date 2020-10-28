@@ -2,7 +2,7 @@ const _ = require('lodash');
 const axios = require('axios');
 const config = require('../config');
 const MemoryCache = require('../utils/memory-cache');
-const memoryCacheInstance = new MemoryCache(3000);
+const memoryCacheInstance = new MemoryCache(config.NUMBER_USER_INFO_CACHE || 3000);
 
 module.exports = {
   getUserById,

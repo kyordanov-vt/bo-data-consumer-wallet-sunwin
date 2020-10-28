@@ -13,6 +13,7 @@ const { ERR_MSG_REASON, TIME_FRAME_FORMAT } = require('../source/subscribe-const
 const PG_MAX_RUNNING_CONNECTION = config.FISH_MAX_CONNECTION || 1;
 const NB_PROCESS_MSG = config.FISH_NB_PROCESS_MSG || 50;
 const queueFishResult = [];
+const queueEventSanta = [];
 const queueFishResultLazerBoomMap = {};
 const queueFishResultDragonMap = {};
 let isThreadProcessDataRunning = false;
@@ -50,6 +51,22 @@ async function processData(gameresult, rawMsg) {
   logger.logDebug(`Received new fishResult %j`, gameresult);
   const fishResultData = await _collectFishResult(gameresult, rawMsg);
   const validFishResult = fishResultData.msg;
+
+
+  // Event santa.
+  if (validFishResult && validFishResult.eventSanta && validFishResult.eventSanta.goldReward > 0) {
+    queueEventSanta.push({
+      msg : {
+        userId : validFishResult.userId,
+        userBrand : validFishResult.userBrand,
+        serviceId : validFishResult.serviceId,
+        timestamp : validFishResult.timestamp,
+        betAmount : validFishResult.betAmount,
+        goldReward : validFishResult.eventSanta.goldReward
+      },
+      rawMsg : fishResultData.rawMsg
+    });
+  }
 
   if (validFishResult.isSkipped) {
     // funcEmitErrorMessage([fishResultData], ERR_MSG_REASON.DATA_SKIPPED);
@@ -126,6 +143,21 @@ async function _startThreadProcessData() {
         pgNbOfRunningConnection++;
         /* run async -> not await */
         _batchUpdate(queueFishResult.splice(0, NB_PROCESS_MSG))
+        .finally (() => {
+          pgNbOfRunningConnection--;
+          _startThreadProcessData();
+        })
+        logger.logInfo(`Remaining data [length=%s]`, queueFishResult.length);
+      } catch (err) {
+        logger.logError('_startThreadProcessData err: %s', err);
+      }
+    }
+
+    while (!_.isEmpty(queueEventSanta) && pgNbOfRunningConnection < PG_MAX_RUNNING_CONNECTION) {
+      try {
+        pgNbOfRunningConnection++;
+        /* run async -> not await */
+        _batchUpdateEventSanta(queueEventSanta.splice(0))
         .finally (() => {
           pgNbOfRunningConnection--;
           _startThreadProcessData();
@@ -224,6 +256,66 @@ async function _batchUpdate(arrFishResult) {
   return true;
 }
 
+async function _batchUpdateEventSanta(arrFishResult) {
+  logger.logDebug(`Handling Event Santa %j`, arrFishResult);
+
+  try {
+    let response = await esClient.bulk({
+      index : '',
+      type : 'log',
+      body : arrFishResult.flatMap( (result) => {
+          return [
+            { "index" : { "_index" : 'fish-santa-event', "_id" : `${result.msg.userId}-${result.msg.serviceId}-${result.msg.timestamp}`, "routing" : result.msg.serviceId}},
+            result.msg
+          ]
+      })
+    })
+
+    if (response.body.errors) {
+      let remainingMessageBeforeCollected = queueEventSanta.length;
+      let errorList = [];
+      response.body.items.forEach( (item, idx) => { // item = { index : {status, error : {type, reason}}}
+        let command = item.index || item.update;
+        if (command && command.error) {
+          if (command.error.type == 'es_rejected_execution_exception') { // over queue capacity, retry message
+            arrFishResult[idx].numberRetry = arrFishResult[idx].numberRetry ? arrFishResult[idx].numberRetry++ : 1;
+            queueEventSanta.unshift(arrFishResult[idx]);
+          } else { // other error will be push to service retry.
+            errorList.push(command.error);
+          }
+        }
+      });
+      if (errorList.length > 0) {
+        telegram.sendMessage(config.TELEGRAM_USER_ID, `BO Fish consumer event santa: Error bulk request ${JSON.stringify(errorList)}`);
+      }
+      let remainingMessageAfterCollected = queueEventSanta.length;
+      logger.logError('Insert result fail. Collect data to retry. Remaining message before collect [%s], after collect [%s]', remainingMessageBeforeCollected, remainingMessageAfterCollected );
+    } else {
+      logger.logDebug('Insert result success.');
+    }
+
+    logger.logDebug(`Successfully handle the wallet result.`);
+    let totalSendingMessage = {};
+    Object.keys(totalSendingMessage).forEach( (timeFrame) => {
+      redisClient.multi().incrby(timeFrame, totalSendingMessage[timeFrame]).expire(timeFrame, COUNT_MESSAGE_REDIS_KEY_EXPIRE_TIME).execAsync();
+    })
+  } catch (err) {
+    logger.logError(`Error when handling the event santa: %s`, err);
+    logger.logError(`Error data: %j`, arrFishResult);
+    telegram.sendMessage(config.TELEGRAM_USER_ID, `BO Fish consumer: Error bulk request ${err.message}`);
+
+    arrFishResult.reverse();
+    arrFishResult.forEach( (result) => {
+      result.numberRetry = result.numberRetry ? result.numberRetry++ : 1;
+      queueEventSanta.unshift(result);
+    })
+  } finally {
+    //
+  }
+
+  return true;
+}
+
 
 /**
  *
@@ -235,6 +327,9 @@ async function _batchUpdate(arrFishResult) {
  * @param gameresult.logInfo.result.totalGoldUserFire [Dragon] Total bet amount
  */
 async function _collectFishResult(gameresult, rawMsg) {
+  if (gameresult.category !== 'fish') { //ignore category is not fish
+    return {msg: { isSkipped: true }};
+  }
   gameresult = gameresult || {};
   gameresult.logInfo = gameresult.logInfo || {};
   gameresult.logInfo.result = gameresult.logInfo.result || {};
@@ -273,7 +368,7 @@ async function _collectFishResult(gameresult, rawMsg) {
       LAZER & BOOM -> 0
   */
   if (sessionType === FISH_SESSION_TYPE.DRAGON) {
-    betAmount = gameresult.logInfo.result.totalGoldUserFire;
+    betAmount = gameresult.logInfo.result.totalGoldUserFire || gameresult.logInfo.result.betAmt;
   } else if (sessionType === FISH_SESSION_TYPE.BULLET) {
     betAmount = gameresult.logInfo.result.betAmt;
   }
@@ -402,6 +497,16 @@ async function _collectFishResult(gameresult, rawMsg) {
     }
   }
 
+  const eventSantaInfo = gameresult.logInfo.result.eventSantaInfo;
+  let eventSanta = null;
+  if (eventSantaInfo) {
+    eventSanta = {
+      goldReward : eventSantaInfo.goldReward,
+      itemId : eventSantaInfo.itemId,
+      listCurrentItem : eventSantaInfo.listCurrentItem
+    }
+  }
+
   const validFishResult = {
     serviceId,
     sessionId            : gameresult.playSessionId,
@@ -430,6 +535,7 @@ async function _collectFishResult(gameresult, rawMsg) {
     metaData,
     isFinishedDragon,
     miniBossInfo,
+    eventSanta,
     isAuto               : gameresult.logInfo.result.isAuto || false,
     isSkipped            : _ignoreFishResult(gameresult),
   };
