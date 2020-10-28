@@ -15,7 +15,12 @@ const MAX_NUMBER_PROCESS_BATCH = 1;
 
 class SlotMessageHandler extends MessageHandler{
   constructor() {
-    super(new CommandManager({numberProcessMessages: NB_PROCESS_MSG, intervalProcessTime: INTERVAL_PROCESS_TIME, maxNumberProcessBatch: MAX_NUMBER_PROCESS_BATCH}));
+    super(new CommandManager({
+      numberProcessMessages: NB_PROCESS_MSG, 
+      intervalProcessTime: INTERVAL_PROCESS_TIME, 
+      maxNumberProcessBatch: MAX_NUMBER_PROCESS_BATCH, 
+      name: 'Slot Command Manager'
+    }));
   }
   async processData(gameresult, rawMsg){
     logger.logDebug(`Slot hanlder received new message %j`, gameresult);

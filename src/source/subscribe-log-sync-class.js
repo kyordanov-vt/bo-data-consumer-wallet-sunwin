@@ -11,6 +11,7 @@ class SubscribeLogSync {
     subscribeGroupId,
     maxNbOfMessages,
     serviceIds,
+    categories,
     retryTopic = "bo-retry"
   ) {
     this.msgHandler = msgHandler;
@@ -18,6 +19,7 @@ class SubscribeLogSync {
     this.subscribeGroupId = subscribeGroupId || "subscribe-tracking-game-result";
     this.maxNbOfMessages = maxNbOfMessages;
     this.serviceIds = serviceIds;
+    this.categories = categories;
     this.retryTopic = retryTopic;
 
     msgHandler.setCommitMessage(this._commitMessage.bind(this));
@@ -64,8 +66,14 @@ class SubscribeLogSync {
           }
 
           messageData.message = gameresult;
+          const msgCategory = gameresult.category || "";
+          if(msgCategory && this.categories.find((category) => msgCategory.startsWith(category))) {
+            return messageData;
+          };
+
           const msgServiceId = gameresult.service || "";
           if (
+            msgServiceId &&
             this.serviceIds.find((serviceId) =>
               msgServiceId.startsWith(serviceId)
             )

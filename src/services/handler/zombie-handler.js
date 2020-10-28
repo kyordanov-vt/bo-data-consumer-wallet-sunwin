@@ -20,7 +20,12 @@ const MAX_NUMBER_PROCESS_BATCH = 1;
 
 class ZombieMessageHandler extends MessageHandler{
   constructor() {
-    super(new CommandManager({numberProcessMessages: NB_PROCESS_MSG, intervalProcessTime: INTERVAL_PROCESS_TIME, maxNumberProcessBatch: MAX_NUMBER_PROCESS_BATCH}));
+    super(new CommandManager({
+      numberProcessMessages: NB_PROCESS_MSG, 
+      intervalProcessTime: INTERVAL_PROCESS_TIME, 
+      maxNumberProcessBatch: MAX_NUMBER_PROCESS_BATCH,
+      name: 'Zombie Command Manager'
+    }));
     this.zombieLiabilityCache = new MemoryCache(500);
   }
 

@@ -12,7 +12,12 @@ const MAX_NUMBER_PROCESS_BATCH = 5;
 
 class RngMessageHandler extends MessageHandler{
     constructor() {
-        super(new NoBufferCommandManager({numberProcessMessages:NB_PROCESS_MSG,intervalProcessTime:INTERVAL_PROCESS_TIME,maxNumberProcessBatch:MAX_NUMBER_PROCESS_BATCH}));
+        super(new NoBufferCommandManager({
+            numberProcessMessages:NB_PROCESS_MSG,
+            intervalProcessTime:INTERVAL_PROCESS_TIME,
+            maxNumberProcessBatch:MAX_NUMBER_PROCESS_BATCH,
+            name: 'Rng Command Manager'
+        }));
     }
 
     async processData(gameresult, rawMsg) {

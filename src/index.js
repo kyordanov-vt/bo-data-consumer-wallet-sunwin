@@ -15,6 +15,7 @@ const slotSubscribeLog = new SubscribeLog(
     config.SLOT_CONSUMER_GROUP_ID || 'subscribe-tracking-slot-result-es-1',
     config.MAX_NB_MSG,
     [ 'kts' ],
+    ['slot'],
     'bo-forward-retry'
 );
 serverReload.addHandler(slotSubscribeLog);
@@ -27,6 +28,7 @@ const rngSubscribeLog = new SubscribeLog(
     config.RNG_CONSUMER_GROUP_ID || 'subscribe-tracking-rng-result-es-1',
     config.MAX_NB_MSG,
     [ 'ktrng', 'ktmn_5998'],
+    ['rng'],
     'bo-forward-retry'
 );
 serverReload.addHandler(rngSubscribeLog);
@@ -39,6 +41,7 @@ const zombieSubscribeLog = new SubscribeLog(
     config.ZOMBIE_CONSUMER_GROUP_ID || 'subscribe-tracking-zombie-result-es-1',
     config.MAX_NB_MSG,
     [ 'ktf_1995'],
+    ['zombie'],
     'bo-forward-retry'
 );
 serverReload.addHandler(zombieSubscribeLog);
