@@ -38,7 +38,6 @@ class ZombieTopWinnerModel {
         gameresult = gameresult || {};
         gameresult.logInfo = gameresult.logInfo || {};
         gameresult.logInfo.result = gameresult.logInfo.result || {};
-        // const { userBrand } = await userService.populateBasicUser({ userId: gameresult.userId });
         for(const betDetail of gameresult.logInfo.result.betDetails){
           topWinnerZombieList.push({
             serviceId: gameresult.internal,
@@ -51,7 +50,7 @@ class ZombieTopWinnerModel {
             zombieId : gameresult.logInfo.result.zombieId,
             betId : betDetail.betId,
             roomKind : gameresult.logInfo.result.roomKind || null,
-            countWin : betDetail.isSkill ? 1 : 0,
+            countWin : betDetail.isKillZoombie ? 1 : 0,
             count : 1
           })
         }

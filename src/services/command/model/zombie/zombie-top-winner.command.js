@@ -46,7 +46,8 @@ class ZombieTopWinnerCommand extends Command {
               betId : zombieTopWinnerResult.betId,
               roomKind : zombieTopWinnerResult.roomKind,
               countWin : zombieTopWinnerResult.countWin,
-              count : zombieTopWinnerResult.count
+              count : zombieTopWinnerResult.count,
+              zombieId : zombieTopWinnerResult.zombieId
             }
           },
         ]
