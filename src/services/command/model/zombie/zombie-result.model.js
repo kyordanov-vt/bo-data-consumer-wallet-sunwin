@@ -176,9 +176,9 @@ class ZombieResultModel {
       
         // itemInfos
         let listItemInfo = [];
-        listItemInfo = itemInfos? listItemInfo.concat(Object.values(itemInfos.listGoodGun)) : [];
-        listItemInfo = itemInfos? listItemInfo.concat(Object.values(itemInfos.listSpecialGun)): [];
-      
+        listItemInfo = itemInfos? listItemInfo.concat(Object.values(itemInfos.listGoodGun).map(item => _.pick(item, ['id','bullet','createDate','endDate', 'timeExpired']))) : [];
+        listItemInfo = itemInfos? listItemInfo.concat(Object.values(itemInfos.listSpecialGun).map(item => _.pick(item, ['id','bullet','createDate','endDate', 'timeExpired']))): [];
+
         const { userBrand } = await userService.populateBasicUser({ userId: gameresult.userId });
 
         return {
