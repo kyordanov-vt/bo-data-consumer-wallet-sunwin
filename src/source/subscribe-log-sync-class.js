@@ -67,7 +67,7 @@ class SubscribeLogSync {
 
           messageData.message = gameresult;
           const msgCategory = gameresult.category || "";
-          if(msgCategory && this.categories.find((category) => msgCategory.startsWith(category))) {
+          if(msgCategory && this.categories.find((category) => msgCategory === category )) {
             return messageData;
           };
 
