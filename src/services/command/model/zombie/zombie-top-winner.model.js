@@ -45,8 +45,8 @@ class ZombieTopWinnerModel {
             userType : (gameresult.userType || 'USER').toLowerCase(),
             dt : momentTz(gameresult.timeUTC).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD"),
             totalBet : betDetail.betAmt,
-            totalWin : 0,
-            totalWinLoss : 0 - gameresult.logInfo.result.betAmt,
+            totalWin : betDetail.goldReward,
+            totalWinLoss : betDetail.goldReward - betDetail.betAmt,
             zombieId : gameresult.logInfo.result.zombieId,
             betId : betDetail.betId,
             roomKind : gameresult.logInfo.result.roomKind || null,
@@ -54,6 +54,38 @@ class ZombieTopWinnerModel {
             count : 1
           })
         }
+        for(const bonusDetail of gameresult.logInfo.result.bonusDetails){
+            topWinnerZombieList.push({
+            serviceId: gameresult.internal,
+            userId : gameresult.userId,
+            userType : (gameresult.userType || 'USER').toLowerCase(),
+            dt : momentTz(gameresult.timeUTC).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD"),
+            totalBet : 0,
+            totalWin : bonusDetail.goldReward,
+            totalWinLoss : bonusDetail.goldReward - 0,
+            zombieId : gameresult.logInfo.result.zombieId,
+            betId : bonusDetail.itemBoxIndex ? bonusDetail.id + '-' + bonusDetail.itemBoxIndex : bonusDetail.id,
+            roomKind : gameresult.logInfo.result.roomKind || null,
+            countWin : 1,
+            count : 1
+            })
+        }
+
+        let helper = {}; //group data
+        topWinnerZombieList = topWinnerZombieList.length > 0 ? topWinnerZombieList.reduce(function (r, o) {
+            var key = o.serviceId + '-' + o.userId + '-' + o.dt + '-' + o.zombieId + '-' + o.betId + '-' + o.roomKind;
+            if (!helper[key]) {
+                helper[key] = Object.assign({}, o);
+                r.push(helper[key]);
+            } else {
+                helper[key].count+=o.count;
+                helper[key].countWin+=o.countWin;
+                helper[key].totalBet+=o.totalBet;
+                helper[key].totalWin+=o.totalWin;
+                helper[key].totalWinLoss+=o.totalWinLoss;
+            }
+            return r;
+        }, []) : [];
         return topWinnerZombieList
     }
 }
