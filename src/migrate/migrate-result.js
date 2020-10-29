@@ -14,7 +14,6 @@ const moment = require('moment-timezone');
 let orginFromDate = fromDate = 1603846800000; // 28/10/2020, 08:00:00
 let originToDate = toDate = 1603897200000; // 28/10/2020, 22:00:00
 
-const size = 5000;
 
 const MAPPING_HANDLER = {
     rng : rngHandler,
@@ -25,6 +24,7 @@ const MAPPING_HANDLER = {
 }
 
 let type = ''; step = 100000;
+let size = 5000;
 
 rngHandler.setCommitMessage(()=>{});
 rngHandler.setEmitErrorMessage(()=>{});
@@ -37,12 +37,13 @@ fishHandler.setEmitErrorMessage(()=>{});
 battleHandler.setCommitMessage(()=>{});
 battleHandler.setEmitErrorMessage(()=>{});
 
-async function execute(newType,newStep, newFromDate, newToDate) {
+async function execute(newType,newStep, newFromDate, newToDate, newSize) {
     try {
         type = newType || type;
         step = newStep || step;
         fromDate = newFromDate || fromDate;
         toDate = newToDate || toDate;
+        size = newSize || size;
 
         // MAPPING_HANDLER.start();
         let handler = MAPPING_HANDLER[type]
@@ -95,7 +96,7 @@ const migrate = async (fromDate, toDate, type, handler) => {
                     message.category = type;
                     handler.processData(message, rawMsg);
                 });
-            console.log("------Process Query-------");
+            console.log("------Process Query-------", type);
             console.log(
                 "fromDate : %s -> toDate : %s",
                 moment(fromDate).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD HH:mm:ss"),
@@ -114,15 +115,15 @@ const migrate = async (fromDate, toDate, type, handler) => {
 function getQueryEs(type,from, size, fromDate, toDate) {
     switch (type) {
         case 'slot' :
-            return { ignore_unavailable : true, index : config.ES_PREFIX+'gameresult', body : {"query":{"bool":{"must":[{"range":{"timeUTC":{"gte":fromDate,"lt":toDate}}}],"must_not":[],"should":[]}},"from":from,"size":size,"sort":[],"aggs":{}}};
+            return { ignore_unavailable : true, index : 'staging-gameresult', body : {"query":{"bool":{"must":[{"range":{"timeUTC":{"gte":fromDate,"lt":toDate}}}],"must_not":[],"should":[]}},"from":from,"size":size,"sort":[],"aggs":{}}};
         case 'rng' :
-            return { ignore_unavailable : true, index : config.ES_PREFIX+'gameresult', body : {"query":{"bool":{"must":[{"range":{"timeUTC":{"gte":fromDate,"lt":toDate}}}],"must_not":[],"should":[]}},"from":from,"size":size,"sort":[],"aggs":{}}};
+            return { ignore_unavailable : true, index : 'staging-gameresult', body : {"query":{"bool":{"must":[{"range":{"timeUTC":{"gte":fromDate,"lt":toDate}}}],"must_not":[],"should":[]}},"from":from,"size":size,"sort":[],"aggs":{}}};
         case 'card' :
-            return { ignore_unavailable : true, index : config.ES_PREFIX+'gameresult', body : {"query":{"bool":{"must":[{"range":{"timeUTC":{"gte":fromDate,"lt":toDate}}}],"must_not":[],"should":[]}},"from":from,"size":size,"sort":[],"aggs":{}}};
+            return { ignore_unavailable : true, index : 'staging-gameresult', body : {"query":{"bool":{"must":[{"range":{"timeUTC":{"gte":fromDate,"lt":toDate}}}],"must_not":[],"should":[]}},"from":from,"size":size,"sort":[],"aggs":{}}};
         case 'fish' :
-            return { ignore_unavailable : true, index : config.ES_PREFIX+'gameresult', body : {"query":{"bool":{"must":[{"range":{"timeUTC":{"gte":fromDate,"lt":toDate}}}],"must_not":[],"should":[]}},"from":from,"size":size,"sort":[],"aggs":{}}};
+            return { ignore_unavailable : true, index : 'staging-gameresult', body : {"query":{"bool":{"must":[{"range":{"timeUTC":{"gte":fromDate,"lt":toDate}}}],"must_not":[],"should":[]}},"from":from,"size":size,"sort":[],"aggs":{}}};
         case 'battle' :
-            return { ignore_unavailable : true, index : config.ES_PREFIX+'gameresult', body : {"query":{"bool":{"must":[{"range":{"timeUTC":{"gte":fromDate,"lt":toDate}}}],"must_not":[],"should":[]}},"from":from,"size":size,"sort":[],"aggs":{}}};
+            return { ignore_unavailable : true, index : 'staging-gameresult', body : {"query":{"bool":{"must":[{"range":{"timeUTC":{"gte":fromDate,"lt":toDate}}}],"must_not":[],"should":[]}},"from":from,"size":size,"sort":[],"aggs":{}}};
         default : 
             return null;
     }
@@ -140,22 +141,24 @@ async function run () {
     fromDate = orginFromDate;
     toDate = originToDate;
     type = 'slot'; step = 1800000;
-    await execute(type,step,fromDate,toDate);
+    await execute(type, step, orginFromDate, originToDate, 5000);
 
     fromDate = orginFromDate;
     toDate = originToDate;
-    type = 'rng'; step = 1800000;
-    await execute(type,step,fromDate,toDate);
+    type = 'rng'; step = 100000;
+    await execute(type, step, orginFromDate, originToDate, 50);
 
     fromDate = orginFromDate;
     toDate = originToDate;
-    type = 'card'; step = 1800000;
-    await execute(type,step,fromDate,toDate);
+    type = 'card'; step = 100000;
+    await execute(type, step, orginFromDate, originToDate, 100);
 
     // fromDate = orginFromDate;
     // toDate = originToDate;
     // type = 'fish'; step = 100000;
     // await execute(type,step,fromDate,toDate);
+
+    console.log('Done');
 }
 
 run();
