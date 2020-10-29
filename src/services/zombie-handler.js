@@ -1,5 +1,6 @@
 const _ = require('lodash');
 const moment = require('moment');
+const momentTz = require('moment-timezone')
 const telegram = require('../lib/telegram');
 const esClient = require('../lib/elastic').getESClient();
 const redisClient = require('../lib/redis-client');
@@ -40,6 +41,13 @@ const SPECIAL_BET_ID = {
 
 function getIndexName(timestamp) {
   return INDEX_PREFIX + moment(timestamp).format(INDEX_TIME_FRAME_FORMAT);
+}
+
+function buildTimeFrame(time, interval, format = 'YYYY-MM-DD hh:mm', timeZone = 'Asia/Ho_Chi_Minh'){
+  let minute = momentTz(time).tz(timeZone).get('minute');
+  minute = interval * Math.floor(minute/interval);
+  let timeFormat = momentTz(time).tz(timeZone).set('minute',minute).format(format);
+  return timeFormat
 }
 
 /**
@@ -331,12 +339,15 @@ async function _collectWingoldZombieResult(gameresult) {
   listItemInfo = listItemInfo.concat(Object.values(itemInfos.listSpecialGun));
 
   const { userBrand } = await userService.populateBasicUser({ userId: gameresult.userId });
+  // round down time utc by 5 minute
+  let betTimeFrame = buildTimeFrame(gameresult.timeUTC, 5, 'YYYY-MM-DD hh:mm', 'Asia/Ho_Chi_Minh');
 
   return {
     serviceId       : gameresult.internal || '',
     exServiceId     : gameresult.service || '',
     sessionId       : gameresult.playSessionId,
     timestamp       : gameresult.timeUTC,
+    betTimeFrame,
     userId          : gameresult.userId,
     userType        : (gameresult.userType || 'USER').toLowerCase(),
     userBrand,
