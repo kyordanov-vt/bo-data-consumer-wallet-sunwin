@@ -29,7 +29,7 @@ class ZombieTomorrowLiabilityCommand extends Command {
             {
               update: {
                 _index: this._getIndexName(tomorrow),
-                _id: this._getDocumentId(zombieLiabilityData.serviceId, zombieLiabilityData.userId, zombieLiabilityData.itemId, tomorrow),
+                _id: this._getDocumentId(zombieLiabilityData.serviceId, zombieLiabilityData.roomKind, zombieLiabilityData.userId, zombieLiabilityData.itemId, tomorrow),
                 routing: zombieLiabilityData.serviceId,
               },
             },
@@ -82,8 +82,8 @@ class ZombieTomorrowLiabilityCommand extends Command {
         return indicesNameService.buildIndexName(ZOMBIE_LIABILITY_INDEX_PREFIX, timestamp, INDEX_TIME_FRAME_FORMAT);
     }
 
-    _getDocumentId(serviceId, userId, itemId, date) {
-      return `${serviceId}-${userId}-${itemId}-${date}`;
+    _getDocumentId(serviceId, roomKind, userId, itemId, date) {
+      return `${serviceId}-${roomKind}-${userId}-${itemId}-${date}`;
     }
 
     getUniqSessionId() {
