@@ -221,7 +221,7 @@ class ZombieResultModel {
       let isLiability = false;
 
       (this.msg.betDetails || []).forEach((betDetail) => {
-        if([ZombieResultModel.SPECIAL_BET_ID.BOOM, ZombieResultModel.SPECIAL_BET_ID.MINIGUN].includes(betDetail.id)) {
+        if([ZombieResultModel.SPECIAL_BET_ID.BOOM, ZombieResultModel.SPECIAL_BET_ID.MINIGUN].includes(betDetail.betId)) {
           isLiability = true;
         };
       });
