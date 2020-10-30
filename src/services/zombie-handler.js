@@ -363,13 +363,8 @@ async function _collectWingoldZombieResult(gameresult) {
     betIdsCount,
     bonusDetails    : (bonusDetails || []).map(bonusDetail => ({
           id            : bonusDetail.id,
-
-          // special item
-          itemBoxIndex  : bonusDetail.itemBoxIndex,
-          goldReward    : bonusDetail.goldReward,
-
-          // minigun or boom
           bullet        : bonusDetail.bullet,
+          // minigun or boom
           timeExpired   : bonusDetail.tmep,
           expireAt      : gameresult.timeUTC + bonusDetail.tmep,
     })),
