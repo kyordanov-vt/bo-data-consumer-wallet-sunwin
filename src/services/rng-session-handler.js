@@ -269,6 +269,7 @@ async function _collectRNGResult(gameLog, rawMsg) {
     totalBotWinlossAmount: 0,
     gateMap: {}
   };
+  let gateStatusResult = [];
 
   /* build result */
   if (gameLog.logInfo.result.gameResultObj) {
@@ -357,6 +358,10 @@ async function _collectRNGResult(gameLog, rawMsg) {
       totalBotWinlossAmount: 0,
       status
     }
+    gateStatusResult.push({
+      gateId,
+      status
+    })
   })
 
   /* build aggregations */
@@ -403,6 +408,7 @@ async function _collectRNGResult(gameLog, rawMsg) {
       gameResult,
       users,
       aggregations,
+      gateStatusResult
     },
     transformVersion  : '1.0',
   };
