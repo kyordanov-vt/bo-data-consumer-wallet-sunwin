@@ -32,7 +32,7 @@ class ZombieLiabilityCommand extends Command {
           },
           {
             script: {
-              source: `ctx._source.totalBonus = ctx._source.totalBonus + params.totalBonus; ctx._source.totalUsed = ctx._source.totalUsed + params.totalUsed; ctx._source.totalExpired = ctx._source.totalExpired + params.totalExpired; if ( params.totalRemained != null ) { ctx._source.totalRemained = params.totalRemained; } if(ctx._source.expiredAt < params.expiredAt) { ctx._source.expiredAt = params.expiredAt; }`,
+              source: `ctx._source.totalBonus = ctx._source.totalBonus + params.totalBonus; ctx._source.totalUsed = ctx._source.totalUsed + params.totalUsed; ctx._source.totalExpired = ctx._source.totalExpired + params.totalExpired; if ( params.totalRemained != null ) { ctx._source.totalRemained = params.totalRemained; } if( params.totalExpired != null && params.totalExpired > 0 ) { ctx._source.totalRemained = 0 } if(ctx._source.expiredAt < params.expiredAt) { ctx._source.expiredAt = params.expiredAt; }`,
               lang: "painless",
               params: { ...zombieLiabilityData },
             },
