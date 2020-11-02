@@ -35,11 +35,12 @@ class ZombieTomorrowLiabilityCommand extends Command {
             },
             {
               script: {
-                source: `if(params.totalRemained != null) { ctx._source.totalYesterdayRemained = params.totalRemained; ctx._source.totalRemained = params.totalRemained; } if(ctx._source.expiredAt < params.expiredAt) { ctx._source.expiredAt = params.expiredAt; }`,
+                source: `if(params.totalRemained != null) { ctx._source.totalYesterdayRemained = params.totalRemained; ctx._source.totalRemained = params.totalRemained; } if( params.totalExpired != null && params.totalExpired > 0 ) { ctx._source.totalRemained = 0; ctx._source.totalYesterdayRemained = 0 } if(ctx._source.expiredAt < params.expiredAt) { ctx._source.expiredAt = params.expiredAt; }`,
                 lang: "painless",
                 params: { 
                   expiredAt: zombieLiabilityData.expiredAt, 
                   totalRemained: zombieLiabilityData.totalRemained,
+                  totalExpired: zombieLiabilityData.totalExpired
                 },
               },
               upsert: {
