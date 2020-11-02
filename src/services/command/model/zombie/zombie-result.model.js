@@ -215,7 +215,7 @@ class ZombieResultModel {
           winloss,
           sessionStatus,
           totalDamHit,
-          // expiredBonusDetails: undefined,
+          logTimeFrame      : this._buildTimeFrameMinute(gameresult.timeUTC, gameresult.joinGameTime, 5, 'YYYY-MM-DD_hh-mm', 'Asia/Ho_Chi_Minh'),
           itemInfos: listItemInfo,
         }
     }
@@ -350,6 +350,17 @@ class ZombieResultModel {
           transformVersion: '1.0',
         });
       });
+    }
+
+    static _buildTimeFrameMinute(logTime, joinGameTimeUTC, interval, format = 'YYYY-MM-DD_hh:mm', timeZone = 'Asia/Ho_Chi_Minh'){
+      let lastBlockTimeMinute = momentTz(logTime).get('minute');
+      lastBlockTimeMinute = interval * Math.floor(lastBlockTimeMinute/interval);
+      const lastBlockTimeUTC = momentTz(logTime).set('minute', lastBlockTimeMinute).format('x');
+
+      const logTimeUTC = Math.max(joinGameTimeUTC, lastBlockTimeUTC);
+
+      const timeFormat = momentTz(logTimeUTC).tz(timeZone).format(format);
+      return timeFormat;
     }
 }
 
