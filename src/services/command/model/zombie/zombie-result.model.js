@@ -138,14 +138,25 @@ class ZombieResultModel {
             isSkill       : betDetail.isSkill,
         }));
 
-        // bonusDetails
-        const bonusDetailsData = (bonusDetails || []).map(bonusDetail => ({
-              id             : bonusDetail.id,
-              bullet        : bonusDetail.bullet,
-              
-              // minigun or boom
-              timeExpired   : bonusDetail.tmep,
-              expireAt      : gameresult.timeUTC + bonusDetail.tmep,
+        // bonusSkillDetails
+        const bonusSkillDetailsData = (bonusDetails.skill || []).map(bonusDetail => ({
+            id             : bonusDetail.id,
+            bullet        : bonusDetail.bullet,
+            
+            // minigun or boom
+            timeExpired   : bonusDetail.tmep,
+            expireAt      : gameresult.timeUTC + bonusDetail.tmep,
+        }));
+
+        // bonusItemDetails
+        const bonusItemDetailsData = (bonusDetails.item || []).map(bonusDetail => ({
+            id            : bonusDetail.id,
+            
+            // default 1 item
+            bullet        : 1,
+
+            // bet from raw data log is winGold
+            money         : bonusDetail.bullet,
         }));
       
         // session status, betIdsCount
@@ -178,25 +189,26 @@ class ZombieResultModel {
         const { userBrand } = await userService.populateBasicUser({ userId: gameresult.userId });
 
         return {
-          serviceId       : gameresult.internal || '',
-          exServiceId     : gameresult.service || '',
-          sessionId       : gameresult.playSessionId,
-          timestamp       : gameresult.timeUTC,
-          userId          : gameresult.userId,
-          userType        : (gameresult.userType || 'USER').toLowerCase(),
+          serviceId         : gameresult.internal || '',
+          exServiceId       : gameresult.service || '',
+          sessionId         : gameresult.playSessionId,
+          timestamp         : gameresult.timeUTC,
+          userId            : gameresult.userId,
+          userType          : (gameresult.userType || 'USER').toLowerCase(),
           userBrand,
-          gameVersion     : gameresult.game_version,
+          gameVersion       : gameresult.game_version,
           gameServerKind,
-          zombieId        : gameresult.logInfo.result.zombieId,
-          zombieKind      : gameresult.logInfo.result.zombieKind,
-          displayZombieId : gameresult.logInfo.result.displayID,
-          tableId         : gameresult.logInfo.result.desk,
-          roomKind        : gameresult.logInfo.result.roomKind,
-          totalBullet     : (betDetailsData || []).length,
-          betIds          : Object.keys(_.groupBy(betDetailsData, 'betId')),
+          zombieId          : gameresult.logInfo.result.zombieId,
+          zombieKind        : gameresult.logInfo.result.zombieKind,
+          displayZombieId   : gameresult.logInfo.result.displayID,
+          tableId           : gameresult.logInfo.result.desk,
+          roomKind          : gameresult.logInfo.result.roomKind,
+          totalBullet       : (betDetailsData || []).length,
+          betIds            : Object.keys(_.groupBy(betDetailsData, 'betId')),
           betIdsCount,
-          bonusDetails    : bonusDetailsData,
-          betDetails      : betDetailsData,
+          bonusItemDetails  : bonusItemDetailsData,
+          bonusSkillDetails : bonusSkillDetailsData,
+          betDetails        : betDetailsData,
           winAmount,
           payout,
           betAmount,
@@ -222,7 +234,7 @@ class ZombieResultModel {
         };
       });
 
-      (this.msg.bonusDetails || []).forEach((bonusDetail) => {
+      (this.msg.bonusSkillDetails || []).forEach((bonusDetail) => {
         if([ZombieResultModel.SPECIAL_ITEM_ID.BOOM, ZombieResultModel.SPECIAL_ITEM_ID.MINIGUN].includes(bonusDetail.id)) {
           isLiability = true;
         }
@@ -264,7 +276,7 @@ class ZombieResultModel {
       });
 
       // totalBonus
-      (zombieResultData.bonusDetails || []).forEach((bonusDetail) => {
+      (zombieResultData.bonusSkillDetails || []).forEach((bonusDetail) => {
         if(![ZombieResultModel.SPECIAL_ITEM_ID.BOOM, ZombieResultModel.SPECIAL_ITEM_ID.MINIGUN].includes(bonusDetail.id)) return;
 
         result[bonusDetail.id] = result[bonusDetail.id] ? 
