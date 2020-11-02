@@ -4,7 +4,7 @@ const CommandManager = require('./command-manager');
 class BufferCommandManager extends CommandManager {
     constructor(init) {
         super(init);
-        this.name = "BufferCommand";
+        this.name = init.name || "BufferCommand";
     };
 
     _batchProcess(commands) {
