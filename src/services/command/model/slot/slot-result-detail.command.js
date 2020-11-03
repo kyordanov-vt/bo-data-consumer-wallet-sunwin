@@ -1,4 +1,6 @@
 const _ = require('lodash');
+const moment = require('moment');
+
 const config = require('../../../../config');
 const { TIME_FRAME_FORMAT } = require('../../../../source/subscribe-constants');
 const Command = require('../command');
@@ -49,6 +51,11 @@ class SlotResultDetailCommand extends Command {
           selectedOption : slotResult.selectedOption
         }
       ]
+    }
+
+    getRedisKey(timeFormat) {
+      const redisTimeFormat = timeFormat || 'YYYY-MM-DD-HH';
+      return `${this.type}-${moment(this.getData().timestamp).format(redisTimeFormat)}`
     }
 
     processEsErr(esError) {
