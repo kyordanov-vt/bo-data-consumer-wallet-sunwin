@@ -169,7 +169,7 @@ class CommandManager {
                 logger.logError('Insert result fail. Collect data to retry. Remaining message before collect [%s], after collect [%s]', remainingMsgBeforeCollected, remainingMsgAfterCollected);
             } else {
                 logger.logDebug('Insert result success.');
-                successCommands.concat(commands);
+                successCommands.push(...commands);
             }
 
             this.commitMessage(commands[commands.length - 1].getData().rawMsg);
@@ -185,8 +185,8 @@ class CommandManager {
                 redisClient.multi().incrby(timeFrame, totalSendingMessage[timeFrame]).expire(timeFrame, COUNT_MESSAGE_REDIS_KEY_EXPIRE_TIME).execAsync();
             });
         } catch (error) {
-            logger.logError(`Error when handling: %s`, error);
-            logger.logError(`Error data: %j`, commands.map(command => command.getData()));
+            logger.logError(`Error - %s when handling: %s`, this.name, error);
+            logger.logError(`Error - %s data: %j`, this.name, commands.map(command => command.getData()));
             telegram.sendMessage(config.TELEGRAM_USER_ID, `BO consumer: Error bulk request ${error.message}`);
             commands.reverse();
             commands.forEach((command) => {

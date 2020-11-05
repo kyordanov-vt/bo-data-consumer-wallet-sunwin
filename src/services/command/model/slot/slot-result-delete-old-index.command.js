@@ -1,6 +1,7 @@
 const _ = require('lodash');
 const config = require('../../../../config');
 const logger = require('../../../../lib/logger');
+const moment = require('moment');
 
 const Command = require('../command');
 const { TIME_FRAME_FORMAT } = require('../../../../source/subscribe-constants');
@@ -13,7 +14,7 @@ const SLOT_RESULT_INDEX_PREFIX = config.ES_PREFIX + 'slot-result-';
 
 class SlotResultDeleteOldIndexCommand extends Command {
     constructor({ data, isValidCommand }) {
-        super({ data, type: 'slot-result-count' });
+        super({ data, type: 'slot-delete-old-index-result-count' });
         this.isValidCommand = isValidCommand || false;
     }
 
@@ -70,6 +71,10 @@ class SlotResultDeleteOldIndexCommand extends Command {
       return Command.ERROR_PROCESS_TYPE.FAIL;
     }
 
+    getRedisKey(timeFormat) {
+      const redisTimeFormat = timeFormat || 'YYYY-MM-DD-HH';
+      return `${this.type}-${moment(this.getData().timestamp).format(redisTimeFormat)}`
+    }
 }
 
 module.exports = SlotResultDeleteOldIndexCommand

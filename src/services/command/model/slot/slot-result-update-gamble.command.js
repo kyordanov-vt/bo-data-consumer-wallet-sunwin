@@ -1,4 +1,5 @@
 const _ = require('lodash');
+const moment = require('moment');
 
 const esClient = require('../../../../lib/elastic').getESClient();
 const Command = require('../command');
@@ -9,7 +10,7 @@ indicesNameService.setMaxSizeCache(5000);
 
 class SlotResultUpdateGambleCommand extends Command {
   constructor({ data }) {
-    super({ data, type: 'slot-result-count' });
+    super({ data, type: 'slot-update-gameble-result-count' });
   }
 
   async execute() {
@@ -62,6 +63,11 @@ class SlotResultUpdateGambleCommand extends Command {
         }
       ]
     }
+  }
+
+  getRedisKey(timeFormat) {
+    const redisTimeFormat = timeFormat || 'YYYY-MM-DD-HH';
+    return `${this.type}-${moment(this.getData().timestamp).format(redisTimeFormat)}`
   }
 
   processEsErr(esError) {
