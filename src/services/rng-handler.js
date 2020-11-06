@@ -293,7 +293,8 @@ async function _collectRNGResult(gameresult, rawMsg) {
       metadata = {
         rate: playerLog.betInfos && playerLog.betInfos.length > 0 ? playerLog.betInfos[0].rate : 0,
         firstCardId: !_.isEmpty(firstCard) ? firstCard.id : '',
-        lastCardId: !_.isEmpty(lastCard) ? lastCard.id : ''
+        lastCardId: !_.isEmpty(lastCard) ? lastCard.id : '',
+        racingPoint: playerLog.racingPoint
       };
 
       meta = {
