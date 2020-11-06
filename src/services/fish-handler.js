@@ -501,8 +501,9 @@ async function _collectFishResult(gameresult, rawMsg) {
   let eventSanta = null;
   if (eventSantaInfo) {
     eventSanta = {
-      goldReward : eventSantaInfo.goldReward,
-      itemId : eventSantaInfo.itemId,
+      goldReward      : eventSantaInfo.goldReward,
+      itemId          : eventSantaInfo.itemId,
+      itemIds         : eventSantaInfo.itemIds,
       listCurrentItem : eventSantaInfo.listCurrentItem
     }
   }
