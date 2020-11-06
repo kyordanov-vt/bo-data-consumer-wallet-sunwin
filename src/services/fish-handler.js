@@ -503,7 +503,19 @@ async function _collectFishResult(gameresult, rawMsg) {
     eventSanta = {
       goldReward      : eventSantaInfo.goldReward,
       itemId          : eventSantaInfo.itemId,
-      itemIds         : eventSantaInfo.itemIds,
+      itemIds         : (eventSantaInfo.itemIds || []).reduce((result, itemId) => {
+        const itemIndex = _.findIndex(result, { itemId });
+        if(itemIndex < 0) {
+          result.push({
+            itemId,
+            count: 1
+          });
+        } else { 
+          result[itemIndex].count += 1;
+        }
+
+        return result;
+      }, []),
       listCurrentItem : eventSantaInfo.listCurrentItem
     }
   }
