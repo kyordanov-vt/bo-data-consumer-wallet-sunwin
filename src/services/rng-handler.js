@@ -295,7 +295,7 @@ async function _collectRNGResult(gameresult, rawMsg) {
         firstCardId: !_.isEmpty(firstCard) ? firstCard.id : '',
         lastCardId: !_.isEmpty(lastCard) ? lastCard.id : '',
         racingPoint: playerLog.racingPoint,
-        claimAmount: playerLog.claimAmount
+        stackAmount: playerLog.stackAmount
       };
 
       meta = {
