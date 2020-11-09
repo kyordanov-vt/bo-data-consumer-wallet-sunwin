@@ -37,6 +37,7 @@ class RngResultModel {
         let totalJpWinGateIds = [];
         let metadata = {};
         let meta = {};
+        let sessionRefId = "";
     
         if (!_.isEmpty(gameresult.logInfo.result.jackpotInfo)) {
           for (const jpInfo of gameresult.logInfo.result.jackpotInfo) {
@@ -71,10 +72,14 @@ class RngResultModel {
           };
         } else if(serviceId === '3993') { // hilo
           const {firstCard, lastCard} = gameresult.logInfo.result.gameResultObj;
+          sessionRefId = playerLog.ticketId ? playerLog.ticketId : "";
+
           metadata = {
             rate: playerLog.betInfos && playerLog.betInfos.length > 0 ? playerLog.betInfos[0].rate : 0,
             firstCardId: !_.isEmpty(firstCard) ? firstCard.id : '',
-            lastCardId: !_.isEmpty(lastCard) ? lastCard.id : ''
+            lastCardId: !_.isEmpty(lastCard) ? lastCard.id : '',
+            racingPoint: playerLog.racingPoint,
+            stackAmount: playerLog.stackAmount
           };
     
           meta = {
@@ -83,7 +88,8 @@ class RngResultModel {
               isClosed : playerLog.isClosed,
               status : playerLog.status,
               ticketId : playerLog.ticketId,
-              betLevelAmount : playerLog.betLevelAmount
+              betLevelAmount : playerLog.betLevelAmount,
+              jackpotSessionId : playerLog.jackpotSessionId
             }
           }
         } else if (serviceId === '3999') { // LLQP
@@ -108,7 +114,8 @@ class RngResultModel {
           totalJpWinIds,
           totalJpWinGateIds,
           metadata,
-          meta
+          meta,
+          sessionRefId
         });
       }
     
