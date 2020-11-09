@@ -35,11 +35,13 @@ class ZombieMessageHandler extends MessageHandler{
     const zombieData = await ZombieResultModel.build(gameresult, rawMsg);
     const zombieTopWinnerDatas = await ZombieTopWinnerModel.build(gameresult, rawMsg);
 
+    if(zombieData.isSkipped()) 
+      return;
+
     for (const zombieTopWinnerData of zombieTopWinnerDatas){
-      const zombieTopWinnerCommandResult  = new ZombieTopWinnerCommand({data : zombieTopWinnerData})
+        const zombieTopWinnerCommandResult  = new ZombieTopWinnerCommand({data : zombieTopWinnerData})
         this.commandManager.push(zombieTopWinnerCommandResult);
     }
-    if(zombieData.isSkipped()) return;
     
     // zombie result
     const zombieResultCommand = new ZombieResultCommand({ data: zombieData });
