@@ -205,10 +205,7 @@ class ZombieResultModel {
           roomKind          : gameresult.logInfo.result.roomKind,
           totalBullet       : (betDetailsData || []).length,
           betIds            : Object.keys(_.groupBy(betDetailsData, 'betId')),
-          betIdsCount       : Object.keys(betIdsCount).map((key) => ({
-            betId: key,
-            count: betIdsCount[key]
-          })),
+          betIdsCount,
           bonusItemDetails  : bonusItemDetailsData,
           bonusSkillDetails : bonusSkillDetailsData,
           betDetails        : betDetailsData,
