@@ -189,12 +189,12 @@ class ZombieResultModel {
         const { userBrand } = await userService.populateBasicUser({ userId: gameresult.userId });
 
         return {
-          serviceId         : gameresult.internal || '',
-          exServiceId       : gameresult.service || '',
-          sessionId         : gameresult.playSessionId,
-          timestamp         : gameresult.timeUTC,
-          userId            : gameresult.userId,
-          userType          : (gameresult.userType || 'USER').toLowerCase(),
+          serviceId       : gameresult.internal || '',
+          exServiceId     : gameresult.service || '',
+          sessionId       : gameresult.playSessionId,
+          timestamp       : gameresult.timeUTC,
+          userId          : gameresult.userId,
+          userType        : (gameresult.userType || 'USER').toLowerCase(),
           userBrand,
           gameVersion       : gameresult.game_version,
           gameServerKind,

@@ -25,7 +25,7 @@ class ZombieTopWinnerCommand extends Command {
           {
             update: {
               _index: this._getIndexName(zombieTopWinnerResult.dt),
-              _id: this._getDocumentId(zombieTopWinnerResult.serviceId, zombieTopWinnerResult.userId, zombieTopWinnerResult.dt,zombieTopWinnerResult.betId,zombieTopWinnerResult.zombieId,zombieTopWinnerResult.roomKind),
+              _id: this._getDocumentId(zombieTopWinnerResult.serviceId, zombieTopWinnerResult.userId, zombieTopWinnerResult.dt,zombieTopWinnerResult.betId,zombieTopWinnerResult.zombieKind,zombieTopWinnerResult.roomKind),
               routing: zombieTopWinnerResult.serviceId,
             },
           },
@@ -47,7 +47,7 @@ class ZombieTopWinnerCommand extends Command {
               roomKind : zombieTopWinnerResult.roomKind,
               countWin : zombieTopWinnerResult.countWin,
               count : zombieTopWinnerResult.count,
-              zombieId : zombieTopWinnerResult.zombieId
+              zombieKind : zombieTopWinnerResult.zombieKind
             }
           },
         ]

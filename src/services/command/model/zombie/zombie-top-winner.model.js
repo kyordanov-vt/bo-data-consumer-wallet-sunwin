@@ -39,21 +39,55 @@ class ZombieTopWinnerModel {
         gameresult.logInfo = gameresult.logInfo || {};
         gameresult.logInfo.result = gameresult.logInfo.result || {};
         for(const betDetail of gameresult.logInfo.result.betDetails){
-          topWinnerZombieList.push({
-            serviceId: gameresult.internal,
-            userId : gameresult.userId,
-            userType : (gameresult.userType || 'USER').toLowerCase(),
-            dt : momentTz(gameresult.timeUTC).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD"),
-            totalBet : betDetail.betAmt,
-            totalWin : 0,
-            totalWinLoss : 0 - gameresult.logInfo.result.betAmt,
-            zombieId : gameresult.logInfo.result.zombieId,
-            betId : betDetail.betId,
-            roomKind : gameresult.logInfo.result.roomKind || null,
-            countWin : betDetail.isKillZoombie ? 1 : 0,
-            count : 1
-          })
+            topWinnerZombieList.push({
+                serviceId: gameresult.internal,
+                userId : gameresult.userId,
+                userType : (gameresult.userType || 'USER').toLowerCase(),
+                dt : momentTz(gameresult.timeUTC).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD"),
+                totalBet : betDetail.betAmt,
+                totalWin : betDetail.goldReward,
+                totalWinLoss : betDetail.goldReward - betDetail.betAmt,
+                zombieKind : gameresult.logInfo.result.zombieKind,
+                betId : betDetail.betId,
+                roomKind : gameresult.logInfo.result.roomKind || null,
+                countWin : betDetail.isKillZoombie ? 1 : 0,
+                count : 1
+            })
         }
+        if (gameresult.logInfo.result.bonusDetails && gameresult.logInfo.result.bonusDetails.item) {
+            for(const bonusDetail of gameresult.logInfo.result.bonusDetails.item){
+                topWinnerZombieList.push({
+                    serviceId: gameresult.internal,
+                    userId : gameresult.userId,
+                    userType : (gameresult.userType || 'USER').toLowerCase(),
+                    dt : momentTz(gameresult.timeUTC).tz("Asia/Ho_Chi_Minh").format("YYYY-MM-DD"),
+                    totalBet : 0,
+                    totalWin : bonusDetail.bullet,
+                    totalWinLoss : bonusDetail.bullet,
+                    zombieKind : 'item-' + bonusDetail.id,
+                    betId : 0,
+                    roomKind : gameresult.logInfo.result.roomKind || null,
+                    countWin : 1,
+                    count : 1
+                })
+            }
+        }
+
+        let helper = {}; //group data
+        topWinnerZombieList = topWinnerZombieList.length > 0 ? topWinnerZombieList.reduce(function (r, o) {
+            var key = o.serviceId + '-' + o.userId + '-' + o.dt + '-' + o.zombieKind + '-' + o.betId + '-' + o.roomKind;
+            if (!helper[key]) {
+                helper[key] = Object.assign({}, o);
+                r.push(helper[key]);
+            } else {
+                helper[key].count+=o.count;
+                helper[key].countWin+=o.countWin;
+                helper[key].totalBet+=o.totalBet;
+                helper[key].totalWin+=o.totalWin;
+                helper[key].totalWinLoss+=o.totalWinLoss;
+            }
+            return r;
+        }, []) : [];
         return topWinnerZombieList
     }
 }
