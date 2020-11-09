@@ -1,4 +1,4 @@
-require('dotenv').config();
+require('dotenv').config({ path: `${__dirname}/../.env` });
 const subscribeLog = require('./source/subscribe-log');
 const fishHandler = require('./services/fish-handler');
 const config = require('./config');

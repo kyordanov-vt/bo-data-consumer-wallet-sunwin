@@ -64,17 +64,13 @@ async function _collectWalletResult(gameResult = {}, rawMsg) {
     gameData.game_gain = 0;
   }
 
-  // 2. Replace stake by net turnover if it exist
-  if (gameData.hasOwnProperty('net_turnover') && parseInt(gameData.net_turnover) > parseInt(gameData.game_stake)) {
-    gameData.game_stake = gameData.net_turnover;
-  }
-
-  // 3. Reserve: show due amount in game your bet.
+  // 2. Reserve: show due amount in game your bet.
   if (request.action === 'RESERVE' && gameResult.logInfo && gameResult.logInfo.response && gameResult.logInfo.response.hasOwnProperty('dues_amount')){
     gameData.game_your_bet += `. Dues amount: ${gameResult.logInfo.response.dues_amount}`;
+    gameData.dues_amount = gameResult.logInfo.response.dues_amount;
   }
 
-  // 4. Reserve: set ticket ID = ''. TODO: remove later, hard for game now.
+  // 3. Reserve: set ticket ID = ''. TODO: remove later, hard for game now.
   if (request.action === 'RESERVE'){
     gameData.ticket_id = '';
     gameData.game_stake = 0;
@@ -96,7 +92,7 @@ async function _collectWalletResult(gameResult = {}, rawMsg) {
     user_brand: gameResult.userBrand,
     game_your_bet: gameData.game_your_bet,
     amount: request.amount,
-    game_stake: gameData.net_turnover || gameData.game_stake,
+    game_stake: gameData.game_stake,
     winloss: gameData.game_winlost,
     game_gain: gameData.game_gain,
     tax: gameData.game_tax,
@@ -110,6 +106,7 @@ async function _collectWalletResult(gameResult = {}, rawMsg) {
     game_ticket_status: gameData.game_ticket_status,
     is_add_on_game: gameData.is_add_on_game,
     responseStatus: gameResult.logInfo && gameResult.logInfo.status,
+    dues_amount: gameData.dues_amount,
     isSkipped: _ignoreWalletResult(gameResult),
   };
 
