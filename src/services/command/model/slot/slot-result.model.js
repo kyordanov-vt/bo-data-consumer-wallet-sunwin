@@ -284,7 +284,7 @@ class SlotResultModel {
 
    // 
    checkGambleMode() {
-    return _.get(this, 'msg.mode', '') === SLOT_MODE_MAPPING.GambleGame;
+    return _.get(this, 'msg.mode', '') === SLOT_MODE_MAPPING.GambleGame && _.get(this, 'msg.level', '') > 0;
   }
 
   isSkipped() {
