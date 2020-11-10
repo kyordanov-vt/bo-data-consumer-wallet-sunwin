@@ -776,7 +776,7 @@ function _getMatrixName(gameresult) {
     }
   }
 
-  return (matrixNameResult || []).filter(item => !_.isEmpty(item));
+  return (matrixNameResult || []);
 }
 
 function _getBettingLines(gameresult) {
