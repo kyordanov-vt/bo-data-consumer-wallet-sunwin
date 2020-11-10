@@ -178,7 +178,7 @@ class SlotResultModel {
           }
         }
       
-        return (matrixNameResult || []).filter(item => !_.isEmpty(item));
+        return (matrixNameResult || []);
     }
 
     static getMatrixCode(gameresult) {
