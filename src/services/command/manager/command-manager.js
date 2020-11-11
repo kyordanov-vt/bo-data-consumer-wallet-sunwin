@@ -149,7 +149,8 @@ class CommandManager {
                             return;
                         }
 
-                        logger.logError('Index ES has error: %j', esCommand.error);
+                        logger.logError('batchEsProcess has error: %j', esCommand.error);
+                        logger.logError('batchEsProcess has error with command %s:  %j', commands[index].type, commands[index].data);
                         errorData.push(esCommand.error);
 
                         if (esProcessType === ERROR_PROCESS_TYPE.RETRYABLE) {
@@ -163,7 +164,10 @@ class CommandManager {
                 })
 
                 if (errorData.length > 0) {
-                    telegram.sendMessage(config.TELEGRAM_USER_ID, `BO consumer: Error bulk request ${JSON.stringify(errorData)}`);
+                    if (errorData.length > 5) {
+                        errorData.length = 5;
+                    }
+                    telegram.sendMessage(config.TELEGRAM_USER_ID, `Command manager: Error bulk request ${JSON.stringify(errorData)}`);
                 }
                 const remainingMsgAfterCollected = this._commandQueue.length;
                 logger.logError('Insert result fail. Collect data to retry. Remaining message before collect [%s], after collect [%s]', remainingMsgBeforeCollected, remainingMsgAfterCollected);
