@@ -69,7 +69,13 @@ async function processData(gameresult, rawMsg) {
   if (validFishResult.isSkipped) {
     // funcEmitErrorMessage([fishResultData], ERR_MSG_REASON.DATA_SKIPPED);
   } else {
+    if (validFishResult.sessionType === FISH_SESSION_TYPE.DRAGON) {
+      if (validFishResult.isFinishedDragon) {
     queueFishResult.push(fishResultData);
+      }
+    } else {
+      queueFishResult.push(fishResultData);
+    }
     _startThreadProcessData();
     _startThreadProcessDataInterval();
   }
@@ -340,7 +346,6 @@ async function _collectFishResult(gameresult, rawMsg) {
   let jpWinAmount = 0;
   let jpWinIds = [];
   let betIds = [];
-  let bulletIds = [];
   let totalBullet = 0;
   let listKindBullet = null;
   let betIdsAggs = null;
@@ -395,10 +400,6 @@ async function _collectFishResult(gameresult, rawMsg) {
     sessionStatus = winloss === 0 ? 'draw' : sessionStatus;
   }
 
-  /* bullet id */
-  if (gameresult.logInfo.result.bulletID2) {
-    bulletIds.push(gameresult.logInfo.result.bulletID2);
-  }
 
   /* fishIds */
   if (sessionType === FISH_SESSION_TYPE.DRAGON) {
@@ -541,7 +542,6 @@ async function _collectFishResult(gameresult, rawMsg) {
     totalBullet,
     fishIds,
     winFishIds,
-    bulletIds,
     betAmount,
     winAmount,
     winloss,
