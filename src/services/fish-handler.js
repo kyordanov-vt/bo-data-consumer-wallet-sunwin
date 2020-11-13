@@ -360,6 +360,7 @@ async function _collectFishResult(gameresult, rawMsg) {
   let winAmount = 0;
 
   let metaData = null;
+  let totalDragonBall = null;
 
   /*
     betAmount : 
@@ -485,7 +486,9 @@ async function _collectFishResult(gameresult, rawMsg) {
     metaData = {
       totalDragonBall : gameresult.logInfo.result.ballKindWin
     };
+    totalDragonBall = gameresult.logInfo.result.ballKindWin;
   }
+
 
   const miniBossInfo =  gameresult.logInfo.result.miniBossInfo;
 
@@ -546,6 +549,7 @@ async function _collectFishResult(gameresult, rawMsg) {
     jpWinIds,
     dragonRound          : gameresult.logInfo.result.dragonRound,
     metaData,
+    totalDragonBall,
     isFinishedDragon,
     miniBossInfo,
     eventSanta,
