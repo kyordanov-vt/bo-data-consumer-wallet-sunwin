@@ -538,6 +538,7 @@ async function _collectFishResult(gameresult, rawMsg) {
     displayName          : gameresult.displayName || 'unknown',
     userBrand            : gameresult.userBrand ? gameresult.userBrand.toLowerCase() : config.DEFAULT_USER_BRAND,
     betIds,
+    betIdsCount          : listKindBullet, //{"10" : 45, "20" : 53}
     betIdsAggs,
     totalBullet,
     fishIds,
