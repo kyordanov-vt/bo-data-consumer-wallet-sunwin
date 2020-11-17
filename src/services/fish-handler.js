@@ -419,7 +419,7 @@ async function _collectFishResult(gameresult, rawMsg) {
   }
 
   /* winFishIds */
-  if (winAmount > 0) {
+  if (winAmount > 0 || fishStatus == 'win') {
     if (sessionType === FISH_SESSION_TYPE.DRAGON) {
       winFishIds = [gameresult.logInfo.result.fishKind || 32];
     } else if (sessionType === FISH_SESSION_TYPE.LAZER || sessionType === FISH_SESSION_TYPE.BOOM) {
