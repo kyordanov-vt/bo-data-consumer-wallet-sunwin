@@ -342,6 +342,7 @@ async function _collectFishResult(gameresult, rawMsg) {
   }
 
   let sessionStatus = 'unknown';
+  let fishStatus = 'unknown';
   let tableType = FISH_TABLE_TYPE_MAPPING[gameresult.logInfo.result.gameServerKind] || 'unknown';
   let jpWinAmount = 0;
   let jpWinIds = [];
@@ -391,15 +392,15 @@ async function _collectFishResult(gameresult, rawMsg) {
     serviceId = '1999';
   }
 
-  /* session status */
+  /* fish status */
   if (gameresult.logInfo.result.status) {
-    sessionStatus = gameresult.logInfo.result.status.toLowerCase();
-  } else {
-    sessionStatus = winloss > 0   ? 'win'  : sessionStatus;
-    sessionStatus = winloss < 0   ? 'lose' : sessionStatus;
-    sessionStatus = winloss === 0 ? 'draw' : sessionStatus;
-  }
-
+    fishStatus = gameresult.logInfo.result.status.toLowerCase();
+  } 
+  
+  /* session status */
+  sessionStatus = winloss > 0   ? 'win'  : sessionStatus;
+  sessionStatus = winloss < 0   ? 'lose' : sessionStatus;
+  sessionStatus = winloss === 0 ? 'draw' : sessionStatus;
 
   /* fishIds */
   if (sessionType === FISH_SESSION_TYPE.DRAGON) {
@@ -530,6 +531,7 @@ async function _collectFishResult(gameresult, rawMsg) {
     serviceId,
     sessionId            : gameresult.playSessionId,
     sessionStatus,
+    fishStatus,
     sessionType,
     timestamp            : gameresult.timeUTC,
     ticketId,
