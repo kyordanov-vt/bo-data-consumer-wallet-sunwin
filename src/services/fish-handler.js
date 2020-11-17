@@ -25,11 +25,18 @@ const FISH_TABLE_TYPE_MAPPING = {
   1: 'normal',
   3: 'vip',
 };
+
 const FISH_SESSION_TYPE = {
   LAZER   : 'lazer',
   BOOM    : 'boom',
   DRAGON  : 'dragon',
   BULLET  : 'bullet'
+};
+
+const SPECIAL_FISH = {
+  LAZER   : 27,
+  BOOM    : 43,
+  DRAGON  : 32
 };
 
 const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.WEEK;
@@ -342,6 +349,7 @@ async function _collectFishResult(gameresult, rawMsg) {
   }
 
   let sessionStatus = 'unknown';
+  let fishStatus = 'unknown';
   let tableType = FISH_TABLE_TYPE_MAPPING[gameresult.logInfo.result.gameServerKind] || 'unknown';
   let jpWinAmount = 0;
   let jpWinIds = [];
@@ -351,6 +359,7 @@ async function _collectFishResult(gameresult, rawMsg) {
   let betIdsAggs = null;
   let fishIds = [];
   let winFishIds = [];
+  let refFishId = null;
   let ticketId = gameresult.logInfo.result.ticketId2 || 'unknown';
   const sessionType = _getSessionType(gameresult);
 
@@ -391,20 +400,21 @@ async function _collectFishResult(gameresult, rawMsg) {
     serviceId = '1999';
   }
 
-  /* session status */
+  /* fish status */
   if (gameresult.logInfo.result.status) {
-    sessionStatus = gameresult.logInfo.result.status.toLowerCase();
-  } else {
-    sessionStatus = winloss > 0   ? 'win'  : sessionStatus;
-    sessionStatus = winloss < 0   ? 'lose' : sessionStatus;
-    sessionStatus = winloss === 0 ? 'draw' : sessionStatus;
-  }
-
+    fishStatus = gameresult.logInfo.result.status.toLowerCase();
+  } 
+  
+  /* session status */
+  sessionStatus = winloss > 0   ? 'win'  : sessionStatus;
+  sessionStatus = winloss < 0   ? 'lose' : sessionStatus;
+  sessionStatus = winloss === 0 ? 'draw' : sessionStatus;
 
   /* fishIds */
   if (sessionType === FISH_SESSION_TYPE.DRAGON) {
     tableType = 'vip';
-    fishIds = [gameresult.logInfo.result.fishKind || 32];
+    fishIds = [gameresult.logInfo.result.fishKind || SPECIAL_FISH.DRAGON];
+    refFishId = gameresult.logInfo.result.fishKind || SPECIAL_FISH.DRAGON;
   } else if (sessionType === FISH_SESSION_TYPE.LAZER || sessionType === FISH_SESSION_TYPE.BOOM) {
     if (gameresult.logInfo.result.fishes) {
       fishIds = gameresult.logInfo.result.fishes.map( (fish) => {
@@ -413,14 +423,22 @@ async function _collectFishResult(gameresult, rawMsg) {
     } else {
       fishIds = [gameresult.logInfo.result.fishKind];
     }
+    
+    if (sessionType === FISH_SESSION_TYPE.LAZER) {
+      refFishId = SPECIAL_FISH.LAZER;
+    } else if (sessionType === FISH_SESSION_TYPE.BOOM) {
+      refFishId = SPECIAL_FISH.BOOM;
+    }
+
   } else {
     fishIds = [gameresult.logInfo.result.fishKind];
+    refFishId = gameresult.logInfo.result.fishKind;
   }
 
   /* winFishIds */
-  if (winAmount > 0) {
+  if (winAmount > 0 || fishStatus == 'win') {
     if (sessionType === FISH_SESSION_TYPE.DRAGON) {
-      winFishIds = [gameresult.logInfo.result.fishKind || 32];
+      winFishIds = [gameresult.logInfo.result.fishKind || SPECIAL_FISH.DRAGON];
     } else if (sessionType === FISH_SESSION_TYPE.LAZER || sessionType === FISH_SESSION_TYPE.BOOM) {
       if (gameresult.logInfo.result.fishes) {
         winFishIds = gameresult.logInfo.result.fishes
@@ -530,6 +548,7 @@ async function _collectFishResult(gameresult, rawMsg) {
     serviceId,
     sessionId            : gameresult.playSessionId,
     sessionStatus,
+    fishStatus,
     sessionType,
     timestamp            : gameresult.timeUTC,
     ticketId,
@@ -543,6 +562,7 @@ async function _collectFishResult(gameresult, rawMsg) {
     totalBullet,
     fishIds,
     winFishIds,
+    refFishId,
     betAmount,
     winAmount,
     winloss,
@@ -590,7 +610,7 @@ function _getSessionType(gameresult) {
     } else {
       sessionType = skillEffect;
     }
-  } else if (gameresult.requestType === 'DragonBallInfo' || gameresult.logInfo.result.fishKind === 32) {
+  } else if (gameresult.requestType === 'DragonBallInfo' || gameresult.logInfo.result.fishKind === SPECIAL_FISH.DRAGON) {
     sessionType = FISH_SESSION_TYPE.DRAGON;
   } else {
     sessionType = FISH_SESSION_TYPE.BULLET;
