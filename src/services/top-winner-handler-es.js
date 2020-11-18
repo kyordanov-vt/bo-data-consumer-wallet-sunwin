@@ -3,6 +3,7 @@ const _ = require('lodash');
 const esClient = require('../lib/elastic').getESClient();
 const indicesNameService = require('./indices-name-service');
 const telegram = require('../lib/telegram');
+const topwinnerPublisher = require('../publisher/topwinner-pub');
 const HashMap = require("hashmap");
 const MemoryCache = require('../utils/memory-cache');
 const rngCache = new MemoryCache(500);
@@ -490,6 +491,7 @@ async function functionInsertRNGTopWinner(rngData) {
             let body = buldDataRNG.flatMap((data) => {
                 return buildBulkCommandRNG(data);
             });
+
             let response = await esClient.bulk({
                 index: '',
                 type: 'log',
@@ -603,6 +605,23 @@ async function functionInsertBattleTopWinner(battleData) {
 }
 
 function handleBulkESReponse(response, collectDataList) {
+    if (!response.body.errors) {
+        (collectDataList || []).forEach((data) => {
+            const msg = data.msg;
+            topwinnerPublisher.sendMessage({
+                userId          : msg.userId,
+                userType        : msg.userType,
+                serviceId       : msg.serviceId,
+                logType         : msg.logType,
+                totalBet        : msg.totalBet,
+                totalWin        : msg.totalWin,
+                count           : msg.count,
+                countWin        : msg.countWin,
+                lastUpdatedAt   : msg.date
+            });
+        })
+    }
+
     const failDataList = [];
     if (response.body.errors) {
         let errorList = [];
@@ -614,6 +633,21 @@ function handleBulkESReponse(response, collectDataList) {
                 } else {
                     errorList.push(command.error);
                 }
+            }
+
+            if (command && !command.error) {
+                const msgCollectData = collectDataList[idx].msg;
+                topwinnerPublisher.sendMessage({
+                    userId          : msgCollectData.userId,
+                    userType        : msgCollectData.userType,
+                    serviceId       : msgCollectData.serviceId,
+                    logType         : msgCollectData.logType,
+                    totalBet        : msgCollectData.totalBet,
+                    totalWin        : msgCollectData.totalWin,
+                    count           : msgCollectData.count,
+                    countWin        : msgCollectData.countWin,
+                    lastUpdatedAt   : msgCollectData.date
+                });
             }
         })
         if (errorList.length > 0) {
