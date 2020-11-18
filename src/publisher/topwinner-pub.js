@@ -11,6 +11,7 @@ topwinnerProducer.start();
 
 module.exports = {
     sendMessage: (msg) => {
+        return; // TODO: support prod: not publish at that time.
         topwinnerProducer.send(config.SOURCE_KAFKA_TOP_WINNER_PUBLISH_TOPIC, [{
             value: JSON.stringify(msg)
         }])
