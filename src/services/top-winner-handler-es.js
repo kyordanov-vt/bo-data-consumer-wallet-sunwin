@@ -3,6 +3,7 @@ const _ = require('lodash');
 const esClient = require('../lib/elastic').getESClient();
 const indicesNameService = require('./indices-name-service');
 const telegram = require('../lib/telegram');
+const topwinnerPublisher = require('../publisher/topwinner-pub');
 const HashMap = require("hashmap");
 const MemoryCache = require('../utils/memory-cache');
 const rngCache = new MemoryCache(500);
@@ -331,6 +332,8 @@ async function collectTopWinnerSlot(message, rawMsg) {
 
         const betAmt = message.logInfo.result.betAmt;
         const winAmount = message.logInfo.result.totalWinAmount;
+        const totalFreeGame = message.logInfo.result.freeGameTotal;
+        const totalBonusGame = message.logInfo.result.bonusGameTotal;
         if(!message.userType){
             const userInfo = await userService.populateBasicUser({ userId: message.userId });
             message.userType = userInfo.userType;
@@ -360,6 +363,12 @@ async function collectTopWinnerSlot(message, rawMsg) {
                 totalWinLose: winAmount === 0 ? winAmount : 0,
                 totalBetDeficit: winAmount > 0 && winAmount < betAmt ? betAmt : 0,
                 totalWinDeficit: winAmount > 0 && winAmount < betAmt ? winAmount : 0,
+                totalFreeGame: totalFreeGame > 0 ? 1 : 0,
+                totalBonusGame: totalBonusGame > 0 ? 1 : 0,
+                totalFreeWinAmount: totalFreeGame > 0 ? winAmount : 0,
+                totalBonusWinAmount: totalBonusGame > 0 ? winAmount : 0,
+                totalFreeBetAmount: totalFreeGame > 0 ? betAmt : 0,
+                totalBonusBetAmount: totalBonusGame > 0 ? betAmt : 0
             }
         })
         return listPlayerLogSlot
@@ -490,6 +499,7 @@ async function functionInsertRNGTopWinner(rngData) {
             let body = buldDataRNG.flatMap((data) => {
                 return buildBulkCommandRNG(data);
             });
+
             let response = await esClient.bulk({
                 index: '',
                 type: 'log',
@@ -603,6 +613,23 @@ async function functionInsertBattleTopWinner(battleData) {
 }
 
 function handleBulkESReponse(response, collectDataList) {
+    if (!response.body.errors) {
+        (collectDataList || []).forEach((data) => {
+            const msg = data.msg;
+            topwinnerPublisher.sendMessage({
+                userId          : msg.userId,
+                userType        : msg.userType,
+                serviceId       : msg.serviceId,
+                logType         : msg.logType,
+                totalBet        : msg.totalBet,
+                totalWin        : msg.totalWin,
+                count           : msg.count,
+                countWin        : msg.countWin,
+                lastUpdatedAt   : msg.date
+            });
+        })
+    }
+
     const failDataList = [];
     if (response.body.errors) {
         let errorList = [];
@@ -614,6 +641,21 @@ function handleBulkESReponse(response, collectDataList) {
                 } else {
                     errorList.push(command.error);
                 }
+            }
+
+            if (command && !command.error) {
+                const msgCollectData = collectDataList[idx].msg;
+                topwinnerPublisher.sendMessage({
+                    userId          : msgCollectData.userId,
+                    userType        : msgCollectData.userType,
+                    serviceId       : msgCollectData.serviceId,
+                    logType         : msgCollectData.logType,
+                    totalBet        : msgCollectData.totalBet,
+                    totalWin        : msgCollectData.totalWin,
+                    count           : msgCollectData.count,
+                    countWin        : msgCollectData.countWin,
+                    lastUpdatedAt   : msgCollectData.date
+                });
             }
         })
         if (errorList.length > 0) {
@@ -661,14 +703,45 @@ async function buildBulkDataESSlot(collectDataList) {
     let buildListBulkData = [];
     collectDataList.forEach(collectData => {
         collectData = collectData.msg;
-        buildListBulkData.push({
-            "script": {
-                "source": "ctx._source.totalBet = (double) ctx._source.totalBet + (double) params.totalBet; ctx._source.totalWin = (double) ctx._source.totalWin + (double) params.totalWin; ctx._source.totalWinLoss = (double) ctx._source.totalWinLoss + (double) params.totalWinLoss; ctx._source.count = (double) ctx._source.count + (double) params.count; ctx._source.countWin = (double) ctx._source.countWin + (double) params.countWin; ctx._source.countDraw = (double) ctx._source.countDraw + (double) params.countDraw; ctx._source.countLose = (double) ctx._source.countLose + (double) params.countLose; ctx._source.countDeficit = (double) ctx._source.countDeficit + (double) params.countDeficit; ctx._source.totalBetWin = (double) ctx._source.totalBetWin + (double) params.totalBetWin; ctx._source.totalWinWin = (double) ctx._source.totalWinWin + (double) params.totalWinWin; ctx._source.totalBetDraw = (double) ctx._source.totalBetDraw + (double) params.totalBetDraw; ctx._source.totalWinDraw = (double) ctx._source.totalWinDraw + (double) params.totalWinDraw; ctx._source.totalBetLose = (double) ctx._source.totalBetLose + (double) params.totalBetLose; ctx._source.totalWinLose = (double) ctx._source.totalWinLose + (double) params.totalWinLose; ctx._source.totalBetDeficit = (double) ctx._source.totalBetDeficit + (double) params.totalBetDeficit; ctx._source.totalWinDeficit = (double) ctx._source.totalWinDeficit + (double) params.totalWinDeficit",
-                "lang": "painless",
-                "params": {
+        if (collectData.date >= '2020-11-19') { // TODO: support prod: only update with new template from 2020-11-19
+            buildListBulkData.push({
+                "script": {
+                    "source": "ctx._source.totalBet = (double) ctx._source.totalBet + (double) params.totalBet; ctx._source.totalWin = (double) ctx._source.totalWin + (double) params.totalWin; ctx._source.totalWinLoss = (double) ctx._source.totalWinLoss + (double) params.totalWinLoss; ctx._source.count = (double) ctx._source.count + (double) params.count; ctx._source.countWin = (double) ctx._source.countWin + (double) params.countWin; ctx._source.countDraw = (double) ctx._source.countDraw + (double) params.countDraw; ctx._source.countLose = (double) ctx._source.countLose + (double) params.countLose; ctx._source.countDeficit = (double) ctx._source.countDeficit + (double) params.countDeficit; ctx._source.totalBetWin = (double) ctx._source.totalBetWin + (double) params.totalBetWin; ctx._source.totalWinWin = (double) ctx._source.totalWinWin + (double) params.totalWinWin; ctx._source.totalBetDraw = (double) ctx._source.totalBetDraw + (double) params.totalBetDraw; ctx._source.totalWinDraw = (double) ctx._source.totalWinDraw + (double) params.totalWinDraw; ctx._source.totalBetLose = (double) ctx._source.totalBetLose + (double) params.totalBetLose; ctx._source.totalWinLose = (double) ctx._source.totalWinLose + (double) params.totalWinLose; ctx._source.totalBetDeficit = (double) ctx._source.totalBetDeficit + (double) params.totalBetDeficit; ctx._source.totalWinDeficit = (double) ctx._source.totalWinDeficit + (double) params.totalWinDeficit;ctx._source.totalFreeGame = (double) ctx._source.totalFreeGame + (double) params.totalFreeGame;ctx._source.totalBonusGame = (double) ctx._source.totalBonusGame + (double) params.totalBonusGame;ctx._source.totalFreeWinAmount = (double) ctx._source.totalFreeWinAmount + (double) params.totalFreeWinAmount;ctx._source.totalBonusWinAmount = (double) ctx._source.totalBonusWinAmount + (double) params.totalBonusWinAmount;ctx._source.totalFreeBetAmount = (double) ctx._source.totalFreeBetAmount + (double) params.totalFreeBetAmount;ctx._source.totalBonusBetAmount = (double) ctx._source.totalBonusBetAmount + (double) params.totalBonusBetAmount",
+                    "lang": "painless",
+                    "params": {
+                        "totalBet": collectData.totalBet,
+                        "totalWin": collectData.totalWin,
+                        "totalWinLoss": collectData.totalWinLoss,
+                        "count": collectData.count,
+                        "countWin": collectData.countWin,
+                        "countDraw": collectData.countDraw,
+                        "countLose": collectData.countLose,
+                        "countDeficit": collectData.countDeficit,
+                        "totalBetWin": collectData.totalBetWin,
+                        "totalWinWin": collectData.totalWinWin,
+                        "totalBetDraw": collectData.totalBetDraw,
+                        "totalWinDraw": collectData.totalWinDraw,
+                        "totalBetLose": collectData.totalBetLose,
+                        "totalWinLose": collectData.totalWinLose,
+                        "totalBetDeficit": collectData.totalBetDeficit,
+                        "totalWinDeficit": collectData.totalWinDeficit,
+                        "totalFreeGame": collectData.totalFreeGame,
+                        "totalBonusGame": collectData.totalBonusGame,
+                        "totalFreeWinAmount": collectData.totalFreeWinAmount,
+                        "totalBonusWinAmount": collectData.totalBonusWinAmount,
+                        "totalFreeBetAmount": collectData.totalFreeBetAmount,
+                        "totalBonusBetAmount": collectData.totalBonusBetAmount
+                    }
+                },
+                "upsert": {
+                    "serviceId": collectData.serviceId,
+                    "userId": collectData.userId,
+                    "userType": !collectData.userType ? 'user' : collectData.userType.toLowerCase(),
+                    "dt": collectData.date,
                     "totalBet": collectData.totalBet,
                     "totalWin": collectData.totalWin,
                     "totalWinLoss": collectData.totalWinLoss,
+                    "betId": collectData.betId,
                     "count": collectData.count,
                     "countWin": collectData.countWin,
                     "countDraw": collectData.countDraw,
@@ -682,33 +755,69 @@ async function buildBulkDataESSlot(collectDataList) {
                     "totalWinLose": collectData.totalWinLose,
                     "totalBetDeficit": collectData.totalBetDeficit,
                     "totalWinDeficit": collectData.totalWinDeficit,
-
+                    "totalFreeGame": collectData.totalFreeGame,
+                    "totalBonusGame": collectData.totalBonusGame,
+                    "totalFreeWinAmount": collectData.totalFreeWinAmount,
+                    "totalBonusWinAmount": collectData.totalBonusWinAmount,
+                    "totalFreeBetAmount": collectData.totalFreeBetAmount,
+                    "totalBonusBetAmount": collectData.totalBonusBetAmount
                 }
-            },
-            "upsert": {
-                "serviceId": collectData.serviceId,
-                "userId": collectData.userId,
-                "userType": !collectData.userType ? 'user' : collectData.userType.toLowerCase(),
-                "dt": collectData.date,
-                "totalBet": collectData.totalBet,
-                "totalWin": collectData.totalWin,
-                "totalWinLoss": collectData.totalWinLoss,
-                "betId": collectData.betId,
-                "count": collectData.count,
-                "countWin": collectData.countWin,
-                "countDraw": collectData.countDraw,
-                "countLose": collectData.countLose,
-                "countDeficit": collectData.countDeficit,
-                "totalBetWin": collectData.totalBetWin,
-                "totalWinWin": collectData.totalWinWin,
-                "totalBetDraw": collectData.totalBetDraw,
-                "totalWinDraw": collectData.totalWinDraw,
-                "totalBetLose": collectData.totalBetLose,
-                "totalWinLose": collectData.totalWinLose,
-                "totalBetDeficit": collectData.totalBetDeficit,
-                "totalWinDeficit": collectData.totalWinDeficit
-            }
-        })
+            })
+        } else {
+            buildListBulkData.push({
+                "script": {
+                    "source": "ctx._source.totalBet = (double) ctx._source.totalBet + (double) params.totalBet; ctx._source.totalWin = (double) ctx._source.totalWin + (double) params.totalWin; ctx._source.totalWinLoss = (double) ctx._source.totalWinLoss + (double) params.totalWinLoss; ctx._source.count = (double) ctx._source.count + (double) params.count; ctx._source.countWin = (double) ctx._source.countWin + (double) params.countWin; ctx._source.countDraw = (double) ctx._source.countDraw + (double) params.countDraw; ctx._source.countLose = (double) ctx._source.countLose + (double) params.countLose; ctx._source.countDeficit = (double) ctx._source.countDeficit + (double) params.countDeficit; ctx._source.totalBetWin = (double) ctx._source.totalBetWin + (double) params.totalBetWin; ctx._source.totalWinWin = (double) ctx._source.totalWinWin + (double) params.totalWinWin; ctx._source.totalBetDraw = (double) ctx._source.totalBetDraw + (double) params.totalBetDraw; ctx._source.totalWinDraw = (double) ctx._source.totalWinDraw + (double) params.totalWinDraw; ctx._source.totalBetLose = (double) ctx._source.totalBetLose + (double) params.totalBetLose; ctx._source.totalWinLose = (double) ctx._source.totalWinLose + (double) params.totalWinLose; ctx._source.totalBetDeficit = (double) ctx._source.totalBetDeficit + (double) params.totalBetDeficit; ctx._source.totalWinDeficit = (double) ctx._source.totalWinDeficit + (double) params.totalWinDeficit;",
+                    "lang": "painless",
+                    "params": {
+                        "totalBet": collectData.totalBet,
+                        "totalWin": collectData.totalWin,
+                        "totalWinLoss": collectData.totalWinLoss,
+                        "count": collectData.count,
+                        "countWin": collectData.countWin,
+                        "countDraw": collectData.countDraw,
+                        "countLose": collectData.countLose,
+                        "countDeficit": collectData.countDeficit,
+                        "totalBetWin": collectData.totalBetWin,
+                        "totalWinWin": collectData.totalWinWin,
+                        "totalBetDraw": collectData.totalBetDraw,
+                        "totalWinDraw": collectData.totalWinDraw,
+                        "totalBetLose": collectData.totalBetLose,
+                        "totalWinLose": collectData.totalWinLose,
+                        "totalBetDeficit": collectData.totalBetDeficit,
+                        "totalWinDeficit": collectData.totalWinDeficit,
+                        "totalFreeGame": collectData.totalFreeGame,
+                        "totalBonusGame": collectData.totalBonusGame,
+                        "totalFreeWinAmount": collectData.totalFreeWinAmount,
+                        "totalBonusWinAmount": collectData.totalBonusWinAmount,
+                        "totalFreeBetAmount": collectData.totalFreeBetAmount,
+                        "totalBonusBetAmount": collectData.totalBonusBetAmount
+                    }
+                },
+                "upsert": {
+                    "serviceId": collectData.serviceId,
+                    "userId": collectData.userId,
+                    "userType": !collectData.userType ? 'user' : collectData.userType.toLowerCase(),
+                    "dt": collectData.date,
+                    "totalBet": collectData.totalBet,
+                    "totalWin": collectData.totalWin,
+                    "totalWinLoss": collectData.totalWinLoss,
+                    "betId": collectData.betId,
+                    "count": collectData.count,
+                    "countWin": collectData.countWin,
+                    "countDraw": collectData.countDraw,
+                    "countLose": collectData.countLose,
+                    "countDeficit": collectData.countDeficit,
+                    "totalBetWin": collectData.totalBetWin,
+                    "totalWinWin": collectData.totalWinWin,
+                    "totalBetDraw": collectData.totalBetDraw,
+                    "totalWinDraw": collectData.totalWinDraw,
+                    "totalBetLose": collectData.totalBetLose,
+                    "totalWinLose": collectData.totalWinLose,
+                    "totalBetDeficit": collectData.totalBetDeficit,
+                    "totalWinDeficit": collectData.totalWinDeficit
+                }
+            })
+        }
     })
     return buildListBulkData;
 }
