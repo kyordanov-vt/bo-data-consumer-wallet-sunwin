@@ -1,6 +1,9 @@
 const _ = require('lodash');
 const momentTz = require('moment-timezone');
 
+const logger = require('../../../../lib/logger');
+const telegram = require('../../../../lib/telegram');
+
 const ZOMBIE_ACTION = {
     TIME_OUT_ITEM: 'timeoutItem',
     WINGOLD: 'wingold'
@@ -13,24 +16,27 @@ class ZombieTopWinnerModel {
 
     static async build(gameresult, rawMsg) {
         let msgList = [];
-
-        const action = gameresult.action;
-        switch (action) {
-            case ZOMBIE_ACTION.WINGOLD:
-                msgList = await ZombieTopWinnerModel.collectZombieTopWinner(gameresult);
-                break;
-            default:
-                break;
+        try {
+            const action = gameresult.action;
+            switch (action) {
+                case ZOMBIE_ACTION.WINGOLD:
+                    msgList = await ZombieTopWinnerModel.collectZombieTopWinner(gameresult);
+                    break;
+                default:
+                    break;
+            }
+        } catch (err) {
+            logger.logError('ZombieTopWinnerModel.build has error: %s', err.message);
+            logger.logDebug('%s', err);
+            telegram.sendMessage('ZombieTopWinnerModel.build has error: ' + err.message);
         }
-        
         return msgList.map(msg=>{
-          return new ZombieTopWinnerModel({
-            rawMsg,
-            msg,
-            transformVersion: '1.0',
-        });
-        })
-        
+            return new ZombieTopWinnerModel({
+                  rawMsg,
+                  msg,
+                  transformVersion: '1.0',
+              });
+          })
     }
     
     static async collectZombieTopWinner(gameresult){
