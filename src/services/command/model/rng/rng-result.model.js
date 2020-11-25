@@ -96,6 +96,10 @@ class RngResultModel {
           metadata = {
             payoutDynamic: gameresult.logInfo.result.payoutDynamic
           };
+        } else if (serviceId === '3988'){ //Stud Porker
+          metadata = {
+            playerResult: playerLog.currentResult
+          }
         }
     
         const userInfo = await userService.populateBasicUser({ userId });
