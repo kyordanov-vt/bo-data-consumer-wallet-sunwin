@@ -6,6 +6,7 @@ const config = require("../config");
 
 class SubscribeLogSync {
   constructor(
+    clientId = "subscribe-tracking-log-game-worker",
     msgHandler,
     subscribeTopics = [],
     subscribeGroupId,
@@ -14,6 +15,7 @@ class SubscribeLogSync {
     categories,
     retryTopic = "bo-retry"
   ) {
+    this.clientId = clientId;
     this.msgHandler = msgHandler;
     this.subscribeTopics = subscribeTopics;
     this.subscribeGroupId = subscribeGroupId || "subscribe-tracking-game-result";
@@ -30,7 +32,7 @@ class SubscribeLogSync {
 
   start() {
     const kafkaOptions = {
-      clientId: "subscribe-tracking-log-game-worker",
+      clientId: this.clientId,
       brokers:
         config.SOURCE_KAFKA_HOST_LIST &&
         config.SOURCE_KAFKA_HOST_LIST.length > 0

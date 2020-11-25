@@ -12,6 +12,7 @@ const serverReload = require('./lib/server')(config.SERVER_PORT);
 
 // slot
 const slotSubscribeLog = new SubscribeLog(
+    'slot',
     new SlotMessageHandler(), 
     config.SOURCE_KAFKA_SLOT_TOPICS, 
     config.SLOT_CONSUMER_GROUP_ID || 'subscribe-tracking-slot-result-es-1',
@@ -25,6 +26,7 @@ slotSubscribeLog.start();
 
 // rng
 const rngSubscribeLog = new SubscribeLog(
+    'rng',
     new RngMessageHandler(), 
     config.SOURCE_KAFKA_RNG_TOPICS, 
     config.RNG_CONSUMER_GROUP_ID || 'subscribe-tracking-rng-result-es-1',
@@ -38,6 +40,7 @@ rngSubscribeLog.start();
 
 // zombie
 const zombieSubscribeLog = new SubscribeLog(
+    'zombie',
     new ZombieMessageHandler(), 
     config.SOURCE_KAFKA_ZOMBIE_TOPICS, 
     config.ZOMBIE_CONSUMER_GROUP_ID || 'subscribe-tracking-zombie-result-es-1',
@@ -51,6 +54,7 @@ zombieSubscribeLog.start();
 
 // card
 const cardSubscribeLog = new SubscribeLog(
+    'card',
     new CardMessageHandler(), 
     config.SOURCE_KAFKA_CARD_TOPICS, 
     config.CARD_CONSUMER_GROUP_ID || 'subscribe-tracking-card-result-es-1',
@@ -64,6 +68,7 @@ cardSubscribeLog.start();
 
 // battle
 const battleSubscribeLog = new SubscribeLog(
+    'battle',
     new BattleMessageHandler(), 
     config.SOURCE_KAFKA_BATTLE_TOPICS, 
     config.BATTLE_CONSUMER_GROUP_ID || 'subscribe-tracking-battle-result-es-1',
