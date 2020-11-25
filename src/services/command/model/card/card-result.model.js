@@ -1,28 +1,37 @@
 const _ = require('lodash');
 const userService = require('../../../user-service');
 
+const logger = require('../../../../lib/logger');
+const telegram = require('../../../../lib/telegram');
+
 class CardResultModel {
     constructor(data) {
       Object.assign(this, data);
     }
 
     static async build(gameResult, rawMsg) {
-      const request =
-        (gameResult.logInfo &&
-          gameResult.logInfo.request &&
-          gameResult.logInfo.request.length > 0 &&
-          gameResult.logInfo.request[0]) ||
-        {};
-      gameResult.userId = gameResult.userId || request.uid;
+      try {
+        const request =
+          (gameResult.logInfo &&
+            gameResult.logInfo.request &&
+            gameResult.logInfo.request.length > 0 &&
+            gameResult.logInfo.request[0]) ||
+          {};
+        gameResult.userId = gameResult.userId || request.uid;
 
-      // await userService.populateBasicUser(gameResult);
+        // await userService.populateBasicUser(gameResult);
 
-      if (gameResult.service === 'ktcg_7998') {
-        return await CardResultModel.transformResultByKTCG7998(gameResult, rawMsg);
-      }
+        if (gameResult.service === 'ktcg_7998') {
+          return await CardResultModel.transformResultByKTCG7998(gameResult, rawMsg);
+        }
 
-      if (gameResult.category == 'card'){
-        return await CardResultModel.transformResultByCard(gameResult, rawMsg);
+        if (gameResult.category == 'card'){
+          return await CardResultModel.transformResultByCard(gameResult, rawMsg);
+        }
+      } catch (err) {
+        logger.logError('CardResultModel.build has error: %s - rawMsg: %j', err.message, rawMsg);
+        logger.logDebug('error: %s - rawMsg: %j', err, rawMsg);
+        telegram.sendMessage(`CardResultModel.build has error: ${err.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
       }
 
       return [];

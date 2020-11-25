@@ -1,12 +1,16 @@
 const _ = require('lodash');
 const userService = require('../../../user-service');
 
-class RngResultModel {
-    constructor(data) {
-      Object.assign(this, data);
-    }
+const logger = require('../../../../lib/logger');
+const telegram = require('../../../../lib/telegram');
 
-    static async build(gameresult, rawMsg) {
+class RngResultModel {
+  constructor(data) {
+    Object.assign(this, data);
+  }
+
+  static async build(gameresult, rawMsg) {
+    try {
       gameresult = gameresult || {};
       gameresult.logInfo = gameresult.logInfo || {};
       gameresult.logInfo.payload = gameresult.logInfo.payload || {};
@@ -141,15 +145,15 @@ class RngResultModel {
           const crPlayer = gameresult.logInfo.result.crPlayer;
     
           sessionResult.bCodes = crBanker
-                                   .substring(crBanker.indexOf('[') + 1, crBanker.indexOf(']'))
-                                   .replace(/\s/g, '')
-                                   .split(',');
+                                  .substring(crBanker.indexOf('[') + 1, crBanker.indexOf(']'))
+                                  .replace(/\s/g, '')
+                                  .split(',');
           sessionResult.bIds = sessionResult.bCodes.map(code => CARD_CODE_ID_MAP[code]);
           sessionResult.bScore = gameresult.logInfo.result.history.bankerScore;
           sessionResult.pCodes = crPlayer
-                                   .substring(crPlayer.indexOf('[') + 1, crPlayer.indexOf(']'))
-                                   .replace(/\s/g, '')
-                                   .split(',');
+                                  .substring(crPlayer.indexOf('[') + 1, crPlayer.indexOf(']'))
+                                  .replace(/\s/g, '')
+                                  .split(',');
           sessionResult.pIds = sessionResult.pCodes.map(code => CARD_CODE_ID_MAP[code]);
           sessionResult.pScore = gameresult.logInfo.result.history.playerScore;
         } else if (serviceId === '3998' || serviceId === '3996') { // sicbo, sicbo phoenix
@@ -183,11 +187,18 @@ class RngResultModel {
           transformVersion  : '1.0',
         })
       })
+    } catch (error) {
+      logger.logError('RngResultModel.build has error: %s - rawMsg: %j', err.message, rawMsg);
+      logger.logDebug('error: %s - rawMsg: %j', err, rawMsg);
+      telegram.sendMessage(`RngResultModel.build has error: err.message - rawMsg: ${JSON.stringify(rawMsg)}`);
+      return [];
     }
+  }
 
   isSkipped() {
     return this.msg.isSkipped;
   }
+  
   static ignoreRngResult(user) {
     const userType = user.userType ? user.userType.toLowerCase() : '';
     return userType === 'bot';

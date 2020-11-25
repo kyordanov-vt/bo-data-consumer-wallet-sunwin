@@ -2,6 +2,9 @@ const utils = require('../../../../lib/utils');
 const _ = require('lodash');
 const userService = require('../../../user-service');
 
+const logger = require('../../../../lib/logger');
+const telegram = require('../../../../lib/telegram');
+
 const SLOT_ACTION = {
     NORMAL      : 'NormalGame',
     FREE        : 'FreeGame',
@@ -36,110 +39,117 @@ class SlotResultModel {
     }
 
     static async build(gameresult, rawMsg) {
-        gameresult = gameresult || {};
-        gameresult.logInfo = gameresult.logInfo || {};
-        gameresult.logInfo.result = gameresult.logInfo.result || {};
-        gameresult.logInfo.result.extraData = gameresult.logInfo.result.extraData || {};
-
-        await userService.populateBasicUser(gameresult);
-
-        let betId = gameresult.logInfo.result.betId;
-
-        const totalBetAmount = gameresult.logInfo.result.betAmt;
-        const totalWinAmount = gameresult.logInfo.result.totalWinAmount;
-        const totalWinloss = totalWinAmount - totalBetAmount;
-        const multiplier = gameresult.logInfo.result.multiplier || 0;
-        let sessionStatus = 'unknown';
-        sessionStatus = totalWinloss > 0 ? 'win'  : sessionStatus;
-        sessionStatus = totalWinloss < 0 ? 'lose' : sessionStatus;
-        sessionStatus = totalWinloss === 0 ? 'draw' : sessionStatus;
-        sessionStatus = !gameresult.logInfo.result.isFinish ? 'running' : sessionStatus;
-        let totalJpWinAmount = 0;
-        let totalJpWinIds = [];
-
-        let latestWinJackpotInfo = null;
-        const paylines = gameresult.logInfo.result.latestPaylines;
-
-        /* jackpot */
-        if (!_.isEmpty(gameresult.logInfo.result.jackpotInfo)) {
-            for (const jpInfo of gameresult.logInfo.result.jackpotInfo) {
-            totalJpWinAmount += jpInfo.jackpotAmount;
-            totalJpWinIds.push(jpInfo.jackpotId);
-            }
+        let validSlotResult;
+        try {
+          gameresult = gameresult || {};
+          gameresult.logInfo = gameresult.logInfo || {};
+          gameresult.logInfo.result = gameresult.logInfo.result || {};
+          gameresult.logInfo.result.extraData = gameresult.logInfo.result.extraData || {};
+  
+          await userService.populateBasicUser(gameresult);
+  
+          let betId = gameresult.logInfo.result.betId;
+  
+          const totalBetAmount = gameresult.logInfo.result.betAmt;
+          const totalWinAmount = gameresult.logInfo.result.totalWinAmount;
+          const totalWinloss = totalWinAmount - totalBetAmount;
+          const multiplier = gameresult.logInfo.result.multiplier || 0;
+          let sessionStatus = 'unknown';
+          sessionStatus = totalWinloss > 0 ? 'win'  : sessionStatus;
+          sessionStatus = totalWinloss < 0 ? 'lose' : sessionStatus;
+          sessionStatus = totalWinloss === 0 ? 'draw' : sessionStatus;
+          sessionStatus = !gameresult.logInfo.result.isFinish ? 'running' : sessionStatus;
+          let totalJpWinAmount = 0;
+          let totalJpWinIds = [];
+  
+          let latestWinJackpotInfo = null;
+          const paylines = gameresult.logInfo.result.latestPaylines;
+  
+          /* jackpot */
+          if (!_.isEmpty(gameresult.logInfo.result.jackpotInfo)) {
+              for (const jpInfo of gameresult.logInfo.result.jackpotInfo) {
+              totalJpWinAmount += jpInfo.jackpotAmount;
+              totalJpWinIds.push(jpInfo.jackpotId);
+              }
+          }
+  
+          if (!_.isEmpty(gameresult.logInfo.result.latestJackpotInfo)) {
+              let latestJackpotInfo = gameresult.logInfo.result.latestJackpotInfo;
+              latestWinJackpotInfo = {
+              jackpotId : latestJackpotInfo.jackpotId,
+              jackpotAmount : latestJackpotInfo.jackpotAmount
+              }
+          }
+  
+          /* last win amount */
+          let winAmount = gameresult.logInfo.result.lastWinAmount;
+          if (SLOT_ACTION.NORMAL === gameresult.action) {
+              winAmount = gameresult.logInfo.result.normalWinAmount;
+          }
+  
+          let promotion = null;
+  
+          if (gameresult.logInfo.result.promotionCode) {
+              promotion = {
+              code : gameresult.logInfo.result.promotionCode,
+              total : gameresult.logInfo.result.promotionTotal,
+              remain : gameresult.logInfo.result.promotionRemain,
+              betId : gameresult.logInfo.result.promotionBetId,
+              }
+          }
+  
+          validSlotResult = {
+              serviceId            : gameresult.internal,
+              sessionId            : gameresult.playSessionId,
+              sessionStatus        : sessionStatus,
+              timestamp            : gameresult.timeUTC,
+              mode                 : SLOT_MODE_MAPPING[gameresult.action] || 'unknown',
+              matrixFormat         : utils.getValueField(gameresult.logInfo.result, SLOT_MODE_MATRIX_FORMAT_FIELD_MAPPING[gameresult.action]) || [],
+              matrixName           : SlotResultModel.getMatrixName(gameresult),
+              matrixResult         : SlotResultModel.getMatrixCode(gameresult),
+              matrix               : SlotResultModel.getMatrixByUser(gameresult),
+              winAmount,
+              remainingFreeSpins   : gameresult.logInfo.result.freeGameRemain,
+              remainingBonusSpins  : gameresult.logInfo.result.bonusGameRemain,
+              remainingBonusPlays  : gameresult.logInfo.result.bonusGamePlayRemain || 0,
+              userId               : gameresult.userId,
+              userType             : gameresult.userType,
+              userBrand            : gameresult.userBrand,
+              betId,
+              totalBetAmount,
+              totalWinAmount,
+              totalWinloss,
+              totalNormalWinAmount : gameresult.logInfo.result.normalWinAmount,
+              totalFreeWinAmount   : gameresult.logInfo.result.freeGameWinAmount,
+              totalBonusWinAmount  : gameresult.logInfo.result.bonusGameWinAmount,
+              totalJpWinAmount,
+              totalJpWinIds,
+              freeGameTotal        : gameresult.logInfo.result.freeGameTotal || 0,
+              bonusGameTotal       : gameresult.logInfo.result.bonusGameTotal || 0,
+              isFinished           : gameresult.logInfo.result.isFinish,
+              extraData            : gameresult.logInfo.result.extraData,
+              commandId            : gameresult.logInfo.result.commandId,
+              betDenom             : gameresult.logInfo.result.betDenom,
+              bettingLines         : SlotResultModel.getBettingLines(gameresult),
+              multiplier,
+              latestWinJackpotInfo,
+              paylines,
+              promotion,
+              psRefId              : gameresult.logInfo.result.extraData.psRefId,
+              level                : gameresult.logInfo.result.extraData.level,
+              selectedOption       : gameresult.logInfo.result.selectedOption,
+              isSkipped            : SlotResultModel.ignoreSlotResult(gameresult),
+          };
+          
+        } catch (err) {
+          logger.logError('SlotResultModel.build has error: %s - rawMsg: %j', err.message, rawMsg);
+          logger.logDebug('error: %s - rawMsg: %j', err, rawMsg);
+          telegram.sendMessage(`SlotResultModel.build has error: ${err.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
         }
-
-        if (!_.isEmpty(gameresult.logInfo.result.latestJackpotInfo)) {
-            let latestJackpotInfo = gameresult.logInfo.result.latestJackpotInfo;
-            latestWinJackpotInfo = {
-            jackpotId : latestJackpotInfo.jackpotId,
-            jackpotAmount : latestJackpotInfo.jackpotAmount
-            }
-        }
-
-        /* last win amount */
-        let winAmount = gameresult.logInfo.result.lastWinAmount;
-        if (SLOT_ACTION.NORMAL === gameresult.action) {
-            winAmount = gameresult.logInfo.result.normalWinAmount;
-        }
-
-        let promotion = null;
-
-        if (gameresult.logInfo.result.promotionCode) {
-            promotion = {
-            code : gameresult.logInfo.result.promotionCode,
-            total : gameresult.logInfo.result.promotionTotal,
-            remain : gameresult.logInfo.result.promotionRemain,
-            betId : gameresult.logInfo.result.promotionBetId,
-            }
-        }
-
-        const validSlotResult = {
-            serviceId            : gameresult.internal,
-            sessionId            : gameresult.playSessionId,
-            sessionStatus        : sessionStatus,
-            timestamp            : gameresult.timeUTC,
-            mode                 : SLOT_MODE_MAPPING[gameresult.action] || 'unknown',
-            matrixFormat         : utils.getValueField(gameresult.logInfo.result, SLOT_MODE_MATRIX_FORMAT_FIELD_MAPPING[gameresult.action]) || [],
-            matrixName           : SlotResultModel.getMatrixName(gameresult),
-            matrixResult         : SlotResultModel.getMatrixCode(gameresult),
-            matrix               : SlotResultModel.getMatrixByUser(gameresult),
-            winAmount,
-            remainingFreeSpins   : gameresult.logInfo.result.freeGameRemain,
-            remainingBonusSpins  : gameresult.logInfo.result.bonusGameRemain,
-            remainingBonusPlays  : gameresult.logInfo.result.bonusGamePlayRemain || 0,
-            userId               : gameresult.userId,
-            userType             : gameresult.userType,
-            userBrand            : gameresult.userBrand,
-            betId,
-            totalBetAmount,
-            totalWinAmount,
-            totalWinloss,
-            totalNormalWinAmount : gameresult.logInfo.result.normalWinAmount,
-            totalFreeWinAmount   : gameresult.logInfo.result.freeGameWinAmount,
-            totalBonusWinAmount  : gameresult.logInfo.result.bonusGameWinAmount,
-            totalJpWinAmount,
-            totalJpWinIds,
-            freeGameTotal        : gameresult.logInfo.result.freeGameTotal || 0,
-            bonusGameTotal       : gameresult.logInfo.result.bonusGameTotal || 0,
-            isFinished           : gameresult.logInfo.result.isFinish,
-            extraData            : gameresult.logInfo.result.extraData,
-            commandId            : gameresult.logInfo.result.commandId,
-            betDenom             : gameresult.logInfo.result.betDenom,
-            bettingLines         : SlotResultModel.getBettingLines(gameresult),
-            multiplier,
-            latestWinJackpotInfo,
-            paylines,
-            promotion,
-            psRefId              : gameresult.logInfo.result.extraData.psRefId,
-            level                : gameresult.logInfo.result.extraData.level,
-            selectedOption       : gameresult.logInfo.result.selectedOption,
-            isSkipped            : SlotResultModel.ignoreSlotResult(gameresult),
-        };
-
         return new SlotResultModel({
-            rawMsg,
-            msg               : validSlotResult,
-            transformVersion  : '1.0',
+          rawMsg,
+          msg               : validSlotResult,
+          transformVersion  : '1.0',
         });
     }
 
