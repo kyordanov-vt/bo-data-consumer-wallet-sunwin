@@ -1,0 +1,179 @@
+const _ = require('lodash');
+const userService = require('../../../../user-service');
+
+class RngSessionModel {
+    constructor(data) {
+      Object.assign(this, data);
+    }
+
+    static async build(gameLog, rawMsg) {
+      gameLog = gameLog || {};
+      gameLog.logInfo = gameLog.logInfo || {};
+      gameLog.logInfo.result = gameLog.logInfo.result || {};
+      gameLog.logInfo.result.history = gameLog.logInfo.result.history || {};
+    
+      const serviceId = gameLog.internal;
+      let gameResult = {};
+      let users = [];
+      let aggregations = {
+        totalUsers: 0,
+        totalBots: 0,
+        totalUserBetAmount: 0,
+        totalUserWinAmount: 0,
+        totalUserWinlossAmount: 0,
+        totalBotBetAmount: 0,
+        totalBotWinAmount: 0,
+        totalBotWinlossAmount: 0,
+        gateMap: {}
+      };
+      let gateStatusResult = [];
+    
+      /* build result */
+      if (gameLog.logInfo.result.gameResultObj) {
+        gameResult = gameLog.logInfo.result.gameResultObj;
+      } else {
+        if (serviceId === '5998') { // baucua
+          if (_.isArray(gameLog.logInfo.result.history.symbolList)) {
+            gameResult.facesList = gameLog.logInfo.result.history.symbolList.map(symbol => symbol.code);
+          }
+    
+          gameResult.facesList = gameResult.facesList || [];
+        } else if (serviceId === '3999') { // llqp
+          gameResult.mainGates = gameLog.logInfo.result.history.mainGates;
+        } else if (serviceId === '3997') { // baccarat
+          const crBanker = gameLog.logInfo.result.crBanker;
+          const crPlayer = gameLog.logInfo.result.crPlayer;
+    
+          gameResult.bCodes = crBanker
+                                   .substring(crBanker.indexOf('[') + 1, crBanker.indexOf(']'))
+                                   .replace(/\s/g, '')
+                                   .split(',');
+          gameResult.bIds = gameResult.bCodes.map(code => CARD_CODE_ID_MAP[code]);
+          gameResult.bScore = gameLog.logInfo.result.history.bankerScore;
+          gameResult.pCodes = crPlayer
+                                   .substring(crPlayer.indexOf('[') + 1, crPlayer.indexOf(']'))
+                                   .replace(/\s/g, '')
+                                   .split(',');
+          gameResult.pIds = gameResult.pCodes.map(code => CARD_CODE_ID_MAP[code]);
+          gameResult.pScore = gameLog.logInfo.result.history.playerScore;
+        } else if (serviceId === '3998' || serviceId === '3996') { // sicbo, sicbo phoenix
+          if (_.isArray(gameLog.logInfo.result.gameResult)) {
+            sessionResult.facesList = gameLog.logInfo.result.gameResult.map(symbo => symbo.code);
+          }
+    
+          gameResult.facesList = gameResult.facesList || [];
+          gameResult.resultType = gameLog.logInfo.result.history.resultType;
+          gameResult.score = gameLog.logInfo.result.history.score;
+        } else {
+          /* do nothing */
+        }
+      }
+    
+      /* build users */
+      for (const playerLog of gameLog.logInfo.result.playerLogs) {
+        const userId = playerLog.playerId;
+        const userInfo = await userService.populateBasicUser({ userId });
+        let betGateMap = {};
+        let totalBetAmount = 0;
+        let totalWinAmount = 0;
+    
+        if (playerLog.betInfos && playerLog.betInfos.length > 0) {
+          for (const bi of playerLog.betInfos) {
+            totalBetAmount += bi.moneyBet;
+            totalWinAmount += bi.moneyWin;
+    
+            betGateMap[bi.gate] = {
+              betAmount: bi.moneyBet,
+              winAmount: bi.moneyWin,
+            };
+          }
+        }
+    
+        users.push({
+          userId,
+          displayName         : userInfo.displayName,
+          userType            : userInfo.userType,
+          userBrand           : userInfo.userBrand,
+          betStartTime        : playerLog.betStartTime,
+          betEndTime          : playerLog.betEndTime,
+          betGateMap,
+          totalBetAmount,
+          totalWinAmount,
+          totalWinlossAmount  : totalWinAmount - totalBetAmount,
+        });
+      }
+    
+      gameLog.logInfo.result.gateLogs.forEach( ({gateId, status}) => {
+        aggregations.gateMap[gateId] = {
+          totalUsers: 0,
+          totalBots: 0,
+          totalUserBetAmount: 0,
+          totalUserWinAmount: 0,
+          totalUserWinlossAmount: 0,
+          totalBotBetAmount: 0,
+          totalBotWinAmount: 0,
+          totalBotWinlossAmount: 0,
+          status
+        }
+        gateStatusResult.push({
+          gateId,
+          status
+        })
+      })
+    
+      /* build aggregations */
+      for (const user of users) {
+        const isUser = user.userType !== 'bot';
+        const isBot = user.userType === 'bot';
+        const nbOfUsers =  isUser ? 1 : 0;
+        const nbOfBots = isBot ? 1 : 0;
+    
+        aggregations.totalUsers += nbOfUsers;
+        aggregations.totalBots += nbOfBots;
+        aggregations.totalUserBetAmount += isUser ? user.totalBetAmount : 0;
+        aggregations.totalUserWinAmount += isUser ? user.totalWinAmount : 0;
+        aggregations.totalUserWinlossAmount += isUser ? user.totalWinlossAmount : 0;
+        aggregations.totalBotBetAmount += isBot ? user.totalBetAmount : 0;
+        aggregations.totalBotWinAmount += isBot ? user.totalWinAmount : 0;
+        aggregations.totalBotWinlossAmount += isBot ? user.totalWinlossAmount : 0;
+    
+        for (const gateId in user.betGateMap) {
+          const betAmount = user.betGateMap[gateId].betAmount;
+          const winAmount = user.betGateMap[gateId].winAmount;
+          const winlossAmount = winAmount - betAmount;
+    
+          aggregations.gateMap[gateId].totalUsers += nbOfUsers;
+          aggregations.gateMap[gateId].totalBots += nbOfBots;
+          aggregations.gateMap[gateId].totalUserBetAmount += isUser ? betAmount : 0;
+          aggregations.gateMap[gateId].totalUserWinAmount += isUser ? winAmount : 0;
+          aggregations.gateMap[gateId].totalUserWinlossAmount += isUser ? winlossAmount : 0;
+          aggregations.gateMap[gateId].totalBotBetAmount += isBot ? betAmount : 0;
+          aggregations.gateMap[gateId].totalBotWinAmount += isBot ? winAmount : 0;
+          aggregations.gateMap[gateId].totalBotWinlossAmount += isBot ? winlossAmount : 0;
+        }
+      }
+    
+      return new RngSessionModel({
+        rawMsg,
+        msg : {
+          exServiceId       : gameLog.service,
+          serviceId,
+          sessionId         : gameLog.playSessionId,
+          startTime         : gameLog.logInfo.result.startTime,
+          endTime           : gameLog.logInfo.result.endTime,
+          gameNum           : gameLog.logInfo.result.gameNum,
+          gameResult,
+          users,
+          aggregations,
+          gateStatusResult
+        },
+        transformVersion  : '1.0',
+      });
+    }
+
+  isSkipped() {
+    return this.msg.isSkipped;
+  }
+}
+
+module.exports = RngSessionModel

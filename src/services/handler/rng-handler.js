@@ -1,6 +1,8 @@
 const MessageHandler = require('./message-handler');
-const RngResultModel = require('../command/model/rng/rng-result.model');
-const RngResultCommand = require('../command/model/rng/rng-result.command');
+const RngResultModel = require('../command/model/rng/rng-result/rng-result.model');
+const RngSessionModel = require('../command/model/rng/rng-session/rng-session.model');
+const RngResultCommand = require('../command/model/rng/rng-result/rng-result.command');
+const RngSessionCommand = require('../command/model/rng/rng-session/rng-session.command');
 const NoBufferCommandManager = require('../command/manager/nobuffer-commands-manager');
 
 const logger = require('../../lib/logger');
@@ -22,6 +24,12 @@ class RngMessageHandler extends MessageHandler{
 
     async processData(gameresult, rawMsg) {
         logger.logDebug(`RNG handler received new message %j`, gameresult);
+
+        const rngSession = await RngSessionModel.build(gameresult, rawMsg);
+        if(!rngSession.isSkipped()) {
+            const rngSessionCommand = new RngSessionCommand({data: rngSession });
+            this.commandManager.push(rngSessionCommand);
+        }
     
         const rngResultDatas = await RngResultModel.build(gameresult, rawMsg);
     
