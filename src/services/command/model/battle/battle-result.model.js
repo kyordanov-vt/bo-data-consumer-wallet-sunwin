@@ -1,100 +1,110 @@
 const _ = require('lodash');
 const userService = require('../../../user-service');
 
+const logger = require('../../../../lib/logger');
+const telegram = require('../../../../lib/telegram');
+
 class BattleResultModel {
     constructor(data) {
       Object.assign(this, data);
     }
 
     static async build(gameResult, rawMsg) {
-      gameResult = gameResult || {};
-      gameResult.logInfo = gameResult.logInfo || {};
-      gameResult.logInfo.payload = gameResult.logInfo.payload || {};
-      gameResult.logInfo.result = gameResult.logInfo.result || {};
-      gameResult.logInfo.result.history = gameResult.logInfo.result.history || {};
+      try {
+        gameResult = gameResult || {};
+        gameResult.logInfo = gameResult.logInfo || {};
+        gameResult.logInfo.payload = gameResult.logInfo.payload || {};
+        gameResult.logInfo.result = gameResult.logInfo.result || {};
+        gameResult.logInfo.result.history = gameResult.logInfo.result.history || {};
 
-      const serviceId = gameResult.internal;
-      let users = [];
+        const serviceId = gameResult.internal;
+        let users = [];
 
-      for (const playerLog of gameResult.logInfo.result.playerLogs) {
-        const userId = playerLog.playerId;
-        const totalBetAmount = playerLog.totalBet;
-        const totalWinAmount = playerLog.totalWin;
-        const totalJpWinAmount = playerLog.jackpotWinAmount || 0;
-        const totalWinloss = totalWinAmount - totalBetAmount;
-        const totalNormalWinAmount = totalWinAmount - totalJpWinAmount;
-        let sessionStatus = 'unknown';
-        sessionStatus = totalWinloss > 0   ? 'win'  : sessionStatus;
-        sessionStatus = totalWinloss < 0   ? 'lose' : sessionStatus;
-        sessionStatus = totalWinloss === 0 ? 'draw' : sessionStatus;
+        for (const playerLog of gameResult.logInfo.result.playerLogs) {
+          const userId = playerLog.playerId;
+          const totalBetAmount = playerLog.totalBet;
+          const totalWinAmount = playerLog.totalWin;
+          const totalJpWinAmount = playerLog.jackpotWinAmount || 0;
+          const totalWinloss = totalWinAmount - totalBetAmount;
+          const totalNormalWinAmount = totalWinAmount - totalJpWinAmount;
+          let sessionStatus = 'unknown';
+          sessionStatus = totalWinloss > 0   ? 'win'  : sessionStatus;
+          sessionStatus = totalWinloss < 0   ? 'lose' : sessionStatus;
+          sessionStatus = totalWinloss === 0 ? 'draw' : sessionStatus;
 
-        const betInfo = {
-          betStartTime      : playerLog.betStartTime,
-          betEndTime        : playerLog.betEndTime,
-          betGates: []
-        };
-        const totalJpWinIds = [];
-        const totalJpWinGateIds = [];
+          const betInfo = {
+            betStartTime      : playerLog.betStartTime,
+            betEndTime        : playerLog.betEndTime,
+            betGates: []
+          };
+          const totalJpWinIds = [];
+          const totalJpWinGateIds = [];
 
-        if (!_.isEmpty(playerLog.betInfos)) {
-          for (const bi of playerLog.betInfos) {
-            betInfo.betGates.push({
-              gateId    : bi.gate,
-              betAmount : bi.moneyBet,
-              winAmount : bi.moneyWin,
-              rate      : bi.rate,
-              round     : bi.round
-            });
+          if (!_.isEmpty(playerLog.betInfos)) {
+            for (const bi of playerLog.betInfos) {
+              betInfo.betGates.push({
+                gateId    : bi.gate,
+                betAmount : bi.moneyBet,
+                winAmount : bi.moneyWin,
+                rate      : bi.rate,
+                round     : bi.round
+              });
+            }
           }
+
+          const userInfo = await userService.populateBasicUser({ userId });
+
+          users.push({
+            userId,
+            userType          : userInfo.userType,
+            userBrand         : userInfo.userBrand,
+            sessionStatus,
+            betInfo,
+            totalBetAmount,
+            totalWinAmount,
+            totalWinloss,
+            totalNormalWinAmount,
+            totalJpWinAmount,
+            totalJpWinIds,
+            totalJpWinGateIds,
+          });
         }
 
-        const userInfo = await userService.populateBasicUser({ userId });
+        let sessionResult = {};
+        let fighterIds = [];
+        if (gameResult.logInfo.result.currentResultObj) {
+          sessionResult = gameResult.logInfo.result.currentResultObj;
+        }
 
-        users.push({
-          userId,
-          userType          : userInfo.userType,
-          userBrand         : userInfo.userBrand,
-          sessionStatus,
-          betInfo,
-          totalBetAmount,
-          totalWinAmount,
-          totalWinloss,
-          totalNormalWinAmount,
-          totalJpWinAmount,
-          totalJpWinIds,
-          totalJpWinGateIds,
-        });
-      }
+        if(gameResult.logInfo.result.history && gameResult.logInfo.result.history.fighterIds){
+          fighterIds = gameResult.logInfo.result.history.fighterIds;
+        }
 
-      let sessionResult = {};
-      let fighterIds = [];
-      if (gameResult.logInfo.result.currentResultObj) {
-        sessionResult = gameResult.logInfo.result.currentResultObj;
-      }
-
-      if(gameResult.logInfo.result.history && gameResult.logInfo.result.history.fighterIds){
-        fighterIds = gameResult.logInfo.result.history.fighterIds;
-      }
-
-      return users.map( (user) => {
-        return new BattleResultModel({
-          rawMsg,
-          msg : {
-            ...user,
-            serviceCategory   : gameResult.service,
-            serviceId,
-            sessionId         : gameResult.playSessionId,
-            gameNum           : gameResult.logInfo.result.gameNum,
-            tableId           : gameResult.logInfo.payload.tableId,
-            sessionStartTime  : gameResult.logInfo.result.startTime,
-            sessionEndTime    : gameResult.logInfo.result.endTime,
-            sessionResult,
-            fighterIds,
-            isSkipped: BattleResultModel.ignoreBattleResult(user),
-          },
-          transformVersion  : '1.0',
+        return users.map( (user) => {
+          return new BattleResultModel({
+            rawMsg,
+            msg : {
+              ...user,
+              serviceCategory   : gameResult.service,
+              serviceId,
+              sessionId         : gameResult.playSessionId,
+              gameNum           : gameResult.logInfo.result.gameNum,
+              tableId           : gameResult.logInfo.payload.tableId,
+              sessionStartTime  : gameResult.logInfo.result.startTime,
+              sessionEndTime    : gameResult.logInfo.result.endTime,
+              sessionResult,
+              fighterIds,
+              isSkipped: BattleResultModel.ignoreBattleResult(user),
+            },
+            transformVersion  : '1.0',
+          })
         })
-      })
+      } catch (error) {
+        logger.logError('BattleResultModel.build has error: %s - rawMsg: %j', err.message, rawMsg);
+        logger.logDebug('error: %s - rawMsg: %j', err, rawMsg);
+        telegram.sendMessage(`BattleResultModel.build has error: ${err.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
+        return [];
+      }
     }
 
     isSkipped() {
