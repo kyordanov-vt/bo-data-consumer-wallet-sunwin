@@ -1,9 +1,9 @@
 const moment = require('moment');
 const _ = require('lodash');
-const Command = require('../command');
-const indicesNameService = require('../../../indices-name-service');
-const config = require('../../../../config');
-const { TIME_FRAME_FORMAT } = require('../../../../source/subscribe-constants');
+const Command = require('../../command');
+const indicesNameService = require('../../../../indices-name-service');
+const config = require('../../../../../config');
+const { TIME_FRAME_FORMAT } = require('../../../../../source/subscribe-constants');
 
 indicesNameService.setMaxSizeCache(5000);
 const RNG_RESULT_INDEX_PREFIX = config.ES_PREFIX + 'rng-result-';
