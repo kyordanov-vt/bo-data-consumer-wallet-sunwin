@@ -7,6 +7,11 @@ class NoBufferCommandsManager extends CommandManager {
         this.name = "NoBufferCommand";
     };
 
+    push(commands) {
+        super.push(commands);
+        this._processQueueData();
+    }
+
     _batchProcess(commands) {
         this.numberProcessingBatch++;
         return this.batchEsProcess(commands).finally(() => {
