@@ -1,5 +1,6 @@
-const userService = require('../../../user-service');
 const _ = require('lodash');
+const userService = require('../../../user-service');
+const config = require('../../../../config');
 
 const FISH_SESSION_TYPE = {
     LAZER   : 'lazer',
