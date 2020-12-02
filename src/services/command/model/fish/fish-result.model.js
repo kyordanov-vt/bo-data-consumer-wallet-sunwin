@@ -237,6 +237,29 @@ class FishResultModel {
             listCurrentItem : eventSantaInfo.listCurrentItem
           }
         }
+
+        const eventNewYearInfo = {gold : [], lixi : [], lixiCount : 0};
+        if (gameresult.logInfo.result.eventNewYearInfo) {
+          const eventNewYearInfoObj = gameresult.logInfo.result.eventNewYearInfo;
+
+          if (eventNewYearInfoObj.winReward > 0) {
+            eventNewYearInfo.gold.push({
+              id : 0,
+              amount : eventNewYearInfoObj.winReward
+            })
+          }
+
+          if (eventNewYearInfoObj.itemInfo && eventNewYearInfoObj.itemInfo.itemId > 0) {
+            eventNewYearInfo.lixi.push({
+              id : eventNewYearInfoObj.itemInfo.itemId,
+              amount : eventNewYearInfoObj.itemInfo.winAmount,
+              mesCode : eventNewYearInfoObj.itemInfo.messageCode
+            });
+          }
+
+          eventNewYearInfo.lixiCount = eventNewYearInfoObj.currentItemCount || 0;
+        }
+
       
         const validFishResult = {
           serviceId,
@@ -270,6 +293,7 @@ class FishResultModel {
           isFinishedDragon,
           miniBossInfo,
           eventSanta,
+          eventNewYearInfo,
           isAuto               : gameresult.logInfo.result.isAuto || false,
           isSkipped            : FishResultModel._ignoreFishResult(gameresult),
         };
