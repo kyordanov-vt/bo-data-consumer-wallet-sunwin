@@ -26,7 +26,7 @@ class SlotMessageHandler extends MessageHandler{
     logger.logDebug(`Slot hanlder received new message %j`, gameresult);
   
     const slotResultData = await SlotResultModel.build(gameresult, rawMsg);
-    if(slotResultData.isSkipped()) return;
+    if(slotResultData.isSkipped() || !slotResultData.isValid()) return;
     
     // insert or update slot result
     const slotResultCommand = new SlotResultCommand({data: slotResultData});

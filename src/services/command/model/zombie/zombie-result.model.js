@@ -32,6 +32,7 @@ class ZombieResultModel {
     constructor(data) {
         Object.assign(this, data);
         this.id = this.getId();
+        this._isValid = true;
     }
 
     getId() {
@@ -62,6 +63,9 @@ class ZombieResultModel {
           logger.logError('ZombieResultModel.build has error: %s - rawMsg: %j', err.message, rawMsg);
           logger.logDebug('error: %s - rawMsg: %j', err, rawMsg);
           telegram.sendMessage(`ZombieResultModel.build has error: ${err.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
+          const zombieResult = new ZombieResultModel({});
+          zombieResult.setValid(false);
+          return zombieResult;
         }
 
         return new ZombieResultModel({
@@ -378,6 +382,14 @@ class ZombieResultModel {
 
       const timeFormat = momentTz(logTimeUTC).tz(timeZone).format(format);
       return timeFormat;
+    }
+
+    setValid(isValid) {
+      this._isValid = isValid;
+    }
+
+    isValid() {
+      return this._isValid;
     }
 }
 

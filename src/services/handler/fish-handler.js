@@ -27,7 +27,7 @@ class FishMessageHandler extends MessageHandler{
     const fishResultData = await FishResultModel.build(gameresult, rawMsg);
     if(fishResultData.isSkipped()) return;
 
-    // fish event santa(
+    // fish event santa
     if(fishResultData.isSanta()) {
       const fishSantaData = FishEventSantaResultModel.fromFishResult(fishResultData);
       const fishEventSantaCommand = new FishEventSantaCommand({ data: fishSantaData });

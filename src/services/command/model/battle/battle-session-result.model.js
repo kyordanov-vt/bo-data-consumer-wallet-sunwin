@@ -4,12 +4,12 @@ const telegram = require('../../../../lib/telegram');
 class BattleSessionResultModel {
     constructor(data) {
       Object.assign(this, data);
+      this._isValid = true;
     }
 
     static build(gameResult, rawMsg) {
-      let msg;
       try {
-        msg = {
+        const msg = {
           history         : gameResult.logInfo.result.history,
           sessionResult   : gameResult.logInfo.result.currentResultObj,
           gameResult      : gameResult.logInfo.result.gameResult,
@@ -21,17 +21,27 @@ class BattleSessionResultModel {
           totalMoneyWin   : gameResult.logInfo.result.totalMoneyWin,
           totalMoneyBet   : gameResult.logInfo.result.totalMoneyBet,
         };
+        return new BattleSessionResultModel({
+          rawMsg,
+          msg,
+          transformVersion  : '1.0',
+        })
       } catch (error) {
         logger.logError('BattleSessionResultModel.build has error: %s - rawMsg: %j', err.message, rawMsg);
         logger.logDebug('error: %s - rawMsg: %j', err, rawMsg);
         telegram.sendMessage(`BattleSessionResultModel.build has error: ${err.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
+        const battleSession = new BattleSessionResultModel({});
+        battleSession.setValid(false);
+        return battleSession;
       }
+    }
 
-      return new BattleSessionResultModel({
-        rawMsg,
-        msg,
-        transformVersion  : '1.0',
-      })
+    setValid(isValid) {
+      this._isValid = isValid;
+    }
+
+    isValid() {
+      return this._isValid;
     }
 
     isSkipped() {

@@ -36,10 +36,10 @@ const SLOT_MODE_MATRIX_FORMAT_FIELD_MAPPING = { // the format of result
 class SlotResultModel {
     constructor(data) {
       Object.assign(this, data);
+      this._isValid = true;
     }
 
     static async build(gameresult, rawMsg) {
-        let validSlotResult;
         try {
           gameresult = gameresult || {};
           gameresult.logInfo = gameresult.logInfo || {};
@@ -98,7 +98,9 @@ class SlotResultModel {
               }
           }
   
-          validSlotResult = {
+          return new SlotResultModel({
+            rawMsg,
+            msg               : {
               serviceId            : gameresult.internal,
               sessionId            : gameresult.playSessionId,
               sessionStatus        : sessionStatus,
@@ -139,18 +141,17 @@ class SlotResultModel {
               level                : gameresult.logInfo.result.extraData.level,
               selectedOption       : gameresult.logInfo.result.selectedOption,
               isSkipped            : SlotResultModel.ignoreSlotResult(gameresult),
-          };
-          
+            },
+            transformVersion  : '1.0',
+          });
         } catch (err) {
           logger.logError('SlotResultModel.build has error: %s - rawMsg: %j', err.message, rawMsg);
           logger.logDebug('error: %s - rawMsg: %j', err, rawMsg);
           telegram.sendMessage(`SlotResultModel.build has error: ${err.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
+          const slotResult = new SlotResultModel({});
+          slotResult.setValid(false);
+          return slotResult;
         }
-        return new SlotResultModel({
-          rawMsg,
-          msg               : validSlotResult,
-          transformVersion  : '1.0',
-        });
     }
 
     // 
@@ -295,6 +296,14 @@ class SlotResultModel {
    // 
    checkGambleMode() {
     return _.get(this, 'msg.mode', '') === SLOT_MODE_MAPPING.GambleGame && _.get(this, 'msg.level', '') > 0;
+  }
+
+  setValid(isValid) {
+    this._isValid = isValid;
+  }
+
+  isValid() {
+    return this._isValid;
   }
 
   isSkipped() {
