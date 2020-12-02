@@ -1,8 +1,8 @@
 const _ = require('lodash');
 const userService = require('../../../../user-service');
 
-const logger = require('../../../../lib/logger');
-const telegram = require('../../../../lib/telegram');
+const logger = require('../../../../../lib/logger');
+const telegram = require('../../../../../lib/telegram');
 
 class RngResultModel {
   constructor(data) {
