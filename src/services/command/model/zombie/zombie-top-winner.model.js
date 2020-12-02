@@ -29,6 +29,7 @@ class ZombieTopWinnerModel {
             logger.logError('ZombieTopWinnerModel.build has error: %s - rawMsg: %j', err.message, rawMsg);
             logger.logDebug('error: %s - rawMsg: %j', err, rawMsg);
             telegram.sendMessage(`ZombieTopWinnerModel.build has error: ${err.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
+            return [];
         }
         return msgList.map(msg=>{
             return new ZombieTopWinnerModel({

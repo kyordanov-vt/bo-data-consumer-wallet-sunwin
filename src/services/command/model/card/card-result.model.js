@@ -32,9 +32,8 @@ class CardResultModel {
         logger.logError('CardResultModel.build has error: %s - rawMsg: %j', err.message, rawMsg);
         logger.logDebug('error: %s - rawMsg: %j', err, rawMsg);
         telegram.sendMessage(`CardResultModel.build has error: ${err.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
+        return []
       }
-
-      return [];
     }
 
     static async transformResultByKTCG7998(gameResult, rawMsg) {

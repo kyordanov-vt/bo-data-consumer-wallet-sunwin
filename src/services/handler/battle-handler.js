@@ -38,7 +38,7 @@ class BattleMessageHandler extends MessageHandler{
         }
 
         const battleSessionResultModel = BattleSessionResultModel.build(gameresult, rawMsg);
-        if (!battleSessionResultModel.isSkipped()) {
+        if (battleSessionResultModel.isValid() && !battleSessionResultModel.isSkipped()) {
             const battleSessionResultCommand = new BattleSessionResultCommand({ data: battleSessionResultModel});
             if (battleSessionResultCommand.isValid()) {
                 this.commandManager.push(battleSessionResultCommand);
