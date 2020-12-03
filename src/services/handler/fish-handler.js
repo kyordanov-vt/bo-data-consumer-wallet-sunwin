@@ -2,8 +2,10 @@ const MessageHandler = require('./message-handler');
 const CommandManager = require('../command/manager/buffer-commands-manager');
 const FishResultModel = require('../command/model/fish/fish-result.model');
 const FishEventSantaResultModel = require('../command/model/fish/fish-event-santa-result.model');
+const FishOpenLixiResultModel = require('../command/model/fish/fish-open-lixi-result.model');
 const FishResultCommand = require('../command/model/fish/fish-result.command');
 const FishEventSantaCommand = require('../command/model/fish/fish-event-santa-result.command');
+const FishOpenLixiCommand = require('../command/model/fish/fish-open-lixi-result.command');
 
 const logger = require('../../lib/logger');
 const config = require('../../config');
@@ -23,23 +25,33 @@ class FishMessageHandler extends MessageHandler{
   }
   async processData(gameresult, rawMsg){
     logger.logDebug(`Fish hanlder received new message %j`, gameresult);
-  
-    const fishResultData = await FishResultModel.build(gameresult, rawMsg);
-    if(fishResultData.isSkipped() || !fishResultData.isValid()) 
-      return;
 
-    // fish event santa
-    if(fishResultData.isSanta()) {
-      const fishSantaData = FishEventSantaResultModel.fromFishResult(fishResultData);
-      const fishEventSantaCommand = new FishEventSantaCommand({ data: fishSantaData });
-      this.commandManager.push(fishEventSantaCommand);
+    if (gameresult.requestType === 'OpenLixi') {
+      const fishOpenLixi = await FishOpenLixiResultModel.build(gameresult, rawMsg);
+      if(!fishOpenLixi.isSkipped() && fishOpenLixi.isValid()) {
+        const fishOpenLixiCommand = new FishOpenLixiCommand({data: fishOpenLixi});
+        // just process open lixi log
+        return this.commandManager.push(fishOpenLixiCommand);
+      }
+    } else {
+      const fishResultData = await FishResultModel.build(gameresult, rawMsg);
+      if(fishResultData.isSkipped() || !fishResultData.isValid()) {
+        return;
+      }
+  
+      // fish event santa
+      if(fishResultData.isSanta()) {
+        const fishSantaData = FishEventSantaResultModel.fromFishResult(fishResultData);
+        const fishEventSantaCommand = new FishEventSantaCommand({ data: fishSantaData });
+        this.commandManager.push(fishEventSantaCommand);
+      }
+      
+      // fish result
+      const fishResultCommand = new FishResultCommand({ data: fishResultData });
+      if(fishResultCommand.isValid()) {
+        this.commandManager.push(fishResultCommand);
+      };
     }
-    
-    // fish result
-    const fishResultCommand = new FishResultCommand({ data: fishResultData });
-    if(fishResultCommand.isValid()) {
-      this.commandManager.push(fishResultCommand);
-    };
   };
 }
 
