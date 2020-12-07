@@ -264,6 +264,29 @@ class FishResultModel {
   
             eventNewYearInfo.lixiCount = eventNewYearInfoObj.currentItemCount || 0;
           }
+          // dragon
+          if (gameresult.logInfo.result.eventItems) {
+            const eventItems = gameresult.logInfo.result.eventItems;
+
+            eventItems.forEach((item) => {
+              if (item.winReward > 0) {
+                eventNewYearInfo.gold.push({
+                  id : 0,
+                  amount : item.winReward
+                })
+              }
+    
+              if (item.itemInfo && item.itemInfo.itemId > 0) {
+                eventNewYearInfo.lixi.push({
+                  id : item.itemInfo.itemId,
+                  amount : item.itemInfo.winAmount,
+                  mesCode : item.itemInfo.messageCode
+                });
+              }
+    
+              eventNewYearInfo.lixiCount = item.currentItemCount || 0;
+            })
+          }
   
         
           const validFishResult = {
