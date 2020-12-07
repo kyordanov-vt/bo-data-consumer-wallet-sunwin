@@ -261,10 +261,19 @@ class FishResultModel {
                 mesCode : eventNewYearInfoObj.itemInfo.messageCode
               });
             }
+
+            if (eventNewYearInfoObj.itemInfos && eventNewYearInfoObj.itemInfos.length) {
+              eventNewYearInfoObj.itemInfos.forEach( (itemInfo) => {
+                eventNewYearInfo.lixi.push({
+                  id : itemInfo.itemId,
+                  amount : itemInfo.winAmount,
+                  mesCode : itemInfo.messageCode
+                });
+              });
+            }
   
             eventNewYearInfo.lixiCount = eventNewYearInfoObj.currentItemCount || 0;
           }
-  
         
           const validFishResult = {
             serviceId,
