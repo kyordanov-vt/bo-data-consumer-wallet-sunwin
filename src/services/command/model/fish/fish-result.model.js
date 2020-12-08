@@ -32,7 +32,7 @@ class FishResultModel {
     static async build(gameresult, rawMsg) {
         try {
           if (gameresult.category !== 'fish') { //ignore category is not fish
-            return { msg: { isSkipped: true } };
+            return new FishResultModel({ msg: { isSkipped: true } });
           }
           gameresult = gameresult || {};
           gameresult.logInfo = gameresult.logInfo || {};
