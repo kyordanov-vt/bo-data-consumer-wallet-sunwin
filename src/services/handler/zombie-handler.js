@@ -16,7 +16,7 @@ const config = require('../../config');
 
 const NB_PROCESS_MSG = config.NB_PROCESS_MSG || 50;
 const INTERVAL_PROCESS_TIME = config.INTERVAL_PROCESS_TIME || 2000;
-const MAX_NUMBER_PROCESS_BATCH = 1;
+const MAX_NUMBER_PROCESS_BATCH = config.MAX_NUMBER_PROCESS_ZOMBIE_BATCH || 5;
 
 class ZombieMessageHandler extends MessageHandler{
   constructor() {

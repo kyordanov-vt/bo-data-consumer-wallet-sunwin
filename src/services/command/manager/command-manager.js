@@ -95,7 +95,7 @@ class CommandManager {
     }
 
     _checkAvailableProcess() {
-        return !_.isEmpty(this._commandQueue) && (this._commandQueue.length >= this._numberProcessMessages || this._forceProcess);
+        return !_.isEmpty(this._commandQueue) && (this._commandQueue.length >= this._numberProcessMessages || this._forceProcess) && this.numberProcessingBatch <= this._maxNumberProcessBatch;
     }
 
     async _batchProcess(commands) {
