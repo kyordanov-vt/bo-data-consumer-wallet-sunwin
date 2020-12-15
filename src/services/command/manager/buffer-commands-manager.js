@@ -11,12 +11,12 @@ class BufferCommandManager extends CommandManager {
     _batchProcess(commands) {
         this.numberProcessingBatch++;
         return this.batchEsProcess(commands).finally( () => {
-            if(this.numberProcessingBatch > 0) {
+            if(this.numberProcessingBatch >= 0) {
                 this.numberProcessingBatch--;
-                logger.logDebug('Current Number Processing Batch - %s', this.numberProcessingBatch);
+                logger.logDebug('%s Current Number Processing Batch - %s', this.name, this.numberProcessingBatch);
             } else {
                 this.numberProcessingBatch = 0;
-                logger.logError('Current Number Processing Batch err: %s', this.numberProcessingBatch);
+                logger.logError('%s Current Number Processing Batch err: %s', this.name, this.numberProcessingBatch);
             }
         });
     }
