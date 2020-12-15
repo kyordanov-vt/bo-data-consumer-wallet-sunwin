@@ -72,8 +72,10 @@ class BattleResultModel {
 
         let sessionResult = {};
         let fighterIds = [];
+        let matchStartTime = null;
         if (gameResult.logInfo.result.currentResultObj) {
           sessionResult = gameResult.logInfo.result.currentResultObj;
+          matchStartTime = gameResult.logInfo.result.currentResultObj.matchStartAt;
         }
 
         if(gameResult.logInfo.result.history && gameResult.logInfo.result.history.fighterIds){
@@ -93,6 +95,7 @@ class BattleResultModel {
               sessionStartTime  : gameResult.logInfo.result.startTime,
               sessionEndTime    : gameResult.logInfo.result.endTime,
               sessionResult,
+              matchStartTime,
               fighterIds,
               isSkipped: BattleResultModel.ignoreBattleResult(user),
             },
