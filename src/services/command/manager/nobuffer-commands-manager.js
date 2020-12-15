@@ -5,7 +5,7 @@ const logger = require('../../../lib/logger');
 class NoBufferCommandsManager extends CommandManager {
     constructor(init) {
         super(init);
-        this.name = "NoBufferCommand";
+        this.name = init.name || "NoBufferCommand";
     };
 
     push(commands) {
