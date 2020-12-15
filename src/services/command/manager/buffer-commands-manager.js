@@ -1,5 +1,6 @@
 const _ = require('lodash');
 const CommandManager = require('./command-manager');
+const logger = require('../../../lib/logger');
 
 class BufferCommandManager extends CommandManager {
     constructor(init) {
@@ -9,10 +10,15 @@ class BufferCommandManager extends CommandManager {
 
     _batchProcess(commands) {
         this.numberProcessingBatch++;
-        return this.batchEsProcess(commands)
-                .finally( () => {
-                    this.numberProcessingBatch--;
-                })
+        return this.batchEsProcess(commands).finally( () => {
+            if(this.numberProcessingBatch > 0) {
+                this.numberProcessingBatch--;
+                logger.logDebug('Current Number Processing Batch - %s', this.numberProcessingBatch);
+            } else {
+                this.numberProcessingBatch = 0;
+                logger.logError('Current Number Processing Batch err: %s', this.numberProcessingBatch);
+            }
+        });
     }
 }
 
