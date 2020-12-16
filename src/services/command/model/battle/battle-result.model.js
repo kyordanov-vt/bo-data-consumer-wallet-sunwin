@@ -40,10 +40,28 @@ class BattleResultModel {
           const totalJpWinIds = [];
           const totalJpWinGateIds = [];
 
+          const _getItemId = (gateId, { itemId1, itemId2}) => {
+            let itemId;
+            if (gateId === 1) {
+              itemId = itemId1;
+            } 
+            if (gateId === 2) {
+              itemId = itemId2;
+            }
+            if (gateId === 3) {
+              itemId = itemId1 > itemId2 ? `draw-${itemId1}-${itemId2}` : `draw-${itemId2}-${itemId1}`;
+            }
+            return itemId;
+          }
+
           if (!_.isEmpty(playerLog.betInfos)) {
             for (const bi of playerLog.betInfos) {
               betInfo.betGates.push({
                 gateId    : bi.gate,
+                itemId    : _getItemId(bi.gate, { 
+                  itemId1: gameResult.logInfo.result.currentResultObj.fAId, 
+                  itemId2: gameResult.logInfo.result.currentResultObj.fBId 
+                }),
                 betAmount : bi.moneyBet,
                 winAmount : bi.moneyWin,
                 rate      : bi.rate,
@@ -76,6 +94,9 @@ class BattleResultModel {
         if (gameResult.logInfo.result.currentResultObj) {
           sessionResult = gameResult.logInfo.result.currentResultObj;
           matchStartTime = gameResult.logInfo.result.currentResultObj.matchStartAt;
+        }
+        if (gameResult.logInfo.result.history.btta) {
+          sessionResult.battleAnalyze = gameResult.logInfo.result.history.btta
         }
 
         if(gameResult.logInfo.result.history && gameResult.logInfo.result.history.fighterIds){
