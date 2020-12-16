@@ -3,6 +3,6 @@ const axios = require('axios');
 const config = require('../src/config')
 async function reloadApp(){
     let response = await axios.get(`http://localhost:${config.SERVER_PORT}/reload`);
-    console.log(response);
+    console.log(response.data);
 }
 reloadApp();
