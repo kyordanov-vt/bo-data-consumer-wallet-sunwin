@@ -6,6 +6,7 @@ const ZombieMessageHandler = require('./services/handler/zombie-handler');
 const CardMessageHandler = require('./services/handler/card-handler');
 const BattleMessageHandler = require('./services/handler/battle-handler');
 const FishMessageHandler = require('./services/handler/fish-handler');
+const WalletMessageHandler = require('./services/handler/wallet-handler');
 
 const config = require('./config');
 
@@ -94,3 +95,17 @@ const fishSubscribeLog = new SubscribeLog(
 );
 serverReload.addHandler(fishSubscribeLog);
 fishSubscribeLog.start();
+
+// wallet
+const walletSubscribeLog = new SubscribeLog(
+    'wallet',
+    new WalletMessageHandler(), 
+    config.SOURCE_KAFKA_WALLET_TOPICS, 
+    config.WALLET_CONSUMER_GROUP_ID || 'subscribe-tracking-wallet-report-es-1',
+    config.MAX_NB_MSG,
+    ['ktek_wallet'],
+    ['wallet'],
+    'bo-forward-retry'
+);
+serverReload.addHandler(walletSubscribeLog);
+walletSubscribeLog.start();

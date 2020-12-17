@@ -1,0 +1,47 @@
+const MessageHandler = require('./message-handler');
+const NoBufferCommandManager = require('../command/manager/nobuffer-commands-manager');
+
+const WalletModel = require('../command/model/wallet/wallet.model');
+const WalletCommand = require('../command/model/wallet/wallet.command');
+const WalletDeleteOldIndexCommand = require('../command/model/wallet/wallet-delete-old-index.command');
+
+const logger = require('../../lib/logger');
+const config = require('../../config');
+
+const NB_PROCESS_MSG = config.NB_PROCESS_MSG || 50;
+const INTERVAL_PROCESS_TIME = config.INTERVAL_PROCESS_TIME || 2000;
+const MAX_NUMBER_PROCESS_BATCH = config.MAX_NUMBER_PROCESS_WALLET_BATCH || 5;
+
+class WalletMessageHandler extends MessageHandler{
+    constructor() {
+        super(new NoBufferCommandManager({
+            numberProcessMessages:NB_PROCESS_MSG,
+            intervalProcessTime:INTERVAL_PROCESS_TIME,
+            maxNumberProcessBatch:MAX_NUMBER_PROCESS_BATCH,
+            name: 'Wallet Command Manager'
+        }));
+    }
+
+    async processData(gameresult, rawMsg) {
+        logger.logDebug(`Wallet handler received new message %j`, gameresult);
+    
+        const walletModel = await WalletModel.build(gameresult, rawMsg);
+        if (walletModel.isSkipped()) {
+            return;
+        }
+
+        // upsert wallet
+        const walletCommand = new WalletCommand({ data: walletModel });
+        if (walletCommand.isValid()) {
+            this.commandManager.push(walletCommand);
+        }
+        
+        // delete
+        const deleteOldIndexCommand = await WalletDeleteOldIndexCommand.build({ data: walletModel })
+        if (deleteOldIndexCommand.isValid()) {
+            this.commandManager.push(deleteOldIndexCommand);
+        }
+    };
+}
+
+module.exports = WalletMessageHandler;
