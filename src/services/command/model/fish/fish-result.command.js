@@ -22,7 +22,7 @@ class FishResultCommand extends Command {
         const fishResult = _.get(this, 'data.msg', {});
         
         return [
-            { "index": { "_index": this._getIndexName(fishResult.timestamp), "_id": this._getDocumentId(fishResult), "routing": fishResult.serviceId } },
+            { "index": { "_index": this._getIndexName(fishResult.timestamp), "_id": this._getDocumentId(fishResult) } },
             fishResult
         ];
     }

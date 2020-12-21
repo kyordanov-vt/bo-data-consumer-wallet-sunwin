@@ -20,7 +20,7 @@ class FishOpenLixiCommand extends Command {
         const fishResult = _.get(this, 'data.msg', {});
         
         return [
-            { "index": { "_index": this._getIndexName(), "_id": this._getDocumentId(fishResult), "routing": fishResult.serviceId } },
+            { "index": { "_index": this._getIndexName(), "_id": this._getDocumentId(fishResult)} },
             fishResult
         ];
     }
