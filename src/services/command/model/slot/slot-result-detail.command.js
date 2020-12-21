@@ -23,7 +23,7 @@ class SlotResultDetailCommand extends Command {
     async _buildEsQuery() {
       const slotResult = _.get(this, 'data.msg', {});
       return [
-        { "index" : {"_index" : this._getIndexName(slotResult.timestamp), "_id" : slotResult.commandId, "routing" : slotResult.serviceId}},
+        { "index" : {"_index" : this._getIndexName(slotResult.timestamp), "_id" : slotResult.commandId}},
         {
           sessionId : slotResult.sessionId,
           serviceId : slotResult.serviceId,

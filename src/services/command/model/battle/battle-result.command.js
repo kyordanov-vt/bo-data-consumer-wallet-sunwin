@@ -22,7 +22,7 @@ class BattleResultCommand extends Command {
         const battleResult = _.get(this, 'data.msg', {});
         
         return [
-            { "index": { "_index": this._getIndexName(battleResult.sessionEndTime), "_id": this._getDocumentId(battleResult), "routing": battleResult.serviceId } },
+            { "index": { "_index": this._getIndexName(battleResult.sessionEndTime), "_id": this._getDocumentId(battleResult)} },
             battleResult
         ];
     }

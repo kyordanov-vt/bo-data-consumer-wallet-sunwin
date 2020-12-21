@@ -50,8 +50,7 @@ class SlotResultCommand extends Command {
             {
               update: {
                 _index: this._getIndexName(data.timestamp),
-                _id: slotResult.sessionId,
-                routing: slotResult.serviceId,
+                _id: slotResult.sessionId
               },
             },
             {

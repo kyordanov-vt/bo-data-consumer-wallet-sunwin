@@ -21,7 +21,7 @@ class RngResultCommand extends Command {
     _buildEsQuery() {
         const rngResult = _.get(this, 'data.msg', {});
         return [
-            { "index": { "_index": this._getIndexName(rngResult.sessionEndTime), "_id": this._getDocumentId(rngResult), "routing": rngResult.serviceId } },
+            { "index": { "_index": this._getIndexName(rngResult.sessionEndTime), "_id": this._getDocumentId(rngResult) } },
             rngResult
         ]
     }

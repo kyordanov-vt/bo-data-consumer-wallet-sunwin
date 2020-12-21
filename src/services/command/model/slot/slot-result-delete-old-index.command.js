@@ -37,7 +37,7 @@ class SlotResultDeleteOldIndexCommand extends Command {
         const timeStampDeleted = timeStampFormated > cachedTimeStampFormated ? cachedTimeStampFormated : timeStampFormated; // delete timestamp is smaller index.
         const timeStampSaved = timeStampFormated > cachedTimeStampFormated ? timeStampFormated : cachedTimeStampFormated; // save timestamp greater than.
         await indicesNameService.cachedIndexName(docId, timeStampSaved);
-        return new SlotResultDeleteOldIndexCommand({ isValidCommand: true, data : { index: SLOT_RESULT_INDEX_PREFIX + timeStampDeleted, id: slotResult.sessionId, routing: slotResult.serviceId} })
+        return new SlotResultDeleteOldIndexCommand({ isValidCommand: true, data : { index: SLOT_RESULT_INDEX_PREFIX + timeStampDeleted, id: slotResult.sessionId} })
       } else {
         await indicesNameService.cachedIndexName(docId, timeStampFormated);
         return new SlotResultDeleteOldIndexCommand({ isValidCommand: false, data : {} });
@@ -47,7 +47,7 @@ class SlotResultDeleteOldIndexCommand extends Command {
     async _buildEsQuery() {
       const slotResult = _.get(this, 'data', {});
       return [
-        { "delete": { "_index": slotResult.index, "_id": slotResult.id, "routing": slotResult.routing} }
+        { "delete": { "_index": slotResult.index, "_id": slotResult.id} }
       ]
     }
 

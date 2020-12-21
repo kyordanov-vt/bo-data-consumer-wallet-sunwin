@@ -24,7 +24,7 @@ class ZombieResultCommand extends Command {
         const zombieResult = _.get(this, 'data.msg', {});
         
         return [
-          { "index" : { "_index" : this._getIndexName(zombieResult.timestamp), "_id" : this._getDocumentId(zombieResult), "routing" : zombieResult.serviceId}},
+          { "index" : { "_index" : this._getIndexName(zombieResult.timestamp), "_id" : this._getDocumentId(zombieResult)}},
           zombieResult
         ];
     }

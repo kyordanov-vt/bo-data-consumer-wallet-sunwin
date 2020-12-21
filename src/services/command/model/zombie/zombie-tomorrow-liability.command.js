@@ -29,8 +29,7 @@ class ZombieTomorrowLiabilityCommand extends Command {
             {
               update: {
                 _index: this._getIndexName(tomorrow),
-                _id: this._getDocumentId(zombieLiabilityData.serviceId, zombieLiabilityData.roomKind, zombieLiabilityData.userId, zombieLiabilityData.itemId, tomorrow),
-                routing: zombieLiabilityData.serviceId,
+                _id: this._getDocumentId(zombieLiabilityData.serviceId, zombieLiabilityData.roomKind, zombieLiabilityData.userId, zombieLiabilityData.itemId, tomorrow)
               },
             },
             {

@@ -50,8 +50,7 @@ class SlotResultUpdateGambleCommand extends Command {
         {
           update: {
             _index: psRefIdIndex,
-            _id: slotResult.psRefId,
-            routing: slotResult.serviceId,
+            _id: slotResult.psRefId
           },
         },
         {
