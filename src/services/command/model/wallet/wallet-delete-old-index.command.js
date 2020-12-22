@@ -36,6 +36,8 @@ class WalletDeleteOldIndexCommand extends Command {
                 await indicesNameService.cachedIndexName(WALLET_RESULT_INDEX_PREFIX + docId, newIndexName);
                 return new WalletDeleteOldIndexCommand({ isValid: false, data : {} });
             }
+        } else {
+            return new WalletDeleteOldIndexCommand({ isValid: false, data : {} });
         }
     }
 
