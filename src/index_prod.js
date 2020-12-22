@@ -1,5 +1,5 @@
 require('dotenv').config({path: `${__dirname}/../.env`});
-const SubscribeLog = require('./source/subscribe-log-sync-class');
+const SubscribeLog = require('./source/subscribe-log-kafka-class');
 const SlotMessageHandler = require('./services/handler/slot-handler');
 const RngMessageHandler = require('./services/handler/rng-handler');
 const ZombieMessageHandler = require('./services/handler/zombie-handler');

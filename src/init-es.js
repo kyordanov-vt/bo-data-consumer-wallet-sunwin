@@ -55,6 +55,16 @@ async function initEs(templateName, indexTemplatePattern, searchAlias, mappings 
                 }
             }
         }
+
+        // await axios({
+        //     url : `${config.ES_HOST}/${searchAlias}/_settings`,
+        //     method : 'put',
+        //     data : {
+        //         "index": {
+        //             "refresh_interval": "1s"
+        //         }
+        //     }
+        // })
     } catch (err) {
         // console.error(err);
         console.error(JSON.stringify(err.response.data));
@@ -108,6 +118,9 @@ async function runInitES() {
 
     const zombieLiabilityMappings = {"log":{"properties":{"serviceId":{"type":"keyword"},"exServiceId":{"type":"keyword" },"roomKind":{"type":"keyword"},"userId":{"type":"keyword"},"userType":{"type":"keyword"},"userBrand":{"type":"keyword"},"date":{"type":"date"},"itemId":{"type":"keyword"},"totalBonus":{"type":"long"},"totalUsed":{"type":"long"},"totalExpired":{"type":"long"},"expiredAt":{"type":"date"},"totalRemained":{"type":"long"},"totalYesterdayRemained":{"type":"long"}}}};
     await initEs('zombie-liability-template', 'zombie-liability-*', 'zombie-liability', zombieLiabilityMappings, '60s', true, TIME_FRAME_FORMAT.WEEK);
+
+    const chatMappings = {"log":{"properties":{"senderName":{"type":"keyword"},"sender":{"type":"keyword"},"groupId":{"type":"keyword"},"time":{"type":"date"},"serviceId":{"type":"keyword"},"content":{"type":"text","fields":{"keyword":{"ignore_above":256,"type":"keyword"}}}}}};
+    await initEs('chat-message-template', 'chat-message-*', 'chat-message', chatMappings, '60s', true, TIME_FRAME_FORMAT.MONTH);
 
     redisClient.quit();
 }
