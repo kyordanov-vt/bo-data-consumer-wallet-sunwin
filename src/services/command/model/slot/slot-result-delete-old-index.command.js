@@ -30,25 +30,28 @@ class SlotResultDeleteOldIndexCommand extends Command {
       const slotResult = _.get(data, 'data.msg', {});
       const docId = SLOT_RESULT_INDEX_PREFIX + slotResult.sessionId;
       const cachedTimeStampFormated = await indicesNameService.getCachedIndexName(docId); //get index name in redis. redis store timestamp only. ex result: 202038
-      const timeStampFormated = indicesNameService.buildIndexName('', slotResult.timestamp, INDEX_TIME_FRAME_FORMAT) // only build timestamp format => prefix is empty. ex result: 202039
-      logger.logDebug('cachedTimeStampFormated vs timeStampFormated: %s - %s - %s', cachedTimeStampFormated, timeStampFormated, docId);
+      const newTimeStampFormated = indicesNameService.buildIndexName('', slotResult.timestamp, INDEX_TIME_FRAME_FORMAT) // only build timestamp format => prefix is empty. ex result: 202039
+      logger.logDebug('cachedTimeStampFormated vs newTimeStampFormated: %s - %s - %s', cachedTimeStampFormated, newTimeStampFormated, docId);
 
-      if(cachedTimeStampFormated && timeStampFormated && cachedTimeStampFormated !== timeStampFormated) {
-        const timeStampDeleted = timeStampFormated > cachedTimeStampFormated ? cachedTimeStampFormated : timeStampFormated; // delete timestamp is smaller index.
-        const timeStampSaved = timeStampFormated > cachedTimeStampFormated ? timeStampFormated : cachedTimeStampFormated; // save timestamp greater than.
+      const isCacheIndexName = (!cachedTimeStampFormated || cachedTimeStampFormated !== newTimeStampFormated) && !data.data.isFinished();
+      const clearCacheIndexName = cachedTimeStampFormated && data.data.isFinished();
+      const isDeleteOldDocument = cachedTimeStampFormated && cachedTimeStampFormated !== newTimeStampFormated;
 
-        if (!data.data.isFinished()) {
-          await indicesNameService.cachedIndexName(docId, timeStampSaved);
-        } else {
-          await indicesNameService.clearCachedIndexName(docId);
-        }
-        return new SlotResultDeleteOldIndexCommand({ isValidCommand: true, data : { index: SLOT_RESULT_INDEX_PREFIX + timeStampDeleted, id: slotResult.sessionId} })
-      } else {
-        if(!cachedTimeStampFormated) {
-          await indicesNameService.cachedIndexName(docId, timeStampFormated);
-        }
-        return new SlotResultDeleteOldIndexCommand({ isValidCommand: false, data : {} });
+      if (isCacheIndexName) {
+        // cache latest
+        const cachingIndex = cachedTimeStampFormated && (cachedTimeStampFormated > newTimeStampFormated) ? cachedTimeStampFormated : newTimeStampFormated;
+        await indicesNameService.cachedIndexName(docId, cachingIndex);
       }
+      if (clearCacheIndexName) {
+        await indicesNameService.clearCachedIndexName(docId);
+      }
+      if (isDeleteOldDocument) {
+        // delete oldest
+        const deletingOldIndex = cachedTimeStampFormated && (cachedTimeStampFormated < newTimeStampFormated) ? cachedTimeStampFormated : newTimeStampFormated;
+        return new SlotResultDeleteOldIndexCommand({ isValidCommand: true, data : { index: SLOT_RESULT_INDEX_PREFIX + deletingOldIndex, id: slotResult.sessionId} })
+      }
+
+      return new SlotResultDeleteOldIndexCommand({ isValidCommand: false, data : {} });
     }
 
     async _buildEsQuery() {

@@ -22,30 +22,32 @@ class WalletDeleteOldIndexCommand extends Command {
 
     static async build(data) {
         const walletResult = _.get(data, 'data.msg', {});
-        if (WalletDeleteOldIndexCommand.isSuccessWalletResult(walletResult)) {
-            const docId = WalletDeleteOldIndexCommand.getDocumentId(walletResult);
-            const cachedIndexName = await indicesNameService.getCachedIndexName(WALLET_RESULT_INDEX_PREFIX + docId);
-            const newIndexName = indicesNameService.buildIndexName(WALLET_RESULT_INDEX_PREFIX, walletResult.timestamp, INDEX_TIME_FRAME_FORMAT);
-
-            if(cachedIndexName && newIndexName && cachedIndexName !== newIndexName) {
-                const indexNameDeleted = newIndexName > cachedIndexName ? cachedIndexName : newIndexName; // delete index is smaller index.
-                const indexNameSaved = newIndexName > cachedIndexName ? newIndexName : cachedIndexName; // save index greater than.
-                if (!data.data.isFinished()) {
-                    await indicesNameService.cachedIndexName(WALLET_RESULT_INDEX_PREFIX + docId, indexNameSaved);
-                } else {
-                    await indicesNameService.clearCachedIndexName(WALLET_RESULT_INDEX_PREFIX + docId);
-                }
-                return new WalletDeleteOldIndexCommand({ isValid: true, data : { index: indexNameDeleted, id: docId, routing: walletResult.service_id } });
-            } else {
-                if (!cachedIndexName) {
-                    await indicesNameService.cachedIndexName(WALLET_RESULT_INDEX_PREFIX + docId, newIndexName);
-                }
-                return new WalletDeleteOldIndexCommand({ isValid: false, data : {} });
-            }
-            
-        } else {
+        if (!WalletDeleteOldIndexCommand.isSuccessWalletResult(walletResult)) {
             return new WalletDeleteOldIndexCommand({ isValid: false, data : {} });
+        } 
+        const docId = WalletDeleteOldIndexCommand.getDocumentId(walletResult);
+        const cachedIndexName = await indicesNameService.getCachedIndexName(WALLET_RESULT_INDEX_PREFIX + docId);
+        const newIndexName = indicesNameService.buildIndexName(WALLET_RESULT_INDEX_PREFIX, walletResult.timestamp, INDEX_TIME_FRAME_FORMAT);
+
+        const isCacheIndexName = (!cachedIndexName || cachedIndexName !== newIndexName) && !data.data.isFinished();
+        const isClearCacheIndexName = cachedIndexName && data.data.isFinished();
+        const isDeleteOldDocument = cachedIndexName && cachedIndexName !== newIndexName;
+
+        if (isCacheIndexName) {
+            // cache latest
+            const cachingData = cachedIndexName && (cachedIndexName > newIndexName) ?  cachedIndexName : newIndexName;
+            await indicesNameService.cachedIndexName(WALLET_RESULT_INDEX_PREFIX + docId, cachingData);
         }
+        if (isClearCacheIndexName) {
+            await indicesNameService.clearCachedIndexName(WALLET_RESULT_INDEX_PREFIX + docId);
+        }
+        if (isDeleteOldDocument) {
+            // delete oldest
+            const deletingOldIndexName = cachedIndexName && (cachedIndexName < newIndexName) ? cachedIndexName : newIndexName;
+            return new WalletDeleteOldIndexCommand({ isValid: true, data : { index: deletingOldIndexName, id: docId, routing: walletResult.service_id } });
+        }
+
+        return new WalletDeleteOldIndexCommand({ isValid: false, data : {} });
     }
 
     _buildEsQuery() {
