@@ -309,6 +309,10 @@ class SlotResultModel {
   isSkipped() {
     return this.msg.isSkipped;
   }
+
+  isFinished() {
+    return this.msg.isFinished;
+  }
 }
 
 module.exports = SlotResultModel
