@@ -100,6 +100,10 @@ class WalletResultModel {
       return this.msg.isSkipped;
     }
 
+    isFinished() {
+      return WalletResultModel.ACTION_FINISH.includes(this.msg.action);
+    }
+
     static ignoreWalletResult(gameresult) {
       const userType = gameresult.userType ? gameresult.userType.toLowerCase() : '';
       return userType === 'bot';
@@ -107,5 +111,6 @@ class WalletResultModel {
 }
 
 WalletResultModel.ACTION_IGNORE_WINLOSS = ['BET'];
+WalletResultModel.ACTION_FINISH = ['WIN', 'RESERVE', 'RELEASE', 'CANCEL'];
 
 module.exports = WalletResultModel
