@@ -79,7 +79,6 @@ class WalletResultModel {
           is_add_on_game: gameData.is_add_on_game,
           responseStatus: gameResult.logInfo && gameResult.logInfo.status,
           dues_amount: gameData.dues_amount,
-          is_finished: gameData.is_finished,
           isSkipped: WalletResultModel.ignoreWalletResult(gameResult),
         };
 
