@@ -30,7 +30,7 @@ class WalletDeleteOldIndexCommand extends Command {
             if(cachedIndexName && newIndexName && cachedIndexName !== newIndexName) {
                 const indexNameDeleted = newIndexName > cachedIndexName ? cachedIndexName : newIndexName; // delete index is smaller index.
                 const indexNameSaved = newIndexName > cachedIndexName ? newIndexName : cachedIndexName; // save index greater than.
-                if (!walletResult.isFinished()) {
+                if (!data.data.isFinished()) {
                     await indicesNameService.cachedIndexName(WALLET_RESULT_INDEX_PREFIX + docId, indexNameSaved);
                 } else {
                     await indicesNameService.clearCachedIndexName(WALLET_RESULT_INDEX_PREFIX + docId);

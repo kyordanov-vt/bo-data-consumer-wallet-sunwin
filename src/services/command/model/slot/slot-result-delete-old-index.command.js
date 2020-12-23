@@ -36,10 +36,17 @@ class SlotResultDeleteOldIndexCommand extends Command {
       if(cachedTimeStampFormated && timeStampFormated && cachedTimeStampFormated !== timeStampFormated) {
         const timeStampDeleted = timeStampFormated > cachedTimeStampFormated ? cachedTimeStampFormated : timeStampFormated; // delete timestamp is smaller index.
         const timeStampSaved = timeStampFormated > cachedTimeStampFormated ? timeStampFormated : cachedTimeStampFormated; // save timestamp greater than.
-        await indicesNameService.cachedIndexName(docId, timeStampSaved);
+
+        if (!data.data.isFinished()) {
+          await indicesNameService.cachedIndexName(docId, timeStampSaved);
+        } else {
+          await indicesNameService.clearCachedIndexName(docId);
+        }
         return new SlotResultDeleteOldIndexCommand({ isValidCommand: true, data : { index: SLOT_RESULT_INDEX_PREFIX + timeStampDeleted, id: slotResult.sessionId} })
       } else {
-        await indicesNameService.cachedIndexName(docId, timeStampFormated);
+        if(!cachedTimeStampFormated) {
+          await indicesNameService.cachedIndexName(docId, timeStampFormated);
+        }
         return new SlotResultDeleteOldIndexCommand({ isValidCommand: false, data : {} });
       }
     }
