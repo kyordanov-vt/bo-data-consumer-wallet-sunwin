@@ -1,17 +1,20 @@
-require('dotenv').config();
-const subscribeLog = require('./source/subscribe-log-sync');
-const walletHandler = require('./services/wallet-handler');
-const config = require('./config');
-require('./lib/server')({
-  serverPort: config.WALLET_SERVER_PORT,
-  subscribeLog,
-});
+require('dotenv').config({path: `${__dirname}/../.env`});
+const SubscribeLog = require('./source/subscribe-log-kafka-class');
 
-subscribeLog.start({
-  subscribeTopics  : config.SOURCE_KAFKA_WALLET_TOPICS,
-  subscribeGroupId : config.WALLET_CONSUMER_GROUP_ID || 'subscribe-tracking-wallet-report-es-7',
-  subscribeHandler : walletHandler,
-  subscribeMaxMsg  : config.WALLET_MAX_NB_MSG,
-  serviceIds       : ['ktek_wallet'],
-  retryTopic       : 'bo-wallet-retry',
-});
+const WalletMessageHandler = require('./services/handler/wallet-handler');
+
+const config = require('./config');
+const serverReload = require('./lib/server')(config.WALLET_SERVER_PORT);
+
+const walletSubscribeLog = new SubscribeLog(
+  'wallet',
+  new WalletMessageHandler(), 
+  config.SOURCE_KAFKA_WALLET_TOPICS, 
+  config.WALLET_CONSUMER_GROUP_ID || 'subscribe-tracking-wallet-report-es-1',
+  config.MAX_NB_MSG,
+  ['ktek_wallet'],
+  ['wallet'],
+  'bo-forward-retry'
+);
+serverReload.addHandler(walletSubscribeLog);
+walletSubscribeLog.start();

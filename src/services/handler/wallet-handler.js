@@ -15,9 +15,9 @@ const MAX_NUMBER_PROCESS_BATCH = config.MAX_NUMBER_PROCESS_WALLET_BATCH || 5;
 class WalletMessageHandler extends MessageHandler{
     constructor() {
         super(new NoBufferCommandManager({
-            numberProcessMessages:NB_PROCESS_MSG,
-            intervalProcessTime:INTERVAL_PROCESS_TIME,
-            maxNumberProcessBatch:MAX_NUMBER_PROCESS_BATCH,
+            numberProcessMessages: NB_PROCESS_MSG,
+            intervalProcessTime: INTERVAL_PROCESS_TIME,
+            maxNumberProcessBatch: MAX_NUMBER_PROCESS_BATCH,
             name: 'Wallet Command Manager'
         }));
     }

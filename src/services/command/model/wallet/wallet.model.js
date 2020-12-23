@@ -79,6 +79,7 @@ class WalletResultModel {
           is_add_on_game: gameData.is_add_on_game,
           responseStatus: gameResult.logInfo && gameResult.logInfo.status,
           dues_amount: gameData.dues_amount,
+          is_finished: gameData.is_finished,
           isSkipped: WalletResultModel.ignoreWalletResult(gameResult),
         };
 
@@ -100,6 +101,10 @@ class WalletResultModel {
       return this.msg.isSkipped;
     }
 
+    isFinished() {
+      return WalletResultModel.ACTION_FINISH.includes(this.msg.action);
+    }
+
     static ignoreWalletResult(gameresult) {
       const userType = gameresult.userType ? gameresult.userType.toLowerCase() : '';
       return userType === 'bot';
@@ -107,5 +112,6 @@ class WalletResultModel {
 }
 
 WalletResultModel.ACTION_IGNORE_WINLOSS = ['BET'];
+WalletResultModel.ACTION_FINISH = ['WIN', 'RESERVE', 'RELEASE', 'CANCEL'];
 
 module.exports = WalletResultModel
