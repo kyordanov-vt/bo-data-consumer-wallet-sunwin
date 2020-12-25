@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "com.io.ktek.slot.grpc.jackpotservice";
+
+service JackpotService {
+    rpc getJackpots (JackpotRequest) returns (JackpotResponse) {};
+}
+
+message JackpotRequest {}
+
+message JackpotResponse {
+    string data = 1;
+}
