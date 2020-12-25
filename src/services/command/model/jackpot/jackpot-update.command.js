@@ -9,7 +9,7 @@ indicesNameService.setMaxSizeCache(5000);
 const JACKPOT_DATA_INDEX_PREFIX = config.ES_PREFIX + 'jackpot-data-';
 const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.WEEK;
 
-class JackpotDataCommand extends Command {
+class JackpotDataUpdateCommand extends Command {
     constructor({ data }) {
         super({ data, type: 'jackpot-data' });
     }
@@ -22,14 +22,21 @@ class JackpotDataCommand extends Command {
         const jackpotData = _.get(this, 'data', {});
         
         return [
-            { "index": { "_index": this._getIndexName(jackpotData.time), "_id": this._getDocumentId(jackpotData) } },
-            jackpotData
+            { "update": { "_index": this._getIndexName(jackpotData.time), "_id": this._getDocumentId(jackpotData) } },
+            {
+                "script": {
+                    "source": "def dict = [:]; for(jackpot in params.jackpotData) { dict[jackpot.id] = jackpot } for(jackpot in  ctx._source.jackpotData) { if( dict[jackpot.id] != null ) { jackpot.amtEnd = dict[jackpot.id].amtEnd } }",
+                    "lang": "painless",
+                    "params": jackpotData
+                },
+                "upsert": jackpotData
+            }
         ];
     }
 
     getRedisKey(timeFormat) {
         const redisTimeFormat = timeFormat || 'YYYY-MM-DD-HH';
-        return `${this.type}-count-${moment(this.getData().timestamp).format(redisTimeFormat)}`
+        return `${this.type}-count-${moment(this.getData().time).format(redisTimeFormat)}`
     }
 
     processEsErr(esError) {
@@ -60,4 +67,4 @@ class JackpotDataCommand extends Command {
     }
 }
 
-module.exports = JackpotDataCommand;
+module.exports = JackpotDataUpdateCommand;

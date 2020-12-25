@@ -1,7 +1,9 @@
 const cron = require('node-cron');
+const _ = require('lodash');
 const MessageHandler = require('./message-handler');
 const NoBufferCommandManager = require('../command/manager/nobuffer-commands-manager');
-const JackpotDataCommand = require('../command/model/jackpot/jackpot.command');
+const JackpotDataCommand = require('../command/model/jackpot/jackpot-data.command');
+const JackpotDataUpdateCommand = require('../command/model/jackpot/jackpot-update.command');
 
 const logger = require('../../lib/logger');
 const config = require('../../config');
@@ -25,24 +27,32 @@ class JackpotMessageHandler extends MessageHandler{
     async start() {
         cron.schedule(`*/${config.JACKPOT_INTERVAL_UPDATE} * * * *`, async () => {
             const now = Date.now();
+            const lastFrame = now - config.JACKPOT_INTERVAL_UPDATE * 60000;
             logger.logInfo('JACKPOT_INTERVAL_UPDATE in %s at %s', config.JACKPOT_INTERVAL_UPDATE, now);
             const jackpotDataRaw = await jackpotGrpc.getLogs();
-            const jackpotDataMap = {};
+            const jackpotDataNewMap = {};
+            const jackpotDataUpdateMap = {};
             Object.keys(jackpotDataRaw).forEach(jackpotId => {
                 if (jackpotMapping[jackpotId]) {
                     const {serviceId, betIds, betIdAlias} = jackpotMapping[jackpotId];
                     betIds.forEach(betId => {
                         const jackpotKey = `${serviceId}-${betId}`;
 
-                        if (jackpotDataMap[jackpotKey]) {
-                            jackpotDataMap[jackpotKey].jackpotData.push({
+                        if (jackpotDataNewMap[jackpotKey]) {
+                            jackpotDataNewMap[jackpotKey].jackpotData.push({
                                 id : jackpotId,
                                 amtStart : jackpotDataRaw[jackpotId],
                                 amtEnd : 0,
-                                time : now
+                                countWin : 0
+                            });
+                            jackpotDataUpdateMap[jackpotKey].jackpotData.push({
+                                id : jackpotId,
+                                amtStart : jackpotDataRaw[jackpotId],
+                                amtEnd : jackpotDataRaw[jackpotId],
+                                countWin : 0
                             });
                         } else {
-                            jackpotDataMap[jackpotKey] = {
+                            jackpotDataNewMap[jackpotKey] = {
                                 serviceId,
                                 betId,
                                 betIdAlias : betIdAlias ? betIdAlias : betId,
@@ -56,7 +66,24 @@ class JackpotMessageHandler extends MessageHandler{
                                     id : jackpotId,
                                     amtStart : jackpotDataRaw[jackpotId],
                                     amtEnd : 0,
-                                    time : now
+                                    countWin : 0
+                                }]
+                            }
+                            jackpotDataUpdateMap[jackpotKey] = {
+                                serviceId,
+                                betId,
+                                betIdAlias : betIdAlias ? betIdAlias : betId,
+                                totalBet: 0,
+                                totalWin: 0,
+                                psNew: 0,
+                                psFinish: 0,
+                                ccu: 0,
+                                time : lastFrame,
+                                jackpotData : [{
+                                    id : jackpotId,
+                                    amtStart : jackpotDataRaw[jackpotId],
+                                    amtEnd : jackpotDataRaw[jackpotId],
+                                    countWin : 0
                                 }]
                             }
                         }
@@ -66,11 +93,15 @@ class JackpotMessageHandler extends MessageHandler{
                 }
             })
 
-            const commandList = Object.values(jackpotDataMap).map(jackpotData => {
+            const commandAddNewList = Object.values(jackpotDataNewMap).map(jackpotData => {
                 return new JackpotDataCommand({data : jackpotData});
             })
+            const commandUpdateList = Object.values(jackpotDataUpdateMap).map(jackpotData => {
+                return new JackpotDataUpdateCommand({data : jackpotData});
+            })
 
-            this.commandManager.push(commandList);
+            this.commandManager.push(commandAddNewList);
+            this.commandManager.push(commandUpdateList);
         });
     }
 

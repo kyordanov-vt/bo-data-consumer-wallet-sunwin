@@ -122,7 +122,7 @@ async function runInitES() {
     const chatMappings = {"log":{"properties":{"senderName":{"type":"keyword"},"sender":{"type":"keyword"},"groupId":{"type":"keyword"},"time":{"type":"date"},"serviceId":{"type":"keyword"},"content":{"type":"text","fields":{"keyword":{"ignore_above":256,"type":"keyword"}}}}}};
     await initEs('chat-message-template', 'chat-message-*', 'chat-message', chatMappings, '60s', true, TIME_FRAME_FORMAT.MONTH);
 
-    const jackpotDataMappings = {"log":{"properties":{"jackpotData":{"type":"nested","properties":{"amtEnd":{"type":"double"},"amtStart":{"type":"double"},"id":{"type":"keyword"},"time":{"type":"long"}}},"psNew":{"type":"long"},"betIdAlias":{"type":"keyword"},"ccu":{"type":"long"},"betId":{"type":"keyword"},"psFinish":{"type":"long"},"totalBet":{"type":"double"},"time":{"type":"long"},"serviceId":{"type":"keyword"},"totalWin":{"type":"double"}}}};
+    const jackpotDataMappings = {"log":{"properties":{"jackpotData":{"type":"nested","properties":{"amtEnd":{"type":"double"},"amtStart":{"type":"double"},"id":{"type":"keyword"},"countWin":{"type":"long"}}},"psNew":{"type":"long"},"betIdAlias":{"type":"keyword"},"ccu":{"type":"long"},"betId":{"type":"keyword"},"psFinish":{"type":"long"},"totalBet":{"type":"double"},"time":{"type":"date"},"serviceId":{"type":"keyword"},"totalWin":{"type":"double"}}}};
     await initEs('jackpot-data-template', 'jackpot-data-*', 'jackpot-data', jackpotDataMappings, '60s', true, TIME_FRAME_FORMAT.WEEK);
 
     redisClient.quit();
