@@ -3,6 +3,26 @@ const MemoryCache = require('../utils/memory-cache');
 const moment = require('moment');
 const indexNameCache = new MemoryCache(2000);
 
+const UNIT_OF_TIME = {
+    DATE: 'date',
+    WEEK: 'week',
+    MONTH: 'month',
+};
+const UNIT_TIME_MOMENT_FORMAT_MAP = {
+    [UNIT_OF_TIME.DATE]: {
+      ADD: 'days',
+      OUTPUT: 'YYYYMMDD',
+    },
+    [UNIT_OF_TIME.WEEK]: {
+      ADD: 'weeks',
+      OUTPUT: 'YYYYWW',
+    },
+    [UNIT_OF_TIME.MONTH]: {
+      ADD: 'months',
+      OUTPUT: 'YYYYMM',
+    },
+};
+
 async function getIndexName(timestamp, docId, indexPrefix = '', timeFormat = 'YYYYMMDD', isForceNew = false) {
     if (isForceNew) {
         let newIndex = indexPrefix + moment(timestamp).format(timeFormat);
@@ -32,6 +52,34 @@ function buildIndexName(indexPrefix, timestamp, timeFormat){
     return indexPrefix + moment(timestamp).format(timeFormat);
 }
 
+function getIndices(startDate, endDate, unitOfTime, indexPrimary) {
+    const indices = [];
+    const momentAddFormat = UNIT_TIME_MOMENT_FORMAT_MAP[unitOfTime].ADD;
+    const momentOutputFormat = UNIT_TIME_MOMENT_FORMAT_MAP[unitOfTime].OUTPUT;
+    const pushIndex = (date) => {
+      const index = `${indexPrimary}-${date.format(momentOutputFormat)}`;
+      if (!indices.includes(index)) {
+        indices.push(index);
+      }
+    };
+  
+    if (startDate && endDate && startDate !== 'all' && endDate !== 'all') {
+      const startDateUTC = moment(startDate).utc();
+      const endDateUTC = moment(endDate).utc();
+  
+      pushIndex(startDateUTC);
+  
+      while (startDateUTC.add(1, momentAddFormat).diff(endDateUTC, 'date') < 0) {
+        pushIndex(startDateUTC);
+      }
+  
+      pushIndex(endDateUTC);
+    } else {
+      indices.push(indexPrimary);
+    }
+    return indices;
+}
+
 async function cachedIndexName(docId, indexName) {
     indexNameCache.insert(docId, indexName);
     await redisClient.setAsync(docId, indexName);
@@ -55,6 +103,8 @@ function setMaxSizeCache(maxSize) {
 
 
 module.exports = {
+    UNIT_OF_TIME,
+    getIndices,
     getIndexName,
     setMaxSizeCache,
     buildIndexName,

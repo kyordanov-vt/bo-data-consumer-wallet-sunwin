@@ -1,5 +1,4 @@
 const cron = require('node-cron');
-const _ = require('lodash');
 const MessageHandler = require('./message-handler');
 const NoBufferCommandManager = require('../command/manager/nobuffer-commands-manager');
 const JackpotDataCommand = require('../command/model/jackpot/jackpot-data.command');
