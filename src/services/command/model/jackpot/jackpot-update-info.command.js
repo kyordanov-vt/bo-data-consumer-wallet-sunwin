@@ -25,7 +25,7 @@ class JackpotDataUpdateInfoCommand extends Command {
             { "update": { "_index": this._getIndexName(jackpotData.time), "_id": this._getDocumentId(jackpotData) } },
             {
                 "script": {
-                    "source": "ctx._source.time = params.time;ctx._source.serviceId = params.serviceId;ctx._source.betId = params.betId;ctx._source.betIdAlias = params.betIdAlias;ctx._source.ccu = params.ccu;ctx._source.psFinish = params.psFinish;ctx._source.psNew = params.psNew;ctx._source.totalBet = params.totalBet;ctx._source.totalWin = params.totalWin;",
+                    "source": "ctx._source.ccu = params.ccu;ctx._source.psFinish = params.psFinish;ctx._source.psNew = params.psNew;ctx._source.totalBet = params.totalBet;ctx._source.totalWin = params.totalWin;",
                     "lang": "painless",
                     "params": jackpotData
                 },
