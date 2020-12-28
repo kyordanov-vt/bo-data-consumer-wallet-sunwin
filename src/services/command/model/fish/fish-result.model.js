@@ -58,6 +58,7 @@ class FishResultModel {
           let betIdsAggs = null;
           let fishIds = [];
           let winFishIds = [];
+          let winFishDetails = [];
           let refFishId = null;
           let ticketId = gameresult.logInfo.result.ticketId2 || 'unknown';
           const sessionType = FishResultModel._getSessionType(gameresult);
@@ -137,7 +138,12 @@ class FishResultModel {
           /* winFishIds */
           if (winAmount > 0 || fishStatus == 'win') {
             if (sessionType === FishResultModel.FISH_SESSION_TYPE.DRAGON) {
-              winFishIds = [gameresult.logInfo.result.fishKind || FishResultModel.SPECIAL_FISH.DRAGON];
+              const winfishId = gameresult.logInfo.result.fishKind || FishResultModel.SPECIAL_FISH.DRAGON;
+              winFishIds = [winfishId];
+              winFishDetails = [{
+                fishId: winfishId,
+                winAmount: winAmount,
+              }];
             } else if (sessionType === FishResultModel.FISH_SESSION_TYPE.LAZER || sessionType === FishResultModel.FISH_SESSION_TYPE.BOOM) {
               if (gameresult.logInfo.result.fishes) {
                 winFishIds = gameresult.logInfo.result.fishes
@@ -146,12 +152,30 @@ class FishResultModel {
                 })
                 .map( (fish) => {
                   return fish.fishKind;
+                });
+                winFishDetails = gameresult.logInfo.result.fishes
+                .filter( (fish) => {
+                  return fish.winAmount > 0;
                 })
+                .map( (fish) => {
+                  return { 
+                    fishId: fish.fishKind,
+                    winAmount: fish.winAmount
+                  }
+                });
               } else {
                 winFishIds = [gameresult.logInfo.result.fishKind];
+                winFishDetails = [{
+                  fishId: gameresult.logInfo.result.fishKind,
+                  winAmount: winAmount,
+                }];
               }
             } else {
               winFishIds = [gameresult.logInfo.result.fishKind];
+              winFishDetails = [{
+                fishId: gameresult.logInfo.result.fishKind,
+                winAmount: winAmount,
+              }];
             }
           }
           
@@ -199,6 +223,10 @@ class FishResultModel {
             }
         
             winFishIds = fishIds;
+            winFishDetails = [{
+              fishId: gameresult.logInfo.result.fishKind,
+              winAmount: winAmount,
+            }];
           }
         
           /* metaData */
@@ -293,6 +321,7 @@ class FishResultModel {
             totalBullet,
             fishIds,
             winFishIds,
+            winFishDetails,
             refFishId,
             betAmount,
             winAmount,
