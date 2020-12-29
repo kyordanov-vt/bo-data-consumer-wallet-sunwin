@@ -140,10 +140,7 @@ class FishResultModel {
             if (sessionType === FishResultModel.FISH_SESSION_TYPE.DRAGON) {
               const winfishId = gameresult.logInfo.result.fishKind || FishResultModel.SPECIAL_FISH.DRAGON;
               winFishIds = [winfishId];
-              winFishDetails = [{
-                fishId: winfishId,
-                winAmount: winAmount,
-              }];
+              winFishDetails = [];
             } else if (sessionType === FishResultModel.FISH_SESSION_TYPE.LAZER || sessionType === FishResultModel.FISH_SESSION_TYPE.BOOM) {
               if (gameresult.logInfo.result.fishes) {
                 winFishIds = gameresult.logInfo.result.fishes
@@ -160,7 +157,9 @@ class FishResultModel {
                 .map( (fish) => {
                   return { 
                     fishId: fish.fishKind,
-                    winAmount: fish.winAmount
+                    winAmount: fish.winAmount,
+                    betId: sessionType,
+                    betAmount: 0
                   }
                 });
               } else {
@@ -168,6 +167,8 @@ class FishResultModel {
                 winFishDetails = [{
                   fishId: gameresult.logInfo.result.fishKind,
                   winAmount: winAmount,
+                  betId: sessionType,
+                  betAmount: 0
                 }];
               }
             } else {
@@ -175,6 +176,8 @@ class FishResultModel {
               winFishDetails = [{
                 fishId: gameresult.logInfo.result.fishKind,
                 winAmount: winAmount,
+                betId: gameresult.logInfo.result.betId,
+                betAmount: gameresult.logInfo.result.betAmt
               }];
             }
           }
