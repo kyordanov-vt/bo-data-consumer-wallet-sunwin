@@ -44,7 +44,7 @@ class JackpotInfoMessageHandler extends MessageHandler{
       const histogramField = 'timestamp';
       const timezone = '+00:00';
 
-      const indices = getIndices(startTime, endTime, UNIT_OF_TIME.WEEK, 'slot-result');
+      const indices = getIndices(startTime, endTime, UNIT_OF_TIME.WEEK, 'slot-result-');
       const indicesString = indices.join(',');
 
       const response = await axios.post(`${config.ES_HOST}/${indicesString}/log/_search`, {

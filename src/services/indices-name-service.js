@@ -52,9 +52,9 @@ function buildIndexName(indexPrefix, timestamp, timeFormat){
     const date = moment(timestamp);
     if (timeFormat === UNIT_TIME_MOMENT_FORMAT_MAP[UNIT_OF_TIME.WEEK].ADD && date.format('MM') === '01' && date.format('WW') > '05') {
         const dateOutputFormat = timeFormat.replace('WW', '00');  
-        return `${indexPrefix}-${date.format(dateOutputFormat)}`;
+        return `${indexPrefix}${date.format(dateOutputFormat)}`;
     } else {
-        return `${indexPrefix}-${date.format(timeFormat)}`;
+        return `${indexPrefix}${date.format(timeFormat)}`;
     }
 }
 
@@ -66,9 +66,9 @@ function getIndices(startDate, endDate, unitOfTime, indexPrimary) {
         let index;
         if (unitOfTime === UNIT_OF_TIME.WEEK && date.format('MM') === '01' && date.format('WW') > '05') {
             const dateOutputFormat = momentOutputFormat.replace('WW', '00');  
-            index = `${indexPrimary}-${date.format(dateOutputFormat)}`;
+            index = `${indexPrimary}${date.format(dateOutputFormat)}`;
         } else {
-            index = `${indexPrimary}-${date.format(momentOutputFormat)}`;
+            index = `${indexPrimary}${date.format(momentOutputFormat)}`;
         }
 
         if (!indices.includes(index)) {
