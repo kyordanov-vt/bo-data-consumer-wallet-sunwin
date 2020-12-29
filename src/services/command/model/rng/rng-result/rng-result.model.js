@@ -11,6 +11,9 @@ class RngResultModel {
 
   static async build(gameresult, rawMsg) {
     try {
+      if (gameresult.service === 'ktrng_7993') {
+        return []; // skip co up wrong data at that time.
+      }
       gameresult = gameresult || {};
       gameresult.logInfo = gameresult.logInfo || {};
       gameresult.logInfo.payload = gameresult.logInfo.payload || {};

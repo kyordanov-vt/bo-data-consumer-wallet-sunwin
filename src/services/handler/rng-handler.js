@@ -26,7 +26,7 @@ class RngMessageHandler extends MessageHandler{
         logger.logDebug(`RNG handler received new message %j`, gameresult);
 
         const rngSession = await RngSessionModel.build(gameresult, rawMsg);
-        if(rngSession.isValid() || !rngSession.isSkipped()) {
+        if(rngSession.isValid() && !rngSession.isSkipped()) {
             const rngSessionCommand = new RngSessionCommand({data: rngSession });
             this.commandManager.push(rngSessionCommand);
         }

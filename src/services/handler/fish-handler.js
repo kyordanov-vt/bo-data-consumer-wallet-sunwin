@@ -30,14 +30,14 @@ class FishMessageHandler extends MessageHandler{
 
       if (gameresult.requestType === 'OpenLixi') {
         const fishOpenLixi = await FishOpenLixiResultModel.build(gameresult, rawMsg);
-        if(!fishOpenLixi.isSkipped() && fishOpenLixi.isValid()) {
+        if(fishOpenLixi.isValid() && !fishOpenLixi.isSkipped()) {
           const fishOpenLixiCommand = new FishOpenLixiCommand({data: fishOpenLixi});
           // just process open lixi log
           return this.commandManager.push(fishOpenLixiCommand);
         }
       } else {
         const fishResultData = await FishResultModel.build(gameresult, rawMsg);
-        if(fishResultData.isSkipped() || !fishResultData.isValid()) {
+        if(!fishResultData.isValid() || fishResultData.isSkipped()) {
           return;
         }
     
