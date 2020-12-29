@@ -49,18 +49,31 @@ async function getIndexName(timestamp, docId, indexPrefix = '', timeFormat = 'YY
 }
 
 function buildIndexName(indexPrefix, timestamp, timeFormat){
-    return indexPrefix + moment(timestamp).format(timeFormat);
+    const date = moment(timestamp);
+    if (timeFormat === UNIT_TIME_MOMENT_FORMAT_MAP[UNIT_OF_TIME.WEEK].ADD && date.format('MM') === '01' && date.format('WW') > '05') {
+        const dateOutputFormat = timeFormat.replace('WW', '00');  
+        return `${indexPrefix}-${date.format(dateOutputFormat)}`;
+    } else {
+        return `${indexPrefix}-${date.format(timeFormat)}`;
+    }
 }
 
 function getIndices(startDate, endDate, unitOfTime, indexPrimary) {
     const indices = [];
-    const momentAddFormat = UNIT_TIME_MOMENT_FORMAT_MAP[unitOfTime].ADD;
+    const momentAddFormat = UNIT_TIME_MOMENT_FORMAT_MAP[UNIT_OF_TIME.DATE].ADD;
     const momentOutputFormat = UNIT_TIME_MOMENT_FORMAT_MAP[unitOfTime].OUTPUT;
     const pushIndex = (date) => {
-      const index = `${indexPrimary}-${date.format(momentOutputFormat)}`;
-      if (!indices.includes(index)) {
-        indices.push(index);
-      }
+        let index;
+        if (unitOfTime === UNIT_OF_TIME.WEEK && date.format('MM') === '01' && date.format('WW') > '05') {
+            const dateOutputFormat = momentOutputFormat.replace('WW', '00');  
+            index = `${indexPrimary}-${date.format(dateOutputFormat)}`;
+        } else {
+            index = `${indexPrimary}-${date.format(momentOutputFormat)}`;
+        }
+
+        if (!indices.includes(index)) {
+            indices.push(index);
+        }
     };
   
     if (startDate && endDate && startDate !== 'all' && endDate !== 'all') {
