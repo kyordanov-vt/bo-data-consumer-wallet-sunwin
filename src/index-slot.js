@@ -12,7 +12,7 @@ const slotSubscribeLog = new SubscribeLog(
     config.SOURCE_KAFKA_SLOT_TOPICS, 
     config.SLOT_CONSUMER_GROUP_ID || 'subscribe-tracking-slot-result-es-1',
     config.MAX_NB_MSG,
-    [ 'kts' ],
+    [ 'kts_9'],
     ['slot'],
     'bo-forward-retry'
 );
