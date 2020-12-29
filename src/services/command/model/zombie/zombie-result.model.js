@@ -172,7 +172,7 @@ class ZombieResultModel {
         }));
       
         // session status, betIdsCount
-        const { sessionStatus, betIdsCount } = (betDetailsData || []).reduce((result, betDetail) => {
+        const { sessionStatus } = (betDetailsData || []).reduce((result, betDetail) => {
           // sessionStatus
           if (betDetail.isKillZoombie) {
             result.sessionStatus = SESSION_STATUS.KILLED;
@@ -181,15 +181,9 @@ class ZombieResultModel {
             result.sessionStatus = SESSION_STATUS.CONTRIBUTED;
           }
       
-          // betIdsCount
-          if (betDetail.betId !== '') {
-            result.betIdsCount[betDetail.betId] = result.betIdsCount[betDetail.betId]? (result.betIdsCount[betDetail.betId] +1) : 1;
-          }
-      
           return result;
         }, {
           sessionStatus: SESSION_STATUS.UNKNOWN,
-          betIdsCount: {},
           totalBullet: 0
         });
       
@@ -217,10 +211,6 @@ class ZombieResultModel {
           roomKind          : gameresult.logInfo.result.roomKind,
           totalBullet       : (betDetailsData || []).length,
           betIds            : Object.keys(_.groupBy(betDetailsData, 'betId')),
-          betIdsCount       : Object.keys(betIdsCount).map((key) => ({
-            betId: key,
-            count: betIdsCount[key]
-          })),
           bonusItemDetails  : bonusItemDetailsData,
           bonusSkillDetails : bonusSkillDetailsData,
           betDetails        : betDetailsData,
