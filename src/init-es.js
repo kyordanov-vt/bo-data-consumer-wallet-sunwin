@@ -125,6 +125,9 @@ async function runInitES() {
     const jackpotDataMappings = {"log":{"properties":{"jackpotData":{"type":"nested","properties":{"amtEnd":{"type":"double"},"amtStart":{"type":"double"},"id":{"type":"keyword"},"countWin":{"type":"long"}}},"psNew":{"type":"long"},"betIdAlias":{"type":"keyword"},"ccu":{"type":"long"},"betId":{"type":"keyword"},"psFinish":{"type":"long"},"totalBet":{"type":"double"},"time":{"type":"date"},"serviceId":{"type":"keyword"},"totalWin":{"type":"double"}}}};
     await initEs('jackpot-data-template', 'jackpot-data-*', 'jackpot-data', jackpotDataMappings, '60s', true, TIME_FRAME_FORMAT.WEEK);
 
+    const turnOverMappings = {"log":{"properties":{"totalWinLoss":{"type":"double"},"count":{"type":"long"},"timeUTC":{"type":"long"},"totalBet":{"type":"double"},"userType":{"type":"keyword"},"category":{"type":"keyword"},"serviceId":{"type":"keyword"},"countWin":{"type":"long"},"totalWin":{"type":"double"}}}};
+    await initEs('turn-over-template', 'turn-over-*', 'turn-over', turnOverMappings, '60s', true, TIME_FRAME_FORMAT.WEEK);
+
     redisClient.quit();
 }
 
