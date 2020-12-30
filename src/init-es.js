@@ -126,7 +126,7 @@ async function runInitES() {
     await initEs('jackpot-data-template', 'jackpot-data-*', 'jackpot-data', jackpotDataMappings, '60s', true, TIME_FRAME_FORMAT.WEEK);
 
     const turnOverMappings = {"log":{"properties":{"totalWinLoss":{"type":"double"},"count":{"type":"long"},"timeUTC":{"type":"long"},"totalBet":{"type":"double"},"userType":{"type":"keyword"},"category":{"type":"keyword"},"serviceId":{"type":"keyword"},"countWin":{"type":"long"},"totalWin":{"type":"double"}}}};
-    await initEs('turn-over-template', 'turn-over-*', 'turn-over', turnOverMappings, '60s', true, TIME_FRAME_FORMAT.WEEK);
+    await initEs('turn-over-template', 'turn-over-*', 'turn-over', turnOverMappings, '60s', true, TIME_FRAME_FORMAT.MONTH);
 
     redisClient.quit();
 }
