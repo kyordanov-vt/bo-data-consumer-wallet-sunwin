@@ -50,7 +50,7 @@ async function getIndexName(timestamp, docId, indexPrefix = '', timeFormat = 'YY
 
 function buildIndexName(indexPrefix, timestamp, timeFormat){
     const date = moment(timestamp);
-    if (timeFormat === UNIT_TIME_MOMENT_FORMAT_MAP[UNIT_OF_TIME.WEEK].ADD && date.format('MM') === '01' && date.format('WW') > '05') {
+    if (timeFormat === UNIT_TIME_MOMENT_FORMAT_MAP[UNIT_OF_TIME.WEEK].OUTPUT && date.format('MM') === '01' && date.format('WW') > '05') {
         const dateOutputFormat = timeFormat.replace('WW', '00');  
         return `${indexPrefix}${date.format(dateOutputFormat)}`;
     } else {
