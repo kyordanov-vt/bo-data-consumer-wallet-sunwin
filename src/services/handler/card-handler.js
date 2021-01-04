@@ -24,16 +24,19 @@ class CardMessageHandler extends MessageHandler{
         logger.logDebug(`Card handler received new message %j`, gameresult);
     
         const cardResultDatas = await CardResultModel.build(gameresult, rawMsg);
-    
-        for (let i = 0; i < cardResultDatas.length; i++) {
-            if (cardResultDatas[i].isSkipped()) {
-                continue;
-            }
-            const cardResultCommand = new CardResultCommand({ data: cardResultDatas[i] });
-            if (cardResultCommand.isValid()) {
-                this.commandManager.push(cardResultCommand);
+
+        if (cardResultDatas && Array.isArray(cardResultDatas)) {
+            for (let i = 0; i < cardResultDatas.length; i++) {
+                if (cardResultDatas[i].isSkipped()) {
+                    continue;
+                }
+                const cardResultCommand = new CardResultCommand({ data: cardResultDatas[i] });
+                if (cardResultCommand.isValid()) {
+                    this.commandManager.push(cardResultCommand);
+                }
             }
         }
+    
     };
 }
 
