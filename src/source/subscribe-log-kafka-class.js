@@ -11,8 +11,9 @@ class SubscribeLogSync {
     subscribeTopics = [],
     subscribeGroupId,
     maxNbOfMessages,
-    serviceIds,
-    categories,
+    categories = [],
+    serviceIds = [],
+    excludeServiceIds = [],
     retryTopic = "bo-retry"
   ) {
     this.clientId = clientId;
@@ -20,8 +21,9 @@ class SubscribeLogSync {
     this.subscribeTopics = subscribeTopics;
     this.subscribeGroupId = subscribeGroupId || "subscribe-tracking-game-result";
     this.maxNbOfMessages = maxNbOfMessages;
-    this.serviceIds = serviceIds;
     this.categories = categories;
+    this.serviceIds = serviceIds;
+    this.excludeServiceIds = excludeServiceIds;
     this.retryTopic = retryTopic;
 
     msgHandler.setCommitMessage(this._commitMessage.bind(this));
@@ -69,16 +71,18 @@ class SubscribeLogSync {
 
           messageData.message = gameresult;
           const msgCategory = gameresult.category || "";
-          if(msgCategory && this.categories.find((category) => msgCategory === category )) {
+          const msgServiceId = gameresult.service || "";
+
+          if(msgCategory && this.categories.includes(msgCategory) && !this.excludeServiceIds.includes(msgServiceId)) {
             return messageData;
           };
-
-          const msgServiceId = gameresult.service || "";
+          
           if (
             msgServiceId &&
             this.serviceIds.find((serviceId) =>
               msgServiceId.startsWith(serviceId)
-            )
+            ) && 
+            !this.excludeServiceIds.includes(msgServiceId)
           ) {
             return messageData;
           } else {

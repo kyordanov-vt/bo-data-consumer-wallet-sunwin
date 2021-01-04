@@ -23,8 +23,9 @@ const slotSubscribeLog = new SubscribeLog(
     config.SOURCE_KAFKA_SLOT_TOPICS, 
     config.SLOT_CONSUMER_GROUP_ID || 'subscribe-tracking-slot-result-es-1',
     config.MAX_NB_MSG,
-    [ 'kts' ],
     ['slot'],
+    ['kts'],
+    ['kts_6999'],
     'bo-forward-retry'
 );
 serverReload.addHandler(slotSubscribeLog);
@@ -37,8 +38,9 @@ const rngSubscribeLog = new SubscribeLog(
     config.SOURCE_KAFKA_RNG_TOPICS, 
     config.RNG_CONSUMER_GROUP_ID || 'subscribe-tracking-rng-result-es-1',
     config.MAX_NB_MSG,
-    [ 'ktrng', 'ktmn_5998'],
     ['rng'],
+    ['ktrng','ktmn_5998'],
+    [],
     'bo-forward-retry'
 );
 serverReload.addHandler(rngSubscribeLog);
@@ -51,8 +53,9 @@ const zombieSubscribeLog = new SubscribeLog(
     config.SOURCE_KAFKA_ZOMBIE_TOPICS, 
     config.ZOMBIE_CONSUMER_GROUP_ID || 'subscribe-tracking-zombie-result-es-1',
     config.MAX_NB_MSG,
-    [ 'ktf_1995'],
     ['zombie'],
+    [ 'ktf_1995'],
+    [],
     'bo-forward-retry'
 );
 serverReload.addHandler(zombieSubscribeLog);
@@ -65,8 +68,9 @@ const cardSubscribeLog = new SubscribeLog(
     config.SOURCE_KAFKA_CARD_TOPICS, 
     config.CARD_CONSUMER_GROUP_ID || 'subscribe-tracking-card-result-es-1',
     config.MAX_NB_MSG,
-    ['ktcg_7998', 'ktc_7'],
     ['card'],
+    ['ktcg_7998', 'ktc_7'],
+    [],
     'bo-forward-retry'
 );
 serverReload.addHandler(cardSubscribeLog);
@@ -79,8 +83,9 @@ const battleSubscribeLog = new SubscribeLog(
     config.SOURCE_KAFKA_BATTLE_TOPICS, 
     config.BATTLE_CONSUMER_GROUP_ID || 'subscribe-tracking-battle-result-es-1',
     config.MAX_NB_MSG,
-    ['ktb_'],
     ['battle'],
+    ['ktb_'],
+    [],
     'bo-forward-retry'
 );
 serverReload.addHandler(battleSubscribeLog);
@@ -93,8 +98,9 @@ const fishSubscribeLog = new SubscribeLog(
     config.SOURCE_KAFKA_FISH_TOPICS, 
     config.FISH_CONSUMER_GROUP_ID || 'subscribe-tracking-fish-result-es-1',
     config.MAX_NB_MSG,
-    ['ktf_1'],
     ['fish'],
+    ['ktf_1'],
+    [],
     'bo-forward-retry'
 );
 serverReload.addHandler(fishSubscribeLog);
@@ -107,8 +113,9 @@ const walletSubscribeLog = new SubscribeLog(
     config.SOURCE_KAFKA_WALLET_TOPICS, 
     config.WALLET_CONSUMER_GROUP_ID || 'subscribe-tracking-wallet-report-es-1',
     config.MAX_NB_MSG,
-    ['ktek_wallet'],
     ['wallet'],
+    ['ktek_wallet'],
+    [],
     'bo-forward-retry'
 );
 serverReload.addHandler(walletSubscribeLog);

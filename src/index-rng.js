@@ -12,8 +12,9 @@ const rngSubscribeLog = new SubscribeLog(
     config.SOURCE_KAFKA_RNG_TOPICS, 
     config.RNG_CONSUMER_GROUP_ID || 'subscribe-tracking-rng-result-es-1',
     config.MAX_NB_MSG,
-    [ 'ktrng', 'ktmn_5998'],
     ['rng'],
+    [ 'ktrng', 'ktmn_5998'],
+    [],
     'bo-forward-retry'
 );
 serverReload.addHandler(rngSubscribeLog);

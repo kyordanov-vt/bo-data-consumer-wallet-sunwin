@@ -12,8 +12,9 @@ const walletSubscribeLog = new SubscribeLog(
   config.SOURCE_KAFKA_WALLET_TOPICS, 
   config.WALLET_CONSUMER_GROUP_ID || 'subscribe-tracking-wallet-report-es-1',
   config.MAX_NB_MSG,
-  ['ktek_wallet'],
   ['wallet'],
+  ['ktek_wallet'],
+  [],
   'bo-forward-retry'
 );
 serverReload.addHandler(walletSubscribeLog);

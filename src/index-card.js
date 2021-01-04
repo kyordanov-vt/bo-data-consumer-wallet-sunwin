@@ -12,8 +12,9 @@ const cardSubscribeLog = new SubscribeLog(
     config.SOURCE_KAFKA_CARD_TOPICS, 
     config.CARD_CONSUMER_GROUP_ID || 'subscribe-tracking-card-result-es-1',
     config.MAX_NB_MSG,
-    ['ktcg_7998', 'ktc_7'],
     ['card'],
+    ['ktcg_7998', 'ktc_7'],
+    [],
     'bo-forward-retry'
 );
 serverReload.addHandler(cardSubscribeLog);

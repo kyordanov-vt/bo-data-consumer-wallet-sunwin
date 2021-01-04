@@ -12,8 +12,9 @@ const fishSubscribeLog = new SubscribeLog(
     config.SOURCE_KAFKA_FISH_TOPICS, 
     config.FISH_CONSUMER_GROUP_ID || 'subscribe-tracking-fish-result-es-1',
     config.MAX_NB_MSG,
-    ['ktf_1'],
     ['fish'],
+    ['ktf_1'],
+    [],
     'bo-forward-retry'
 );
 serverReload.addHandler(fishSubscribeLog);

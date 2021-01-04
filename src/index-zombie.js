@@ -12,8 +12,9 @@ const zombieSubscribeLog = new SubscribeLog(
     config.SOURCE_KAFKA_ZOMBIE_TOPICS, 
     config.ZOMBIE_CONSUMER_GROUP_ID || 'subscribe-tracking-zombie-result-es-1',
     config.MAX_NB_MSG,
-    [ 'ktf_1995'],
     ['zombie'],
+    [ 'ktf_1995'],
+    [],
     'bo-forward-retry'
 );
 serverReload.addHandler(zombieSubscribeLog);
