@@ -75,7 +75,7 @@ class FishResultModel {
         
           let metaData = null;
           let totalDragonBall = null;
-          let typeWinGodzilla = null;
+          let godzillaInfo = null
         
           /*
             betAmount : 
@@ -190,8 +190,8 @@ class FishResultModel {
                 }];
               }
             } else if(gameresult.logInfo.result.fishKind == SPECIAL_FISH.GODZILLA) {
-            //Godzilla
-              typeWinGodzilla = gameresult.logInfo.result.typeWin;
+              //Godzilla
+              godzillaInfo = { typeWin: gameresult.logInfo.result.typeWin };
               if(gameresult.logInfo.result.typeWin == GODZILLA_TYPE_WIN.PLASMA){
                 winFishDetails = (gameresult.logInfo.result.listFish || [])
                 .filter( (fish) => {
@@ -374,7 +374,7 @@ class FishResultModel {
             fishIds,
             winFishIds,
             winFishDetails,
-            typeWinGodzilla,
+            godzillaInfo,
             refFishId,
             betAmount,
             winAmount,
