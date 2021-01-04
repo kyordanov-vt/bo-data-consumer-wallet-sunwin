@@ -20,7 +20,7 @@ class Telegram {
         this.ignoreMessage = true;
         setTimeout( () => {
           this.ignoreMessage = false;
-        }, 1000);
+        }, 5000);
       })
     }catch(err) {
       console.log(err)
