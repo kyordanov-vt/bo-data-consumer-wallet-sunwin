@@ -51,7 +51,7 @@ class WalletDeleteOldIndexCommand extends Command {
     }
 
     _buildEsQuery() {
-        const data = _.get(this, 'data.msg', {});
+        const data = _.get(this, 'data', {});
         return [
             { "delete": { "_index": data.index, "_id": data.id, "routing": data.routing} }
         ];
