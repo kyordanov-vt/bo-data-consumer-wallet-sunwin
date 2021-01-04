@@ -20,8 +20,15 @@ const FISH_TABLE_TYPE_MAPPING = {
 const SPECIAL_FISH = {
   LAZER   : 27,
   BOOM    : 43,
-  DRAGON  : 32
+  DRAGON  : 32,
+  GODZILLA: 45
 };
+
+const GODZILLA_TYPE_WIN = {
+  CRYSTAL: "Crystal",
+  PLASMA: "Plasma",
+  JACKPOT: "Jackpot",
+}
 
 class FishResultModel {
     constructor(data) {
@@ -68,6 +75,7 @@ class FishResultModel {
         
           let metaData = null;
           let totalDragonBall = null;
+          let typeWinGodzilla = null;
         
           /*
             betAmount : 
@@ -129,12 +137,22 @@ class FishResultModel {
             } else if (sessionType === FishResultModel.FISH_SESSION_TYPE.BOOM) {
               refFishId = FishResultModel.SPECIAL_FISH.BOOM;
             }
-        
+          } else if(gameresult.logInfo.result.fishKind == SPECIAL_FISH.GODZILLA){
+            //Godzilla
+              if (gameresult.logInfo.result.typeWin == GODZILLA_TYPE_WIN.PLASMA){
+                fishIds = (gameresult.logInfo.result.listFish || []).map( (fish) => {
+                  return fish.fishKind;
+                })
+                fishIds.push(SPECIAL_FISH.GODZILLA)
+                refFishId = gameresult.logInfo.result.fishKind;
+              } else {
+                fishIds = [gameresult.logInfo.result.fishKind];
+                refFishId = gameresult.logInfo.result.fishKind;
+              }
           } else {
-            fishIds = [gameresult.logInfo.result.fishKind];
-            refFishId = gameresult.logInfo.result.fishKind;
+              fishIds = [gameresult.logInfo.result.fishKind];
+              refFishId = gameresult.logInfo.result.fishKind;
           }
-        
           /* winFishIds */
           if (winAmount > 0 || fishStatus == 'win') {
             if (sessionType === FishResultModel.FISH_SESSION_TYPE.DRAGON) {
@@ -171,7 +189,39 @@ class FishResultModel {
                   betAmount: 0
                 }];
               }
-            } else {
+            } else if(gameresult.logInfo.result.fishKind == SPECIAL_FISH.GODZILLA) {
+            //Godzilla
+              typeWinGodzilla = gameresult.logInfo.result.typeWin;
+              if(gameresult.logInfo.result.typeWin == GODZILLA_TYPE_WIN.PLASMA){
+                winFishDetails = (gameresult.logInfo.result.listFish || [])
+                .filter( (fish) => {
+                  return fish.winAmount > 0;
+                })
+                .map( (fish) => {
+                  return { 
+                    fishId: fish.fishKind,
+                    winAmount: fish.winAmount,
+                    betId: GODZILLA_TYPE_WIN.PLASMA,
+                    betAmount: 0
+                  }
+                });
+                winFishDetails.push({
+                  fishId: SPECIAL_FISH.GODZILLA,
+                  winAmount: gameresult.logInfo.result.winAmount,
+                  betId: gameresult.logInfo.result.betId,
+                  betAmount: gameresult.logInfo.result.betAmt
+                })
+              } else {
+                winFishIds = [gameresult.logInfo.result.fishKind];
+                winFishDetails = [{
+                  fishId: gameresult.logInfo.result.fishKind,
+                  winAmount: winAmount,
+                  betId: gameresult.logInfo.result.betId,
+                  betAmount: gameresult.logInfo.result.betAmt
+                }];
+              }
+            }
+            else {
               winFishIds = [gameresult.logInfo.result.fishKind];
               winFishDetails = [{
                 fishId: gameresult.logInfo.result.fishKind,
@@ -324,13 +374,14 @@ class FishResultModel {
             fishIds,
             winFishIds,
             winFishDetails,
+            typeWinGodzilla,
             refFishId,
             betAmount,
             winAmount,
             winloss,
             tableId              : gameresult.logInfo.result.desk || 'unknown',
             tableType,
-            jpWinAmount,
+            jpWinAmount, 
             jpWinIds,
             dragonRound          : gameresult.logInfo.result.dragonRound,
             metaData,
