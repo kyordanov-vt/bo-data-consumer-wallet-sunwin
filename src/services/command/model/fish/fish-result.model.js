@@ -6,10 +6,11 @@ const logger = require('../../../../lib/logger');
 const telegram = require('../../../../lib/telegram');
 
 const FISH_SESSION_TYPE = {
-    LAZER   : 'lazer',
-    BOOM    : 'boom',
-    DRAGON  : 'dragon',
-    BULLET  : 'bullet'
+    LAZER         : 'lazer',
+    BOOM          : 'boom',
+    DRAGON        : 'dragon',
+    BULLET        : 'bullet',
+    GHOST_SHIP    : 'ghost-ship'
 };
 
 const FISH_TABLE_TYPE_MAPPING = {
@@ -21,8 +22,16 @@ const SPECIAL_FISH = {
   LAZER   : 27,
   BOOM    : 43,
   DRAGON  : 32,
-  GODZILLA: 45
+  GODZILLA: 45,
+  GHOST_SHIP: 44,
 };
+
+const SPECIAL_BET = {
+  LAZER         : 'lazer',
+  BOOM          : 'boom',
+  GHOST_SHIP_CONTRIBUTE: 'ghost-ship-contribute',
+  GHOST_SHIP_KILL: 'ghost-ship-kill',
+}
 
 const GODZILLA_TYPE_WIN = {
   CRYSTAL: "Crystal",
@@ -38,12 +47,19 @@ class FishResultModel {
 
     static async build(gameresult, rawMsg) {
         try {
-          if (gameresult.category !== 'fish') { //ignore category is not fish
-            return new FishResultModel({ msg: { isSkipped: true } });
-          }
           gameresult = gameresult || {};
           gameresult.logInfo = gameresult.logInfo || {};
           gameresult.logInfo.result = gameresult.logInfo.result || {};
+
+          if (gameresult.category !== 'fish') { //ignore category is not fish
+            return new FishResultModel({ msg: { isSkipped: true } });
+          }
+          if (
+            (gameresult.requestType === "Command" && gameresult.logInfo.result.fishKind === SPECIAL_FISH.GHOST_SHIP) ||
+            gameresult.requestType === 'GhostShipSessionEnd'
+          ) {
+            return new FishResultModel({ msg: { isSkipped: true } });
+          }
           
           let serviceId = gameresult.internal || '';
           let externalServiceId = gameresult.service || '';
@@ -59,15 +75,13 @@ class FishResultModel {
           let tableType = FishResultModel.FISH_TABLE_TYPE_MAPPING[gameresult.logInfo.result.gameServerKind] || 'unknown';
           let jpWinAmount = 0;
           let jpWinIds = [];
-          let betIds = [];
           let totalBullet = 0;
           let listKindBullet = null;
           let betIdsAggs = null;
           let fishIds = [];
-          let winFishIds = [];
           let winFishDetails = [];
           let refFishId = null;
-          let ticketId = gameresult.logInfo.result.ticketId2 || 'unknown';
+          let ticketId = gameresult.logInfo.result.ticketId || 'unknown';
           const sessionType = FishResultModel._getSessionType(gameresult);
         
           let betAmount = 0; 
@@ -80,19 +94,22 @@ class FishResultModel {
           /*
             betAmount : 
               DRAGON - > totalGoldUserFire
+              GHOST_SHIP -> totalBetAmount
               BULLET -> betAmt
               LAZER & BOOM -> 0
           */
           if (sessionType === FishResultModel.FISH_SESSION_TYPE.DRAGON) {
             betAmount = gameresult.logInfo.result.totalGoldUserFire || gameresult.logInfo.result.betAmt;
-          } else if (sessionType === FishResultModel.FISH_SESSION_TYPE.BULLET) {
+          } else if (sessionType === FishResultModel.FISH_SESSION_TYPE.GHOST_SHIP) {
+            betAmount = gameresult.logInfo.result.totalBetAmount;
+          }else if (sessionType === FishResultModel.FISH_SESSION_TYPE.BULLET) {
             betAmount = gameresult.logInfo.result.betAmt;
           }
         
           /*
             winAmount
               DRAGON -> totalGoldWin
-              BULLET & LAZER & BOOM-> winAmount
+              BULLET & LAZER & BOOM & GHOST SHIP-> winAmount
           */
           if (sessionType === FishResultModel.FISH_SESSION_TYPE.DRAGON) {
             winAmount = gameresult.logInfo.result.totalGoldWin;
@@ -101,8 +118,7 @@ class FishResultModel {
           }
         
           let winloss = (winAmount - betAmount) || 0;
-          let isFinishedDragon = false;
-        
+          
           /* service id */
           if (serviceId.toString() === '19999') { // hotfix for game
             serviceId = '1999';
@@ -111,7 +127,9 @@ class FishResultModel {
           /* fish status */
           if (gameresult.logInfo.result.status) {
             fishStatus = gameresult.logInfo.result.status.toLowerCase();
-          } 
+          } else if (sessionType === FishResultModel.FISH_SESSION_TYPE.GHOST_SHIP) {
+            fishStatus = gameresult.logInfo.result.isKiller ? 'win' : 'lose';
+          }
           
           /* session status */
           sessionStatus = winloss > 0   ? 'win'  : sessionStatus;
@@ -149,25 +167,24 @@ class FishResultModel {
                 fishIds = [gameresult.logInfo.result.fishKind];
                 refFishId = gameresult.logInfo.result.fishKind;
               }
-          } else {
+          } else { // bullet and ghost ship
               fishIds = [gameresult.logInfo.result.fishKind];
               refFishId = gameresult.logInfo.result.fishKind;
           }
           /* winFishIds */
           if (winAmount > 0 || fishStatus == 'win') {
             if (sessionType === FishResultModel.FISH_SESSION_TYPE.DRAGON) {
-              const winfishId = gameresult.logInfo.result.fishKind || FishResultModel.SPECIAL_FISH.DRAGON;
-              winFishIds = [winfishId];
               winFishDetails = [];
+            } else if (sessionType === FishResultModel.FISH_SESSION_TYPE.GHOST_SHIP) {
+              const winfishId = gameresult.logInfo.result.fishKind || FishResultModel.SPECIAL_FISH.GHOST_SHIP;
+              winFishDetails = [{
+                fishId: winfishId,
+                winAmount: winAmount,
+                betId: gameresult.logInfo.result.isKiller? FishResultModel.SPECIAL_BET.GHOST_SHIP_KILL : FishResultModel.SPECIAL_BET.GHOST_SHIP_CONTRIBUTE,
+                betAmount: 0
+              }];
             } else if (sessionType === FishResultModel.FISH_SESSION_TYPE.LAZER || sessionType === FishResultModel.FISH_SESSION_TYPE.BOOM) {
               if (gameresult.logInfo.result.fishes) {
-                winFishIds = gameresult.logInfo.result.fishes
-                .filter( (fish) => {
-                  return fish.winAmount > 0;
-                })
-                .map( (fish) => {
-                  return fish.fishKind;
-                });
                 winFishDetails = gameresult.logInfo.result.fishes
                 .filter( (fish) => {
                   return fish.winAmount > 0;
@@ -181,7 +198,6 @@ class FishResultModel {
                   }
                 });
               } else {
-                winFishIds = [gameresult.logInfo.result.fishKind];
                 winFishDetails = [{
                   fishId: gameresult.logInfo.result.fishKind,
                   winAmount: winAmount,
@@ -222,7 +238,6 @@ class FishResultModel {
               }
             }
             else {
-              winFishIds = [gameresult.logInfo.result.fishKind];
               winFishDetails = [{
                 fishId: gameresult.logInfo.result.fishKind,
                 winAmount: winAmount,
@@ -239,18 +254,23 @@ class FishResultModel {
             if (listKindBullet) {
               Object.keys(listKindBullet).forEach( betId => {
                 totalBullet+= listKindBullet[betId];
-                betIds.push(betId);
+              })
+            }
+          } else if (sessionType === FishResultModel.FISH_SESSION_TYPE.GHOST_SHIP) {
+            totalBullet = 0;
+            listKindBullet = gameresult.logInfo.result.bulletKindCountMap;
+            if (listKindBullet) {
+              Object.keys(listKindBullet).forEach( betId => {
+                totalBullet+= listKindBullet[betId];
               })
             }
           } else if (sessionType === FishResultModel.FISH_SESSION_TYPE.LAZER || sessionType === FishResultModel.FISH_SESSION_TYPE.BOOM){
             totalBullet = 0;
             listKindBullet = null;
-            betIds.push(gameresult.logInfo.result.skillBetId);
           } else if (sessionType === FishResultModel.FISH_SESSION_TYPE.BULLET) {
             if (gameresult.logInfo.result.betId) {
               totalBullet = 1;
               listKindBullet = {[gameresult.logInfo.result.betId] : 1};
-              betIds.push(gameresult.logInfo.result.betId);
             }
           }
         
@@ -264,10 +284,11 @@ class FishResultModel {
           }
         
           /* isFinishedDragon */
+          let isFinishedDragon = false;
           if (gameresult.requestType === 'DragonBallInfo') { // DragonBallInfo -> final dragon log.
             isFinishedDragon = true;
           }
-        
+
           /* jackpot -> only dragon */
           if (!_.isEmpty(gameresult.logInfo.result.jackpotInfo)) {
             for (const jpInfo of gameresult.logInfo.result.jackpotInfo) {
@@ -289,10 +310,14 @@ class FishResultModel {
             };
             totalDragonBall = gameresult.logInfo.result.ballKindWin;
           }
+          if (sessionType === FishResultModel.FISH_SESSION_TYPE.GHOST_SHIP) { // DragonBallInfo -> final dragon log.
+            metaData = {
+              winPercentage : gameresult.logInfo.result.winPercentage
+            };
+          }
         
-        
+          /* mini boss */
           const miniBossInfo =  gameresult.logInfo.result.miniBossInfo;
-        
           if (miniBossInfo) {
             if (!miniBossInfo.bonusItems) {
               miniBossInfo.bonusItems = [];
@@ -301,6 +326,7 @@ class FishResultModel {
             }
           }
         
+          // santa
           const eventSantaInfo = gameresult.logInfo.result.eventSantaInfo;
           let eventSanta = null;
           if (eventSantaInfo) {
@@ -324,6 +350,7 @@ class FishResultModel {
             }
           }
         
+          // new years
           const eventNewYearInfo = {gold : [], lixi : [], lixiCount : 0};
           if (gameresult.logInfo.result.eventNewYearInfo) {
             const eventNewYearInfoObj = gameresult.logInfo.result.eventNewYearInfo;
@@ -368,11 +395,9 @@ class FishResultModel {
             userType             : (gameresult.userType || 'USER').toLowerCase(),
             displayName          : gameresult.displayName || 'unknown',
             userBrand            : gameresult.userBrand ? gameresult.userBrand.toLowerCase() : config.DEFAULT_USER_BRAND,
-            betIds,
             betIdsAggs,
             totalBullet,
             fishIds,
-            winFishIds,
             winFishDetails,
             godzillaInfo,
             refFishId,
@@ -411,25 +436,36 @@ class FishResultModel {
     }
 
     static _getSessionType(gameresult) {
-      let sessionType = '';
-      let skillEffect = gameresult.logInfo.result.skillEffect;
-      skillEffect = _.isString(skillEffect) ? skillEffect.toLowerCase() : '';
-    
-      if (skillEffect) {
-        if (skillEffect.startsWith(FishResultModel.FISH_SESSION_TYPE.LAZER)) {
-          sessionType = FishResultModel.FISH_SESSION_TYPE.LAZER;
-        } else if (skillEffect.startsWith(FishResultModel.FISH_SESSION_TYPE.BOOM)) {
-          sessionType = FishResultModel.FISH_SESSION_TYPE.BOOM;
-        } else {
-          sessionType = skillEffect;
-        }
-      } else if (gameresult.requestType === 'DragonBallInfo' || gameresult.logInfo.result.fishKind === FishResultModel.SPECIAL_FISH.DRAGON) {
-        sessionType = FishResultModel.FISH_SESSION_TYPE.DRAGON;
-      } else {
-        sessionType = FishResultModel.FISH_SESSION_TYPE.BULLET;
+      const gameResukltSkillEffect = gameresult.logInfo.result.skillEffect;
+      const skillEffect = _.isString(gameResukltSkillEffect) ? gameResukltSkillEffect.toLowerCase() : '';
+
+      // lazer
+      if (skillEffect && skillEffect.startsWith(FishResultModel.FISH_SESSION_TYPE.LAZER)) {
+        return FishResultModel.FISH_SESSION_TYPE.LAZER;
+      } 
+
+      // boom
+      if (skillEffect && skillEffect.startsWith(FishResultModel.FISH_SESSION_TYPE.BOOM)) {
+        return FishResultModel.FISH_SESSION_TYPE.BOOM;
       }
-    
-      return sessionType;
+
+      // skillEffect
+      if (skillEffect) {
+        return skillEffect;
+      }
+
+      // dragon
+      if (gameresult.requestType === 'DragonBallInfo' || gameresult.logInfo.result.fishKind === FishResultModel.SPECIAL_FISH.DRAGON) {
+        return FishResultModel.FISH_SESSION_TYPE.DRAGON;
+      }
+      
+      // ghostShip
+      if (gameresult.requestType === 'GhostShipBetInfo') {
+        return FishResultModel.FISH_SESSION_TYPE.GHOST_SHIP;
+      }
+      
+      // bullet
+      return FishResultModel.FISH_SESSION_TYPE.BULLET;
     }
 
     static _ignoreFishResult(gameresult) {
@@ -456,5 +492,6 @@ class FishResultModel {
 FishResultModel.FISH_SESSION_TYPE = FISH_SESSION_TYPE;
 FishResultModel.FISH_TABLE_TYPE_MAPPING = FISH_TABLE_TYPE_MAPPING;
 FishResultModel.SPECIAL_FISH = SPECIAL_FISH;
+FishResultModel.SPECIAL_BET = SPECIAL_BET;
 
 module.exports = FishResultModel
