@@ -81,7 +81,6 @@ class FishResultModel {
           let fishIds = [];
           let winFishDetails = [];
           let refFishId = null;
-          let ticketId = gameresult.logInfo.result.ticketId || 'unknown';
           const sessionType = FishResultModel._getSessionType(gameresult);
         
           let betAmount = 0; 
@@ -206,7 +205,7 @@ class FishResultModel {
                 }];
               }
             } else if(gameresult.logInfo.result.fishKind == SPECIAL_FISH.GODZILLA) {
-              //Godzilla
+              // Godzilla
               godzillaInfo = { typeWin: gameresult.logInfo.result.typeWin };
               if(gameresult.logInfo.result.typeWin == GODZILLA_TYPE_WIN.PLASMA){
                 winFishDetails = (gameresult.logInfo.result.listFish || [])
@@ -382,6 +381,14 @@ class FishResultModel {
   
             eventNewYearInfo.lixiCount = eventNewYearInfoObj.currentItemCount || 0;
           }
+
+          // ghostShip
+          let ghostShipInfo;
+          if(sessionType === FishResultModel.FISH_SESSION_TYPE.GHOST_SHIP) {
+            ghostShipInfo = {
+              id: gameresult.logInfo.result.fishId
+            }
+          }
         
           const validFishResult = {
             serviceId,
@@ -390,7 +397,6 @@ class FishResultModel {
             fishStatus,
             sessionType,
             timestamp            : gameresult.timeUTC,
-            ticketId,
             userId               : gameresult.userId,
             userType             : (gameresult.userType || 'USER').toLowerCase(),
             displayName          : gameresult.displayName || 'unknown',
@@ -400,13 +406,14 @@ class FishResultModel {
             fishIds,
             winFishDetails,
             godzillaInfo,
+            ghostShipInfo,
             refFishId,
             betAmount,
             winAmount,
             winloss,
             tableId              : gameresult.logInfo.result.desk || 'unknown',
             tableType,
-            jpWinAmount, 
+            jpWinAmount,
             jpWinIds,
             dragonRound          : gameresult.logInfo.result.dragonRound,
             metaData,
