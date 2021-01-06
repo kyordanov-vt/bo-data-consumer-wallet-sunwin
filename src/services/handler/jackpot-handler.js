@@ -12,6 +12,7 @@ const jackpotMapping = require('./jackpot-mapping');
 const NB_PROCESS_MSG = config.NB_PROCESS_MSG || 50;
 const INTERVAL_PROCESS_TIME = config.INTERVAL_PROCESS_TIME || 2000;
 const MAX_NUMBER_PROCESS_BATCH = config.MAX_NUMBER_PROCESS_JACKPOT_BATCH || 5;
+const DELAY_PROCESS_TIME = config.JACKPOT_DELAY_PROCESS_TIME || 5000;
 
 class JackpotMessageHandler extends MessageHandler{
     constructor() {
@@ -19,6 +20,7 @@ class JackpotMessageHandler extends MessageHandler{
             numberProcessMessages: NB_PROCESS_MSG,
             intervalProcessTime: INTERVAL_PROCESS_TIME,
             maxNumberProcessBatch: MAX_NUMBER_PROCESS_BATCH,
+            delayProcessTime: DELAY_PROCESS_TIME,
             name: 'Jackpot Command Manager'
         }));
     }
