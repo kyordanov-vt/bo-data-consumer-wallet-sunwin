@@ -14,7 +14,7 @@ const cardSubscribeLog = new SubscribeLog(
     config.MAX_NB_MSG,
     ['card'],
     ['ktcg_7998', 'ktc_7'],
-    [],
+    ['ktc_7993'],
     'bo-forward-retry'
 );
 serverReload.addHandler(cardSubscribeLog);

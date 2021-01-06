@@ -11,6 +11,7 @@ const config = require('../../../config')
 const NB_PROCESS_MSG = 50;
 const INTERVAL_PROCESS_TIME = 2000;
 const MAX_NUMBER_PROCESS_BATCH = 1;
+const DELAY_PROCESS_TIME = 5000;
 
 const COUNT_MESSAGE_REDIS_KEY_EXPIRE_TIME = 2 * 24 * 60 * 60; // 2 days
 
@@ -18,12 +19,14 @@ class CommandManager {
     constructor({
         numberProcessMessages,
         intervalProcessTime,
-        maxNumberProcessBatch
+        maxNumberProcessBatch,
+        delayProcessTime
     }) {
         // default
         this._commandQueue = [];
         this._isProcessQueueDataRunning = false;
         this._forceProcess = false;
+        this._isDelay = false;
         this.emitErrorMessage = () => { };
         this.commitMessage = () => { };
 
@@ -31,6 +34,7 @@ class CommandManager {
         this._numberProcessMessages = numberProcessMessages || NB_PROCESS_MSG;
         this._intervalProcessTime = intervalProcessTime || INTERVAL_PROCESS_TIME;
         this._maxNumberProcessBatch = maxNumberProcessBatch || MAX_NUMBER_PROCESS_BATCH;
+        this._delayProcessTime = delayProcessTime || DELAY_PROCESS_TIME;
 
         this.numberProcessingBatch = 0;
         // init action
@@ -95,7 +99,10 @@ class CommandManager {
     }
 
     _checkAvailableProcess() {
-        return !_.isEmpty(this._commandQueue) && (this._commandQueue.length >= this._numberProcessMessages || this._forceProcess) && this.numberProcessingBatch <= this._maxNumberProcessBatch;
+        return !_.isEmpty(this._commandQueue) && 
+        (this._commandQueue.length >= this._numberProcessMessages || this._forceProcess) && 
+        (this.numberProcessingBatch <= this._maxNumberProcessBatch) && 
+        !this._isDelay;
     }
 
     async _batchProcess(commands) {
@@ -112,6 +119,16 @@ class CommandManager {
             logger.logInfo(`Remaining data [length=%s]`, this._commandQueue.length);
             setTimeout(() => { this._checkStatusHandler(cb); }, 2000);
         }
+    }
+
+    _delayProcess(time) {
+        this._isDelay = true;
+        return new Promise((resolve, reject) => {
+            setTimeout(() => { 
+                this._isDelay = false;
+                resolve();
+            }, time)
+        })
     }
 
     // 
@@ -134,6 +151,7 @@ class CommandManager {
             });
 
             if (response.body.errors) {
+                let isDelay = false;
                 const remainingMsgBeforeCollected = this._commandQueue.length;
 
                 const items = response.body.items;
@@ -157,6 +175,11 @@ class CommandManager {
                             return this._commandQueue.unshift(commands[index]);
                         }
 
+                        if (esProcessType === ERROR_PROCESS_TYPE.RETRY_AND_DELAY) {
+                            isDelay = true;
+                            return this._commandQueue.unshift(commands[index]);
+                        }
+
                         this.emitErrorMessage([commands[index].getData().rawMsg], ERR_MSG_REASON.DATA_INVALID);
                     } else {
                         successCommands.push(commands[index]);
@@ -171,6 +194,10 @@ class CommandManager {
                 }
                 const remainingMsgAfterCollected = this._commandQueue.length;
                 logger.logError('Insert result fail. Collect data to retry. Remaining message before collect [%s], after collect [%s]', remainingMsgBeforeCollected, remainingMsgAfterCollected);
+
+                if (isDelay) {
+                    await this._delayProcess(this._delayProcessTime);
+                }
             } else {
                 logger.logDebug('Insert result success.');
                 successCommands.push(...commands);

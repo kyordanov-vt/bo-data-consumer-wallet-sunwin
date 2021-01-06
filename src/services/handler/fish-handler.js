@@ -14,6 +14,7 @@ const telegram = require('../../lib/telegram');
 const NB_PROCESS_MSG = config.NB_PROCESS_MSG || 50;
 const INTERVAL_PROCESS_TIME = config.INTERVAL_PROCESS_TIME || 2000;
 const MAX_NUMBER_PROCESS_BATCH = config.MAX_NUMBER_PROCESS_FISH_BATCH || 10;
+const DELAY_PROCESS_TIME = config.FISH_DELAY_PROCESS_TIME || 5000;
 
 class FishMessageHandler extends MessageHandler{
   constructor() {
@@ -21,6 +22,7 @@ class FishMessageHandler extends MessageHandler{
       numberProcessMessages: NB_PROCESS_MSG, 
       intervalProcessTime: INTERVAL_PROCESS_TIME, 
       maxNumberProcessBatch: MAX_NUMBER_PROCESS_BATCH, 
+      delayProcessTime: DELAY_PROCESS_TIME,
       name: 'Fish Command Manager'
     }));
   }

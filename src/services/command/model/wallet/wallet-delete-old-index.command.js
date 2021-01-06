@@ -69,22 +69,22 @@ class WalletDeleteOldIndexCommand extends Command {
     processEsErr(esError) {
         // acceptable
         if(esError.type === 'index_not_found_exception') {
-            return Command.ERROR_PROCESS_TYPE.ACCEPTABLE;
+          return Command.ERROR_PROCESS_TYPE.ACCEPTABLE;
         }
-
+  
         // retry
-        if (esError.type === 'es_rejected_execution_exception') {
-            return Command.ERROR_PROCESS_TYPE.RETRYABLE;
+        if(esError.type === 'es_rejected_execution_exception') {
+          return Command.ERROR_PROCESS_TYPE.RETRY_AND_DELAY;
         }
-
-        if (this.retryNumber < config.MAX_RETRY_NUMBER) {
-            this.increaseRetryNumber();
-            return Command.ERROR_PROCESS_TYPE.RETRYABLE;
+        
+        if(this.retryNumber < config.MAX_RETRY_NUMBER) {
+          this.increaseRetryNumber();
+          return Command.ERROR_PROCESS_TYPE.RETRYABLE;
         }
-
+  
         // fail
         return Command.ERROR_PROCESS_TYPE.FAIL;
-    }
+      }
 
     //
     _getIndexName(timestamp) {
