@@ -60,23 +60,6 @@ class ZombieTomorrowLiabilityCommand extends Command {
         return `${this.type}-count-${moment(this.getData().timestamp).format(redisTimeFormat)}`
     }
 
-    processEsErr(esError) {
-        // acceptable
-
-        // retry
-        if(esError.type === 'es_rejected_execution_exception') {
-          return Command.ERROR_PROCESS_TYPE.RETRYABLE;
-        }
-
-        if(this.retryNumber < config.MAX_RETRY_NUMBER) {
-          this.increaseRetryNumber();
-          return Command.ERROR_PROCESS_TYPE.RETRYABLE;
-        }
-
-        // fail
-        return Command.ERROR_PROCESS_TYPE.FAIL;
-    }
-
     //
     _getIndexName(timestamp) { 
         return indicesNameService.buildIndexName(ZOMBIE_LIABILITY_INDEX_PREFIX, timestamp, INDEX_TIME_FRAME_FORMAT);
