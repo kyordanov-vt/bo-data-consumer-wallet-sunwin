@@ -11,6 +11,7 @@ const config = require('../../config');
 const NB_PROCESS_MSG = config.NB_PROCESS_MSG || 50;
 const INTERVAL_PROCESS_TIME = config.INTERVAL_PROCESS_TIME || 2000;
 const MAX_NUMBER_PROCESS_BATCH = config.MAX_NUMBER_PROCESS_RNG_BATCH || 5;
+const DELAY_PROCESS_TIME = config.RNG_DELAY_PROCESS_TIME || 5000;
 
 class RngMessageHandler extends MessageHandler{
     constructor() {
@@ -18,6 +19,7 @@ class RngMessageHandler extends MessageHandler{
             numberProcessMessages:NB_PROCESS_MSG,
             intervalProcessTime:INTERVAL_PROCESS_TIME,
             maxNumberProcessBatch:MAX_NUMBER_PROCESS_BATCH,
+            delayProcessTime: DELAY_PROCESS_TIME,
             name: 'Rng Command Manager'
         }));
     }
