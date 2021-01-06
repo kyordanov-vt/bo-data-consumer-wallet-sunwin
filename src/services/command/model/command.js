@@ -2,6 +2,7 @@ const _ = require('lodash');
 const ERROR_PROCESS_TYPE = {
     ACCEPTABLE: 'acceptable',
     RETRYABLE: 'retryable',
+    RETRY_AND_DELAY: 'retry_and_delay',
     FAIL: 'fail'
 }
 
@@ -36,6 +37,23 @@ class Command {
 
     processErr(error) {
         return ERROR_PROCESS_TYPE.FAIL;
+    }
+
+    processEsErr(esError) {
+        // acceptable
+
+        // retry
+        if(esError.type === 'es_rejected_execution_exception') {
+          return Command.ERROR_PROCESS_TYPE.RETRY_AND_DELAY;
+        }
+
+        if(this.retryNumber < config.MAX_RETRY_NUMBER) {
+          this.increaseRetryNumber();
+          return Command.ERROR_PROCESS_TYPE.RETRYABLE;
+        }
+
+        // fail
+        return Command.ERROR_PROCESS_TYPE.FAIL;
     }
 
 }
