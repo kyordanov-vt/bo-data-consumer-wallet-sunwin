@@ -69,7 +69,7 @@ class SlotResultDeleteOldIndexCommand extends Command {
 
       // retry
       if(esError.type === 'es_rejected_execution_exception') {
-        return Command.ERROR_PROCESS_TYPE.RETRYABLE;
+        return Command.ERROR_PROCESS_TYPE.RETRY_AND_DELAY;
       }
       
       if(this.retryNumber < config.MAX_RETRY_NUMBER) {
