@@ -227,7 +227,6 @@ class FishResultModel {
                   betAmount: gameresult.logInfo.result.betAmt
                 })
               } else {
-                winFishIds = [gameresult.logInfo.result.fishKind];
                 winFishDetails = [{
                   fishId: gameresult.logInfo.result.fishKind,
                   winAmount: winAmount,
@@ -295,7 +294,6 @@ class FishResultModel {
               jpWinIds.push(jpInfo.jackpotId);
             }
         
-            winFishIds = fishIds;
             winFishDetails = [{
               fishId: gameresult.logInfo.result.fishKind,
               winAmount: winAmount,
