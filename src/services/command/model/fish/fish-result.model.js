@@ -213,20 +213,17 @@ class FishResultModel {
                   return fish.winAmount > 0;
                 })
                 .map( (fish) => {
-                  return { 
+                  return {
                     fishId: fish.fishKind,
                     winAmount: fish.winAmount,
                     betId: GODZILLA_TYPE_WIN.PLASMA,
                     betAmount: 0
                   }
                 });
-                winFishDetails.push({
-                  fishId: SPECIAL_FISH.GODZILLA,
-                  winAmount: gameresult.logInfo.result.winAmount,
-                  betId: gameresult.logInfo.result.betId,
-                  betAmount: gameresult.logInfo.result.betAmt
-                })
-              } else {
+              } else if (gameresult.logInfo.result.typeWin == GODZILLA_TYPE_WIN.CRYSTAL){
+                godzillaInfo['factor'] = gameresult.logInfo.result.factor; //times between betamount and winamount
+              }
+              else {
                 winFishDetails = [{
                   fishId: gameresult.logInfo.result.fishKind,
                   winAmount: winAmount,
