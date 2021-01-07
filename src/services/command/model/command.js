@@ -6,6 +6,8 @@ const ERROR_PROCESS_TYPE = {
     FAIL: 'fail'
 }
 
+const config = require('../../../config');
+
 class Command {
     constructor(init) {
         Object.assign(this, {
