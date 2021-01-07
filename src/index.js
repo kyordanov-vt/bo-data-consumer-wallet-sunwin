@@ -10,7 +10,8 @@ const BattleMessageHandler = require('./services/handler/battle-handler');
 const FishMessageHandler = require('./services/handler/fish-handler');
 const WalletMessageHandler = require('./services/handler/wallet-handler');
 const ChatMessageHandler = require('./services/handler/chat-handler');
-const TurnOverHandler = require('./services/handler/turn-over-handler')
+const TurnOverHandler = require('./services/handler/turn-over-handler');
+const ChessMessageHandler = require('./services/handler/chess-handler');
 
 const config = require('./config');
 
@@ -69,7 +70,7 @@ const cardSubscribeLog = new SubscribeLog(
     config.CARD_CONSUMER_GROUP_ID || 'subscribe-tracking-card-result-es-1',
     config.MAX_NB_MSG,
     ['card'],
-    ['ktcg_7998', 'ktc_7'],
+    ['ktcg_7998'],
     ['ktc_7993'],
     'bo-forward-retry'
 );
@@ -147,3 +148,18 @@ const TurnOverToSubscribeLog = new SubscribeLogNoFilter(
 );
 serverReload.addHandler(TurnOverToSubscribeLog);
 TurnOverToSubscribeLog.start();
+
+// chess
+const chessSubscribeLog = new SubscribeLog(
+    'chess',
+    new ChessMessageHandler(), 
+    config.SOURCE_KAFKA_CHESS_TOPICS, 
+    config.CHESS_CONSUMER_GROUP_ID || 'subscribe-tracking-chess-result-es-1',
+    config.MAX_NB_MSG,
+    ['chess'],
+    ['ktc_7993'],
+    [ 'ktcg_7998'],
+    'bo-forward-retry'
+);
+serverReload.addHandler(chessSubscribeLog);
+chessSubscribeLog.start();

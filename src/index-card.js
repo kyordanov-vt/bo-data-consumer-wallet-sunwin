@@ -13,7 +13,7 @@ const cardSubscribeLog = new SubscribeLog(
     config.CARD_CONSUMER_GROUP_ID || 'subscribe-tracking-card-result-es-1',
     config.MAX_NB_MSG,
     ['card'],
-    ['ktcg_7998', 'ktc_7'],
+    ['ktcg_7998'],
     ['ktc_7993'],
     'bo-forward-retry'
 );

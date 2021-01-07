@@ -1,0 +1,120 @@
+const _ = require('lodash');
+const userService = require('../../../../user-service');
+
+const logger = require('../../../../../lib/logger');
+const telegram = require('../../../../../lib/telegram');
+
+class ChessResultModel {
+  constructor(data) {
+    Object.assign(this, data);
+  }
+
+  static async build(gameresult, rawMsg) {
+    try {
+      gameresult = gameresult || {};
+      gameresult.logInfo = gameresult.logInfo || {};
+      gameresult.logInfo.payload = gameresult.logInfo.payload || {};
+      gameresult.logInfo.result = gameresult.logInfo.result || {};
+      const playerLogs = gameresult.logInfo.result.playerLogs || [];
+    
+      const serviceId = gameresult.internal;
+      const exServiceId = gameresult.service;
+      const sessionId = gameresult.playSessionId;
+      const gameNum = gameresult.logInfo.result.gameNum;
+      const tableId = gameresult.logInfo.payload.tableId;
+      const tableType = gameresult.logInfo.result.tableType;
+      const sessionStartTime = gameresult.logInfo.result.startTime;
+      const sessionEndTime = gameresult.logInfo.result.endTime;
+      const sessionResult = {
+        winUserId: gameresult.logInfo.result.currentResultObj.userWin,
+        winColorPosition: gameresult.logInfo.result.currentResultObj.mauThang,
+        checkmateType: gameresult.logInfo.result.currentResultObj.theCoChieu,
+        reason: gameresult.logInfo.result.currentResultObj.lyDo
+      };
+      const playerIds = _.sortBy([playerLogs[0].playerId, playerLogs[1].playerId]).join('-');
+
+      const chessResultsPromises = playerLogs.map(async (playerLog, index) => {
+
+        const userInfo = await userService.getUserById(playerLog.playerId);
+
+        const userId = playerLog.playerId;
+        const userType = userInfo.type;
+        const userBranch = userInfo.brandId;
+        const displayName = userInfo.displayName;
+        const totalBetAmount = playerLog.totalBet;
+        const totalWinAmount = playerLog.totalWin;
+        const totalWinloss = totalWinAmount - totalBetAmount;
+        const sessionStatus = playerLog.resultStatus;
+        const colorPosition = playerLog.color;
+
+        const competitorIndex = index === 1 ? 0 : 1;
+        const competitorLog = playerLogs[competitorIndex];
+        const competitorInfo = await userService.getUserById(competitorLog.playerId);
+        const competitor = {
+          userId: competitorLog.playerId,
+          userType: competitorInfo.type,
+          userBranch: competitorInfo.brandId,
+          displayName: competitorInfo.displayName,
+          totalBetAmount: competitorLog.totalBet,
+          totalWinAmount: competitorLog.totalWin,
+          totalWinloss: competitorLog.totalWin - competitorLog.totalBet,
+          sessionStatus: competitorLog.resultStatus,
+          colorPosition: competitorLog.color,
+        }
+        const metaData = {
+          playerMoney: playerLog.playerMoney,
+          eatChess: playerLog.eatChess,
+          details: gameresult.logInfo.result.details,
+        };
+
+        return new ChessResultModel({
+          rawMsg,
+          msg : {
+            userId,
+            userType,
+            userBranch,
+            displayName,
+            totalBetAmount,
+            totalWinAmount,
+            totalWinloss,
+            sessionStatus,
+            colorPosition,
+            competitor,
+            metaData,
+            //
+            exServiceId,
+            serviceId,
+            sessionId,
+            gameNum,
+            tableId,
+            tableType,
+            sessionStartTime,
+            sessionEndTime,
+            sessionResult,
+            playerIds,
+          },
+          _isSkipped: ChessResultModel.ignoreResult({ userType }),
+          transformVersion  : '1.0',
+        })
+      });
+
+      return await Promise.all(chessResultsPromises);
+    } catch (error) {
+      logger.logError('ChessResultModel.build has error: %s - rawMsg: %j', error.message, rawMsg);
+      logger.logDebug('error: %s - rawMsg: %j', error, rawMsg);
+      telegram.sendMessage(`ChessResultModel.build has error: err.message - rawMsg: ${JSON.stringify(rawMsg)}`);
+      return [];
+    }
+  }
+
+  isSkipped() {
+    return this._isSkipped;
+  }
+  
+  static ignoreResult(data) {
+    const userType = data.userType ? data.userType.toLowerCase() : '';
+    return userType === 'bot';
+  }
+}
+
+module.exports = ChessResultModel
