@@ -3,9 +3,11 @@ const CommandManager = require('../command/manager/buffer-commands-manager');
 const FishResultModel = require('../command/model/fish/fish-result.model');
 const FishEventSantaResultModel = require('../command/model/fish/fish-event-santa-result.model');
 const FishOpenLixiResultModel = require('../command/model/fish/fish-open-lixi-result.model');
+const FishGhostShipSessionModel = require('../command/model/fish/fish-ghost-ship-session.model');
 const FishResultCommand = require('../command/model/fish/fish-result.command');
 const FishEventSantaCommand = require('../command/model/fish/fish-event-santa-result.command');
 const FishOpenLixiCommand = require('../command/model/fish/fish-open-lixi-result.command');
+const FishGhostShipSessionCommand = require('../command/model/fish/fish-ghost-ship-session.command');
 
 const logger = require('../../lib/logger');
 const config = require('../../config');
@@ -16,6 +18,12 @@ const INTERVAL_PROCESS_TIME = config.INTERVAL_PROCESS_TIME || 2000;
 const MAX_NUMBER_PROCESS_BATCH = config.MAX_NUMBER_PROCESS_FISH_BATCH || 10;
 const DELAY_PROCESS_TIME = config.FISH_DELAY_PROCESS_TIME || 5000;
 
+const REQUEST_TYPE = {
+  OPEN_LIXI: 'OpenLixi',
+  GHOST_SHIP_END_SESSION: 'GhostShipSessionEnd',
+  GHOST_SHIP_SESSION_TERMINATION: 'GhostShipSessionTermination',
+  GHOST_SHIP_INHERITANCE: 'GhostShipInheritance'
+}
 class FishMessageHandler extends MessageHandler{
   constructor() {
     super(new CommandManager({
@@ -30,31 +38,48 @@ class FishMessageHandler extends MessageHandler{
     try {
       logger.logDebug(`Fish hanlder received new message %j`, gameresult);
 
-      if (gameresult.requestType === 'OpenLixi') {
-        const fishOpenLixi = await FishOpenLixiResultModel.build(gameresult, rawMsg);
-        if(fishOpenLixi.isValid() && !fishOpenLixi.isSkipped()) {
-          const fishOpenLixiCommand = new FishOpenLixiCommand({data: fishOpenLixi});
-          // just process open lixi log
-          return this.commandManager.push(fishOpenLixiCommand);
-        }
-      } else {
-        const fishResultData = await FishResultModel.build(gameresult, rawMsg);
-        if(!fishResultData.isValid() || fishResultData.isSkipped()) {
-          return;
-        }
-    
-        // fish event santa
-        if(fishResultData.isSanta()) {
-          const fishSantaData = FishEventSantaResultModel.fromFishResult(fishResultData);
-          const fishEventSantaCommand = new FishEventSantaCommand({ data: fishSantaData });
-          this.commandManager.push(fishEventSantaCommand);
-        }
-        
-        // fish result
-        const fishResultCommand = new FishResultCommand({ data: fishResultData });
-        if(fishResultCommand.isValid()) {
-          this.commandManager.push(fishResultCommand);
-        };
+      switch (gameresult.requestType) {
+        // open lixi
+        case REQUEST_TYPE.OPEN_LIXI:
+          const fishOpenLixi = await FishOpenLixiResultModel.build(gameresult, rawMsg);
+          if(fishOpenLixi.isValid() && !fishOpenLixi.isSkipped()) {
+            const fishOpenLixiCommand = new FishOpenLixiCommand({data: fishOpenLixi});
+            // just process open lixi log
+            return this.commandManager.push(fishOpenLixiCommand);
+          }
+          break;
+
+        // ghost ship
+        case REQUEST_TYPE.GHOST_SHIP_SESSION_TERMINATION:
+        case REQUEST_TYPE.GHOST_SHIP_INHERITANCE:
+        case REQUEST_TYPE.GHOST_SHIP_END_SESSION:
+          const fishGhostShipSession = await FishGhostShipSessionModel.build(gameresult, rawMsg);
+          if(fishGhostShipSession.isValid() && !fishGhostShipSession.isSkipped()) {
+            const fishGhostShipSessionCommand = new FishGhostShipSessionCommand({ data: fishGhostShipSession })
+            return this.commandManager.push(fishGhostShipSessionCommand);
+          }
+          break;
+          
+        // default
+        default:
+          const fishResultData = await FishResultModel.build(gameresult, rawMsg);
+          if(!fishResultData.isValid() || fishResultData.isSkipped()) {
+            return;
+          }
+      
+          // fish event santa
+          if(fishResultData.isSanta()) {
+            const fishSantaData = FishEventSantaResultModel.fromFishResult(fishResultData);
+            const fishEventSantaCommand = new FishEventSantaCommand({ data: fishSantaData });
+            this.commandManager.push(fishEventSantaCommand);
+          }
+          
+          // fish result
+          const fishResultCommand = new FishResultCommand({ data: fishResultData });
+          if(fishResultCommand.isValid()) {
+            this.commandManager.push(fishResultCommand);
+          };
+          break;
       }
     } catch (err) {
       logger.logError('FishMessageHandler.processData has error: %s - rawMsg: %j', err.message, rawMsg);
