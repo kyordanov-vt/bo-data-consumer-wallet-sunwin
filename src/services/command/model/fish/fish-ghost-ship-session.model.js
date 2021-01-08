@@ -58,7 +58,7 @@ class FishGhostShipSessionModel {
               const userInfo = await userService.getUserById(betUser.userId);
               const wonUser = wonUsersByUserId[betUser.userId];
               totalUserBet += betUser.betAmount || 0;
-              totalWin += wonUser.winAmount || 0;
+              totalWin += wonUser && wonUser.winAmount || 0;
               totalHistoryBet += betUser.historyBetAmount || 0;
               return {
                 userId: betUser.userId,
@@ -67,8 +67,8 @@ class FishGhostShipSessionModel {
                 userBrand: userInfo.brandId,
                 betAmount: betUser.betAmount,
                 historyBetAmount: betUser.historyBetAmount,
-                isWinner: wonUser.isWinner,
-                winAmount: wonUser.winAmount
+                isWinner: wonUser && wonUser.isWinner || 0,
+                winAmount: wonUser && wonUser.winAmount || 0
               }
             });
             userBets = await Promise.all(userBetsPromises);
