@@ -67,7 +67,7 @@ class FishGhostShipSessionModel {
                 userBrand: userInfo.brandId,
                 betAmount: betUser.betAmount,
                 historyBetAmount: betUser.historyBetAmount,
-                isWinner: wonUser && wonUser.isWinner || 0,
+                isWinner: wonUser && wonUser.isWinner,
                 winAmount: wonUser && wonUser.winAmount || 0
               }
             });
