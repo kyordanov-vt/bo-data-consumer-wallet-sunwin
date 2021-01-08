@@ -32,6 +32,27 @@ class FishGhostShipSessionCommand extends Command {
         return `${this.type}-count-${moment(this.getData().timestamp).format(redisTimeFormat)}`
     }
 
+     // TODO: remove in staging
+    processEsErr(esError) {
+        // acceptable
+
+        // retry
+        if(esError.type === 'es_rejected_execution_exception') {
+          return Command.ERROR_PROCESS_TYPE.RETRY_AND_DELAY;
+        }
+
+        if(this.retryNumber < config.MAX_RETRY_NUMBER) {
+          this.increaseRetryNumber();
+          return Command.ERROR_PROCESS_TYPE.RETRYABLE;
+        }
+
+        // remove in staging
+        return Command.ERROR_PROCESS_TYPE.ACCEPTABLE;
+
+        // fail
+        return Command.ERROR_PROCESS_TYPE.FAIL;
+    }
+
     //
     _getIndexName(timestamp) {
         return indicesNameService.buildIndexName(FISH_RESULT_INDEX_PREFIX, timestamp, INDEX_TIME_FRAME_FORMAT);
