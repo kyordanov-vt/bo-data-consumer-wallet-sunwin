@@ -25,6 +25,7 @@ class ChessResultModel {
       const tableType = gameresult.logInfo.result.tableType;
       const sessionStartTime = gameresult.logInfo.result.startTime;
       const sessionEndTime = gameresult.logInfo.result.endTime;
+      const sessionDurationTime = sessionEndTime - sessionStartTime;
       const sessionResult = {
         winUserId: gameresult.logInfo.result.currentResultObj.userWin,
         winColorPosition: gameresult.logInfo.result.currentResultObj.mauThang,
@@ -46,6 +47,7 @@ class ChessResultModel {
         const totalWinloss = totalWinAmount - totalBetAmount;
         const sessionStatus = playerLog.resultStatus;
         const colorPosition = playerLog.color;
+        const stepCount = playerLog.pstep || 0;
 
         const competitorIndex = index === 1 ? 0 : 1;
         const competitorLog = playerLogs[competitorIndex];
@@ -60,6 +62,7 @@ class ChessResultModel {
           totalWinloss: competitorLog.totalWin - competitorLog.totalBet,
           sessionStatus: competitorLog.resultStatus,
           colorPosition: competitorLog.color,
+          stepCount: competitorLog.pstep || 0,
         }
         const metaData = {
           playerMoney: playerLog.playerMoney,
@@ -79,6 +82,7 @@ class ChessResultModel {
             totalWinloss,
             sessionStatus,
             colorPosition,
+            stepCount,
             competitor,
             metaData,
             //
@@ -90,6 +94,7 @@ class ChessResultModel {
             tableType,
             sessionStartTime,
             sessionEndTime,
+            sessionDurationTime,
             sessionResult,
             playerIds,
           },
