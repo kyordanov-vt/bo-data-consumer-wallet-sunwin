@@ -40,22 +40,42 @@ class ChessResultModel {
 
         const userId = playerLog.playerId;
         const userType = userInfo.type;
-        const userBranch = userInfo.brandId;
+        const userBrand = userInfo.brandId;
         const displayName = userInfo.displayName;
         const totalBetAmount = playerLog.totalBet;
         const totalWinAmount = playerLog.totalWin;
         const totalWinloss = totalWinAmount - totalBetAmount;
-        const sessionStatus = playerLog.resultStatus;
+        let sessionStatus = playerLog.resultStatus;
+        if (playerLog.resultStatus === 'l') {
+          sessionStatus = 'lose';
+        }
+        if (playerLog.resultStatus === 'w') {
+          sessionStatus = 'win';
+        }
+        if (playerLog.resultStatus === 't') {
+          sessionStatus = 'draw';
+        }
+
         const colorPosition = playerLog.color;
         const stepCount = playerLog.pstep || 0;
 
         const competitorIndex = index === 1 ? 0 : 1;
         const competitorLog = playerLogs[competitorIndex];
         const competitorInfo = await userService.getUserById(competitorLog.playerId);
+        let competitorSessionStatus;
+        if (competitorLog.resultStatus === 'l') {
+          competitorSessionStatus = 'lose';
+        }
+        if (competitorLog.resultStatus === 'w') {
+          competitorSessionStatus = 'win';
+        }
+        if (competitorLog.resultStatus === 't') {
+          competitorSessionStatus = 'draw';
+        }
         const competitor = {
           userId: competitorLog.playerId,
           userType: competitorInfo.type,
-          userBranch: competitorInfo.brandId,
+          userBrand: competitorInfo.brandId,
           displayName: competitorInfo.displayName,
           totalBetAmount: competitorLog.totalBet,
           totalWinAmount: competitorLog.totalWin,
@@ -75,7 +95,7 @@ class ChessResultModel {
           msg : {
             userId,
             userType,
-            userBranch,
+            userBrand,
             displayName,
             totalBetAmount,
             totalWinAmount,
