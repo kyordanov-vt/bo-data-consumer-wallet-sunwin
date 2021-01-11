@@ -8,7 +8,7 @@ indicesNameService.setMaxSizeCache(5000);
 const BATTLE_RANKINGS_INDEX_PREFIX = config.ES_PREFIX + 'battle-rankings';
 
 class BattleRankingCommand extends Command {
-    cconstructor({ data }) {
+    constructor({ data }) {
         super({ data, type: 'battle-rankings-count' });
     }
 
