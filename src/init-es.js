@@ -112,6 +112,9 @@ async function runInitES() {
     const battleSessionMappings = {"log":{"properties":{"sessionResult":{"properties":{"fBId":{"type":"long"},"fAId":{"type":"long"},"fIdWin":{"type":"long"}}},"totalMoneyWin":{"type":"long"},"totalMoneyBet":{"type":"long"},"startTime":{"type":"long"},"endTime":{"type":"long"},"exServiceId":{"type":"keyword"},"history":{"properties":{"gameNum":{"type":"keyword"},"matchDuration":{"type":"long"},"fighterIds":{"type":"long"},"matchStartAt":{"type":"long"},"acts":{"enabled":false},"fighterIdWin":{"type":"long"},"findKey":{"type":"keyword"}}},"sessionId":{"type":"keyword"},"serviceId":{"type":"keyword"},"gameResult":{"properties":{"hp1":{"type":"long"},"f1":{"type":"long"},"hp2":{"type":"long"},"f2":{"type":"long"}}}}}};
     await initEs('battle-session-result-template', 'battle-session-result-*', 'battle-session-result', battleSessionMappings, '15s', true, TIME_FRAME_FORMAT.WEEK);
 
+    const battleRankingsMappings = {"log":{"properties":{"fighterId":{"type":"long"},"countWinChain":{"type":"long"},"countMaxWinChain":{"type":"long"},"serviceId":{"type":"keyword"},"wt":{"type":"keyword"},"lastStatus":{"type":"keyword"}}}};
+    await initEs('battle-rankings-template', 'battle-rankings-*', 'battle-rankings', battleRankingsMappings, '15s', true, TIME_FRAME_FORMAT.WEEK);
+
     const zombieTopWinnerMappings = {"log":{"properties":{"dt":{"type":"date"},"totalWinLoss":{"type":"double"},"betId":{"type":"keyword"},"count":{"type":"long"},"zombieKind":{"type":"keyword"},"totalBet":{"type":"double"},"userType":{"type":"keyword"},"serviceId":{"type":"keyword"},"userId":{"type":"keyword"},"countWin":{"type":"long"},"roomKind":{"type":"keyword"},"totalWin":{"type":"double"}}}};
     await initEs('zombie-top-winner-template', 'zombie-top-winner-*', 'zombie-top-winner', zombieTopWinnerMappings, '60s', true, TIME_FRAME_FORMAT.WEEK);
 

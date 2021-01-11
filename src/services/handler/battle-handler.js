@@ -3,6 +3,9 @@ const BattleResultModel = require('../command/model/battle/battle-result.model')
 const BattleResultCommand = require('../command/model/battle/battle-result.command');
 const BattleSessionResultModel = require('../command/model/battle/battle-session-result.model');
 const BattleSessionResultCommand = require('../command/model/battle/battle-session-result.command');
+const BattleRankingsModel = require('../command/model/battle/battle-rankings.model');
+const BattleRangkingsCommand = require('../command/model/battle/battle-rankings.command');
+
 const NoBufferCommandManager = require('../command/manager/nobuffer-commands-manager');
 
 const logger = require('../../lib/logger');
@@ -45,6 +48,12 @@ class BattleMessageHandler extends MessageHandler{
             if (battleSessionResultCommand.isValid()) {
                 this.commandManager.push(battleSessionResultCommand);
             }
+        }
+
+        const battleRankingsModel = await BattleRankingsModel.build(gameresult, rawMsg);
+        for (let i = 0; i < battleRankingsModel.length; i++) {
+            const battleRangkingsCommand = new BattleRangkingsCommand({ data: battleRankingsModel[i] });
+            this.commandManager.push(battleRangkingsCommand);
         }
     };
 }
