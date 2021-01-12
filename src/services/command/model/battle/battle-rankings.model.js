@@ -31,7 +31,10 @@ class BattleRankingsModel {
                 status,
                 countWinChain: status == 'win' ? 1 : 0,
                 countWinChainMax: status == 'win' ? 1 : 0,
-                wt: timeByWeek
+                countWin: status == 'win' ? 1 : 0,
+                count: 1,
+                wt: timeByWeek,
+                fGroup: gameResult.logInfo.result.history.fGroup
               }
             })
           })
