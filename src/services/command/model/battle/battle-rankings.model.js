@@ -34,32 +34,12 @@ class BattleRankingsModel {
                 countWin: status == 'win' ? 1 : 0,
                 count: 1,
                 wt: timeByWeek,
-                fGroup: gameResult.logInfo.result.history.fGroup
+                fGroup: gameResult.logInfo.result.history.fGroup,
+                endTime: gameResult.logInfo.result.endTime
               }
             })
           })
         }
-
-        // return users.map( (user) => {
-        //   return new BattleResultModel({
-        //     rawMsg,
-        //     msg : {
-        //       ...user,
-        //       serviceCategory   : gameResult.service,
-        //       serviceId,
-        //       sessionId         : gameResult.playSessionId,
-        //       gameNum           : gameResult.logInfo.result.gameNum,
-        //       tableId           : gameResult.logInfo.payload.tableId,
-        //       sessionStartTime  : gameResult.logInfo.result.startTime,
-        //       sessionEndTime    : gameResult.logInfo.result.endTime,
-        //       sessionResult,
-        //       matchStartTime,
-        //       fighterIds,
-        //       isSkipped: BattleResultModel.ignoreBattleResult(user),
-        //     },
-        //     transformVersion  : '1.0',
-        //   })
-        // })
       } catch (error) {
         logger.logError('BattleResultModel.build has error: %s - rawMsg: %j', err.message, rawMsg);
         logger.logDebug('error: %s - rawMsg: %j', err, rawMsg);

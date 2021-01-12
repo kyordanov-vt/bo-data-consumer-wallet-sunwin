@@ -25,13 +25,14 @@ class BattleRankingCommand extends Command {
             },
             {
                 script: {
-                    source: `if (params.lastStatus == 'win'){ ctx._source.countWinChain += params.countWinChain; ctx._source.countWin += params.countWin } else {ctx._source.countWinChain = 0} ctx._source.lastStatus = params.lastStatus; ctx._source.count += params.count; if (ctx._source.countWinChain > ctx._source.countMaxWinChain ){ctx._source.countMaxWinChain = ctx._source.countWinChain}`,
+                    source: `if (params.lastStatus == 'win'){ ctx._source.countWinChain += params.countWinChain } else {ctx._source.countWinChain = 0} ctx._source.countWin += params.countWin; ctx._source.lastStatus = params.lastStatus; ctx._source.lastUpdate = params.lastUpdate; ctx._source.count += params.count; if (ctx._source.countWinChain > ctx._source.countMaxWinChain ){ctx._source.countMaxWinChain = ctx._source.countWinChain}`,
                     lang: "painless",
                     params: { 
                         lastStatus: battleRankings.status,
                         countWin: battleRankings.countWin,
                         count: battleRankings.count,
-                        countWinChain: battleRankings.countWinChain
+                        countWinChain: battleRankings.countWinChain,
+                        lastUpdate: battleRankings.endTime
                      },
                   },
                   upsert: {
@@ -43,7 +44,8 @@ class BattleRankingCommand extends Command {
                       countWin: battleRankings.countWin,
                       count: battleRankings.count,
                       wt: battleRankings.wt,
-                      fGroup: battleRankings.fGroup
+                      fGroup: battleRankings.fGroup,
+                      lastUpdate: battleRankings.endTime
                   }
             }
         ];
