@@ -113,7 +113,7 @@ async function runInitES() {
     await initEs('battle-session-result-template', 'battle-session-result-*', 'battle-session-result', battleSessionMappings, '15s', true, TIME_FRAME_FORMAT.WEEK);
 
     const battleRankingsMappings = {"log":{"properties":{"fighterId":{"type":"long"},"countWinChain":{"type":"long"},"countMaxWinChain":{"type":"long"},"count":{"type":"long"},"countWin":{"type":"long"},"fGroup":{"type":"keyword"},"serviceId":{"type":"keyword"},"wt":{"type":"keyword"},"lastStatus":{"type":"keyword"}}}};
-    await initEs('battle-rankings-template', 'battle-rankings-*', 'battle-rankings', battleRankingsMappings, '15s', true, TIME_FRAME_FORMAT.WEEK);
+    await initEs('battle-rankings-template', 'battle-rankings*', 'battle-rankings-alias', battleRankingsMappings, '15s', true, TIME_FRAME_FORMAT.WEEK);
 
     const zombieTopWinnerMappings = {"log":{"properties":{"dt":{"type":"date"},"totalWinLoss":{"type":"double"},"betId":{"type":"keyword"},"count":{"type":"long"},"zombieKind":{"type":"keyword"},"totalBet":{"type":"double"},"userType":{"type":"keyword"},"serviceId":{"type":"keyword"},"userId":{"type":"keyword"},"countWin":{"type":"long"},"roomKind":{"type":"keyword"},"totalWin":{"type":"double"}}}};
     await initEs('zombie-top-winner-template', 'zombie-top-winner-*', 'zombie-top-winner', zombieTopWinnerMappings, '60s', true, TIME_FRAME_FORMAT.WEEK);
@@ -137,7 +137,7 @@ async function runInitES() {
     await initEs('turn-over-template', 'turn-over-*', 'turn-over', turnOverMappings, '60s', true, TIME_FRAME_FORMAT.MONTH);
 
     const chessMapping = {"log":{"properties":{"colorPosition":{"type":"keyword"},"competitor":{"properties":{"colorPosition":{"type":"keyword"},"sessionStatus":{"type":"keyword"},"totalBetAmount":{"type":"double"},"totalWinAmount":{"type":"double"},"totalWinloss":{"type":"double"},"userBrand":{"type":"keyword"},"userId":{"type":"keyword"},"userType":{"type":"keyword"},"displayName":{"enabled":false}}},"gameNum":{"type":"keyword"},"metaData":{"type":"object","enabled":false},"playerIds":{"type":"keyword"},"exServiceId":{"type":"keyword"},"serviceId":{"type":"keyword"},"sessionEndTime":{"type":"date"},"sessionId":{"type":"keyword"},"sessionResult":{"properties":{"checkmateType":{"type":"keyword"},"winColorPosition":{"type":"keyword"},"winUserId":{"type":"keyword"},"reason":{"type":"keyword"}}},"sessionStartTime":{"type":"date"},"sessionStatus":{"type":"keyword"},"tableId":{"type":"keyword"},"tableType":{"type":"keyword"},"totalBetAmount":{"type":"double"},"totalWinAmount":{"type":"double"},"totalWinloss":{"type":"double"},"userBrand":{"type":"keyword"},"userId":{"type":"keyword"},"userType":{"type":"keyword"},"displayName":{"enabled":false}}}};
-    await initEs('chess-result-template', 'chess-result*', 'chess-result-alias', chessMapping, '60s');
+    await initEs('chess-result-template', 'chess-result-*', 'chess-result', chessMapping, '60s');
 
     redisClient.quit();
 }
