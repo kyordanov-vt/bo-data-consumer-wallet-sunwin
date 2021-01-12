@@ -37,6 +37,10 @@ class Command {
         this.retryNumber += 1;
     }
 
+    async processDone() {
+        // do nothing
+    }
+
     processErr(error) {
         return ERROR_PROCESS_TYPE.FAIL;
     }

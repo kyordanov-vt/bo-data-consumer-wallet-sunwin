@@ -139,6 +139,9 @@ async function runInitES() {
     const chessMapping = {"log":{"properties":{"colorPosition":{"type":"keyword"},"competitor":{"properties":{"colorPosition":{"type":"keyword"},"sessionStatus":{"type":"keyword"},"totalBetAmount":{"type":"double"},"totalWinAmount":{"type":"double"},"totalWinloss":{"type":"double"},"userBrand":{"type":"keyword"},"userId":{"type":"keyword"},"userType":{"type":"keyword"},"displayName":{"enabled":false}}},"gameNum":{"type":"keyword"},"metaData":{"type":"object","enabled":false},"playerIds":{"type":"keyword"},"exServiceId":{"type":"keyword"},"serviceId":{"type":"keyword"},"sessionEndTime":{"type":"date"},"sessionId":{"type":"keyword"},"sessionResult":{"properties":{"checkmateType":{"type":"keyword"},"winColorPosition":{"type":"keyword"},"winUserId":{"type":"keyword"},"reason":{"type":"keyword"}}},"sessionStartTime":{"type":"date"},"sessionStatus":{"type":"keyword"},"tableId":{"type":"keyword"},"tableType":{"type":"keyword"},"totalBetAmount":{"type":"double"},"totalWinAmount":{"type":"double"},"totalWinloss":{"type":"double"},"userBrand":{"type":"keyword"},"userId":{"type":"keyword"},"userType":{"type":"keyword"},"displayName":{"enabled":false}}}};
     await initEs('chess-result-template', 'chess-result-*', 'chess-result', chessMapping, '60s');
 
+    const chessTopWinnerMapping = {"log":{"properties":{"count":{"type":"long"},"countWin":{"type":"long"},"countLose":{"type":"long"},"countDraw":{"type":"long"},"displayName":{"enabled":false},"dt":{"type":"date"},"tableType":{"type":"keyword"},"lastUpdatedAt":{"type":"date"},"serviceId":{"type":"keyword"},"sessionCount":{"type":"long"},"timeLength":{"type":"long"},"totalBet":{"type":"double"},"totalWin":{"type":"double"},"totalWinLoss":{"type":"double"},"userId":{"type":"keyword"},"userType":{"type":"keyword"}}}};
+    await initEs('chess-top-winner-template', 'chess-top-winner*', 'chess-top-winner-alias', chessTopWinnerMapping, '60s');
+
     redisClient.quit();
 }
 

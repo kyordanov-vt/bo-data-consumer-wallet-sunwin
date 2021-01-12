@@ -12,6 +12,7 @@ const WalletMessageHandler = require('./services/handler/wallet-handler');
 const ChatMessageHandler = require('./services/handler/chat-handler');
 const TurnOverHandler = require('./services/handler/turn-over-handler');
 const ChessMessageHandler = require('./services/handler/chess-handler');
+const TopWinnerMessageHandler = require('./services/handler/top-winner-handler');
 
 const config = require('./config');
 
@@ -163,3 +164,18 @@ const chessSubscribeLog = new SubscribeLog(
 );
 serverReload.addHandler(chessSubscribeLog);
 chessSubscribeLog.start();
+
+// top winner
+const topWinnerSubscribeLog = new SubscribeLog(
+    'top-winner',
+    new TopWinnerMessageHandler(), 
+    config.SOURCE_KAFKA_TOP_WINNER_TOPICS, 
+    config.TOP_WINNER_CONSUMER_GROUP_ID || 'subscribe-tracking-top-winner-es-1',
+    config.MAX_NB_MSG,
+    ['rng', 'slot', 'chess', 'fish', 'battle', 'zombie'],
+    ['kt'],
+    ['ktek_wallet'],
+    'bo-forward-retry'
+);
+serverReload.addHandler(topWinnerSubscribeLog);
+topWinnerSubscribeLog.start();
