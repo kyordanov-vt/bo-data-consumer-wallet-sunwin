@@ -25,10 +25,13 @@ class BattleRankingCommand extends Command {
             },
             {
                 script: {
-                    source: `if (params.lastStatus == 'win'){ ctx._source.countWinChain = ctx._source.countWinChain + 1 } else {ctx._source.countWinChain = 0} ctx._source.lastStatus = params.lastStatus; if (ctx._source.countWinChain > ctx._source.countMaxWinChain ){ctx._source.countMaxWinChain = ctx._source.countWinChain}`,
+                    source: `if (params.lastStatus == 'win'){ ctx._source.countWinChain += params.countWinChain; ctx._source.countWin += params.countWin } else {ctx._source.countWinChain = 0} ctx._source.lastStatus = params.lastStatus; ctx._source.count += params.count; if (ctx._source.countWinChain > ctx._source.countMaxWinChain ){ctx._source.countMaxWinChain = ctx._source.countWinChain}`,
                     lang: "painless",
                     params: { 
                         lastStatus: battleRankings.status,
+                        countWin: battleRankings.countWin,
+                        count: battleRankings.count,
+                        countWinChain: battleRankings.countWinChain
                      },
                   },
                   upsert: {
@@ -37,7 +40,10 @@ class BattleRankingCommand extends Command {
                       lastStatus: battleRankings.status,
                       countWinChain: battleRankings.countWinChain,
                       countMaxWinChain: battleRankings.countWinChainMax,
-                      wt: battleRankings.wt
+                      countWin: battleRankings.countWin,
+                      count: battleRankings.count,
+                      wt: battleRankings.wt,
+                      fGroup: battleRankings.fGroup
                   }
             }
         ];
@@ -53,7 +59,7 @@ class BattleRankingCommand extends Command {
         return BATTLE_RANKINGS_INDEX_PREFIX
     }
     _getDocumentId(battleRankings) {
-        return `${battleRankings.fighterId}-${battleRankings.wt}-${battleRankings.serviceId}`;
+        return `${battleRankings.fighterId}-${battleRankings.wt}-${battleRankings.serviceId}-${battleRankings.fGroup}`;
     }
 }
 
