@@ -206,6 +206,9 @@ class CommandManager {
             this.commitMessage(commands[commands.length - 1].getData().rawMsg);
             logger.logDebug(`Successfully handle batchEsProcess.`);
             logger.logInfo(`===== Remained %s Queue data [%s] =====`, this.name, this._commandQueue.length);
+            
+            successCommands.forEach((successCommand) => successCommand.processDone());
+
             const totalSendingMessage = successCommands.reduce((result, successCommand) => {
                 const timeFrame = successCommand.getRedisKey();
                 result[timeFrame] = result[timeFrame] ? result[timeFrame] + 1 : 1;
