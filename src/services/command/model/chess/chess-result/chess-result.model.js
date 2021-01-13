@@ -87,6 +87,7 @@ class ChessResultModel {
         const metaData = {
           playerMoney: playerLog.playerMoney,
           eatChess: playerLog.eatChess,
+          eatChessAmt: playerLog.eatChessAmt,
           details: gameresult.logInfo.result.details,
         };
 
