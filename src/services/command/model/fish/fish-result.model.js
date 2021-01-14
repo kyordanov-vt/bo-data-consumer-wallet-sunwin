@@ -54,9 +54,12 @@ class FishResultModel {
           if (gameresult.category !== 'fish') { //ignore category is not fish
             return new FishResultModel({ msg: { isSkipped: true } });
           }
+          // ghost ship
           if (
             (gameresult.requestType === "Command" && gameresult.logInfo.result.fishKind === SPECIAL_FISH.GHOST_SHIP) ||
-            gameresult.requestType === 'GhostShipSessionEnd'
+            gameresult.requestType === 'GhostShipSessionEnd' ||
+            gameresult.requestType === 'GhostShipInheritance' ||
+            gameresult.requestType === 'GhostShipSessionExpiry'
           ) {
             return new FishResultModel({ msg: { isSkipped: true } });
           }

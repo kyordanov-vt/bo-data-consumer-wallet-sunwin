@@ -21,7 +21,7 @@ const DELAY_PROCESS_TIME = config.FISH_DELAY_PROCESS_TIME || 5000;
 const REQUEST_TYPE = {
   OPEN_LIXI: 'OpenLixi',
   GHOST_SHIP_END_SESSION: 'GhostShipSessionEnd',
-  GHOST_SHIP_SESSION_TERMINATION: 'GhostShipSessionTermination',
+  GHOST_SHIP_SESSION_TERMINATION: 'GhostShipSessionExpiry',
   GHOST_SHIP_INHERITANCE: 'GhostShipInheritance'
 }
 class FishMessageHandler extends MessageHandler{

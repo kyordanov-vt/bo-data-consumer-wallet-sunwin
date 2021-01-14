@@ -26,27 +26,46 @@ class FishGhostShipSessionModel {
           const fishStatus = gameresult.logInfo.end && gameresult.logInfo.end.isWin? 'dead' : 'alive';
           const rtp = gameresult.logInfo.rtp;
 
+          let sessionType;
+          if (gameresult.requestType === 'GhostShipSessionExpiry') {
+            sessionType = FishGhostShipSessionModel.SESSION_TYPE.EXPIRY;
+          }
+          if (gameresult.requestType === 'GhostShipInheritance') {
+            sessionType = FishGhostShipSessionModel.SESSION_TYPE.INHERITANCE;
+          }
+          if (gameresult.requestType === 'GhostShipSessionEnd') {
+            sessionType = FishGhostShipSessionModel.SESSION_TYPE.END;
+          }
+          if (gameresult.requestType === 'GhostShipSessionEnd' && fishStatus === 'dead') {
+            sessionType = FishGhostShipSessionModel.SESSION_TYPE.DEAD;
+          }
+
+          // jpInfo
           const jpInfo = {
             originAmount: gameresult.logInfo.originJackpotAmount,
             originRTP: gameresult.logInfo.originJackpotRTP,
 
             startAmount: gameresult.logInfo.jackpotAmount || (gameresult.logInfo.init && gameresult.logInfo.init.jackpotAmount) || 0,
-            startRTP: gameresult.logInfo.jackpotRTP || (gameresult.logInfo.init && gameresult.logInfo.init.jackpotRTP) || 0,
-
             reveivedAmount: gameresult.logInfo.init && (gameresult.logInfo.init.jackpotAmount - gameresult.logInfo.originJackpotAmount) || 0,
-            
             endAmount: gameresult.logInfo.jackpotAmount || (gameresult.logInfo.end && gameresult.logInfo.end.jackpotAmount) || 0,
-            endRTP: gameresult.logInfo.jackpotRTP || (gameresult.logInfo.end && gameresult.logInfo.end.jackpotRTP) || 0,
           };
+          if (sessionType === FishGhostShipSessionModel.SESSION_TYPE.INHERITANCE) {
+            const totalReceivedAmount = (gameresult.logInfo.from || []).reduce((result, fishInfo) => {
+              result += fishInfo.amount;
+              return result; 
+            }, 0)
+            jpInfo.startAmount = gameresult.logInfo.jackpotAmount - totalReceivedAmount;
+          }
 
           let wonUsersByUserId;
           let totalUserBet = 0;
           let totalWin = 0;
           let totalHistoryBet = 0;
           let userBets;
-          const startedAt = gameresult.logInfo.init && gameresult.logInfo.init.buildTick;
-          const expiredAt = gameresult.logInfo.end && gameresult.logInfo.end.buildTick;
+          const startedAt = (gameresult.logInfo.init && gameresult.logInfo.init.buildTick) || timestamp;
+          const expiredAt = (gameresult.logInfo.end && gameresult.logInfo.end.buildTick) || timestamp;
           const expiredTime = startedAt && expiredAt && (expiredAt - startedAt) || null;
+
           if(gameresult.logInfo.end) {
 
             wonUsersByUserId = (gameresult.logInfo.end.wonUsers || []).reduce((result, currentWonUser) => {
@@ -74,9 +93,9 @@ class FishGhostShipSessionModel {
             userBets = await Promise.all(userBetsPromises);
           }
 
-          let totalReceivedAmount = 0;
+          let totalInheritReceivedAmount = 0;
           const distributors = (gameresult.logInfo.from || []).map((fromFishData) => {
-            totalReceivedAmount += fromFishData.amount
+            totalInheritReceivedAmount += fromFishData.amount
             return {
               type: fromFishData.type,
               ghostShipId: fromFishData.fishId,
@@ -87,22 +106,11 @@ class FishGhostShipSessionModel {
           const receivers = (gameresult.logInfo.to || []).map((toFishData) => {
             totalDistributedAmount += toFishData.amount;
             return {
-              type: toFishData.type || 'server', // GhostShipSessionTermination -> distribute to 'server'
+              type: toFishData.type || 'server', // GhostShipSessionExpiry -> distribute to 'server'
               ghostShipId: toFishData.fishId,
               amount: toFishData.amount,
             }
           });
-
-          let sessionType;
-          if (gameresult.requestType === 'GhostShipSessionTermination') {
-            sessionType = FishGhostShipSessionModel.SESSION_TYPE.TERMINATION;
-          }
-          if (gameresult.requestType === 'GhostShipInheritance') {
-            sessionType = FishGhostShipSessionModel.SESSION_TYPE.INHERITANCE;
-          }
-          if (gameresult.requestType === 'GhostShipSessionEnd') {
-            sessionType = FishGhostShipSessionModel.SESSION_TYPE.END;
-          }
           
           return new FishGhostShipSessionModel({
             rawMsg,
@@ -119,7 +127,7 @@ class FishGhostShipSessionModel {
                 totalUserBet,
                 totalHistoryBet,
                 totalWin,
-                totalReceivedAmount,
+                totalInheritReceivedAmount,
                 totalDistributedAmount,
                 distributors,
                 receivers,
@@ -128,7 +136,7 @@ class FishGhostShipSessionModel {
                 expiredTime,
                 timestamp,
             },
-            _isSkipped: !['GhostShipSessionTermination', 'GhostShipSessionEnd', 'GhostShipInheritance'].includes(gameresult.requestType),
+            _isSkipped: !['GhostShipSessionExpiry', 'GhostShipSessionEnd', 'GhostShipInheritance'].includes(gameresult.requestType),
             transformVersion  : '1.0',
           });
         } catch (err) {
@@ -150,8 +158,9 @@ class FishGhostShipSessionModel {
 }
 
 FishGhostShipSessionModel.SESSION_TYPE = {
-  TERMINATION: 'session-termination',
+  EXPIRY: 'session-expiry',
   END: 'session-end',
+  DEAD: 'session-dead',
   INHERITANCE: 'session-inheritance'
 }
 
