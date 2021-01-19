@@ -8,7 +8,7 @@ const FishGhostShipSessionModel = require('../command/model/fish/fish-ghost-ship
 const FishResultCommand = require('../command/model/fish/fish-result.command');
 const FishEventSantaCommand = require('../command/model/fish/fish-event-santa-result.command');
 const FishOpenLixiCommand = require('../command/model/fish/fish-open-lixi-result.command');
-const FishGhostShipSessionCommand = require('../command/model/fish/fish-ghost-ship-session.command');
+const FishGhostShipUpdateSessionCommand = require('../command/model/fish/fish-ghost-ship-update-session.command');
 
 const logger = require('../../lib/logger');
 const config = require('../../config');
@@ -23,7 +23,9 @@ const REQUEST_TYPE = {
   OPEN_LIXI: 'OpenLixi',
   GHOST_SHIP_END_SESSION: 'GhostShipSessionEnd',
   GHOST_SHIP_SESSION_TERMINATION: 'GhostShipSessionExpiry',
-  GHOST_SHIP_INHERITANCE: 'GhostShipInheritance'
+  GHOST_SHIP_INHERITANCE: 'GhostShipInheritance',
+  GHOST_SHIP_IDLE: 'IdleGhostShipSession',
+  GHOST_SHIP_ACTIVE: 'ActiveGhostShipSession',
 }
 class FishMessageHandler extends MessageHandler{
   constructor() {
@@ -62,11 +64,12 @@ class FishMessageHandler extends MessageHandler{
         case REQUEST_TYPE.GHOST_SHIP_SESSION_TERMINATION:
         case REQUEST_TYPE.GHOST_SHIP_INHERITANCE:
         case REQUEST_TYPE.GHOST_SHIP_END_SESSION:
+        case REQUEST_TYPE.GHOST_SHIP_IDLE:
+        case REQUEST_TYPE.GHOST_SHIP_ACTIVE:
           const fishGhostShipSession = await FishGhostShipSessionModel.build(gameresult, rawMsg);
           if(fishGhostShipSession.isValid() && !fishGhostShipSession.isSkipped()) {
-            const fishGhostShipSessionCommand = new FishGhostShipSessionCommand({ data: fishGhostShipSession }, this.commandManager)
-            // return this.commandManager.push(fishGhostShipSessionCommand);
-            return this.iteratorCommandManager.push(fishGhostShipSessionCommand);
+            const fishGhostShipUpdateSessionCommand = new FishGhostShipUpdateSessionCommand({ data: fishGhostShipSession }, this.commandManager)
+            return this.iteratorCommandManager.push(fishGhostShipUpdateSessionCommand);
           }
           break;
           
