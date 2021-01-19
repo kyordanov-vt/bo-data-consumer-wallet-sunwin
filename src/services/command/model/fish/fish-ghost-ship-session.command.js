@@ -11,12 +11,18 @@ const FISH_RESULT_INDEX_PREFIX = config.ES_PREFIX + 'fish-ghost-ship-session-';
 const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.WEEK;
 
 class FishGhostShipSessionCommand extends Command {
-    constructor({ data }) {
+    constructor({ data }, commandManger) {
         super({ data, type: 'fish-ghost-ship-session' });
+        this.commandManger = commandManger;
     }
 
     async execute() {
-        return this._buildEsQuery();
+       // Vuong TODO: update session active.
+    }
+
+    async processDone() {
+        // Vuong TODO: new Insert command.
+        this.commandManger.push(insertCommand);
     }
 
     async _buildEsQuery() {
