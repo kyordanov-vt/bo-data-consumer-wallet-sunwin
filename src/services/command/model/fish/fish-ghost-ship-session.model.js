@@ -1,6 +1,7 @@
 const logger = require('../../../../lib/logger');
 const telegram = require('../../../../lib/telegram');
 const userService = require('../../../user-service');
+const FishResultModel = require('./fish-result.model');
 
 class FishGhostShipSessionModel {
     constructor(data) {
@@ -17,6 +18,8 @@ class FishGhostShipSessionModel {
           gameresult.logInfo = gameresult.logInfo || {};
           
           const serviceId = gameresult.internal || '';
+          const deskId = gameresult.logInfo.deskId || '';
+          const tableType = FishResultModel.FISH_TABLE_TYPE_MAPPING[gameresult.logInfo.gameKindId] || 'unknown';
           const timestamp = gameresult.timeUTC;
           // 
           const fishId = gameresult.logInfo.fishKind;
@@ -38,6 +41,12 @@ class FishGhostShipSessionModel {
           }
           if (gameresult.requestType === 'GhostShipSessionEnd' && fishStatus === 'dead') {
             sessionType = FishGhostShipSessionModel.SESSION_TYPE.DEAD;
+          }
+          if (gameresult.requestType === 'IdleGhostShipSession') {
+            sessionType = FishGhostShipSessionModel.SESSION_TYPE.IDLE;
+          }
+          if (gameresult.requestType === 'ActiveGhostShipSession') {
+            sessionType = FishGhostShipSessionModel.SESSION_TYPE.ACTIVE;
           }
 
           // jpInfo
@@ -116,6 +125,8 @@ class FishGhostShipSessionModel {
             rawMsg,
             msg: {
                 serviceId,
+                tableType,
+                deskId,
                 sessionType,
                 fishId,
                 ghostShipId,
@@ -135,8 +146,9 @@ class FishGhostShipSessionModel {
                 expiredAt,
                 expiredTime,
                 timestamp,
+                isActive: true,
             },
-            _isSkipped: !['GhostShipSessionExpiry', 'GhostShipSessionEnd', 'GhostShipInheritance'].includes(gameresult.requestType),
+            _isSkipped: !['GhostShipSessionExpiry', 'GhostShipSessionEnd', 'GhostShipInheritance', 'IdleGhostShipSession', 'ActiveGhostShipSession'].includes(gameresult.requestType),
             transformVersion  : '1.0',
           });
         } catch (err) {
@@ -161,8 +173,9 @@ FishGhostShipSessionModel.SESSION_TYPE = {
   EXPIRY: 'session-expiry',
   END: 'session-end',
   DEAD: 'session-dead',
-  INHERITANCE: 'session-inheritance'
+  INHERITANCE: 'session-inheritance',
+  IDLE: 'session-idle',
+  ACTIVE: 'session-active',
 }
-
 
 module.exports = FishGhostShipSessionModel

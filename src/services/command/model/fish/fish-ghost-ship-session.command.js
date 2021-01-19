@@ -4,6 +4,7 @@ const Command = require('../command');
 const indicesNameService = require('../../../indices-name-service');
 const config = require('../../../../config');
 const { TIME_FRAME_FORMAT } = require('../../../../source/subscribe-constants');
+const  esClient = require('../../../../lib/elastic').getESClient();
 
 indicesNameService.setMaxSizeCache(5000);
 const FISH_RESULT_INDEX_PREFIX = config.ES_PREFIX + 'fish-ghost-ship-session-';
@@ -18,8 +19,58 @@ class FishGhostShipSessionCommand extends Command {
         return this._buildEsQuery();
     }
 
-    _buildEsQuery() {
+    async _buildEsQuery() {
         const fishResult = _.get(this, 'data.msg', {});
+        
+        let isProcessUpdate = true;
+        let repeatTime = 0;
+        while(isProcessUpdate) {
+            try {
+                isProcessUpdate = false;
+                const response = await esClient.updateByQuery({
+                    index: this._getIndexName(fishResult.timestamp),
+                    refresh: true,
+                    body: {
+                        script: {
+                        lang: 'painless',
+                        source: 'ctx._source.isActive = false'
+                        },
+                        query: {
+                            bool: {
+                                must: [{
+                                    match: {
+                                        ghostShipId: fishResult.ghostShipId
+                                    }
+                                }],
+                                must_not: [{
+                                    match: {
+                                        _id: this._getDocumentId(fishResult)
+                                    },
+
+                                }]
+                            }
+                        }
+                    }
+                });
+            } catch (error) {
+                if(!['index_not_found_exception', 'es_rejected_execution_exception'].includes(error.meta.body.error.type)) {
+                    throw new Error(error);
+                }
+                if(error.meta.body.error.type === 'es_rejected_execution_exception') {
+                    repeatTime += 1;
+                    isProcessUpdate = true;
+                }
+                if(repeatTime > 5) {
+                    const setTimeoutPromise = (time) => {
+                        return new Promise((resolve, reject) => {
+                            setTimeout(() => { resolve ()}, time);
+                        });
+                    }
+                    await setTimeoutPromise(5000);
+                    repeatTime = 0;
+                }
+            }
+        }
         
         return [
             { "index": { "_index": this._getIndexName(fishResult.timestamp), "_id": this._getDocumentId(fishResult) } },
@@ -58,7 +109,7 @@ class FishGhostShipSessionCommand extends Command {
         return indicesNameService.buildIndexName(FISH_RESULT_INDEX_PREFIX, timestamp, INDEX_TIME_FRAME_FORMAT);
     }
     _getDocumentId(fishGameResult) {
-        return `${fishGameResult.serviceId}-${fishGameResult.ghostShipId}-${fishGameResult.timestamp}`;
+        return `${fishGameResult.serviceId}-${fishGameResult.tableType}-${fishGameResult.deskId}-${fishGameResult.ghostShipId}-${fishGameResult.timestamp}`;
     }
 }
 
