@@ -89,6 +89,10 @@ class FishGhostShipSessionCommand extends Command {
         return `${this.type}-count-${moment(this.getData().timestamp).format(redisTimeFormat)}`
     }
 
+    processErr(err) {
+        // Vuong TODO: handle when error.
+    }
+
      // TODO: remove in staging
     processEsErr(esError) {
         // acceptable

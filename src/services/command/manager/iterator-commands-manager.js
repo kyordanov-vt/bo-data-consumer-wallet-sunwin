@@ -2,7 +2,7 @@ const CommandManager = require('./command-manager');
 const _ = require('lodash');
 const logger = require('../../../lib/logger');
 const Command = require('../model/command');
-const { logDebug } = require('../../../lib/logger');
+const { ERROR_PROCESS_TYPE } = require('../model/command');
 
 class IteratorCommandManager extends CommandManager {
     constructor(init) {
@@ -24,8 +24,17 @@ class IteratorCommandManager extends CommandManager {
                 await command.execute();
                 await command.processDone();
             } catch (err) {
+
                 logger.logError('%s execute command fail: %s', this.name, err.message);
                 logger.logDebug('%s execute command fail data: %j', this.name, command.getData());
+
+                const esProcessType = command.processErr(err);
+
+                if (esProcessType === ERROR_PROCESS_TYPE.ACCEPTABLE) {
+                    await command.processDone();
+                } else if (esProcessType === ERROR_PROCESS_TYPE.RETRYABLE) {
+                    return this._commandQueue.unshift(command); // push to queue again to retry.
+                }
             };
         }
 
