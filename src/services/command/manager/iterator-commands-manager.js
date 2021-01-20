@@ -1,8 +1,12 @@
 const CommandManager = require('./command-manager');
 const _ = require('lodash');
 const logger = require('../../../lib/logger');
-const Command = require('../model/command');
 const { ERROR_PROCESS_TYPE } = require('../model/command');
+const telegram = require('../../../lib/telegram');
+const redisClient = require('../../../lib/redis-client');
+const config = require('../../../config');
+
+const COUNT_MESSAGE_REDIS_KEY_EXPIRE_TIME = 2 * 24 * 60 * 60; // 2 days
 
 class IteratorCommandManager extends CommandManager {
     constructor(init) {
@@ -17,26 +21,47 @@ class IteratorCommandManager extends CommandManager {
 
     async _batchProcess(commands) {
         this.numberProcessingBatch++;
+        let successCommands = [];
 
-        for (let i = 0; i < commands.length; i++) {
-            const command = commands[i];
+        while (commands.length !== 0) {
+            const command = commands.shift();
             try {
                 await command.execute();
                 await command.processDone();
+                successCommands.push(command);
             } catch (err) {
 
                 logger.logError('%s execute command fail: %s', this.name, err.message);
                 logger.logDebug('%s execute command fail data: %j', this.name, command.getData());
-
+                telegram.sendMessage(config.TELEGRAM_USER_ID, `BO consumer: ${this.name} - Error bulk request ${err.message}`);
                 const esProcessType = command.processErr(err);
 
-                if (esProcessType === ERROR_PROCESS_TYPE.ACCEPTABLE) {
-                    await command.processDone();
-                } else if (esProcessType === ERROR_PROCESS_TYPE.RETRYABLE) {
-                    return this._commandQueue.unshift(command); // push to queue again to retry.
+                switch (esProcessType) {
+                    case ERROR_PROCESS_TYPE.ACCEPTABLE:
+                        await command.processDone();
+                        break;
+                    case ERROR_PROCESS_TYPE.RETRYABLE:
+                        commands.unshift(command);
+                        break;
+                    case ERROR_PROCESS_TYPE.RETRY_AND_DELAY:
+                        commands.unshift(command);
+                        await this._delayProcess(this._delayProcessTime);
+                        break;
+                    default:
+                        break;
                 }
             };
         }
+
+        const totalSendingMessage = successCommands.reduce((result, successCommand) => {
+            const timeFrame = successCommand.getRedisKey();
+            result[timeFrame] = result[timeFrame] ? result[timeFrame] + 1 : 1;
+            return result;
+        }, {});
+
+        Object.keys(totalSendingMessage).forEach((timeFrame) => {
+            redisClient.multi().incrby(timeFrame, totalSendingMessage[timeFrame]).expire(timeFrame, COUNT_MESSAGE_REDIS_KEY_EXPIRE_TIME).execAsync();
+        });
 
         if(this.numberProcessingBatch > 0) {
             this.numberProcessingBatch--;

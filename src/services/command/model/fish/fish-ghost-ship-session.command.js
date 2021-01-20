@@ -4,27 +4,81 @@ const Command = require('../command');
 const indicesNameService = require('../../../indices-name-service');
 const config = require('../../../../config');
 const { TIME_FRAME_FORMAT } = require('../../../../source/subscribe-constants');
+const  esClient = require('../../../../lib/elastic').getESClient();
 
 indicesNameService.setMaxSizeCache(5000);
 const FISH_RESULT_INDEX_PREFIX = config.ES_PREFIX + 'fish-ghost-ship-session-';
 const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.WEEK;
 
 class FishGhostShipSessionCommand extends Command {
-    constructor({ data }, commandManger) {
+    constructor({ data }) {
         super({ data, type: 'fish-ghost-ship-session' });
-        this.commandManger = commandManger;
     }
 
     async execute() {
-        return this._buildEsQuery();
+        const fishResult = _.get(this, 'data.msg', {});
+        try {
+            // update
+            await esClient.updateByQuery({
+                index: FISH_RESULT_INDEX_PREFIX.slice(0, -1),
+                refresh: true,
+                body: {
+                    script: {
+                        lang: 'painless',
+                        source: 'ctx._source.isActive = false'
+                    },
+                    query: {
+                        bool: {
+                            must: [{
+                                term: {
+                                    ghostShipId: fishResult.ghostShipId
+                                }
+                            }],
+                            must_not: [{
+                                term: {
+                                    _id: this._getDocumentId(fishResult)
+                                },
+                            }]
+                        }
+                    }
+                }
+            });
+        } catch (error) {
+            if(_.get(error, 'meta.body.error.type') !== 'index_not_found_exception') {
+                throw new Error(error);
+            }
+        }
+
+        // index new data
+        await esClient.index({
+            index: this._getIndexName(fishResult.timestamp),
+            refresh: true,
+            id: this._getDocumentId(fishResult),
+            body: fishResult
+        });
     }
 
-    async _buildEsQuery() {
-        const fishResult = _.get(this, 'data.msg', {});
-        return [
-            { "index": { "_index": this._getIndexName(fishResult.timestamp), "_id": this._getDocumentId(fishResult) } },
-            fishResult
-        ];
+    processErr(err) {
+        if(!err || !err.meta) {
+            return Command.ERROR_PROCESS_TYPE.ACCEPTABLE;
+        }
+
+        // acceptable
+        if(_.get(err, 'meta.body.error.type') === 'index_not_found_exception') {
+            return Command.ERROR_PROCESS_TYPE.ACCEPTABLE;
+        }
+
+        // retry
+        if(_.get(err, 'meta.body.error.type') === 'es_rejected_execution_exception') {
+            return Command.ERROR_PROCESS_TYPE.RETRY_AND_DELAY;
+        }
+
+        if(this.retryNumber < config.MAX_RETRY_NUMBER) {
+            this.increaseRetryNumber();
+            return Command.ERROR_PROCESS_TYPE.RETRYABLE;
+        }
+
+        return Command.ERROR_PROCESS_TYPE.ACCEPTABLE;
     }
 
     getRedisKey(timeFormat) {
