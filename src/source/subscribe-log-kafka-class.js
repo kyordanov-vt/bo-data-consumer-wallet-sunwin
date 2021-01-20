@@ -118,8 +118,28 @@ class SubscribeLogSync {
     this.msgHandler.stop(cb);
   }
 
+  sendMessage(message) {
+    const msgCategory = message.category || "";
+    const msgServiceId = message.service || "";
+
+    if(msgCategory && this.categories.includes(msgCategory) && !this.excludeServiceIds.includes(msgServiceId)) {
+      this.msgHandler.processData(message, null);
+    } else if (
+      msgServiceId &&
+      this.serviceIds.find((serviceId) =>
+        msgServiceId.startsWith(serviceId)
+      ) && 
+      !this.excludeServiceIds.includes(msgServiceId)
+    ) {
+      this.msgHandler.processData(message, null);
+    }
+
+  }
+
   _commitMessage(message) {
-    this.kafkaConsumer.commit(message);
+    if (this.kafkaConsumer && message) {
+      this.kafkaConsumer.commit(message);
+    }
   }
 
   _emitErrorMessage(messageList, reason) {

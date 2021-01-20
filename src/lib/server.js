@@ -1,5 +1,8 @@
 const express = require('express');
+const bodyParser = require('body-parser')
 const app = express();
+
+app.use(bodyParser.json())
 
 module.exports = (serverPort) => {
   const listSubscribeLog = [];
@@ -19,6 +22,22 @@ module.exports = (serverPort) => {
       setTimeout(() => {
         process.exit();
       }, 2000);
+    })
+
+    app.post('/sendMessage', async (req, res) => {
+      const listMessage = req.body;
+      console.log('Stopping consumer & tracking game result:', JSON.stringify(listMessage));
+
+      if(listMessage && listMessage.length > 0) {
+        listMessage.forEach(message => {
+            listSubscribeLog.forEach( (subscribeLog) => {
+              if (subscribeLog.sendMessage) {
+                subscribeLog.sendMessage(message);
+              }
+            })
+        });
+      }
+      res.send("OK\n");
     })
   
     app.listen(serverPort, () => {
