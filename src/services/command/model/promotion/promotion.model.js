@@ -21,6 +21,7 @@ class PromotionModel {
           promotionCode: gameresult.promotionCode,
           promotionName: gameresult.promotionName,
           promotionType: gameresult.promotionType,
+          userId: gameresult.userId,
           serviceId: gameresult.serviceId,
           status: gameresult.status,
           timeUTC: gameresult.time,
