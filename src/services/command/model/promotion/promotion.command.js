@@ -7,7 +7,7 @@ const { TIME_FRAME_FORMAT } = require('../../../../source/subscribe-constants');
 
 indicesNameService.setMaxSizeCache(5000);
 const PROMOTION_RESULT_INDEX_PREFIX = config.ES_PREFIX + 'promotion-';
-const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.MONTH;
+const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.WEEK;
 
 class PromotionCommand extends Command {
     constructor({ data }) {
@@ -35,7 +35,7 @@ class PromotionCommand extends Command {
         return indicesNameService.buildIndexName(PROMOTION_RESULT_INDEX_PREFIX, timestamp, INDEX_TIME_FRAME_FORMAT);
     }
     _getDocumentId(promotionMessage) {
-        return `${promotionMessage.action}-${promotionMessage.commandId}-${promotionMessage.serviceId}-${promotionMessage.userId}`;
+        return `${promotionMessage.action}-${promotionMessage.commandId}-${promotionMessage.serviceId}-${promotionMessage.userId}-${promotionMessage.timeUTC}`;
     }
 }
 

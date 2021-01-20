@@ -13,6 +13,7 @@ const ChatMessageHandler = require('./services/handler/chat-handler');
 const TurnOverHandler = require('./services/handler/turn-over-handler');
 const ChessMessageHandler = require('./services/handler/chess-handler');
 const TopWinnerMessageHandler = require('./services/handler/top-winner-handler');
+const PromotionMessageHandler = require('./services/handler/promotion-handler');
 
 const config = require('./config');
 
@@ -149,6 +150,20 @@ const TurnOverToSubscribeLog = new SubscribeLogNoFilter(
 );
 serverReload.addHandler(TurnOverToSubscribeLog);
 TurnOverToSubscribeLog.start();
+
+//Promotion
+const PromotionToSubscribeLog = new SubscribeLogNoFilter(
+    'promotion',
+    new PromotionMessageHandler(), 
+    config.SOURCE_KAKFA_PROMOTION_TOPICS, 
+    config.PROMOTION_CONSUMER_GROUP_ID || 'subscribe-tracking-promotion-to-es-2',
+    config.MAX_NB_MSG,
+    [""],
+    [],
+    'bo-forward-retry'
+);
+serverReload.addHandler(PromotionToSubscribeLog);
+PromotionToSubscribeLog.start();
 
 // chess
 const chessSubscribeLog = new SubscribeLog(

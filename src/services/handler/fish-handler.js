@@ -1,5 +1,6 @@
 const MessageHandler = require('./message-handler');
 const CommandManager = require('../command/manager/buffer-commands-manager');
+const IteratorCommandManager = require('../command/manager/iterator-commands-manager');
 const FishResultModel = require('../command/model/fish/fish-result.model');
 const FishEventSantaResultModel = require('../command/model/fish/fish-event-santa-result.model');
 const FishOpenLixiResultModel = require('../command/model/fish/fish-open-lixi-result.model');
@@ -7,7 +8,7 @@ const FishGhostShipSessionModel = require('../command/model/fish/fish-ghost-ship
 const FishResultCommand = require('../command/model/fish/fish-result.command');
 const FishEventSantaCommand = require('../command/model/fish/fish-event-santa-result.command');
 const FishOpenLixiCommand = require('../command/model/fish/fish-open-lixi-result.command');
-const FishGhostShipSessionCommand = require('../command/model/fish/fish-ghost-ship-session.command');
+const FishGhostShipUpdateSessionCommand = require('../command/model/fish/fish-ghost-ship-update-session.command');
 
 const logger = require('../../lib/logger');
 const config = require('../../config');
@@ -22,7 +23,9 @@ const REQUEST_TYPE = {
   OPEN_LIXI: 'OpenLixi',
   GHOST_SHIP_END_SESSION: 'GhostShipSessionEnd',
   GHOST_SHIP_SESSION_TERMINATION: 'GhostShipSessionExpiry',
-  GHOST_SHIP_INHERITANCE: 'GhostShipInheritance'
+  GHOST_SHIP_INHERITANCE: 'GhostShipInheritance',
+  GHOST_SHIP_IDLE: 'IdleGhostShipSession',
+  GHOST_SHIP_ACTIVE: 'ActiveGhostShipSession',
 }
 class FishMessageHandler extends MessageHandler{
   constructor() {
@@ -33,6 +36,14 @@ class FishMessageHandler extends MessageHandler{
       delayProcessTime: DELAY_PROCESS_TIME,
       name: 'Fish Command Manager'
     }));
+
+    this.iteratorCommandManager = new IteratorCommandManager({
+      numberProcessMessages: 1, 
+      intervalProcessTime: INTERVAL_PROCESS_TIME, 
+      maxNumberProcessBatch: MAX_NUMBER_PROCESS_BATCH, 
+      delayProcessTime: DELAY_PROCESS_TIME,
+      name: 'Fish Iterator Command Manager'
+    })
   }
   async processData(gameresult, rawMsg){
     try {
@@ -53,10 +64,12 @@ class FishMessageHandler extends MessageHandler{
         case REQUEST_TYPE.GHOST_SHIP_SESSION_TERMINATION:
         case REQUEST_TYPE.GHOST_SHIP_INHERITANCE:
         case REQUEST_TYPE.GHOST_SHIP_END_SESSION:
+        case REQUEST_TYPE.GHOST_SHIP_IDLE:
+        case REQUEST_TYPE.GHOST_SHIP_ACTIVE:
           const fishGhostShipSession = await FishGhostShipSessionModel.build(gameresult, rawMsg);
           if(fishGhostShipSession.isValid() && !fishGhostShipSession.isSkipped()) {
-            const fishGhostShipSessionCommand = new FishGhostShipSessionCommand({ data: fishGhostShipSession })
-            return this.commandManager.push(fishGhostShipSessionCommand);
+            const fishGhostShipUpdateSessionCommand = new FishGhostShipUpdateSessionCommand({ data: fishGhostShipSession }, this.commandManager)
+            return this.iteratorCommandManager.push(fishGhostShipUpdateSessionCommand);
           }
           break;
           

@@ -9,7 +9,7 @@ const PromotionToSubscribeLog = new SubscribeLog(
     'promotion',
     new PromotionTOHandler(), 
     config.SOURCE_KAKFA_PROMOTION_TOPICS, 
-    config.PROMOTION_CONSUMER_GROUP_ID || 'subscribe-tracking-turn-over-to-es-2',
+    config.PROMOTION_CONSUMER_GROUP_ID || 'subscribe-tracking-promotion-to-es-2',
     config.MAX_NB_MSG,
     [""],
     [],
