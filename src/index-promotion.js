@@ -8,7 +8,7 @@ const serverReload = require('./lib/server')(config.PROMOTION_SERVER_PORT);
 const PromotionToSubscribeLog = new SubscribeLog(
     'promotion',
     new PromotionTOHandler(), 
-    config.SOURCE_KAKFA_PROMOTION_TOPICS, 
+    config.SOURCE_KAFKA_PROMOTION_TOPICS, 
     config.PROMOTION_CONSUMER_GROUP_ID || 'subscribe-tracking-promotion-to-es-2',
     config.MAX_NB_MSG,
     [""],
