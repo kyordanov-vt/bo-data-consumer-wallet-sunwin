@@ -4,6 +4,9 @@ const NoBufferCommandManager = require('../command/manager/nobuffer-commands-man
 const ChessTopWinnerModel = require('../command/model/chess/chess-top-winner/chess-top-winner.model');
 const ChessTopWinnerCommand = require('../command/model/chess/chess-top-winner/chess-top-winner.command');
 
+const RngTopWinnerModel = require('../command/model/rng/rng-top-winner/rng-top-winner.model');
+const RngTopWinnerCommand = require('../command/model/rng/rng-top-winner/rng-top-winner.command');
+
 const MemoryCache = require('../../../src/utils/memory-cache');
 
 const logger = require('../../lib/logger');
@@ -17,10 +20,14 @@ const DELAY_PROCESS_TIME = config.RNG_DELAY_PROCESS_TIME || 5000;
 const chessCache = new MemoryCache(3000);
 
 const CATEGORIES = {
-    CHESS: 'chess'
+    CHESS: 'chess',
+    RNG: 'rng'
 }
 
 const CHESS_SERVICES = ['ktc_7993'];
+const RNG_SERVICE_ID = ['3999', '3998', '3997', '3996', '3995', '3994', '3993', '3992', '3991', '3990',
+                        '3989', '3988', '3987', '3986', '3985', '3984', '3983', '3982', '3981', '3980',
+                        '5998'];
 
 class TopWinnerMessageHandler extends MessageHandler{
     constructor() {
@@ -45,6 +52,9 @@ class TopWinnerMessageHandler extends MessageHandler{
                     this.commandManager.push(chessTopWinnerCommand);
                 }
             });
+        } else if (gameresult.category === CATEGORIES.RNG || CHESS_SERVICES.includes(gameresult.internal)){
+            const rngTopWinners = await RngTopWinnerModel.build(gameresult, rawMsg);
+            console.log('dskdksjdksj')
         }
     };
 }
