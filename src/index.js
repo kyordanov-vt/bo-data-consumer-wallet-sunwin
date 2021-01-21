@@ -152,7 +152,7 @@ serverReload.addHandler(TurnOverToSubscribeLog);
 TurnOverToSubscribeLog.start();
 
 //Promotion
-const PromotionToSubscribeLog = new SubscribeLogNoFilter(
+const promotionToSubscribeLog = new SubscribeLogNoFilter(
     'promotion',
     new PromotionMessageHandler(), 
     config.SOURCE_KAFKA_PROMOTION_TOPICS, 
@@ -162,8 +162,8 @@ const PromotionToSubscribeLog = new SubscribeLogNoFilter(
     [],
     'bo-forward-retry'
 );
-serverReload.addHandler(PromotionToSubscribeLog);
-PromotionToSubscribeLog.start();
+serverReload.addHandler(promotionToSubscribeLog);
+promotionToSubscribeLog.start();
 
 // chess
 const chessSubscribeLog = new SubscribeLog(

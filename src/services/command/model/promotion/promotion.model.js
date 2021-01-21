@@ -25,6 +25,7 @@ class PromotionModel {
           serviceId: gameresult.serviceId,
           status: gameresult.status,
           timeUTC: gameresult.time,
+          betId : gameresult.detail.betId,
           detail: gameresult.detail
         }
       })
