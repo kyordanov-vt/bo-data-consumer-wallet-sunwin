@@ -51,6 +51,7 @@ class FishGhostShipSessionModel {
 
           // jpInfo
           const jpInfo = {
+            initTime: gameresult.logInfo.initTime,
             originAmount: gameresult.logInfo.originJackpotAmount,
             originRTP: gameresult.logInfo.originJackpotRTP,
 

@@ -8,7 +8,7 @@ const FishGhostShipSessionModel = require('../command/model/fish/fish-ghost-ship
 const FishResultCommand = require('../command/model/fish/fish-result.command');
 const FishEventSantaCommand = require('../command/model/fish/fish-event-santa-result.command');
 const FishOpenLixiCommand = require('../command/model/fish/fish-open-lixi-result.command');
-const FishGhostShipUpdateSessionCommand = require('../command/model/fish/fish-ghost-ship-update-session.command');
+const FishGhostShipSessionCommand = require('../command/model/fish/fish-ghost-ship-session.command');
 
 const logger = require('../../lib/logger');
 const config = require('../../config');
@@ -68,8 +68,8 @@ class FishMessageHandler extends MessageHandler{
         case REQUEST_TYPE.GHOST_SHIP_ACTIVE:
           const fishGhostShipSession = await FishGhostShipSessionModel.build(gameresult, rawMsg);
           if(fishGhostShipSession.isValid() && !fishGhostShipSession.isSkipped()) {
-            const fishGhostShipUpdateSessionCommand = new FishGhostShipUpdateSessionCommand({ data: fishGhostShipSession }, this.commandManager)
-            return this.iteratorCommandManager.push(fishGhostShipUpdateSessionCommand);
+            const fishGhostShipSessionCommand = new FishGhostShipSessionCommand({ data: fishGhostShipSession })
+            return this.iteratorCommandManager.push(fishGhostShipSessionCommand);
           }
           break;
           
