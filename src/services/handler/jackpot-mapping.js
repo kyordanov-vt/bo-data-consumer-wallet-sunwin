@@ -532,55 +532,55 @@ module.exports = {
     //9992 tam quoc
     "TQ_JP_1_GRAND": {
         "serviceId": "9992",
-        "betId": [
+        "betIds": [
         "10"
         ]
     },
     "TQ_JP_2_GRAND": {
         "serviceId": "9992",
-        "betId": [
+        "betIds": [
         "20"
         ]
     },
     "TQ_JP_3_GRAND": {
         "serviceId": "9992",
-        "betId": [
+        "betIds": [
         "30"
         ]
     },
     "TQ_JP_4_GRAND": {
         "serviceId": "9992",
-        "betId": [
+        "betIds": [
         "40"
         ]
     },
     "TQ_JP_5_GRAND": {
         "serviceId": "9992",
-        "betId": [
+        "betIds": [
         "50"
         ]
     },
     "TQ_JP_6_GRAND": {
         "serviceId": "9992",
-        "betId": [
+        "betIds": [
         "60"
         ]
     },
     "TQ_JP_7_GRAND": {
         "serviceId": "9992",
-        "betId": [
+        "betIds": [
         "70"
         ]
     },
     "TQ_JP_8_GRAND": {
         "serviceId": "9992",
-        "betId": [
+        "betIds": [
         "80"
         ]
     },
     "TQ_JP_9_GRAND": {
         "serviceId": "9992",
-        "betId": [
+        "betIds": [
         "90"
         ]
     },
@@ -855,37 +855,37 @@ module.exports = {
     //9990 xmas
     "SWAR_JP_1_GRAND": {
         "serviceId": "9990",
-        "betId": [
+        "betIds": [
         "10"
         ],
     },
     "SWAR_JP_2_GRAND": {
         "serviceId": "9990",
-        "betId": [
+        "betIds": [
         "20"
         ],
     },
     "SWAR_JP_3_GRAND": {
         "serviceId": "9990",
-        "betId": [
+        "betIds": [
         "30"
         ],
     },
     "SWAR_JP_4_GRAND": {
         "serviceId": "9990",
-        "betId": [
+        "betIds": [
         "40"
         ],
     },
     "SWAR_JP_5_GRAND": {
         "serviceId": "9990",
-        "betId": [
+        "betIds": [
         "50"
         ],
     },
     "SWAR_JP_6_GRAND": {
         "serviceId": "9990",
-        "betId": [
+        "betIds": [
         "60"
         ],
     },
@@ -893,37 +893,37 @@ module.exports = {
     //9989 star wars
     "SWAR_JP_1_GRAND": {
         "serviceId": "9989",
-        "betId": [
+        "betIds": [
         "10"
         ],
     },
     "SWAR_JP_2_GRAND": {
         "serviceId": "9989",
-        "betId": [
+        "betIds": [
         "20"
         ],
     },
     "SWAR_JP_3_GRAND": {
         "serviceId": "9989",
-        "betId": [
+        "betIds": [
         "30"
         ],
     },
     "SWAR_JP_4_GRAND": {
         "serviceId": "9989",
-        "betId": [
+        "betIds": [
         "40"
         ],
     },
     "SWAR_JP_5_GRAND": {
         "serviceId": "9989",
-        "betId": [
+        "betIds": [
         "50"
         ],
     },
     "SWAR_JP_6_GRAND": {
         "serviceId": "9989",
-        "betId": [
+        "betIds": [
         "60"
         ],
     },
@@ -932,31 +932,31 @@ module.exports = {
     //9988 ai cap
     "AICAP_JP_1_GRAND": {
         "serviceId": "9988",
-        "betId": [
+        "betIds": [
         "10"
         ],
     },
     "AICAP_JP_2_GRAND": {
         "serviceId": "9988",
-        "betId": [
+        "betIds": [
         "20"
         ],
     },
     "AICAP_JP_3_GRAND": {
         "serviceId": "9988",
-        "betId": [
+        "betIds": [
         "30"
         ],
     },
     "AICAP_JP_4_GRAND": {
         "serviceId": "9988",
-        "betId": [
+        "betIds": [
         "40"
         ],
     },
     "AICAP_JP_5_GRAND": {
         "serviceId": "9988",
-        "betId": [
+        "betIds": [
         "50"
         ],
     },
@@ -964,7 +964,7 @@ module.exports = {
     //9987 dragon
     "FDRAGON_JP_1_MAJOR": {
         "serviceId": "9987",
-        "betId": [
+        "betIds": [
         "11",
         "12",
         "13",
@@ -975,7 +975,7 @@ module.exports = {
     },
     "FDRAGON_JP_1_GRAND": {
         "serviceId": "9987",
-        "betId": [
+        "betIds": [
         "11",
         "12",
         "13",
@@ -986,7 +986,7 @@ module.exports = {
     },
     "FDRAGON_JP_2_MAJOR": {
         "serviceId": "9987",
-        "betId": [
+        "betIds": [
         "21",
         "22",
         "23",
@@ -997,7 +997,7 @@ module.exports = {
     },
     "FDRAGON_JP_2_GRAN": {
         "serviceId": "9987",
-        "betId": [
+        "betIds": [
         "21",
         "22",
         "23",
@@ -1008,7 +1008,7 @@ module.exports = {
     },
     "FDRAGON_JP_3_MAJOR": {
         "serviceId": "9987",
-        "betId": [
+        "betIds": [
         "31",
         "32",
         "33",
@@ -1019,7 +1019,7 @@ module.exports = {
     },
     "FDRAGON_JP_3_GRAND": {
         "serviceId": "9987",
-        "betId": [
+        "betIds": [
         "31",
         "32",
         "33",
@@ -1030,7 +1030,7 @@ module.exports = {
     },
     "FDRAGON_JP_4_MAJOR": {
         "serviceId": "9987",
-        "betId": [
+        "betIds": [
         "41",
         "42",
         "43",
@@ -1041,7 +1041,7 @@ module.exports = {
     },
     "FDRAGON_JP_4_GRAND": {
         "serviceId": "9987",
-        "betId": [
+        "betIds": [
         "41",
         "42",
         "43",
@@ -1052,7 +1052,7 @@ module.exports = {
     },
     "FDRAGON_JP_5_MAJOR": {
         "serviceId": "9987",
-        "betId": [
+        "betIds": [
         "51",
         "52",
         "53",
@@ -1063,7 +1063,7 @@ module.exports = {
     },
     "FDRAGON_JP_5_GRAND": {
         "serviceId": "9987",
-        "betId": [
+        "betIds": [
         "51",
         "52",
         "53",
@@ -1075,31 +1075,31 @@ module.exports = {
     //Lixi 9986
     "LIXI_JP_1_GRAND": {
         "serviceId": "9986",
-        "betId": [
+        "betIds": [
         "10"
         ],
     },
     "LIXI_JP_2_GRAND": {
         "serviceId": "9986",
-        "betId": [
+        "betIds": [
         "20"
         ],
     },
     "LIXI_JP_3_GRAND": {
         "serviceId": "9986",
-        "betId": [
+        "betIds": [
         "30"
         ],
     },
     "LIXI_JP_4_GRAND": {
         "serviceId": "9986",
-        "betId": [
+        "betIds": [
         "40"
         ],
     },
     "LIXI_JP_5_GRAND": {
         "serviceId": "9986",
-        "betId": [
+        "betIds": [
         "50"
         ],
     },
@@ -1114,31 +1114,31 @@ module.exports = {
 
     "MDAO_JP_1_GRAND": {
         "serviceId": "9984",
-        "betId": [
+        "betIds": [
         "10"
         ],
     },
     "MDAO_JP_2_GRAND": {
         "serviceId": "9984",
-        "betId": [
+        "betIds": [
         "20"
         ],
     },
     "MDAO_JP_3_GRAND": {
         "serviceId": "9984",
-        "betId": [
+        "betIds": [
         "30"
         ],
     },
     "MDAO_JP_4_GRAND": {
         "serviceId": "9984",
-        "betId": [
+        "betIds": [
         "40"
         ],
     },
     "MDAO_JP_5_GRAND": {
         "serviceId": "9984",
-        "betId": [
+        "betIds": [
         "50"
         ],
     },
@@ -1146,7 +1146,7 @@ module.exports = {
     //9983 football
     "TQUAN_JP_GRAND": {
         "serviceId": "9983",
-        "betId": [
+        "betIds": [
         "10",
         "20",
         "30",
@@ -1157,7 +1157,7 @@ module.exports = {
     },
     "TQUAN_JP_MAJOR": {
         "serviceId": "9983",
-        "betId": [
+        "betIds": [
         "10",
         "20",
         "30",
@@ -1170,37 +1170,37 @@ module.exports = {
     //9982 football
     "FBALL_JP_1_GRAND": {
         "serviceId": "9982",
-        "betId": [
+        "betIds": [
         "10"
         ],
     },
     "FBALL_JP_2_GRAND": {
         "serviceId": "9982",
-        "betId": [
+        "betIds": [
         "20"
         ],
     },
     "FBALL_JP_3_GRAND": {
         "serviceId": "9982",
-        "betId": [
+        "betIds": [
         "30"
         ],
     },
     "FBALL_JP_4_GRAND": {
         "serviceId": "9982",
-        "betId": [
+        "betIds": [
         "40"
         ],
     },
     "FBALL_JP_5_GRAND": {
         "serviceId": "9982",
-        "betId": [
+        "betIds": [
         "50"
         ],
     },
     "FBALL_JP_6_GRAND": {
         "serviceId": "9982",
-        "betId": [
+        "betIds": [
         "60"
         ],
     },
@@ -1208,19 +1208,19 @@ module.exports = {
     //9980 THLQ
     "THLQ_JP_1_GRAND": {
         "serviceId": "9980",
-        "betId": [
+        "betIds": [
         "10"
         ],
     },
     "THLQ_JP_2_GRAND": {
         "serviceId": "9980",
-        "betId": [
+        "betIds": [
         "20"
         ],
     },
     "THLQ_JP_3_GRAND": {
         "serviceId": "9980",
-        "betId": [
+        "betIds": [
         "30"
         ],
     },
@@ -1228,31 +1228,31 @@ module.exports = {
     //9979 call of war
     "COWar_JP_1_GRAND": {
         "serviceId": "9979",
-        "betId": [
+        "betIds": [
         "10"
         ],
     },
     "COWar_JP_2_GRAND": {
         "serviceId": "9979",
-        "betId": [
+        "betIds": [
         "20"
         ],
     },
     "COWar_JP_3_GRAND": {
         "serviceId": "9979",
-        "betId": [
+        "betIds": [
         "30"
         ],
     },
     "COWar_JP_4_GRAND": {
         "serviceId": "9979",
-        "betId": [
+        "betIds": [
         "40"
         ],
     },
     "COWar_JP_5_GRAND": {
         "serviceId": "9979",
-        "betId": [
+        "betIds": [
         "50"
         ],
     },
@@ -1260,38 +1260,38 @@ module.exports = {
     //9977 metagear
     "MGEAR_JP_1_GRAND": {
         "serviceId": "9977",
-        "betId": [
+        "betIds": [
         "10"
         ],
     },
     "MGEAR_JP_2_GRAND": {
         "serviceId": "9977",
-        "betId": [
+        "betIds": [
         "20"
         ],
     },
     "MGEAR_JP_3_GRAND": {
         "serviceId": "9977",
-        "betId": [
+        "betIds": [
         "30"
         ],
     },
     "MGEAR_JP_4_GRAND": {
         "serviceId": "9977",
-        "betId": [
+        "betIds": [
         "40"
         ],
     },
     "MGEAR_JP_5_GRAND": {
         "serviceId": "9977",
-        "betId": [
+        "betIds": [
         "50"
         ],
     },
     // 9976 Aladin
     "ALADDIN_JP_1_GRAND": {
         "serviceId": "9976",
-        "betId": [
+        "betIds": [
         "11",
         "12",
         "13"
@@ -1300,7 +1300,7 @@ module.exports = {
     },
     "ALADDIN_JP_2_GRAND": {
         "serviceId": "9976",
-        "betId": [
+        "betIds": [
         "21",
         "22",
         "23"
@@ -1309,7 +1309,7 @@ module.exports = {
     },
     "ALADDIN_JP_3_GRAND": {
         "serviceId": "9976",
-        "betId": [
+        "betIds": [
         "31",
         "32",
         "33"
@@ -1755,7 +1755,7 @@ module.exports = {
     //9971 vampire
     "VP_JP_1_MINI": {
         "serviceId": "9971",
-        "betId": [
+        "betIds": [
         "11",
         "12",
         "13",
@@ -1766,7 +1766,7 @@ module.exports = {
     },
     "VP_JP_1_MINOR": {
         "serviceId": "9971",
-        "betId": [
+        "betIds": [
         "11",
         "12",
         "13",
@@ -1777,7 +1777,7 @@ module.exports = {
     },
     "VP_JP_1_MAJOR": {
         "serviceId": "9971",
-        "betId": [
+        "betIds": [
         "11",
         "12",
         "13",
@@ -1788,7 +1788,7 @@ module.exports = {
     },
     "VP_JP_1_GRAND": {
         "serviceId": "9971",
-        "betId": [
+        "betIds": [
         "11",
         "12",
         "13",
@@ -1799,7 +1799,7 @@ module.exports = {
     },
     "VP_JP_2_MINI": {
         "serviceId": "9971",
-        "betId": [
+        "betIds": [
         "21",
         "22",
         "23",
@@ -1810,7 +1810,7 @@ module.exports = {
     },
     "VP_JP_2_MINOR": {
         "serviceId": "9971",
-        "betId": [
+        "betIds": [
         "21",
         "22",
         "23",
@@ -1821,7 +1821,7 @@ module.exports = {
     },
     "VP_JP_2_MAJOR": {
         "serviceId": "9971",
-        "betId": [
+        "betIds": [
         "21",
         "22",
         "23",
@@ -1832,7 +1832,7 @@ module.exports = {
     },
     "VP_JP_2_GRAND": {
         "serviceId": "9971",
-        "betId": [
+        "betIds": [
         "21",
         "22",
         "23",
@@ -1843,7 +1843,7 @@ module.exports = {
     },
     "VP_JP_3_MINI": {
         "serviceId": "9971",
-        "betId": [
+        "betIds": [
         "31",
         "32",
         "33",
@@ -1854,7 +1854,7 @@ module.exports = {
     },
     "VP_JP_3_MINOR": {
         "serviceId": "9971",
-        "betId": [
+        "betIds": [
         "31",
         "32",
         "33",
@@ -1865,7 +1865,7 @@ module.exports = {
     },
     "VP_JP_3_MAJOR": {
         "serviceId": "9971",
-        "betId": [
+        "betIds": [
         "31",
         "32",
         "33",
@@ -1876,7 +1876,7 @@ module.exports = {
     },
     "VP_JP_3_GRAND": {
         "serviceId": "9971",
-        "betId": [
+        "betIds": [
         "31",
         "32",
         "33",
@@ -1887,7 +1887,7 @@ module.exports = {
     },
     "VP_JP_4_MINI": {
         "serviceId": "9971",
-        "betId": [
+        "betIds": [
         "41",
         "42",
         "43",
@@ -1898,7 +1898,7 @@ module.exports = {
     },
     "VP_JP_4_MINOR": {
         "serviceId": "9971",
-        "betId": [
+        "betIds": [
         "41",
         "42",
         "43",
@@ -1909,7 +1909,7 @@ module.exports = {
     },
     "VP_JP_4_MAJOR": {
         "serviceId": "9971",
-        "betId": [
+        "betIds": [
         "41",
         "42",
         "43",
@@ -1920,7 +1920,7 @@ module.exports = {
     },
     "VP_JP_4_GRAND": {
         "serviceId": "9971",
-        "betId": [
+        "betIds": [
         "41",
         "42",
         "43",
@@ -1931,7 +1931,7 @@ module.exports = {
     },
     "VP_JP_5_MINI": {
         "serviceId": "9971",
-        "betId": [
+        "betIds": [
         "51",
         "52",
         "53",
@@ -1942,7 +1942,7 @@ module.exports = {
     },
     "VP_JP_5_MINOR": {
         "serviceId": "9971",
-        "betId": [
+        "betIds": [
         "51",
         "52",
         "53",
@@ -1953,7 +1953,7 @@ module.exports = {
     },
     "VP_JP_5_MAJOR": {
         "serviceId": "9971",
-        "betId": [
+        "betIds": [
         "51",
         "52",
         "53",
@@ -1964,7 +1964,7 @@ module.exports = {
     },
     "VP_JP_5_GRAND": {
         "serviceId": "9971",
-        "betId": [
+        "betIds": [
         "51",
         "52",
         "53",
@@ -1975,7 +1975,7 @@ module.exports = {
     },
     "VP_JP_6_MINI": {
         "serviceId": "9971",
-        "betId": [
+        "betIds": [
         "61",
         "62",
         "63",
@@ -1986,7 +1986,7 @@ module.exports = {
     },
     "VP_JP_6_MINOR": {
         "serviceId": "9971",
-        "betId": [
+        "betIds": [
         "61",
         "62",
         "63",
@@ -1997,7 +1997,7 @@ module.exports = {
     },
     "VP_JP_6_MAJOR": {
         "serviceId": "9971",
-        "betId": [
+        "betIds": [
         "61",
         "62",
         "63",
@@ -2008,7 +2008,7 @@ module.exports = {
     },
     "VP_JP_6_GRAND": {
         "serviceId": "9971",
-        "betId": [
+        "betIds": [
         "61",
         "62",
         "63",
@@ -2022,42 +2022,42 @@ module.exports = {
     
     "XMASML_JP_1_GRAND": {
         "serviceId": "9970",
-        "betId": [
+        "betIds": [
         "10"
         ],
         "betIdAlias": "10"
     },
     "XMASML_JP_2_GRAND": {
         "serviceId": "9970",
-        "betId": [
+        "betIds": [
         "20"
         ],
         "betIdAlias": "20"
     },
     "XMASML_JP_3_GRAND": {
         "serviceId": "9970",
-        "betId": [
+        "betIds": [
         "30"
         ],
         "betIdAlias": "30"
     },
     "XMASML_JP_4_GRAND": {
         "serviceId": "9970",
-        "betId": [
+        "betIds": [
         "40"
         ],
         "betIdAlias": "40"
     },
     "XMASML_JP_5_GRAND": {
         "serviceId": "9970",
-        "betId": [
+        "betIds": [
         "50"
         ],
         "betIdAlias": "50"
     },
     "XMASML_JP_6_GRAND": {
         "serviceId": "9970",
-        "betId": [
+        "betIds": [
         "60"
         ],
         "betIdAlias": "60"
@@ -2066,146 +2066,188 @@ module.exports = {
     // 9968 forturne gong
     "FTGONG_JP_1_GRAND": {
         "serviceId": "9968",
-        "betId": [
+        "betIds": [
         "10"
         ],
     },
     "FTGONG_JP_1_MAJOR": {
         "serviceId": "9968",
-        "betId": [
+        "betIds": [
         "10"
         ],
     },
     "FTGONG_JP_1_MINOR": {
         "serviceId": "9968",
-        "betId": [
+        "betIds": [
         "10"
         ],
     },
     "FTGONG_JP_1_MINI": {
         "serviceId": "9968",
-        "betId": [
+        "betIds": [
         "10"
         ],
     },
     "FTGONG_JP_2_GRAND": {
         "serviceId": "9968",
-        "betId": [
+        "betIds": [
         "20"
         ],
     },
     "FTGONG_JP_2_MAJOR": {
         "serviceId": "9968",
-        "betId": [
+        "betIds": [
         "20"
         ],
     },
     "FTGONG_JP_2_MINOR": {
         "serviceId": "9968",
-        "betId": [
+        "betIds": [
         "20"
         ],
     },
     "FTGONG_JP_2_MINI": {
         "serviceId": "9968",
-        "betId": [
+        "betIds": [
         "20"
         ],
     },
     "FTGONG_JP_3_GRAND": {
         "serviceId": "9968",
-        "betId": [
+        "betIds": [
         "30"
         ],
     },
     "FTGONG_JP_3_MAJOR": {
         "serviceId": "9968",
-        "betId": [
+        "betIds": [
         "30"
         ],
     },
     "FTGONG_JP_3_MINOR": {
         "serviceId": "9968",
-        "betId": [
+        "betIds": [
         "30"
         ],
     },
     "FTGONG_JP_3_MINI": {
         "serviceId": "9968",
-        "betId": [
+        "betIds": [
         "30"
         ],
     },
     "FTGONG_JP_4_GRAND": {
         "serviceId": "9968",
-        "betId": [
+        "betIds": [
         "40"
         ],
     },
     "FTGONG_JP_4_MAJOR": {
         "serviceId": "9968",
-        "betId": [
+        "betIds": [
         "40"
         ],
     },
     "FTGONG_JP_4_MINOR": {
         "serviceId": "9968",
-        "betId": [
+        "betIds": [
         "40"
         ],
     },
     "FTGONG_JP_4_MINI": {
         "serviceId": "9968",
-        "betId": [
+        "betIds": [
         "40"
         ],
     },
     "FTGONG_JP_5_GRAND": {
         "serviceId": "9968",
-        "betId": [
+        "betIds": [
         "50"
         ],
     },
     "FTGONG_JP_5_MAJOR": {
         "serviceId": "9968",
-        "betId": [
+        "betIds": [
         "50"
         ],
     },
     "FTGONG_JP_5_MINOR": {
         "serviceId": "9968",
-        "betId": [
+        "betIds": [
         "50"
         ],
     },
     "FTGONG_JP_5_MINI": {
         "serviceId": "9968",
-        "betId": [
+        "betIds": [
         "50"
         ],
     },
     "FTGONG_JP_6_GRAND": {
         "serviceId": "9968",
-        "betId": [
+        "betIds": [
         "60"
         ],
     },
     "FTGONG_JP_6_MAJOR": {
         "serviceId": "9968",
-        "betId": [
+        "betIds": [
         "60"
         ],
     },
     "FTGONG_JP_6_MINOR": {
         "serviceId": "9968",
-        "betId": [
+        "betIds": [
         "60"
         ],
     },
     "FTGONG_JP_6_MINI": {
         "serviceId": "9968",
-        "betId": [
+        "betIds": [
         "60"
         ],
     },
+    // BC
+    "5998-JP-DAILOC" : {
+        "serviceId" : "5998",
+        "betIds" : [0]
+    },
+
+    // Sicbo Phoenix
+    "3996-JP-GRAND" : {
+        "serviceId" : "3996",
+        "betIds" : [0]
+    },
+
+    // Stud
+    "3988-JP-B01-GRAND" : {
+        "serviceId" : "3988",
+        "betIds" : [0]
+    },
+    "3988-JP-B02-GRAND" : {
+        "serviceId" : "3988",
+        "betIds" : [0]
+    },
+    "3988-JP-B03-GRAND" : {
+        "serviceId" : "3988",
+        "betIds" : [0]
+    },
+    "3988-JP-B04-GRAND" : {
+        "serviceId" : "3988",
+        "betIds" : [0]
+    },
+    "3988-JP-B05-GRAND" : {
+        "serviceId" : "3988",
+        "betIds" : [0]
+    },
+    "3988-JP-B06-GRAND" : {
+        "serviceId" : "3988",
+        "betIds" : [0]
+    },
+    "3988-JP-B07-GRAND" : {
+        "serviceId" : "3988",
+        "betIds" : [0]
+    }
+
 }
