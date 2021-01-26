@@ -73,8 +73,8 @@ class FishGhostShipSessionModel {
           let totalHistoryBet = 0;
           let userBets;
           const startedAt = (gameresult.logInfo.init && gameresult.logInfo.init.buildTick) || timestamp;
-          const expiredAt = (gameresult.logInfo.end && gameresult.logInfo.end.buildTick) || timestamp;
-          const durationTime = startedAt && expiredAt && (expiredAt - startedAt) || null;
+          const endedAt = (gameresult.logInfo.end && gameresult.logInfo.end.buildTick) || timestamp;
+          const durationTime = startedAt && endedAt && (endedAt - startedAt) || null;
 
           if(gameresult.logInfo.end) {
 
@@ -144,7 +144,7 @@ class FishGhostShipSessionModel {
                 distributors,
                 receivers,
                 startedAt,
-                expiredAt,
+                endedAt,
                 durationTime,
                 timestamp,
                 isActive: true,

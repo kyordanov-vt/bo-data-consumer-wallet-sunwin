@@ -59,7 +59,9 @@ class FishResultModel {
             (gameresult.requestType === "Command" && gameresult.logInfo.result.fishKind === SPECIAL_FISH.GHOST_SHIP) ||
             gameresult.requestType === 'GhostShipSessionEnd' ||
             gameresult.requestType === 'GhostShipInheritance' ||
-            gameresult.requestType === 'GhostShipSessionExpiry'
+            gameresult.requestType === 'GhostShipSessionExpiry' ||
+            gameresult.requestType === 'IdleGhostShipSession' ||
+            gameresult.requestType === 'ActiveGhostShipSession'
           ) {
             return new FishResultModel({ msg: { isSkipped: true } });
           }
