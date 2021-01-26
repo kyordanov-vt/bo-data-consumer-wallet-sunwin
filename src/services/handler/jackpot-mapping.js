@@ -2248,6 +2248,47 @@ module.exports = {
     "3988-JP-B07-GRAND" : {
         "serviceId" : "3988",
         "betIds" : [0]
-    }
+    },
 
+    // Fish
+    "TPDD1999_JP_GRAND" : {
+        "serviceId" : "1999",
+        "betIds" : [0]
+    },
+    "TPDD1998_JP_GRAND" : {
+        "serviceId" : "1998",
+        "betIds" : [0]
+    },
+    "TPDD1997_JP_GRAND" : {
+        "serviceId" : "1997",
+        "betIds" : [0]
+    },
+    "TPDD1996_JP_GRAND" : {
+        "serviceId" : "1996",
+        "betIds" : [0]
+    },
+    "TPDD1995_JP_GRAND" : {
+        "serviceId" : "1995",
+        "betIds" : [0]
+    },
+    "TPDD1994_JP_GRAND" : {
+        "serviceId" : "1994",
+        "betIds" : [0]
+    },
+    "TPDD1993_JP_GRAND" : {
+        "serviceId" : "1993",
+        "betIds" : [0]
+    },
+    "TPDD1992_JP_GRAND" : {
+        "serviceId" : "1992",
+        "betIds" : [0]
+    },
+    "TPDD1991_JP_GRAND" : {
+        "serviceId" : "1991",
+        "betIds" : [0]
+    },
+    "TPDD1990_JP_GRAND" : {
+        "serviceId" : "1990",
+        "betIds" : [0]
+    },
 }
