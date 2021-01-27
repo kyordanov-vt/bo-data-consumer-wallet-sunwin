@@ -24,21 +24,293 @@ module.exports = {
     },
     
     // AKTV 9998
-    "AKTV_JP_1_MINI" : {
-        "serviceId" : "9998",
-        "betIds" : ["10"]
+    "AKTV_JP_1_MINI": {
+        "serviceId": "9999",
+        "betIds": [
+            "10"
+        ]
     },
-    "AKTV_JP_1_MINOR" : {
-        "serviceId" : "9998",
-        "betIds" : ["10"]
+    "AKTV_JP_1_MINOR": {
+        "serviceId": "9999",
+        "betIds": [
+            "10"
+        ]
     },
-    "AKTV_JP_1_MAJOR" : {
-        "serviceId" : "9998",
-        "betIds" : ["10"]
+    "AKTV_JP_1_MAJOR": {
+        "serviceId": "9999",
+        "betIds": [
+            "10"
+        ]
     },
-    "AKTV_JP_1_GRAND" : {
-        "serviceId" : "9998",
-        "betIds" : ["10"]
+    "AKTV_JP_1_GRAND": {
+        "serviceId": "9999",
+        "betIds": [
+            "10"
+        ]
+    },
+    "AKTV_JP_2_MINI": {
+        "serviceId": "9999",
+        "betIds": [
+            "20"
+        ]
+    },
+    "AKTV_JP_2_MINOR": {
+        "serviceId": "9999",
+        "betIds": [
+            "20"
+        ]
+    },
+    "AKTV_JP_2_MAJOR": {
+        "serviceId": "9999",
+        "betIds": [
+            "20"
+        ]
+    },
+    "AKTV_JP_2_GRAND": {
+        "serviceId": "9999",
+        "betIds": [
+            "20"
+        ]
+    },
+    "AKTV_JP_4_MINI": {
+        "serviceId": "9999",
+        "betIds": [
+            "30"
+        ]
+    },
+    "AKTV_JP_4_MINOR": {
+        "serviceId": "9999",
+        "betIds": [
+            "30"
+        ]
+    },
+    "AKTV_JP_4_MAJOR": {
+        "serviceId": "9999",
+        "betIds": [
+            "30"
+        ]
+    },
+    "AKTV_JP_4_GRAND": {
+        "serviceId": "9999",
+        "betIds": [
+            "30"
+        ]
+    },
+    "AKTV_JP_10_MINI": {
+        "serviceId": "9999",
+        "betIds": [
+            "40"
+        ]
+    },
+    "AKTV_JP_10_MINOR": {
+        "serviceId": "9999",
+        "betIds": [
+            "40"
+        ]
+    },
+    "AKTV_JP_10_MAJOR": {
+        "serviceId": "9999",
+        "betIds": [
+            "40"
+        ]
+    },
+    "AKTV_JP_10_GRAND": {
+        "serviceId": "9999",
+        "betIds": [
+            "40"
+        ]
+    },
+    "AKTV_JP_20_MINI": {
+        "serviceId": "9999",
+        "betIds": [
+            "50"
+        ]
+    },
+    "AKTV_JP_20_MINOR": {
+        "serviceId": "9999",
+        "betIds": [
+            "50"
+        ]
+    },
+    "AKTV_JP_20_MAJOR": {
+        "serviceId": "9999",
+        "betIds": [
+            "50"
+        ]
+    },
+    "AKTV_JP_20_GRAND": {
+        "serviceId": "9999",
+        "betIds": [
+            "50"
+        ]
+    },
+    "AKTV_JP_40_MINI": {
+        "serviceId": "9999",
+        "betIds": [
+            "60"
+        ]
+    },
+    "AKTV_JP_40_MINOR": {
+        "serviceId": "9999",
+        "betIds": [
+            "60"
+        ]
+    },
+    "AKTV_JP_40_MAJOR": {
+        "serviceId": "9999",
+        "betIds": [
+            "60"
+        ]
+    },
+    "AKTV_JP_40_GRAND": {
+        "serviceId": "9999",
+        "betIds": [
+            "60"
+        ]
+    },
+    "AKTV_JP_100_MINI": {
+        "serviceId": "9999",
+        "betIds": [
+            "70"
+        ]
+    },
+    "AKTV_JP_100_MINOR": {
+        "serviceId": "9999",
+        "betIds": [
+            "70"
+        ]
+    },
+    "AKTV_JP_100_MAJOR": {
+        "serviceId": "9999",
+        "betIds": [
+            "70"
+        ]
+    },
+    "AKTV_JP_100_GRAND": {
+        "serviceId": "9999",
+        "betIds": [
+            "70"
+        ]
+    },
+    "AKTV_JP_200_MINI": {
+        "serviceId": "9999",
+        "betIds": [
+            "80"
+        ]
+    },
+    "AKTV_JP_200_MINOR": {
+        "serviceId": "9999",
+        "betIds": [
+            "80"
+        ]
+    },
+    "AKTV_JP_200_MAJOR": {
+        "serviceId": "9999",
+        "betIds": [
+            "80"
+        ]
+    },
+    "AKTV_JP_200_GRAND": {
+        "serviceId": "9999",
+        "betIds": [
+            "80"
+        ]
+    },
+    "AKTV_JP_400_MINI": {
+        "serviceId": "9999",
+        "betIds": [
+            "90"
+        ]
+    },
+    "AKTV_JP_400_MINOR": {
+        "serviceId": "9999",
+        "betIds": [
+            "90"
+        ]
+    },
+    "AKTV_JP_400_MAJOR": {
+        "serviceId": "9999",
+        "betIds": [
+            "90"
+        ]
+    },
+    "AKTV_JP_400_GRAND": {
+        "serviceId": "9999",
+        "betIds": [
+            "90"
+        ]
+    },
+    "AKTV_JP_2000_MINI": {
+        "serviceId": "9999",
+        "betIds": [
+            "a0"
+        ]
+    },
+    "AKTV_JP_2000_MINOR": {
+        "serviceId": "9999",
+        "betIds": [
+            "a0"
+        ]
+    },
+    "AKTV_JP_2000_MAJOR": {
+        "serviceId": "9999",
+        "betIds": [
+            "a0"
+        ]
+    },
+    "AKTV_JP_2000_GRAND": {
+        "serviceId": "9999",
+        "betIds": [
+            "a0"
+        ]
+    },
+    "AKTV_JP_4000_MINI": {
+        "serviceId": "9999",
+        "betIds": [
+            "b0"
+        ]
+    },
+    "AKTV_JP_4000_MINOR": {
+        "serviceId": "9999",
+        "betIds": [
+            "b0"
+        ]
+    },
+    "AKTV_JP_4000_MAJOR": {
+        "serviceId": "9999",
+        "betIds": [
+            "b0"
+        ]
+    },
+    "AKTV_JP_4000_GRAND": {
+        "serviceId": "9999",
+        "betIds": [
+            "b0"
+        ]
+    },
+    "AKTV_JP_1000_MINI": {
+        "serviceId": "9999",
+        "betIds": [
+            "c0"
+        ]
+    },
+    "AKTV_JP_1000_MINOR": {
+        "serviceId": "9999",
+        "betIds": [
+            "c0"
+        ]
+    },
+    "AKTV_JP_1000_MAJOR": {
+        "serviceId": "9999",
+        "betIds": [
+            "c0"
+        ]
+    },
+    "AKTV_JP_1000_GRAND": {
+        "serviceId": "9999",
+        "betIds": [
+            "c0"
+        ]
     },
     //ThangBom 9997
     "ThangBom_JP_1_GRAND" : {
@@ -965,112 +1237,112 @@ module.exports = {
     "FDRAGON_JP_1_MAJOR": {
         "serviceId": "9987",
         "betIds": [
-        "11",
-        "12",
-        "13",
-        "14",
-        "15"
+            "11",
+            "21",
+            "31",
+            "41",
+            "51"
         ],
-        "betIdAlias": "10"
+        "betIdAlias": "01"
     },
     "FDRAGON_JP_1_GRAND": {
         "serviceId": "9987",
         "betIds": [
-        "11",
-        "12",
-        "13",
-        "14",
-        "15"
+            "11",
+            "21",
+            "31",
+            "41",
+            "51"
         ],
-        "betIdAlias": "10"
+        "betIdAlias": "01"
     },
     "FDRAGON_JP_2_MAJOR": {
         "serviceId": "9987",
         "betIds": [
-        "21",
-        "22",
-        "23",
-        "24",
-        "25"
+            "12",
+            "22",
+            "32",
+            "42",
+            "52"
         ],
-        "betIdAlias": "20"
+        "betIdAlias": "02"
     },
-    "FDRAGON_JP_2_GRAN": {
+    "FDRAGON_JP_2_GRAND": {
         "serviceId": "9987",
         "betIds": [
-        "21",
-        "22",
-        "23",
-        "24",
-        "25"
+            "12",
+            "22",
+            "32",
+            "42",
+            "52"
         ],
-        "betIdAlias": "20"
+        "betIdAlias": "02"
     },
     "FDRAGON_JP_3_MAJOR": {
         "serviceId": "9987",
         "betIds": [
-        "31",
-        "32",
-        "33",
-        "34",
-        "35"
+            "13",
+            "23",
+            "33",
+            "43",
+            "53"
         ],
-        "betIdAlias": "30"
+        "betIdAlias": "03"
     },
     "FDRAGON_JP_3_GRAND": {
         "serviceId": "9987",
         "betIds": [
-        "31",
-        "32",
-        "33",
-        "34",
-        "35"
+            "13",
+            "23",
+            "33",
+            "43",
+            "53"
         ],
-        "betIdAlias": "30"
+        "betIdAlias": "03"
     },
     "FDRAGON_JP_4_MAJOR": {
         "serviceId": "9987",
         "betIds": [
-        "41",
-        "42",
-        "43",
-        "44",
-        "45"
+            "14",
+            "24",
+            "34",
+            "44",
+            "54"
         ],
-        "betIdAlias": "40"
+        "betIdAlias": "04"
     },
     "FDRAGON_JP_4_GRAND": {
         "serviceId": "9987",
         "betIds": [
-        "41",
-        "42",
-        "43",
-        "44",
-        "45"
+            "14",
+            "24",
+            "34",
+            "44",
+            "54"
         ],
-        "betIdAlias": "40"
+        "betIdAlias": "04"
     },
     "FDRAGON_JP_5_MAJOR": {
         "serviceId": "9987",
         "betIds": [
-        "51",
-        "52",
-        "53",
-        "54",
-        "55"
+            "15",
+            "25",
+            "35",
+            "45",
+            "55"
         ],
-        "betIdAlias": "50"
+        "betIdAlias": "05"
     },
     "FDRAGON_JP_5_GRAND": {
         "serviceId": "9987",
         "betIds": [
-        "51",
-        "52",
-        "53",
-        "54",
-        "55"
+            "15",
+            "25",
+            "35",
+            "45",
+            "55"
         ],
-        "betIdAlias": "50"
+        "betIdAlias": "05"
     },
     //Lixi 9986
     "LIXI_JP_1_GRAND": {

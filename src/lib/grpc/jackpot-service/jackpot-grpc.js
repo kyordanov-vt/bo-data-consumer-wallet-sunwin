@@ -1,6 +1,8 @@
 const grpc = require('grpc');
 const protoLoader = require('@grpc/proto-loader');
 const { JACKPOT_SERVICE_GRPC_HOST } = require('../../../config');
+const logger = require('../../../lib/logger');
+
 const SORT_MAPPING = {
     "JACKPOT_ID": 0,
     "MONEY": 1,
@@ -39,12 +41,12 @@ class JackpotGRPCService {
     }
 
     async getLogs() {
+        let allJackpot = {};
         try {
             const { clients } = this;
             const promises = clients.map((client) => _callGrpcService(client, 'getJackpots', {}));
             const responses = await Promise.all(promises);
 
-            let allJackpot = {};
             responses.forEach(aResponse => {
                 allJackpot = Object.assign(allJackpot, JSON.parse(aResponse.data));
             })
@@ -58,7 +60,9 @@ class JackpotGRPCService {
 
             return listJackpotResponse;
         } catch (err) {
-            throw ServerError('Error when getting jackpot list logs.', err);
+            logger.logDebug('Error when getting jackpot list logs: ', err.message);
+            logger.logDebug('Error when getting jackpot list logs: ', err);
+            return allJackpot;
         }
     }
 }
