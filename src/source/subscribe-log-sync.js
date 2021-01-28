@@ -35,7 +35,6 @@ function start({ subscribeTopics = [], subscribeGroupId, subscribeHandler, servi
 
   kafkaConsumer = new KafkaConsumer(kafkaOptions, logger);
   kafkaConsumer.registerHandler(async (messageList, heartbeat) => {
-    logger.logInfo('Number message in batch: %s', messageList.length);
     const originalMessageList = messageList;
 
     _checkAndTurnConsumerStatus();

@@ -18,10 +18,10 @@ class NoBufferCommandsManager extends CommandManager {
         return this.batchEsProcess(commands).finally( () => {
             if(this.numberProcessingBatch >= 0) {
                 this.numberProcessingBatch--;
-                logger.logInfo('%s Current Number Processing Batch - %s', this.name, this.numberProcessingBatch);
+                logger.logInfo('[%s] Current Number Processing Batch - %s', this.name, this.numberProcessingBatch);
             } else {
                 this.numberProcessingBatch = 0;
-                logger.logError('%s Current Number Processing Batch err: %s', this.name, this.numberProcessingBatch);
+                logger.logError('[%s] Current Number Processing Batch err: %s', this.name, this.numberProcessingBatch);
             }
         });
     }

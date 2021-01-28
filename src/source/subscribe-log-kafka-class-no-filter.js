@@ -48,7 +48,6 @@ class SubscribeLogSync {
     this.kafkaConsumer = new KafkaConsumer(kafkaOptions, logger);
 
     this.kafkaConsumer.registerHandler(async (messageList, heartbeat) => {
-      logger.logInfo("Number message in batch: %s", messageList.length);
       const originalMessageList = messageList;
 
       this._checkAndTurnConsumerStatus();

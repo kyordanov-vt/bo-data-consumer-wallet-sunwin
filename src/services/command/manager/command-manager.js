@@ -87,8 +87,9 @@ class CommandManager {
 
             while (this._checkAvailableProcess()) {
                 try {
+                    const startTime = Date.now();
                     await this._batchProcess(this._commandQueue.splice(0, this._numberProcessMessages));
-                    logger.logInfo(`Remaining data [length=%s]`, this._commandQueue.length);
+                    logger.logInfo('[%s] _batchProcess in %s ms. Remaining data [length=%s]', this.name, (Date.now() - startTime), this._commandQueue.length);
                 } catch (error) {
                     logger.logError('_batchProcess err: %s', error);
                 }
@@ -111,12 +112,12 @@ class CommandManager {
 
     _checkStatusHandler(cb) {
         if (_.isEmpty(this._commandQueue) &&  this.numberProcessingBatch == 0) {
-            logger.logInfo('Command handler stopped');
+            logger.logInfo('[%s] Command handler stopped', this.name);
             if (_.isFunction(cb)) {
                 cb();
             }
         } else {
-            logger.logInfo(`Remaining data [length=%s]`, this._commandQueue.length);
+            logger.logInfo(`[%s] Remaining data [length=%s]`, this.name, this._commandQueue.length);
             setTimeout(() => { this._checkStatusHandler(cb); }, 2000);
         }
     }
@@ -167,8 +168,8 @@ class CommandManager {
                             return;
                         }
 
-                        logger.logError('batchEsProcess has error: %j', esCommand.error);
-                        logger.logError('batchEsProcess has error with command %s:  %j', commands[index].type, commands[index].data);
+                        logger.logError('[%s] batchEsProcess has error: %j', this.name, esCommand.error);
+                        logger.logError('[%s] batchEsProcess has error with command %s:  %j', this.name, commands[index].type, commands[index].data);
                         errorData.push(esCommand.error);
 
                         if (esProcessType === ERROR_PROCESS_TYPE.RETRYABLE) {
@@ -199,13 +200,11 @@ class CommandManager {
                     await this._delayProcess(this._delayProcessTime);
                 }
             } else {
-                logger.logDebug('Insert result success.');
+                // logger.logDebug('Insert result success.');
                 successCommands.push(...commands);
             }
 
             this.commitMessage(commands[commands.length - 1].getData().rawMsg);
-            logger.logDebug(`Successfully handle batchEsProcess.`);
-            logger.logInfo(`===== Remained %s Queue data [%s] =====`, this.name, this._commandQueue.length);
             
             successCommands.forEach((successCommand) => successCommand.processDone());
 

@@ -34,7 +34,7 @@ class FishMessageHandler extends MessageHandler{
       intervalProcessTime: INTERVAL_PROCESS_TIME, 
       maxNumberProcessBatch: MAX_NUMBER_PROCESS_BATCH, 
       delayProcessTime: DELAY_PROCESS_TIME,
-      name: 'Fish Command Manager'
+      name: 'fish-command-manager'
     }));
 
     this.iteratorCommandManager = new IteratorCommandManager({
@@ -42,7 +42,7 @@ class FishMessageHandler extends MessageHandler{
       intervalProcessTime: INTERVAL_PROCESS_TIME, 
       maxNumberProcessBatch: MAX_NUMBER_PROCESS_BATCH, 
       delayProcessTime: DELAY_PROCESS_TIME,
-      name: 'Fish Iterator Command Manager'
+      name: 'fish-iterator-command-manager'
     })
   }
   async processData(gameresult, rawMsg){
