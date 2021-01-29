@@ -88,8 +88,9 @@ class CommandManager {
             while (this._checkAvailableProcess()) {
                 try {
                     const startTime = Date.now();
-                    await this._batchProcess(this._commandQueue.splice(0, this._numberProcessMessages));
-                    logger.logInfo('[%s] _batchProcess in %s ms. Remaining data [length=%s]', this.name, (Date.now() - startTime), this._commandQueue.length);
+                    const batchCommand = this._commandQueue.splice(0, this._numberProcessMessages);
+                    await this._batchProcess(batchCommand);
+                    logger.logInfo('[%s] _batchProcess %s command(s) in %s ms. Remaining data [length=%s]', this.name, batchCommand.length, (Date.now() - startTime), this._commandQueue.length);
                 } catch (error) {
                     logger.logError('_batchProcess err: %s', error);
                 }
