@@ -89,9 +89,9 @@ class WalletResultModel {
           transformVersion  : '1.0',
         });
       } catch (error) {
-        logger.logError('WalletResultModel.build has error: %s - rawMsg: %j', err.message, rawMsg);
-        logger.logDebug('error: %s - rawMsg: %j', err, rawMsg);
-        telegram.sendMessage(`WalletResultModel.build has error: ${err.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
+        logger.logError('WalletResultModel.build has error: %s - rawMsg: %j', error.message, rawMsg);
+        logger.logDebug('error: %s - rawMsg: %j', error, rawMsg);
+        telegram.sendMessage(`WalletResultModel.build has error: ${error.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
         return [];
       }
     }
