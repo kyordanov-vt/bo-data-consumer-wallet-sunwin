@@ -28,7 +28,7 @@ class WalletMessageHandler extends MessageHandler{
         logger.logDebug(`Wallet handler received new message %j`, gameresult);
     
         const walletModel = await WalletModel.build(gameresult, rawMsg);
-        if (walletModel.isSkipped()) {
+        if (!walletModel || walletModel.isSkipped()) {
             return;
         }
 

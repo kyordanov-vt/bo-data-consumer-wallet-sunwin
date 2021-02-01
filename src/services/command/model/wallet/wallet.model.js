@@ -3,6 +3,8 @@ const userService = require('../../../user-service');
 const logger = require('../../../../lib/logger');
 const telegram = require('../../../../lib/telegram');
 
+const config = require('../../../../config');
+
 class WalletResultModel {
     constructor(data) {
       Object.assign(this, data);
@@ -92,7 +94,7 @@ class WalletResultModel {
         logger.logError('WalletResultModel.build has error: %s - rawMsg: %j', error.message, rawMsg);
         logger.logDebug('error: %s - rawMsg: %j', error, rawMsg);
         telegram.sendMessage(`WalletResultModel.build has error: ${error.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
-        return [];
+        return null;
       }
     }
 
