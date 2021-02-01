@@ -49,6 +49,12 @@ class FishMessageHandler extends MessageHandler{
     try {
       logger.logDebug(`Fish hanlder received new message %j`, gameresult);
 
+      // support prod. Can be removed after 01/02/2021.
+      // Fish 3 (1993), ignore all message < 01/02/2021
+      if (gameresult.internal === '1993' && gameresult.timeUTC < 1612112400000) {
+        return;
+      }
+
       switch (gameresult.requestType) {
         // open lixi
         case REQUEST_TYPE.OPEN_LIXI:
