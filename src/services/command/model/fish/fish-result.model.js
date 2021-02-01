@@ -386,7 +386,8 @@ class FishResultModel {
           let ghostShipInfo;
           if(sessionType === FishResultModel.FISH_SESSION_TYPE.GHOST_SHIP) {
             ghostShipInfo = {
-              id: gameresult.logInfo.result.fishId
+              id: gameresult.logInfo.result.fishId,
+              level: gameresult.logInfo.stateLevel || 1,
             }
           }
         
