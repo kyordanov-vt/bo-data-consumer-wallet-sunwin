@@ -30,23 +30,30 @@ class FishGhostShipSessionModel {
           const rtp = gameresult.logInfo.rtp;
 
           let sessionType;
+          let level = 1;
           if (gameresult.requestType === 'GhostShipSessionExpiry') {
             sessionType = FishGhostShipSessionModel.SESSION_TYPE.EXPIRY;
+            level = gameresult.logInfo.stateLevel;
           }
           if (gameresult.requestType === 'GhostShipInheritance') {
             sessionType = FishGhostShipSessionModel.SESSION_TYPE.INHERITANCE;
+            level = gameresult.logInfo.stateLevel;
           }
           if (gameresult.requestType === 'GhostShipSessionEnd') {
             sessionType = FishGhostShipSessionModel.SESSION_TYPE.END;
+            level = gameresult.logInfo.end && gameresult.logInfo.end.stateLevel;
           }
           if (gameresult.requestType === 'GhostShipSessionEnd' && fishStatus === 'dead') {
             sessionType = FishGhostShipSessionModel.SESSION_TYPE.DEAD;
+            level = gameresult.logInfo.end && gameresult.logInfo.end.stateLevel;
           }
           if (gameresult.requestType === 'IdleGhostShipSession') {
             sessionType = FishGhostShipSessionModel.SESSION_TYPE.IDLE;
+            level = gameresult.logInfo.stateLevel;
           }
           if (gameresult.requestType === 'ActiveGhostShipSession') {
             sessionType = FishGhostShipSessionModel.SESSION_TYPE.ACTIVE;
+            level = gameresult.logInfo.stateLevel;
           }
 
           // jpInfo
@@ -130,6 +137,7 @@ class FishGhostShipSessionModel {
                 deskId,
                 sessionType,
                 fishId,
+                level,
                 ghostShipId,
                 jpInfo,
                 factor,
