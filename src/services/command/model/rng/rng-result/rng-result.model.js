@@ -62,11 +62,17 @@ class RngResultModel {
     
         if (!_.isEmpty(playerLog.betInfos)) {
           for (const bi of playerLog.betInfos) {
+            let bonus = {};
+            if(serviceId === '3998'){
+              bonus.amount = bi.moneyWinEvent;
+              bonus.type = playerLog.eventRate;
+            }
             betInfo.betGates.push({
               gateId    : bi.gate,
               betAmount : bi.moneyBet,
               winAmount : bi.moneyWin,
-              rate : bi.rate
+              rate : bi.rate,
+              bonus,
             });
           }
         }
