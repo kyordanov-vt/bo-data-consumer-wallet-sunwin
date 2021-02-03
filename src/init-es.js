@@ -10,6 +10,8 @@ async function initEs(templateName, indexTemplatePattern, searchAlias, mappings 
     indexTemplatePattern = config.ES_PREFIX + indexTemplatePattern;
     searchAlias = config.ES_PREFIX + searchAlias;
     try {
+        console.log('=========================');
+        console.log('Update template:', templateName);
         let createTemplateResponse = await axios({
             url : `${config.ES_HOST}/_template/${templateName}?include_type_name=true`,
             method : 'put',
@@ -27,10 +29,9 @@ async function initEs(templateName, indexTemplatePattern, searchAlias, mappings 
             }
         })
 
-        console.log(createTemplateResponse.data);
+        console.log('Update template:', templateName, '=>', createTemplateResponse.data.acknowledged);
         if (!createTemplateResponse.data.acknowledged) {
-            console.log(`Create template ${templateName} fail. Stop.`);
-            return;
+            console.log(`Create template ${templateName} >>>>>>> FAIL <<<<<<<<<<`);
         }
 
         if (updateMappingCurrentIndex) {
@@ -39,17 +40,19 @@ async function initEs(templateName, indexTemplatePattern, searchAlias, mappings 
                 if (currentIndexName.endsWith('-')) {
                     currentIndexName = indicesNameService.buildIndexName(currentIndexName, Date.now(), timeFormat);
                 }
+
+                console.log('Update current index:', currentIndexName);
                 let updateCurrentIndexResponse = await axios({
                     url : `${config.ES_HOST}/${currentIndexName}/log/_mapping`,
                     method : 'put',
                     data : mappings.log
                 })
         
-                console.log(updateCurrentIndexResponse.data);
+                console.log('Update current index:', currentIndexName, '=>', updateCurrentIndexResponse.data.acknowledged);
             } catch (err) {
                 if (err.response && err.response.data && err.response.data.error && err.response.data.error.type === 'index_not_found_exception'){
                     // error acceptable.
-                    console.log('Update mapping for current index: ', currentIndexName, ' not found.');
+                    console.log('Update current index:', currentIndexName, ' not found.');
                 } else {
                     throw err;
                 }
@@ -140,12 +143,14 @@ async function runInitES() {
     await initEs('promotion-template', 'promotion-*', 'promotion', promotionMappings, '60s', true, TIME_FRAME_FORMAT.WEEK);
 
     const chessMapping = {"log":{"properties":{"colorPosition":{"type":"keyword"},"competitor":{"properties":{"colorPosition":{"type":"keyword"},"sessionStatus":{"type":"keyword"},"totalBetAmount":{"type":"double"},"totalWinAmount":{"type":"double"},"totalWinloss":{"type":"double"},"userBrand":{"type":"keyword"},"userId":{"type":"keyword"},"userType":{"type":"keyword"},"displayName":{"enabled":false}}},"gameNum":{"type":"keyword"},"metaData":{"type":"object","enabled":false},"playerIds":{"type":"keyword"},"exServiceId":{"type":"keyword"},"serviceId":{"type":"keyword"},"sessionEndTime":{"type":"date"},"sessionId":{"type":"keyword"},"sessionResult":{"properties":{"checkmateType":{"type":"keyword"},"winColorPosition":{"type":"keyword"},"winUserId":{"type":"keyword"},"reason":{"type":"keyword"}}},"sessionStartTime":{"type":"date"},"sessionStatus":{"type":"keyword"},"tableId":{"type":"keyword"},"tableType":{"type":"keyword"},"totalBetAmount":{"type":"double"},"totalWinAmount":{"type":"double"},"totalWinloss":{"type":"double"},"userBrand":{"type":"keyword"},"userId":{"type":"keyword"},"userType":{"type":"keyword"},"displayName":{"enabled":false}}}};
-    await initEs('chess-result-template', 'chess-result-*', 'chess-result', chessMapping, '60s');
+    await initEs('chess-result-template', 'chess-result-*', 'chess-result', chessMapping, '60s', true, TIME_FRAME_FORMAT.WEEK);
 
     const chessTopWinnerMapping = {"log":{"properties":{"count":{"type":"long"},"countWin":{"type":"long"},"countLose":{"type":"long"},"countDraw":{"type":"long"},"displayName":{"enabled":false},"dt":{"type":"date"},"tableType":{"type":"keyword"},"lastUpdatedAt":{"type":"date"},"serviceId":{"type":"keyword"},"sessionCount":{"type":"long"},"timeLength":{"type":"long"},"totalBet":{"type":"double"},"totalWin":{"type":"double"},"totalWinLoss":{"type":"double"},"userId":{"type":"keyword"},"userType":{"type":"keyword"}}}};
-    await initEs('chess-top-winner-template', 'chess-top-winner-*', 'chess-top-winner', chessTopWinnerMapping, '60s');
+    await initEs('chess-top-winner-template', 'chess-top-winner-*', 'chess-top-winner', chessTopWinnerMapping, '60s', true, TIME_FRAME_FORMAT.MONTH);
 
     redisClient.quit();
+
+    console.log('Done......');
 }
 
 runInitES();
