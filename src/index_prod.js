@@ -8,6 +8,7 @@ const CardMessageHandler = require('./services/handler/card-handler');
 const BattleMessageHandler = require('./services/handler/battle-handler');
 const FishMessageHandler = require('./services/handler/fish-handler');
 const ChatMessageHandler = require('./services/handler/chat-handler');
+const ChessMessageHandler = require('./services/handler/chess-handler');
 
 const config = require('./config');
 
@@ -56,3 +57,19 @@ const chatSubscribeLog = new SubscribeLogZeroMQ(
 );
 serverReload.addHandler(chatSubscribeLog);
 chatSubscribeLog.start();
+
+
+// Chess
+const chessSubscribeLog = new SubscribeLog(
+    'chess',
+    new ChessMessageHandler(), 
+    config.SOURCE_KAFKA_CHESS_TOPICS, 
+    config.CHESS_CONSUMER_GROUP_ID || 'subscribe-tracking-chess-result-es-1',
+    config.MAX_NB_MSG,
+    ['chess'],
+    ['ktc_7993'],
+    [ 'ktcg_7998'],
+    'bo-forward-retry'
+);
+serverReload.addHandler(chessSubscribeLog);
+chessSubscribeLog.start();

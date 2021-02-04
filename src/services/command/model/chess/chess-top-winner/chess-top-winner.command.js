@@ -11,7 +11,7 @@ const telegram = require('../../../../../lib/telegram');
 
 indicesNameService.setMaxSizeCache(5000);
 const CHESS_TOP_WINNER_INDEX_PREFIX = config.ES_PREFIX + 'chess-top-winner-';
-const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.WEEK;
+const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.MONTH;
 
 class ChessTopWinnerCommand extends Command {
     constructor({ data }) {
