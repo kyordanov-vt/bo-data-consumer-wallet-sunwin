@@ -73,3 +73,18 @@ const chessSubscribeLog = new SubscribeLog(
 );
 serverReload.addHandler(chessSubscribeLog);
 chessSubscribeLog.start();
+
+// card
+const cardSubscribeLog = new SubscribeLog(
+    'card',
+    new CardMessageHandler(), 
+    config.SOURCE_KAFKA_CARD_TOPICS, 
+    config.CARD_CONSUMER_GROUP_ID || 'subscribe-tracking-card-result-es-1',
+    config.MAX_NB_MSG,
+    ['card'],
+    ['ktcg_7998'],
+    ['ktc_7993'],
+    'bo-forward-retry'
+);
+serverReload.addHandler(cardSubscribeLog);
+cardSubscribeLog.start();
