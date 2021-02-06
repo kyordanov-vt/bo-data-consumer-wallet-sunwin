@@ -68,11 +68,12 @@ class FishResultModel {
           
           let serviceId = gameresult.internal || '';
           let externalServiceId = gameresult.service || '';
+          const userInfo = {userId : gameresult.userId};
           if (serviceId == '1998' || externalServiceId == 'ktf_1998') { // special case for fish 2.
             // populate userInfo to game state => do nothing now.
             serviceId = '1998'; //Support prod fish 2. TODO: remove later.
           } else {
-            await userService.populateBasicUser(gameresult);
+            await userService.populateBasicUser(userInfo);
           }
         
           let sessionStatus = 'unknown';
@@ -398,10 +399,10 @@ class FishResultModel {
             fishStatus,
             sessionType,
             timestamp            : gameresult.timeUTC,
-            userId               : gameresult.userId,
-            userType             : (gameresult.userType || 'USER').toLowerCase(),
-            displayName          : gameresult.displayName || 'unknown',
-            userBrand            : gameresult.userBrand ? gameresult.userBrand.toLowerCase() : config.DEFAULT_USER_BRAND,
+            userId               : gameresult.userId || userInfo.userId,
+            userType             : (gameresult.userType || userInfo.userType || 'USER').toLowerCase(),
+            displayName          : gameresult.displayName || userInfo.displayName || 'unknown',
+            userBrand            : userInfo.userBrand ? userInfo.userBrand.toLowerCase() : config.DEFAULT_USER_BRAND,
             betIdsAggs,
             totalBullet,
             fishIds,
