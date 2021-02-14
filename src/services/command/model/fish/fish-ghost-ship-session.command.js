@@ -4,7 +4,7 @@ const Command = require('../command');
 const indicesNameService = require('../../../indices-name-service');
 const config = require('../../../../config');
 const { TIME_FRAME_FORMAT } = require('../../../../source/subscribe-constants');
-const  esClient = require('../../../../lib/elastic').getESClient();
+const esClient = require('../../../../lib/elastic').getESClient();
 
 indicesNameService.setMaxSizeCache(5000);
 const FISH_RESULT_INDEX_PREFIX = config.ES_PREFIX + 'fish-ghost-ship-session-';
@@ -17,11 +17,15 @@ class FishGhostShipSessionCommand extends Command {
 
     async execute() {
         const fishResult = _.get(this, 'data.msg', {});
+        let indices = FISH_RESULT_INDEX_PREFIX.slice(0, -1) ;
+        if(fishResult.jpInfo.initTime && fishResult.endedAt) {
+            indices = indicesNameService.getIndices(fishResult.jpInfo.initTime, fishResult.endedAt, indicesNameService.UNIT_OF_TIME.WEEK, FISH_RESULT_INDEX_PREFIX);
+        }
         try {
             // update
             await esClient.updateByQuery({
-                index: FISH_RESULT_INDEX_PREFIX.slice(0, -1),
-                refresh: true,
+                index: indices,
+                // refresh: true,
                 body: {
                     script: {
                         lang: 'painless',
@@ -52,7 +56,7 @@ class FishGhostShipSessionCommand extends Command {
         // index new data
         await esClient.index({
             index: this._getIndexName(fishResult.timestamp),
-            refresh: true,
+            // refresh: true,
             id: this._getDocumentId(fishResult),
             body: fishResult
         });
