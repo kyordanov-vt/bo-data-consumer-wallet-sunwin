@@ -83,7 +83,9 @@ class RngSessionModel {
         /* build users */
         for (const playerLog of gameLog.logInfo.result.playerLogs) {
           const userId = playerLog.playerId;
-          const userInfo = await userService.populateBasicUser({ userId });
+          // const userInfo = await userService.populateBasicUser({ userId });
+          const userInfo = {}; // session log was not care player info detail.
+
           let betGateMap = {};
           let totalBetAmount = 0;
           let totalWinAmount = 0;
@@ -103,7 +105,7 @@ class RngSessionModel {
           users.push({
             userId,
             displayName         : userInfo.displayName,
-            userType            : userInfo.userType,
+            userType            : (playerLog.playerType || userInfo.userType || 'USER').toLowerCase(),
             userBrand           : userInfo.userBrand,
             betStartTime        : playerLog.betStartTime,
             betEndTime          : playerLog.betEndTime,
