@@ -14,7 +14,7 @@ const TurnOverHandler = require('./services/handler/turn-over-handler');
 
 const config = require('./config');
 
-const serverReload = require('./lib/server')(config.SERVER_PORT);
+const serverReload = require('./lib/server')(config.SERVER_PORT2);
 
 // card
 const cardSubscribeLog = new SubscribeLog(
