@@ -32,6 +32,12 @@ class RngSessionModel {
           gateMap: {}
         };
         let gateStatusResult = [];
+
+        if (serviceId === '5998') { // skip BC at that time.
+          const rngSession = new RngSessionModel({});
+          rngSession.setValid(false);
+          return rngSession;
+        }
       
         /* build result */
         if (gameLog.logInfo.result.gameResultObj) {

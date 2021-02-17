@@ -27,12 +27,16 @@ class RngMessageHandler extends MessageHandler{
     async processData(gameresult, rawMsg) {
         logger.logDebug(`RNG handler received new message %j`, gameresult);
 
-        const rngSession = await RngSessionModel.build(gameresult, rawMsg);
-        if(rngSession.isValid() && !rngSession.isSkipped()) {
-            const rngSessionCommand = new RngSessionCommand({data: rngSession });
-            this.commandManager.push(rngSessionCommand);
+        try {
+            const rngSession = await RngSessionModel.build(gameresult, rawMsg);
+            if(rngSession.isValid() && !rngSession.isSkipped()) {
+                const rngSessionCommand = new RngSessionCommand({data: rngSession });
+                this.commandManager.push(rngSessionCommand);
+            }
+        } catch (err) {
+            console.log(err);
         }
-    
+        
         const rngResultDatas = await RngResultModel.build(gameresult, rawMsg);
         for (let i = 0; i < rngResultDatas.length; i++) {
             if (rngResultDatas[i].isSkipped()) {
