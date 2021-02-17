@@ -3,7 +3,7 @@ const RngResultModel = require('../command/model/rng/rng-result/rng-result.model
 const RngSessionModel = require('../command/model/rng/rng-session/rng-session.model');
 const RngResultCommand = require('../command/model/rng/rng-result/rng-result.command');
 const RngSessionCommand = require('../command/model/rng/rng-session/rng-session.command');
-const NoBufferCommandManager = require('../command/manager/nobuffer-commands-manager');
+const CommandManager = require('../command/manager/buffer-commands-manager');
 
 const logger = require('../../lib/logger');
 const config = require('../../config');
@@ -15,7 +15,7 @@ const DELAY_PROCESS_TIME = config.RNG_DELAY_PROCESS_TIME || 5000;
 
 class RngMessageHandler extends MessageHandler{
     constructor() {
-        super(new NoBufferCommandManager({
+        super(new CommandManager({
             numberProcessMessages:NB_PROCESS_MSG,
             intervalProcessTime:INTERVAL_PROCESS_TIME,
             maxNumberProcessBatch:MAX_NUMBER_PROCESS_BATCH,
