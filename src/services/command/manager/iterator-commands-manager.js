@@ -30,7 +30,7 @@ class IteratorCommandManager extends CommandManager {
                 await command.processDone();
                 successCommands.push(command);
             } catch (err) {
-
+                console.error(err);
                 logger.logError('%s execute command fail: %j', this.name, err);
                 logger.logDebug('%s execute command fail data: %j', this.name, command.getData());
                 telegram.sendMessage(config.TELEGRAM_USER_ID, `BO consumer: ${this.name} - Error bulk request ${err.message}: ${JSON.stringify(err)}`);
