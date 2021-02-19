@@ -26,7 +26,8 @@ class FishGhostShipSessionModel {
           const ghostShipId = gameresult.logInfo.fishId;
           const factor = gameresult.logInfo.factor;
 
-          const fishStatus = gameresult.logInfo.end && gameresult.logInfo.end.isWin? 'dead' : 'alive';
+          const fishStatus = gameresult.logInfo.status;
+          const version = gameresult.logInfo.logVersion;
           const rtp = gameresult.logInfo.rtp;
 
           let sessionType;
@@ -43,7 +44,7 @@ class FishGhostShipSessionModel {
             sessionType = FishGhostShipSessionModel.SESSION_TYPE.END;
             level = gameresult.logInfo.end && gameresult.logInfo.end.stateLevel;
           }
-          if (gameresult.requestType === 'GhostShipSessionEnd' && fishStatus === 'dead') {
+          if (gameresult.requestType === 'GhostShipSessionEnd' && (gameresult.logInfo.end && gameresult.logInfo.end.isWin || fishStatus === FishGhostShipSessionModel.FISH_STATUS.DEAD)) {
             sessionType = FishGhostShipSessionModel.SESSION_TYPE.DEAD;
             level = gameresult.logInfo.end && gameresult.logInfo.end.stateLevel;
           }
@@ -156,6 +157,7 @@ class FishGhostShipSessionModel {
                 durationTime,
                 timestamp,
                 isActive: true,
+                version
             },
             _isSkipped: !['GhostShipSessionExpiry', 'GhostShipSessionEnd', 'GhostShipInheritance', 'IdleGhostShipSession', 'ActiveGhostShipSession'].includes(gameresult.requestType),
             transformVersion  : '1.0',
@@ -185,6 +187,13 @@ FishGhostShipSessionModel.SESSION_TYPE = {
   INHERITANCE: 'session-inheritance',
   IDLE: 'session-idle',
   ACTIVE: 'session-active',
+}
+
+FishGhostShipSessionModel.FISH_STATUS = {
+  EXPIRED: 'expired',
+  DEAD: 'dead',
+  RUNNING: 'running',
+  IDLE: 'idle',
 }
 
 module.exports = FishGhostShipSessionModel
