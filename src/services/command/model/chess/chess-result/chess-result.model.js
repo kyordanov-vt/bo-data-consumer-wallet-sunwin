@@ -30,6 +30,7 @@ class ChessResultModel {
         winUserId: gameresult.logInfo.result.currentResultObj.userWin,
         winColorPosition: gameresult.logInfo.result.currentResultObj.mauThang,
         checkmateType: gameresult.logInfo.result.currentResultObj.theCoChieu,
+        checkmateType2: gameresult.logInfo.result.currentResultObj.theCoChieuNew,
         reason: gameresult.logInfo.result.currentResultObj.lyDo
       };
       const playerIds = _.sortBy([playerLogs[0].playerId, playerLogs[1].playerId]).join('-');
