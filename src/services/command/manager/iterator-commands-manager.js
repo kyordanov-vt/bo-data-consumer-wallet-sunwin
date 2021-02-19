@@ -31,9 +31,9 @@ class IteratorCommandManager extends CommandManager {
                 successCommands.push(command);
             } catch (err) {
 
-                logger.logError('%s execute command fail: %s', this.name, err.message);
+                logger.logError('%s execute command fail: %j', this.name, err);
                 logger.logDebug('%s execute command fail data: %j', this.name, command.getData());
-                telegram.sendMessage(config.TELEGRAM_USER_ID, `BO consumer: ${this.name} - Error bulk request ${err.message}`);
+                telegram.sendMessage(config.TELEGRAM_USER_ID, `BO consumer: ${this.name} - Error bulk request ${err.message}: ${JSON.stringify(err)}`);
                 const esProcessType = command.processErr(err);
 
                 switch (esProcessType) {
