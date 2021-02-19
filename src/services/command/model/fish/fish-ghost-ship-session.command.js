@@ -45,6 +45,7 @@ class FishGhostShipSessionCommand extends Command {
                         }
                     }
                 },
+                refresh: true,
                 ignore_unavailable: true,
             });
         } catch (error) {
@@ -57,6 +58,7 @@ class FishGhostShipSessionCommand extends Command {
         await esClient.index({
             index: this._getIndexName(fishResult.timestamp),
             id: this._getDocumentId(fishResult),
+            refresh: true,
             body: fishResult
         });
     }
