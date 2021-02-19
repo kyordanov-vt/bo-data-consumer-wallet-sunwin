@@ -29,7 +29,7 @@ class ChessTopWinnerModel {
         const userInfo = await userService.getUserById(playerLog.playerId);
 
         const userId = playerLog.playerId;
-        const userType = (playerLog.playerType || userInfo.type || 'USER').toLowerCase(),
+        const userType = (playerLog.playerType || userInfo.type || 'USER').toLowerCase();
         const displayName = userInfo.displayName;
         const totalBet = playerLog.totalBet;
         const totalWin = playerLog.totalWin;
