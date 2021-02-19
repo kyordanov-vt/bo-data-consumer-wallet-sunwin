@@ -24,8 +24,7 @@ class FishGhostShipSessionCommand extends Command {
         try {
             // update
             await esClient.updateByQuery({
-                index: indices,
-                // refresh: true,
+                index: indices || FISH_RESULT_INDEX_PREFIX.slice(0, -1),
                 body: {
                     script: {
                         lang: 'painless',
@@ -45,18 +44,18 @@ class FishGhostShipSessionCommand extends Command {
                             }]
                         }
                     }
-                }
+                },
+                ignore_unavailable: true,
             });
         } catch (error) {
             if(_.get(error, 'meta.body.error.type') !== 'index_not_found_exception') {
-                throw new Error(error);
+                throw error;
             }
         }
 
         // index new data
         await esClient.index({
             index: this._getIndexName(fishResult.timestamp),
-            // refresh: true,
             id: this._getDocumentId(fishResult),
             body: fishResult
         });
