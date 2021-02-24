@@ -126,9 +126,11 @@ class CardResultModel {
     
         const userInfo = await userService.getUserById(playerId);
     
-        let betInfo = {
+        const betInfo = {
           betGates: []
         };
+
+        let crossBetInfo = null;
     
         if (!_.isEmpty(playerLog.betInfos)) {
           for (const bi of playerLog.betInfos) {
@@ -137,6 +139,38 @@ class CardResultModel {
               betAmount : bi.moneyBet,
               winAmount : bi.moneyWin
             });
+          }
+        }
+
+        if (!_.isEmpty(playerLog.crossBetInfos)) {
+          crossBetInfo = {
+            betGates: [],
+            users : []
+          };
+
+          for (const bi of playerLog.crossBetInfos) {
+            const crossUser = result.playerLogs.find( (crossPlayer) => {
+              return crossPlayer.playerId === bi.playerId;
+            })
+            crossBetInfo.betGates.push({
+              gateId    : bi.gate,
+              betAmount : bi.moneyBet,
+              winAmount : bi.moneyWin,
+              userId    : crossUser.playerId,
+            });
+
+            const isExistCrossUser = crossBetInfo.users.some( existCrossUser => {
+              return existCrossUser.userId === bi.gate
+            })
+
+            if (!isExistCrossUser) {
+              crossBetInfo.users.push({
+                userId    : crossUser.playerId,
+                displayName : crossUser.displayName,
+                userType : crossUser.playerType,
+                cards : crossUser.cards
+              })
+            }
           }
         }
     
@@ -169,6 +203,7 @@ class CardResultModel {
               }
             }],
             betInfo,
+            crossBetInfo,
             isSkipped: CardResultModel.ignoreResult(userInfo),
             tax,
             isHost: false
