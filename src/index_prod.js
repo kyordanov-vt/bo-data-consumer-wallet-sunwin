@@ -1,16 +1,10 @@
 require('dotenv').config({path: `${__dirname}/../.env`});
 const SubscribeLog = require('./source/subscribe-log-kafka-class');
-const SubscribeLogNoFilter = require('./source/subscribe-log-kafka-class-no-filter');
 const SubscribeLogZeroMQ = require('./source/subscribe-log-zeromq-class');
-const SlotMessageHandler = require('./services/handler/slot-handler');
-const RngMessageHandler = require('./services/handler/rng-handler');
-const ZombieMessageHandler = require('./services/handler/zombie-handler');
-const CardMessageHandler = require('./services/handler/card-handler');
 const BattleMessageHandler = require('./services/handler/battle-handler');
 const FishMessageHandler = require('./services/handler/fish-handler');
 const ChatMessageHandler = require('./services/handler/chat-handler');
 const ChessMessageHandler = require('./services/handler/chess-handler');
-const TurnOverHandler = require('./services/handler/turn-over-handler');
 
 const config = require('./config');
 
