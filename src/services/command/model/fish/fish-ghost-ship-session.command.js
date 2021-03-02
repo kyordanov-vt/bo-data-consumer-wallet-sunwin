@@ -32,11 +32,18 @@ class FishGhostShipSessionCommand extends Command {
                     },
                     query: {
                         bool: {
-                            must: [{
+                            must: [
+                                {
                                 term: {
                                     ghostShipId: fishResult.ghostShipId
                                 }
-                            }],
+                                },
+                                {
+                                    term: {
+                                        isActive: "true"
+                                    }
+                                }
+                            ],
                             must_not: [{
                                 term: {
                                     _id: this._getDocumentId(fishResult)
