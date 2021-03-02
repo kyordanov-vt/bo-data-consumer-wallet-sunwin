@@ -87,6 +87,7 @@ class FishResultModel {
           let fishIds = [];
           let winFishDetails = [];
           let refFishId = null;
+          let fireType = gameresult.logInfo.result.fireType;
           const sessionType = FishResultModel._getSessionType(gameresult);
         
           let betAmount = 0; 
@@ -417,6 +418,7 @@ class FishResultModel {
             tableType,
             jpWinAmount,
             jpWinIds,
+            fireType,
             dragonRound          : gameresult.logInfo.result.dragonRound,
             metaData,
             totalDragonBall,
