@@ -87,6 +87,7 @@ class FishGhostShipSessionModel {
           if(gameresult.logInfo.end) {
 
             wonUsersByUserId = (gameresult.logInfo.end.wonUsers || []).reduce((result, currentWonUser) => {
+              totalWin += currentWonUser && currentWonUser.winAmount || 0;
               result[currentWonUser.userId] = currentWonUser;
               return result;
             }, {});
@@ -95,7 +96,6 @@ class FishGhostShipSessionModel {
               const userInfo = await userService.getUserById(betUser.userId);
               const wonUser = wonUsersByUserId[betUser.userId];
               totalUserBet += betUser.betAmount || 0;
-              totalWin += wonUser && wonUser.winAmount || 0;
               totalHistoryBet += betUser.historyBetAmount || 0;
               return {
                 userId: betUser.userId,
