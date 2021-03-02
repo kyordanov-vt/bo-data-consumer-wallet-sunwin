@@ -18,9 +18,9 @@ class FishGhostShipSessionCommand extends Command {
     async execute() {
         const fishResult = _.get(this, 'data.msg', {});
         let indices = FISH_RESULT_INDEX_PREFIX.slice(0, -1);
-        // if(fishResult.jpInfo.initTime && fishResult.endedAt) {
-        //     indices = indicesNameService.getIndices(fishResult.jpInfo.initTime, fishResult.endedAt, indicesNameService.UNIT_OF_TIME.WEEK, FISH_RESULT_INDEX_PREFIX);
-        // }
+        if(fishResult.jpInfo.initTime && fishResult.endedAt) {
+            indices = indicesNameService.getIndices(fishResult.jpInfo.initTime, fishResult.endedAt, indicesNameService.UNIT_OF_TIME.WEEK, FISH_RESULT_INDEX_PREFIX);
+        }
         try {
             // update
             await esClient.updateByQuery({
@@ -32,11 +32,18 @@ class FishGhostShipSessionCommand extends Command {
                     },
                     query: {
                         bool: {
-                            must: [{
+                            must: [
+                                {
                                 term: {
                                     ghostShipId: fishResult.ghostShipId
                                 }
-                            }],
+                                },
+                                {
+                                    term: {
+                                        isActive: "true"
+                                    }
+                                }
+                            ],
                             must_not: [{
                                 term: {
                                     _id: this._getDocumentId(fishResult)
