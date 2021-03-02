@@ -103,7 +103,7 @@ class FishGhostShipSessionCommand extends Command {
         return indicesNameService.buildIndexName(FISH_RESULT_INDEX_PREFIX, timestamp, INDEX_TIME_FRAME_FORMAT);
     }
     _getDocumentId(fishGameResult) {
-        return `${fishGameResult.serviceId}-${fishGameResult.tableType}-${fishGameResult.deskId}-${fishGameResult.ghostShipId}-${fishGameResult.timestamp}`;
+        return `${fishGameResult.serviceId}-${fishGameResult.tableType}-${fishGameResult.deskId}-${fishGameResult.ghostShipId}-${fishGameResult.timestamp}-${fishGameResult.version}`;
     }
 }
 
