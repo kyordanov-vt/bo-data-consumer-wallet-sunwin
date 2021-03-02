@@ -77,8 +77,8 @@ function getIndices(startDate, endDate, unitOfTime, indexPrimary) {
     };
   
     if (startDate && endDate && startDate !== 'all' && endDate !== 'all') {
-      const startDateUTC = moment(startDate).utc();
-      const endDateUTC = moment(endDate).utc();
+      const startDateUTC = moment(startDate);
+      const endDateUTC = moment(endDate);
   
       pushIndex(startDateUTC);
   
