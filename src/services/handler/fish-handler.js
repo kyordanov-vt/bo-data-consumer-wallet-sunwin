@@ -9,6 +9,8 @@ const FishResultCommand = require('../command/model/fish/fish-result.command');
 const FishEventSantaCommand = require('../command/model/fish/fish-event-santa-result.command');
 const FishOpenLixiCommand = require('../command/model/fish/fish-open-lixi-result.command');
 const FishGhostShipSessionCommand = require('../command/model/fish/fish-ghost-ship-session.command');
+const FishGhostShipFundingSessionModel = require('../command/model/fish/fish-ghost-ship-funding-session.model');
+const FishGhostShipFundingSessionCommand = require('../command/model/fish/fish-ghost-ship-funding-session.command');
 
 const FishResultV1 = require('../command/model/fish-v1/fish-result.model')
 
@@ -28,7 +30,12 @@ const REQUEST_TYPE = {
   GHOST_SHIP_INHERITANCE: 'GhostShipInheritance',
   GHOST_SHIP_IDLE: 'IdleGhostShipSession',
   GHOST_SHIP_ACTIVE: 'ActiveGhostShipSession',
+  GHOST_SHIP_UPDATE_AMOUNT: 'GhostShipAmountUpdated',
+  GHOST_SHIP_FUND_UPDATE: 'GhostShipFundAmountUpdated',
+  GHOST_SHIP_FUND_DEPOSIT: 'GhostShipFundAmountDeposit',
+  GHOST_SHIP_FUND_WITHDRAW: 'GhostShipFundAmountWithdrawal'
 }
+
 class FishMessageHandler extends MessageHandler{
   constructor() {
     super(new CommandManager({
@@ -83,10 +90,20 @@ class FishMessageHandler extends MessageHandler{
         case REQUEST_TYPE.GHOST_SHIP_END_SESSION:
         case REQUEST_TYPE.GHOST_SHIP_IDLE:
         case REQUEST_TYPE.GHOST_SHIP_ACTIVE:
+        case REQUEST_TYPE.GHOST_SHIP_UPDATE_AMOUNT:
           const fishGhostShipSession = await FishGhostShipSessionModel.build(gameresult, rawMsg);
           if(fishGhostShipSession.isValid() && !fishGhostShipSession.isSkipped()) {
             const fishGhostShipSessionCommand = new FishGhostShipSessionCommand({ data: fishGhostShipSession })
             return this.iteratorCommandManager.push(fishGhostShipSessionCommand);
+          }
+          break;
+        case REQUEST_TYPE.GHOST_SHIP_FUND_UPDATE:
+        case REQUEST_TYPE.GHOST_SHIP_FUND_DEPOSIT:
+        case REQUEST_TYPE.GHOST_SHIP_FUND_WITHDRAW:
+          const fishGhostShipFundSession = await FishGhostShipFundingSessionModel.build(gameresult, rawMsg);
+          if(fishGhostShipFundSession.isValid() && !fishGhostShipFundSession.isSkipped()) {
+            const fishGhostShipFundSessionCommand = new FishGhostShipFundingSessionCommand({ data: fishGhostShipFundSession })
+            return this.commandManager.push(fishGhostShipFundSessionCommand);
           }
           break;
           

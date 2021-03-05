@@ -61,7 +61,8 @@ class FishResultModel {
             gameresult.requestType === 'GhostShipInheritance' ||
             gameresult.requestType === 'GhostShipSessionExpiry' ||
             gameresult.requestType === 'IdleGhostShipSession' ||
-            gameresult.requestType === 'ActiveGhostShipSession'
+            gameresult.requestType === 'ActiveGhostShipSession' ||
+            gameresult.requestType === 'GhostShipAmountUpdated' 
           ) {
             return new FishResultModel({ msg: { isSkipped: true } });
           }
