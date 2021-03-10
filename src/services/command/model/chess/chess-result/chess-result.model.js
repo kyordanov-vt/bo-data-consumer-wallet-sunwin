@@ -26,6 +26,7 @@ class ChessResultModel {
       const sessionStartTime = gameresult.logInfo.result.startTime;
       const sessionEndTime = gameresult.logInfo.result.endTime;
       const sessionDurationTime = sessionEndTime - sessionStartTime;
+      const taxMoney = playerLog.playerMoney.taxMoney;
       const sessionResult = {
         winUserId: gameresult.logInfo.result.currentResultObj.userWin,
         winColorPosition: gameresult.logInfo.result.currentResultObj.mauThang,
@@ -119,6 +120,7 @@ class ChessResultModel {
             sessionDurationTime,
             sessionResult,
             playerIds,
+            taxMoney
           },
           _isSkipped: ChessResultModel.ignoreResult({ userType }),
           transformVersion  : '1.0',
