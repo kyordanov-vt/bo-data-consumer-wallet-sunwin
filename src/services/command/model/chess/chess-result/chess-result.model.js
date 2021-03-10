@@ -26,7 +26,7 @@ class ChessResultModel {
       const sessionStartTime = gameresult.logInfo.result.startTime;
       const sessionEndTime = gameresult.logInfo.result.endTime;
       const sessionDurationTime = sessionEndTime - sessionStartTime;
-      const taxMoney = playerLog.playerMoney.taxMoney;
+      const taxMoney = Math.abs(playerLog.playerMoney.taxMoney);
       const sessionResult = {
         winUserId: gameresult.logInfo.result.currentResultObj.userWin,
         winColorPosition: gameresult.logInfo.result.currentResultObj.mauThang,
