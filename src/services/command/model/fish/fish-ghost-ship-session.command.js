@@ -53,6 +53,7 @@ class FishGhostShipSessionCommand extends Command {
                     }
                 },
                 refresh: true,
+                conflicts: 'proceed',
                 ignore_unavailable: true,
             });
         } catch (error) {
@@ -73,6 +74,11 @@ class FishGhostShipSessionCommand extends Command {
     processErr(err) {
         if(!err || !err.meta) {
             return Command.ERROR_PROCESS_TYPE.ACCEPTABLE;
+        }
+
+        // acceptable
+        if(_.get(err, 'name') === 'TimeoutError') {
+            return Command.ERROR_PROCESS_TYPE.RETRY_AND_DELAY;
         }
 
         // acceptable
