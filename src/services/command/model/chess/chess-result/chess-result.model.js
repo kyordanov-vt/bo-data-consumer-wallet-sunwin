@@ -26,7 +26,6 @@ class ChessResultModel {
       const sessionStartTime = gameresult.logInfo.result.startTime;
       const sessionEndTime = gameresult.logInfo.result.endTime;
       const sessionDurationTime = sessionEndTime - sessionStartTime;
-      const taxMoney = Math.abs(playerLog.playerMoney.taxMoney);
       const sessionResult = {
         winUserId: gameresult.logInfo.result.currentResultObj.userWin,
         winColorPosition: gameresult.logInfo.result.currentResultObj.mauThang,
@@ -37,7 +36,6 @@ class ChessResultModel {
       const playerIds = _.sortBy([playerLogs[0].playerId, playerLogs[1].playerId]).join('-');
 
       const chessResultsPromises = playerLogs.map(async (playerLog, index) => {
-
         const userInfo = await userService.getUserById(playerLog.playerId);
 
         const userId = playerLog.playerId;
@@ -47,6 +45,7 @@ class ChessResultModel {
         const totalBetAmount = playerLog.totalBet;
         const totalWinAmount = playerLog.totalWin;
         const totalWinloss = totalWinAmount - totalBetAmount;
+        const taxMoney = Math.abs(playerLog.playerMoney.taxMoney);
         let sessionStatus = playerLog.resultStatus;
         if (playerLog.resultStatus === 'l') {
           sessionStatus = 'lose';
