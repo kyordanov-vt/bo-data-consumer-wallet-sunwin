@@ -36,7 +36,6 @@ class ChessResultModel {
       const playerIds = _.sortBy([playerLogs[0].playerId, playerLogs[1].playerId]).join('-');
 
       const chessResultsPromises = playerLogs.map(async (playerLog, index) => {
-
         const userInfo = await userService.getUserById(playerLog.playerId);
 
         const userId = playerLog.playerId;
@@ -46,6 +45,7 @@ class ChessResultModel {
         const totalBetAmount = playerLog.totalBet;
         const totalWinAmount = playerLog.totalWin;
         const totalWinloss = totalWinAmount - totalBetAmount;
+        const taxMoney = Math.abs(playerLog.playerMoney.taxMoney);
         let sessionStatus = playerLog.resultStatus;
         if (playerLog.resultStatus === 'l') {
           sessionStatus = 'lose';
@@ -119,6 +119,7 @@ class ChessResultModel {
             sessionDurationTime,
             sessionResult,
             playerIds,
+            taxMoney
           },
           _isSkipped: ChessResultModel.ignoreResult({ userType }),
           transformVersion  : '1.0',

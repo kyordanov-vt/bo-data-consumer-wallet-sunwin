@@ -28,7 +28,8 @@ class RngResultModel {
         const totalBetAmount = playerLog.totalBet;
         const totalWinAmount = playerLog.totalWin;
         const totalJpWinAmount = playerLog.jackpotWinAmount || 0;
-        const totalWinloss = totalWinAmount - totalBetAmount;
+        const totalRefundAmount = playerLog.totalBack || 0;
+        const totalWinloss = totalWinAmount - totalBetAmount + totalRefundAmount;
         const totalNormalWinAmount = totalWinAmount - totalJpWinAmount;
         let sessionStatus = 'unknown';
         sessionStatus = totalWinloss > 0   ? 'win'  : sessionStatus;
@@ -71,6 +72,7 @@ class RngResultModel {
               gateId    : bi.gate,
               betAmount : bi.moneyBet,
               winAmount : bi.moneyWin,
+              refundAmount : bi.moneyBack || 0,
               rate : bi.rate,
               bonus,
             });
@@ -126,6 +128,7 @@ class RngResultModel {
           betInfo,
           totalBetAmount,
           totalWinAmount,
+          totalRefundAmount,
           totalWinloss,
           totalNormalWinAmount,
           totalJpWinAmount,
