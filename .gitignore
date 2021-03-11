@@ -65,3 +65,4 @@ package-lock.json
 
 # visual code
 .vscode/
+src/*.test.js

@@ -10,6 +10,8 @@ const FishEventSantaCommand = require('../command/model/fish/fish-event-santa-re
 const FishOpenLixiCommand = require('../command/model/fish/fish-open-lixi-result.command');
 const FishGhostShipSessionCommand = require('../command/model/fish/fish-ghost-ship-session.command');
 
+const FishResultV1 = require('../command/model/fish-v1/fish-result.model')
+
 const logger = require('../../lib/logger');
 const config = require('../../config');
 const telegram = require('../../lib/telegram');
@@ -46,6 +48,15 @@ class FishMessageHandler extends MessageHandler{
     })
   }
   async processData(gameresult, rawMsg){
+    switch (gameresult.ver) {
+      case 1:
+        return this._processDataV1(gameresult, rawMsg)
+      default:
+        return this._processDataV0(gameresult, rawMsg)
+    } 
+  };
+
+  async _processDataV0(gameresult, rawMsg) {
     try {
       logger.logDebug(`Fish hanlder received new message %j`, gameresult);
 
@@ -105,7 +116,21 @@ class FishMessageHandler extends MessageHandler{
       logger.logDebug('error: %s - rawMsg: %j', err, rawMsg);
       telegram.sendMessage(`FishMessageHandler.processData has error: err.message - rawMsg: ${JSON.stringify(rawMsg)}`);
     }
-  };
+  }
+
+  async _processDataV1(gameresult, rawMsg) {
+    logger.logDebug(`Fish V1 hanlder received new message %j`, gameresult);
+    if (gameresult.ver !== 1) {
+      return
+    }
+    const fishResults = await FishResultV1.buildV1(gameresult, rawMsg)
+    fishResults.forEach((fishResultData) => {
+      const fishResultCommand = new FishResultCommand({ data: fishResultData });
+      if(fishResultCommand.isValid()) {
+        this.commandManager.push(fishResultCommand);
+      }
+    })
+  }
 }
 
 module.exports = FishMessageHandler;
