@@ -69,7 +69,7 @@ class SubscribeLogSync {
           }
 
           messageData.message = gameresult;
-          const msgCategory = gameresult.category || "";
+          const msgCategory = gameresult.category || gameresult.cat || "";
           const msgServiceId = gameresult.service || "";
 
           if(msgCategory && this.categories.includes(msgCategory) && !this.excludeServiceIds.includes(msgServiceId)) {
