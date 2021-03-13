@@ -564,7 +564,7 @@ class FishResultModel {
                 }];
                 let winInfo = [];
                 let winFishDetails = [];
-                if(item.wAmt > 0) {
+                if(item.wAmt > 0 || item.status === 'WIN') {
                     winInfo = [{
                         betId: item.bId,
                         type: BetInfo.TYPE.BULLET,
