@@ -297,7 +297,7 @@ class FishResultModel {
                 }
             })
             
-            const winloss = winAmount - betAmount;
+            const winloss = winAmount; // Skill not use money => betAmount = 0;
             let sessionStatus = FishModel.SESSION_STATUS.LOSE;
             if (winloss > 0) sessionStatus = FishModel.SESSION_STATUS.WIN;
             if (winloss == 0) sessionStatus = FishModel.SESSION_STATUS.DRAW;
@@ -463,7 +463,7 @@ class FishResultModel {
                 }
             })
 
-            const winloss = winAmount - betAmount;
+            const winloss = winAmount; // Skill not use money => betAmount = 0;
             let sessionStatus = FishModel.SESSION_STATUS.LOSE;
             if (winloss > 0) sessionStatus = FishModel.SESSION_STATUS.WIN;
             if (winloss == 0) sessionStatus = FishModel.SESSION_STATUS.DRAW;
