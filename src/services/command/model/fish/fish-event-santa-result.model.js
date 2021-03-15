@@ -1,5 +1,6 @@
 const logger = require('../../../../lib/logger');
 const telegram = require('../../../../lib/telegram');
+const config = require('../../../../config');
 
 class FishEventSantaResultModel {
     constructor(data) {
@@ -24,7 +25,7 @@ class FishEventSantaResultModel {
       } catch (error) {
         logger.logError('FishEventSantaResultModel.build has error: %s - rawMsg: %j', err.message, rawMsg);
         logger.logDebug('error: %s - rawMsg: %j', err, rawMsg);
-        telegram.sendMessage(`FishEventSantaResultModel.build has error: err.message - rawMsg: ${JSON.stringify(rawMsg)}`);
+        telegram.sendMessage(config.TELEGRAM_USER_ID, `FishEventSantaResultModel.build has error: err.message - rawMsg: ${JSON.stringify(rawMsg)}`);
         const fishSanta = new FishEventSantaResultModel({});
         fishSanta.setValid(false);
         return fishSanta;

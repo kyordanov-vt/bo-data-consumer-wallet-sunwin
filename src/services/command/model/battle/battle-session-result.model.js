@@ -1,5 +1,6 @@
 const logger = require('../../../../lib/logger');
 const telegram = require('../../../../lib/telegram');
+const config = require('../../../../config');
 
 class BattleSessionResultModel {
     constructor(data) {
@@ -29,7 +30,7 @@ class BattleSessionResultModel {
       } catch (error) {
         logger.logError('BattleSessionResultModel.build has error: %s - rawMsg: %j', err.message, rawMsg);
         logger.logDebug('error: %s - rawMsg: %j', err, rawMsg);
-        telegram.sendMessage(`BattleSessionResultModel.build has error: ${err.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
+        telegram.sendMessage(config.TELEGRAM_USER_ID, `BattleSessionResultModel.build has error: ${err.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
         const battleSession = new BattleSessionResultModel({});
         battleSession.setValid(false);
         return battleSession;

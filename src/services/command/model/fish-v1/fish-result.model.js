@@ -3,6 +3,7 @@ const telegram = require('../../../../lib/telegram');
 const userService = require('../../../user-service');
 const _ = require('lodash');
 const { sumBy } = require('lodash');
+const config = require('../../../../config');
 
 const UNKNOWN = 'unknown';
 
@@ -351,7 +352,7 @@ class FishResultModel {
         } catch (error) {
             logger.logErrorObj('Model Validation Error: ', error);
             logger.logDebug('FishResultModel.build error: %s - rawMsg: %j', error, rawMsg);
-            telegram.sendMessage(`FishResultModel.build has error: err.message: ${JSON.stringify(error)} - rawMsg: ${JSON.stringify(rawMsg)}`);
+            telegram.sendMessage(config.TELEGRAM_USER_ID, `FishResultModel.build has error: err.message: ${JSON.stringify(error)} - rawMsg: ${JSON.stringify(rawMsg)}`);
             return [];
         }
     }
@@ -523,7 +524,7 @@ class FishResultModel {
         } catch (error) {
             logger.logErrorObj('Model Validation Error: ', error);
             logger.logDebug('FishResultModel.build error: %s - rawMsg: %j', err, rawMsg);
-            telegram.sendMessage(`FishResultModel.build has error: err.message - rawMsg: ${JSON.stringify(rawMsg)}`);
+            telegram.sendMessage(config.TELEGRAM_USER_ID, `FishResultModel.build has error: err.message - rawMsg: ${JSON.stringify(rawMsg)}`);
             return []
         }
     }
@@ -644,7 +645,7 @@ class FishResultModel {
         } catch (error) {
             logger.logErrorObj('FishResultModel.build Validation Error: ', error);
             logger.logDebug('FishResultModel.build error: %s - rawMsg: %j', error, rawMsg);
-            telegram.sendMessage(`FishResultModel.build has error: err.message: ${JSON.stringify(error)} - rawMsg: ${JSON.stringify(rawMsg)}`);
+            telegram.sendMessage(config.TELEGRAM_USER_ID, `FishResultModel.build has error: err.message: ${JSON.stringify(error)} - rawMsg: ${JSON.stringify(rawMsg)}`);
             return []
         }
     }

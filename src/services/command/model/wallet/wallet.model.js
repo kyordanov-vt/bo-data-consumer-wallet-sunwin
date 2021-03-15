@@ -93,7 +93,7 @@ class WalletResultModel {
       } catch (error) {
         logger.logError('WalletResultModel.build has error: %s - rawMsg: %j', error.message, rawMsg);
         logger.logDebug('error: %s - rawMsg: %j', error, rawMsg);
-        telegram.sendMessage(`WalletResultModel.build has error: ${error.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
+        telegram.sendMessage(config.TELEGRAM_USER_ID, `WalletResultModel.build has error: ${error.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
         return null;
       }
     }

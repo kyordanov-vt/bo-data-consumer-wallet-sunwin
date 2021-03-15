@@ -2,6 +2,7 @@ const logger = require('../../../../lib/logger');
 const telegram = require('../../../../lib/telegram');
 const userService = require('../../../user-service');
 const FishResultModel = require('./fish-result.model');
+const config = require('../../../../config');
 
 class FishGhostShipSessionModel {
     constructor(data) {
@@ -165,7 +166,7 @@ class FishGhostShipSessionModel {
         } catch (err) {
           logger.logError('FishGhostShipSessionModel.build has error: %s - rawMsg: %j', err.message, rawMsg);
           logger.logDebug('error: %s - rawMsg: %j', err, rawMsg);
-          telegram.sendMessage(`FishGhostShipSessionModel.build has error: ${err.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
+          telegram.sendMessage(config.TELEGRAM_USER_ID, `FishGhostShipSessionModel.build has error: ${err.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
           const fishGhostShip = new FishGhostShipSessionModel({ _isValid: false });
           return fishGhostShip;
         }

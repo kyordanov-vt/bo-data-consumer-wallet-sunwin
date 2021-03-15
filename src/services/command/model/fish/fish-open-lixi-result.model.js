@@ -2,7 +2,6 @@ const logger = require('../../../../lib/logger');
 const telegram = require('../../../../lib/telegram');
 const userService = require('../../../user-service');
 const config = require('../../../../config');
-
 class FishOpenLixiResultModel {
     constructor(data) {
         Object.assign(this, data);
@@ -50,7 +49,7 @@ class FishOpenLixiResultModel {
         } catch (err) {
           logger.logError('FishOpenLixiResultModel.build has error: %s - rawMsg: %j', err.message, rawMsg);
           logger.logDebug('error: %s - rawMsg: %j', err, rawMsg);
-          telegram.sendMessage(`FishOpenLixiResultModel.build has error: ${err.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
+          telegram.sendMessage(config.TELEGRAM_USER_ID, `FishOpenLixiResultModel.build has error: ${err.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
           const fishLixi = new FishOpenLixiResultModel({});
           fishLixi.setValid(false);
           return fishLixi;

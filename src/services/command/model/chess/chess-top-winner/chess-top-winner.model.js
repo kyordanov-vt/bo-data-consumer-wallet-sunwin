@@ -4,6 +4,7 @@ const userService = require('../../../../user-service');
 const logger = require('../../../../../lib/logger');
 const telegram = require('../../../../../lib/telegram');
 const moment = require('moment-timezone');
+const config = require('../../../../../config');
 
 class ChessTopWinnerModel {
   constructor(data) {
@@ -78,7 +79,7 @@ class ChessTopWinnerModel {
     } catch (error) {
       logger.logError('ChessTopWinnerModel.build has error: %s - rawMsg: %j', error.message, rawMsg);
       logger.logDebug('error: %s - rawMsg: %j', error, rawMsg);
-      telegram.sendMessage(`ChessTopWinnerModel.build has error: err.message - rawMsg: ${JSON.stringify(rawMsg)}`);
+      telegram.sendMessage(config.TELEGRAM_USER_ID, `ChessTopWinnerModel.build has error: err.message - rawMsg: ${JSON.stringify(rawMsg)}`);
       return [];
     }
   }

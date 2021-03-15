@@ -2,7 +2,7 @@ const _ = require('lodash');
 
 const logger = require('../../../../lib/logger');
 const telegram = require('../../../../lib/telegram');
-const momentTz = require('moment-timezone')
+const config = require('../../../../config');
 
 class PromotionModel {
   constructor(data) {
@@ -33,7 +33,7 @@ class PromotionModel {
     } catch (error) {
       logger.logError('PromotionModel.build has error: %s - rawMsg: %j', err.message, rawMsg);
       logger.logDebug('error: %s - rawMsg: %j', err, rawMsg);
-      telegram.sendMessage(`PromotionModel.build has error: err.message - rawMsg: ${JSON.stringify(rawMsg)}`);
+      telegram.sendMessage(config.TELEGRAM_USER_ID, `PromotionModel.build has error: err.message - rawMsg: ${JSON.stringify(rawMsg)}`);
       return [];
     }
   }

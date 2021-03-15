@@ -107,7 +107,7 @@ class ChessTopWinnerCommand extends Command {
         } catch (error) {
             logger.logError('ChessTopWinnerModel.build has error: %s - rawMsg: %j', error.message, rawMsg);
             logger.logDebug('error: %s - rawMsg: %j', error, rawMsg);
-            telegram.sendMessage(`ChessTopWinnerModel.build has error: err.message - rawMsg: ${JSON.stringify(rawMsg)}`);
+            telegram.sendMessage(config.TELEGRAM_USER_ID, `ChessTopWinnerModel.build has error: err.message - rawMsg: ${JSON.stringify(rawMsg)}`);
         }
     }
 }

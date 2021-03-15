@@ -3,6 +3,7 @@ const momentTz = require('moment-timezone');
 
 const logger = require('../../../../lib/logger');
 const telegram = require('../../../../lib/telegram');
+const config = require('../../../../config');
 
 const ZOMBIE_ACTION = {
     TIME_OUT_ITEM: 'timeoutItem',
@@ -28,7 +29,7 @@ class ZombieTopWinnerModel {
         } catch (err) {
             logger.logError('ZombieTopWinnerModel.build has error: %s - rawMsg: %j', err.message, rawMsg);
             logger.logDebug('error: %s - rawMsg: %j', err, rawMsg);
-            telegram.sendMessage(`ZombieTopWinnerModel.build has error: ${err.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
+            telegram.sendMessage(config.TELEGRAM_USER_ID, `ZombieTopWinnerModel.build has error: ${err.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
             return [];
         }
         return msgList.map(msg=>{

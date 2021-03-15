@@ -5,6 +5,7 @@ const userService = require('../../../user-service');
 
 const logger = require('../../../../lib/logger');
 const telegram = require('../../../../lib/telegram');
+const config = require('../../../../config');
 
 const ZOMBIE_ACTION = {
     TIME_OUT_ITEM: 'timeoutItem',
@@ -62,7 +63,7 @@ class ZombieResultModel {
         } catch (err) {
           logger.logError('ZombieResultModel.build has error: %s - rawMsg: %j', err.message, rawMsg);
           logger.logDebug('error: %s - rawMsg: %j', err, rawMsg);
-          telegram.sendMessage(`ZombieResultModel.build has error: ${err.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
+          telegram.sendMessage(config.TELEGRAM_USER_ID, `ZombieResultModel.build has error: ${err.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
           const zombieResult = new ZombieResultModel({});
           zombieResult.setValid(false);
           return zombieResult;
@@ -358,7 +359,7 @@ class ZombieResultModel {
       } catch (error) {
         logger.logError('ZombieResultModel.buildZombieLiabilities has error: %s - rawMsg: %j', err.message, rawMsg);
         logger.logDebug('error: %s - rawMsg: %j', err, rawMsg);
-        telegram.sendMessage(`ZombieResultModel.buildZombieLiabilities has error: err.message - rawMsg: ${JSON.stringify(rawMsg)}`);
+        telegram.sendMessage(config.TELEGRAM_USER_ID, `ZombieResultModel.buildZombieLiabilities has error: err.message - rawMsg: ${JSON.stringify(rawMsg)}`);
         return [];
       }
     }
