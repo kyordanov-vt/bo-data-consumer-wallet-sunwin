@@ -27,10 +27,7 @@ async function getUserById(userId) {
       memoryCacheInstance.insert(userId, user);
       return user;
     } else {
-      throw {
-        code: 404,
-        message: `Not found user [id=${userId}].`,
-      };
+      return {userId};
     }
   } catch (err) {
     console.error(err);
