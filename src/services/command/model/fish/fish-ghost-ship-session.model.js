@@ -10,6 +10,8 @@ class FishGhostShipSessionModel {
         this._isValid = true;
     }
 
+    static FORMAT_VERSION = 1
+
     static async build(gameresult, rawMsg) {
         try {
           if (gameresult.category !== 'fish') { //ignore category is not fish
@@ -18,6 +20,7 @@ class FishGhostShipSessionModel {
           gameresult = gameresult || {};
           gameresult.logInfo = gameresult.logInfo || {};
           
+          const formatVersion = [ gameresult.logInfo.schemaVersion || 0, FishGhostShipSessionModel.FORMAT_VERSION ].join('-');
           const serviceId = gameresult.internal || '';
           const deskId = gameresult.logInfo.deskId || '';
           const tableType = FishResultModel.FISH_TABLE_TYPE_MAPPING[gameresult.logInfo.gameKindId] || 'unknown';
@@ -35,27 +38,39 @@ class FishGhostShipSessionModel {
           let level = 1;
           if (gameresult.requestType === 'GhostShipSessionExpiry') {
             sessionType = FishGhostShipSessionModel.SESSION_TYPE.EXPIRY;
-            level = gameresult.logInfo.stateLevel;
+            level = gameresult.logInfo.stateLevel || level;
+          }
+          if (gameresult.requestType === 'GhostShipSessionExpiry' && gameresult.action === 'TerminateGhostShipSessionManually') {
+            sessionType = FishGhostShipSessionModel.SESSION_TYPE.MANUAL_KILL;
+            level = gameresult.logInfo.stateLevel || level;
           }
           if (gameresult.requestType === 'GhostShipInheritance') {
             sessionType = FishGhostShipSessionModel.SESSION_TYPE.INHERITANCE;
-            level = gameresult.logInfo.stateLevel;
+            level = gameresult.logInfo.stateLevel || level;
           }
           if (gameresult.requestType === 'GhostShipSessionEnd') {
             sessionType = FishGhostShipSessionModel.SESSION_TYPE.END;
-            level = gameresult.logInfo.end && gameresult.logInfo.end.stateLevel;
+            level = gameresult.logInfo.end && gameresult.logInfo.end.stateLevel || level;
           }
           if (gameresult.requestType === 'GhostShipSessionEnd' && (gameresult.logInfo.end && gameresult.logInfo.end.isWin || fishStatus === FishGhostShipSessionModel.FISH_STATUS.DEAD)) {
             sessionType = FishGhostShipSessionModel.SESSION_TYPE.DEAD;
-            level = gameresult.logInfo.end && gameresult.logInfo.end.stateLevel;
+            level = gameresult.logInfo.end && gameresult.logInfo.end.stateLevel || level;
           }
           if (gameresult.requestType === 'IdleGhostShipSession') {
             sessionType = FishGhostShipSessionModel.SESSION_TYPE.IDLE;
-            level = gameresult.logInfo.stateLevel;
+            level = gameresult.logInfo.stateLevel || level;
           }
           if (gameresult.requestType === 'ActiveGhostShipSession') {
             sessionType = FishGhostShipSessionModel.SESSION_TYPE.ACTIVE;
-            level = gameresult.logInfo.stateLevel;
+            level = gameresult.logInfo.stateLevel || level;
+          }
+          if(gameresult.requestType === 'GhostShipAmountUpdated' && gameresult.action === 'UpdateGhostShipAmountManually') {
+            sessionType = FishGhostShipSessionModel.SESSION_TYPE.MANUAL_UPDATE;
+            level = gameresult.logInfo.stateLevel || level;
+          }
+          if(gameresult.requestType === 'GhostShipAmountUpdated' && gameresult.action === 'UpdateGhostShipAmountFromConfig') {
+            sessionType = FishGhostShipSessionModel.SESSION_TYPE.CONFIG_UPDATE;
+            level = gameresult.logInfo.stateLevel || level;
           }
 
           // jpInfo
@@ -64,9 +79,9 @@ class FishGhostShipSessionModel {
             originAmount: gameresult.logInfo.originJackpotAmount,
             originRTP: gameresult.logInfo.originJackpotRTP,
 
-            startAmount: gameresult.logInfo.jackpotAmount || (gameresult.logInfo.init && gameresult.logInfo.init.jackpotAmount) || 0,
+            startAmount: gameresult.logInfo.jackpotAmount || (gameresult.logInfo.init && gameresult.logInfo.init.jackpotAmount) || gameresult.logInfo.jackpotAmountBefore || 0,
             reveivedAmount: gameresult.logInfo.init && (gameresult.logInfo.init.jackpotAmount - gameresult.logInfo.originJackpotAmount) || 0,
-            endAmount: gameresult.logInfo.jackpotAmount || (gameresult.logInfo.end && gameresult.logInfo.end.jackpotAmount) || 0,
+            endAmount: gameresult.logInfo.jackpotAmount || (gameresult.logInfo.end && gameresult.logInfo.end.jackpotAmount) || gameresult.logInfo.jackpotAmountAfter || 0,
           };
           if (sessionType === FishGhostShipSessionModel.SESSION_TYPE.INHERITANCE) {
             const totalReceivedAmount = (gameresult.logInfo.from || []).reduce((result, fishInfo) => {
@@ -74,6 +89,16 @@ class FishGhostShipSessionModel {
               return result; 
             }, 0)
             jpInfo.startAmount = gameresult.logInfo.jackpotAmount - totalReceivedAmount;
+          }
+          let updater;
+          if(
+            sessionType === FishGhostShipSessionModel.SESSION_TYPE.MANUAL_KILL ||
+            sessionType === FishGhostShipSessionModel.SESSION_TYPE.MANUAL_UPDATE
+          ) {
+            updater = {
+              userId: gameresult.logInfo.user.userId,
+              userType: gameresult.logInfo.user.userType,
+            }
           }
 
           let wonUsersByUserId;
@@ -106,7 +131,11 @@ class FishGhostShipSessionModel {
                 betAmount: betUser.betAmount,
                 historyBetAmount: betUser.historyBetAmount,
                 isWinner: wonUser && wonUser.isWinner,
-                winAmount: wonUser && wonUser.winAmount || 0
+                winAmount: wonUser && wonUser.winAmount || 0,
+                directWinAmt: wonUser && wonUser.directWinAmt || 0,
+                directWinPercent: wonUser && wonUser.directWinPercent || 0,
+                partnerWinAmt: wonUser && wonUser.partnerWinAmt || 0,
+                partnerWinPercent: wonUser && wonUser.partnerWinPercent || 0
               }
             });
             userBets = await Promise.all(userBetsPromises);
@@ -117,6 +146,7 @@ class FishGhostShipSessionModel {
             totalInheritReceivedAmount += fromFishData.amount
             return {
               type: fromFishData.type,
+              deskId: fromFishData.deskId,
               ghostShipId: fromFishData.fishId,
               amount: fromFishData.amount,
             }
@@ -158,9 +188,11 @@ class FishGhostShipSessionModel {
                 durationTime,
                 timestamp,
                 isActive: true,
-                version
+                updater,
+                version,
+                formatVersion
             },
-            _isSkipped: !['GhostShipSessionExpiry', 'GhostShipSessionEnd', 'GhostShipInheritance', 'IdleGhostShipSession', 'ActiveGhostShipSession'].includes(gameresult.requestType),
+            _isSkipped: !['GhostShipSessionExpiry', 'GhostShipSessionEnd', 'GhostShipInheritance', 'IdleGhostShipSession', 'ActiveGhostShipSession', 'GhostShipAmountUpdated'].includes(gameresult.requestType),
             transformVersion  : '1.0',
           });
         } catch (err) {
@@ -188,6 +220,9 @@ FishGhostShipSessionModel.SESSION_TYPE = {
   INHERITANCE: 'session-inheritance',
   IDLE: 'session-idle',
   ACTIVE: 'session-active',
+  CONFIG_UPDATE: 'session-config-update',
+  MANUAL_KILL: 'session-manual-kill',
+  MANUAL_UPDATE: 'session-manual-update',
 }
 
 FishGhostShipSessionModel.FISH_STATUS = {
