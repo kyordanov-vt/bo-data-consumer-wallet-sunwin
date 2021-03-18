@@ -51,7 +51,7 @@ class FishFundingSessionModel {
     amount;
     
     updater; // Updater
-    conntributors; // Contributor[]
+    contributors; // Contributor[]
     receivers; // Receiver[]
 
     formatVersion;

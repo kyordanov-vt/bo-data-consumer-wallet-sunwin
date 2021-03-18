@@ -41,7 +41,7 @@ class GSReceiver extends Receiver {
 }
 
 class FFishFundingSessionModel extends FishFundingSessionModel {
-    conntributors; // GSContributor
+    contributors; // GSContributor
     distributors; // GSReceiver
 
     constructor(data) {
@@ -121,7 +121,7 @@ class FishGhostShipFundingSessionCommandModel {
             })
         }
         
-        const conntributors = (gameresult.logInfo.from || []).map(fromData => {
+        const contributors = (gameresult.logInfo.from || []).map(fromData => {
             return new GSContributor({
                 id: fromData.fishId,
                 deskId: fromData.deskId,
@@ -153,7 +153,7 @@ class FishGhostShipFundingSessionCommandModel {
                 afterAmount,
                 amount,
                 updater,
-                conntributors,
+                contributors,
                 receivers,
                 formatVersion,
             }),
