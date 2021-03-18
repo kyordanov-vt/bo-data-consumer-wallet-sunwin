@@ -167,7 +167,7 @@ class FishGhostShipFundingSessionCommandModel {
     }
 
     isValid() {
-        const data = this.rawMsg.msg;
+        const data = this.rawMsg.message;
         return ['GhostShipFundAmountUpdated', 'GhostShipFundAmountDeposit', 'GhostShipFundAmountWithdrawal'].includes(data.requestType);
     }
 }

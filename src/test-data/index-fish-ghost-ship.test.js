@@ -40,7 +40,7 @@ const serverReload = require('../lib/server')(config.FISH_SERVER_PORT);
 
 // ----- Ghost Ship Funding -----
 // GhostShipFundAmountUpdated // Funding Update --- have not seen staging log
-// const msg = {"logType":"GameResult","requestType":"GhostShipFundAmountUpdated","category":"fish","service":"31000","internal":"1990","action":"UpdateGhostShipFundAmount","logInfo":{"schemaVersion":2,"gameKindId":"1","fundId":"1","fundBefore":56000000,"fundAfter":55000000,"amount":-1000000,"user":{"userId":"vpk","userType":"bo","userBrand":""}},"timeUTC":1615965553882,"kafkaInfo":{"key":"default","offset":2590018091,"partition":0,"timestamp":1615965553882,"topic":"staging-fish"}}
+// const msg = {"logType":"GameResult","requestType":"GhostShipFundAmountUpdated","category":"fish","service":"31000","internal":"1990","action":"UpdateGhostShipFundAmount","logInfo":{"schemaVersion":2,"logVersion":2,"gameKindId":"1","fundId":"1","fundBefore":43540000,"fundAfter":43550000,"amount":10000,"user":{"userId":"vpk","userType":"bo","userBrand":""}},"timeUTC":1616042387143}
 // GhostShipFundAmountDeposit // GhostShipFundAmountDeposit
 // const msg = {"logType":"GameResult","requestType":"GhostShipFundAmountDeposit","category":"fish","service":"ktf_1990","internal":"1990","action":"DeposiUpdateGhostShipFundAmount","logInfo":{"schemaVersion":2,"gameKindId":"3","serverId":"61000","fundId":"3","fundBefore":1350000,"fundAfter":1550000,"amount":200000,"from":[{"type":"server","deskId":"61000_2","fishId":"4b6599a1-24e5-426c-a820-c17c34654d1b","amount":200000}]},"timeUTC":1609393519783}
 // GhostShipFundAmountWithdrawal
