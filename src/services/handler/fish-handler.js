@@ -12,6 +12,7 @@ const FishOpenLixiCommand = require('../command/model/fish/fish-open-lixi-result
 const FishGhostShipSessionCommand = require('../command/model/fish/fish-ghost-ship-session.command');
 const FishGhostShipFundingSessionModel = require('../command/model/fish/fish-ghost-ship-funding-session.model');
 const FishGhostShipFundingSessionCommand = require('../command/model/fish/fish-ghost-ship-funding-session.command');
+const FishNoahSessionCommand = require('../command/model/fish/fish-noah-session.command');
 
 const FishResultV1 = require('../command/model/fish-v1/fish-result.model')
 
@@ -167,8 +168,18 @@ class FishMessageHandler extends MessageHandler{
         break;
       //NOAH
       case LOG_TYPES.NOAH_END_SESSION:
-        const fishNoalResults = await FishNoahEndSessionModel.build(gameresult, rawMsg);
-        console.log('===FISH NOAH RESULT=== ', JSON.stringify(fishNoalResults));
+        const fishNoalResults = await FishNoahEndSessionModel.build(
+          gameresult,
+          rawMsg
+        );
+        const fishNoahSessionCommand = new FishNoahSessionCommand({
+          data: fishNoalResults,
+        });
+
+        if (fishNoahSessionCommand.isValid()) {
+          this.commandManager.push(fishNoahSessionCommand);
+        }
+        break;
       default:
         break;
     }
