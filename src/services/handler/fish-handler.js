@@ -168,7 +168,7 @@ class FishMessageHandler extends MessageHandler{
       //NOAH
       case LOG_TYPES.NOAH_END_SESSION:
         const fishNoalResults = await FishNoahEndSessionModel.build(gameresult, rawMsg);
-        console.log('===FISH NOAH RESULT=== ', fishNoalResults);
+        console.log('===FISH NOAH RESULT=== ', JSON.stringify(fishNoalResults));
       default:
         break;
     }

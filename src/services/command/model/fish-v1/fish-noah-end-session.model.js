@@ -3,20 +3,37 @@ const telegram = require('../../../../lib/telegram');
 const config = require('../../../../config');
 const { isEmpty } = require('lodash');
 
-const buildUserInfo = (userId, level, user) => {
-  const bulletUsedInfo = [];
-  if (!isEmpty(user)) {
-    for (const bulletId in user) {
-      bulletUsedInfo.push({
-        bulletId: bulletId,
-      });
-    }
+const buildBetInfo = (betId, betDetails) => {
+  const betInfo = [];
+  let hit = 0;
+  for (const betItem in betDetails) {
+    betInfo.push({
+      betId,
+      count: betDetails[betItem] || 0,
+    });
+    hit += betDetails[betItem] || 0;
   }
+
   return {
-    level: level,
-    userId: userId,
-    bulletUsedInfo: bulletUsedInfo,
+    betInfo,
+    hit,
   };
+};
+
+const buildLevelInfo = (level, userDetails) => {
+  //Level info for each user
+  const levelInfo = {
+    level,
+    totalHit: 0,
+    betInfo: [],
+  };
+  for (const userItem in userDetails) {
+    const betInfo = buildBetInfo(userItem, userDetails);
+    levelInfo.betInfo = betInfo.betInfo;
+    levelInfo.totalHit += betInfo.hit;
+  }
+
+  return levelInfo;
 };
 
 class FishNoahEndSessionModel {
@@ -30,7 +47,6 @@ class FishNoahEndSessionModel {
   static FISH_TABLE_TYPE_MAPPING = {
     1: 'normal',
     3: 'vip',
-  
   };
   static async build(gameresult, rawMsg) {
     try {
@@ -42,7 +58,9 @@ class FishNoahEndSessionModel {
       }
 
       const serviceId = gameresult.iId || '';
-      const tableType = FishNoahEndSessionModel.FISH_TABLE_TYPE_MAPPING[gameresult.gKd] || UNKNOWN;
+      const tableType =
+        FishNoahEndSessionModel.FISH_TABLE_TYPE_MAPPING[gameresult.gKd] ||
+        UNKNOWN;
       const tableId = gameresult.dId;
       const formatVersion = [
         gameresult.ver || 0,
@@ -51,49 +69,71 @@ class FishNoahEndSessionModel {
 
       const cont = gameresult.cont;
       const noahId = cont.noahId;
-      const startTime = cont.start_time;
-      const endTime = cont.end_time;
+      const fishId = cont.fid;
+      const refFishId = cont.fkd;
+      const startTime = cont.startTime;
+      const endTime = cont.endTime;
 
-      const totalHit = cont.total_hit;
-      const totalBet = cont.total_bet;
-      const currentMultiple = cont.current_multiple;
-      const currentLevel = cont.current_level;
+      const totalHit = cont.totalHit;
+      const totalBet = cont.totalBet;
+      const multiple = cont.currentMultiple;
+      const level = cont.currentLevel;
 
-      const levelInfo = [];
       const userInfo = [];
+      const levelInfo = [];
       const winInfo = {};
 
       //LEVEL GET
-      if (!isEmpty(cont.level_get)) {
-        cont.level_get.forEach((level) => {
+      if (!isEmpty(cont.levelGet)) {
+        cont.levelGet.forEach((levelDetail) => {
           levelInfo.push({
-            level: level.level,
-            beginMutiple: level.begin_multiple,
-            currentMutiple: level.current_multiple,
-            totalHit: level.total_hit,
-            totalMoney: level.total_money,
-            startTime: level.start_time,
-            endTime: level.endTime,
+            level: levelDetail.level,
+            beginMutiple: levelDetail.beginMultiple,
+            currentMutiple: levelDetail.currentMultiple,
+            totalHit: levelDetail.totalHit,
+            totalMoney: levelDetail.totalMoney,
+            startTime: levelDetail.startTime,
+            endTime: levelDetail.endTime,
           });
-        });
 
-        if (!isEmpty(cont.level_get.user_bet_details)) {
-          let userDetails = cont.level_get.user_bet_details;
-          for (const userId in userDetails) {
-            userInfo.push(buildUserInfo(userId, level, userDetails[userId]));
+          //USER INFO
+          if (!isEmpty(levelDetail.userBetDetails)) {
+            let userDetails = levelDetail.userBetDetails;
+            for (const userId in userDetails) {
+              //loop trong userInfo ,If Not exist insert else update push level info
+              const index = userInfo.findIndex((usr) => usr.userId === userId);
+
+              if (index >= 0) {
+                //UPDATE ,add Bet info
+                const levelItem = buildLevelInfo(
+                  levelDetail.level,
+                  userDetails[userId]
+                );
+                userInfo[index]['levelInfo'].push(levelItem);
+              } else {
+                //INSERT user Info
+                const userItem = {
+                  userId: userId,
+                  levelInfo: [
+                    buildLevelInfo(levelDetail.level, userDetails[userId]),
+                  ],
+                };
+                userInfo.push(userItem);
+              }
+            }
           }
-        }
+        });
       }
 
       //WIN INFO
-      if (!isEmpty(cont.win_info)) {
-        winInfo.userId = cont.win_info.uid;
-        winInfo.betId = cont.win_info.bid;
-        winInfo.betAmount = cont.win_info.bAmt;
-        winInfo.currentMultiple = cont.win_info.current_multiple;
-        winInfo.currentLevel = cont.win_info.current_level;
-        winInfo.totalUserHit = cont.win_info.total_user_hit;
-        winInfo.winAmount = cont.win_info.win_amount;
+      if (!isEmpty(cont.winInfo)) {
+        winInfo.userId = cont.winInfo.uid;
+        winInfo.betId = cont.winInfo.bid;
+        winInfo.betAmount = cont.winInfo.bAmt;
+        winInfo.currentMultiple = cont.winInfo.currentMultiple;
+        winInfo.currentLevel = cont.winInfo.currentLevel;
+        winInfo.totalUserHit = cont.winInfo.totalUserHit;
+        winInfo.winAmount = cont.winInfo.winAmount;
       }
 
       return new FishNoahEndSessionModel({
@@ -103,13 +143,16 @@ class FishNoahEndSessionModel {
           serviceId,
           tableType,
           tableId,
+
           noahId,
+          fishId,
+          refFishId,
           startTime,
           endTime,
           totalHit,
           totalBet,
-          currentMultiple,
-          currentLevel,
+          multiple,
+          level,
 
           // fields v1 nested
           formatVersion,
