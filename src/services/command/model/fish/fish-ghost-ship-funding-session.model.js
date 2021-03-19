@@ -89,7 +89,7 @@ class FishGhostShipFundingSessionCommandModel {
         gameresult.logInfo = gameresult.logInfo || {};
 
         const formatVersion = [ gameresult.logInfo.schemaVersion || 0, FishGhostShipFundingSessionCommandModel.FORMAT_VERSION ].join('-');
-
+        const version = gameresult.logInfo.logVersion;
         const serviceId = gameresult.internal || '';
         const tableType = FishResultModel.FISH_TABLE_TYPE_MAPPING[gameresult.logInfo.gameKindId] || 'unknown';
         const id = gameresult.logInfo.fundId || '';
@@ -156,6 +156,7 @@ class FishGhostShipFundingSessionCommandModel {
                 contributors,
                 receivers,
                 formatVersion,
+                version
             }),
             _isSkipped: false,
             transformVersion: '1.0'
