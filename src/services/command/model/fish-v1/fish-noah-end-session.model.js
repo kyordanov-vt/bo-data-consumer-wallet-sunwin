@@ -57,9 +57,7 @@ class FishNoahEndSessionModel {
       }
 
       const serviceId = gameresult.iId || '';
-      const tableType =
-        FishNoahEndSessionModel.FISH_TABLE_TYPE_MAPPING[gameresult.gKd] ||
-        UNKNOWN;
+      const tableType = FishNoahEndSessionModel.FISH_TABLE_TYPE_MAPPING[gameresult.gKd] || UNKNOWN;
       const tableId = gameresult.dId;
       const formatVersion = [
         gameresult.ver || 0,
