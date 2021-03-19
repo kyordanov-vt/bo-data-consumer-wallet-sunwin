@@ -5,6 +5,7 @@ const FishResultModel = require('../command/model/fish/fish-result.model');
 const FishEventSantaResultModel = require('../command/model/fish/fish-event-santa-result.model');
 const FishOpenLixiResultModel = require('../command/model/fish/fish-open-lixi-result.model');
 const FishGhostShipSessionModel = require('../command/model/fish/fish-ghost-ship-session.model');
+const FishNoahEndSessionModel = require('../command/model/fish-v1/fish-noah-end-session.model');
 const FishResultCommand = require('../command/model/fish/fish-result.command');
 const FishEventSantaCommand = require('../command/model/fish/fish-event-santa-result.command');
 const FishOpenLixiCommand = require('../command/model/fish/fish-open-lixi-result.command');
@@ -138,15 +139,40 @@ class FishMessageHandler extends MessageHandler{
   async _processDataV1(gameresult, rawMsg) {
     logger.logDebug(`Fish V1 hanlder received new message %j`, gameresult);
     if (gameresult.ver !== 1) {
-      return
+      return;
     }
-    const fishResults = await FishResultV1.buildV1(gameresult, rawMsg)
-    fishResults.forEach((fishResultData) => {
-      const fishResultCommand = new FishResultCommand({ data: fishResultData });
-      if(fishResultCommand.isValid()) {
-        this.commandManager.push(fishResultCommand);
-      }
-    })
+    const logType = gameresult.lTp;
+
+    const LOG_TYPES = {
+      NORMAL: 'Normal',
+      SKILL: 'Skill',
+      BOMB: 'Bomb',
+      NOAH_END_SESSION: 'NoahEndSession'
+  }
+
+    switch (logType) {
+      //NORMAL
+      case LOG_TYPES.NORMAL:
+      case LOG_TYPES.SKILL:
+      case LOG_TYPES.BOMB:
+        const fishResults = await FishResultV1.buildV1(gameresult, rawMsg);
+        fishResults.forEach((fishResultData) => {
+          const fishResultCommand = new FishResultCommand({
+            data: fishResultData,
+          });
+          if (fishResultCommand.isValid()) {
+            this.commandManager.push(fishResultCommand);
+          }
+        });
+        break;
+      //NOAH
+      case LOG_TYPES.NOAH_END_SESSION:
+        const fishNoalResults = await FishNoahEndSessionModel.build(gameresult, rawMsg);
+        console.log('===FISH NOAH RESULT=== ', fishNoalResults);
+      default:
+        break;
+    }
+
   }
 }
 
