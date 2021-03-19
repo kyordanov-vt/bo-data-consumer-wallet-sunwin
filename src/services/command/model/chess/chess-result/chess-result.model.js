@@ -92,6 +92,8 @@ class ChessResultModel {
           eatChessAmt: playerLog.eatChessAmt,
           details: gameresult.logInfo.result.details,
         };
+        const avatar = _.get(playerLog, 'avatar', '');
+        const taxDetail = _.get(playerLog, 'playerMoney.tax', {});
 
         return new ChessResultModel({
           rawMsg,
@@ -120,7 +122,9 @@ class ChessResultModel {
             sessionDurationTime,
             sessionResult,
             playerIds,
-            taxMoney
+            taxMoney,
+            avatar,
+            taxDetail
           },
           _isSkipped: ChessResultModel.ignoreResult({ userType }),
           transformVersion  : '1.0',
