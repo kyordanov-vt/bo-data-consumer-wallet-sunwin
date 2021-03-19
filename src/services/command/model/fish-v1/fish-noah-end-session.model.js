@@ -3,35 +3,32 @@ const telegram = require('../../../../lib/telegram');
 const config = require('../../../../config');
 const { isEmpty } = require('lodash');
 
-const buildBetInfo = (betId, betDetails) => {
+const buildBetInfo = (betDetails) => {
   const betInfo = [];
-  let hit = 0;
-  for (const betItem in betDetails) {
+  let totalHit = 0;
+  for (const betId in betDetails) {
     betInfo.push({
       betId,
-      count: betDetails[betItem] || 0,
+      count: betDetails[betId] || 0,
     });
-    hit += betDetails[betItem] || 0;
+    totalHit += betDetails[betId] || 0;
   }
 
   return {
     betInfo,
-    hit,
+    totalHit,
   };
 };
 
 const buildLevelInfo = (level, userDetails) => {
   //Level info for each user
+  const betInfoAggs = buildBetInfo(userDetails);
+
   const levelInfo = {
     level,
-    totalHit: 0,
-    betInfo: [],
+    totalHit: betInfoAggs.totalHit,
+    betInfo: betInfoAggs.betInfo,
   };
-  for (const userItem in userDetails) {
-    const betInfo = buildBetInfo(userItem, userDetails);
-    levelInfo.betInfo = betInfo.betInfo;
-    levelInfo.totalHit += betInfo.hit;
-  }
 
   return levelInfo;
 };
