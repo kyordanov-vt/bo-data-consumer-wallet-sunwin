@@ -476,6 +476,12 @@ class FishResultModel {
                 level: cont.skInf.lvl,
             }
 
+            const meta = {
+                subType1: cont.skId,
+                subType2: cont.skNa,
+                subType3: cont.lvlUse,
+            }
+
             const fishResult = new FishModel({ 
                 // general fields
                 serviceId,
@@ -494,6 +500,7 @@ class FishResultModel {
                 tableId,
                 fireType,
                 metaData,
+                meta,
 
                 // v0 fields
                 userType: userInfo.userType,
