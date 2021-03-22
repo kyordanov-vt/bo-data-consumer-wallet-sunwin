@@ -15,6 +15,7 @@ class ChessSessionModel {
         const sessionStartTime = _.get(data, 'logInfo.result.startTime', 0);
         const sessionEndTime = _.get(data, 'logInfo.result.endTime', 0);
         const sessionDurationTime = sessionEndTime - sessionStartTime;
+        const totalContributeTime = _.get(data, 'logInfo.result.details.totalContributeTime', 0);
         const stepCount = _.get(data, 'logInfo.result.details.step', 0);
         const taxDetail = _.get(data, 'logInfo.result.totalTax', {
             win: 0,
@@ -60,6 +61,7 @@ class ChessSessionModel {
                 sessionStartTime,
                 sessionEndTime,
                 sessionDurationTime,
+                totalContributeTime,
                 sessionStatus,
                 stepCount,
                 taxDetail,
