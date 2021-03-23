@@ -10,6 +10,34 @@ module.exports = {
   getUserInfo
 };
 
+async function getUserByIdRetry(userId, maxRetry) {
+  let retry = 0;
+  let userResult;
+  while (retry < maxRetry) {
+    try {
+      const users = await axios.post(`${config.PG_USER_URL}/getUserInfo`, { userIds: [userId] }).then(res => res.data.data);
+      if (users && users.length === 1) {
+        const user = users[0];
+        user.brandId = user.brandId ? user.brandId.toLowerCase() : config.DEFAULT_USER_BRAND;
+        user.type = (user.type || 'unknown').toLowerCase();
+        memoryCacheInstance.insert(userId, user);
+        userResult = user;
+        break;
+      }
+      retry++;
+    } catch (err) {
+      console.error(err);
+      retry++;
+    }
+  }
+
+  if (!userResult) {
+    userResult = {userId};
+  }
+
+  return userResult;
+}
+
 async function getUserById(userId) {
   const cachedUser = memoryCacheInstance.get(userId);
 
@@ -17,25 +45,7 @@ async function getUserById(userId) {
     return cachedUser;
   }
 
-  try {
-    const users = await axios.post(`${config.PG_USER_URL}/getUserInfo`, { userIds: [userId] }).then(res => res.data.data);
-
-    if (users && users.length === 1) {
-      const user = users[0];
-      user.brandId = user.brandId ? user.brandId.toLowerCase() : config.DEFAULT_USER_BRAND;
-      user.type = (user.type || 'unknown').toLowerCase();
-      memoryCacheInstance.insert(userId, user);
-      return user;
-    } else {
-      return {userId};
-    }
-  } catch (err) {
-    console.error(err);
-    throw {
-      code: 500,
-      message: 'Error when getting the user info.',
-    };
-  }
+  return await getUserByIdRetry(userId, 5);
 }
 
 async function populateBasicUser(gameresult) {
@@ -61,10 +71,10 @@ async function populateBasicUser(gameresult) {
 
 async function getUserInfo(user) {
   const userData = await getUserById(user.userId);
-  return { 
-      userId: user.userId,
-      userType: user.userType || userData.type, 
-      userBranch: userData.brandId,
-      displayName: user.displayName || userData.displayName,
+  return {
+    userId: user.userId,
+    userType: user.userType || userData.type,
+    userBranch: userData.brandId,
+    displayName: user.displayName || userData.displayName,
   }
 }
