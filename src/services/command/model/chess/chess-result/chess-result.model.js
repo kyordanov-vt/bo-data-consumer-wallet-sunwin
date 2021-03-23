@@ -3,6 +3,7 @@ const userService = require('../../../../user-service');
 
 const logger = require('../../../../../lib/logger');
 const telegram = require('../../../../../lib/telegram');
+const config = require('../../../../../config');
 
 class ChessResultModel {
   constructor(data) {
@@ -91,6 +92,9 @@ class ChessResultModel {
           eatChessAmt: playerLog.eatChessAmt,
           details: gameresult.logInfo.result.details,
         };
+        const avatar = _.get(playerLog, 'avatar', '');
+        const taxDetail = _.get(playerLog, 'playerMoney.tax', {});
+        const totalTime = _.get(playerLog, 'totalTime', 0);
 
         return new ChessResultModel({
           rawMsg,
@@ -119,7 +123,10 @@ class ChessResultModel {
             sessionDurationTime,
             sessionResult,
             playerIds,
-            taxMoney
+            taxMoney,
+            avatar,
+            taxDetail,
+            totalTime
           },
           _isSkipped: ChessResultModel.ignoreResult({ userType }),
           transformVersion  : '1.0',
@@ -130,7 +137,7 @@ class ChessResultModel {
     } catch (error) {
       logger.logError('ChessResultModel.build has error: %s - rawMsg: %j', error.message, rawMsg);
       logger.logDebug('error: %s - rawMsg: %j', error, rawMsg);
-      telegram.sendMessage(`ChessResultModel.build has error: err.message - rawMsg: ${JSON.stringify(rawMsg)}`);
+      telegram.sendMessage(config.TELEGRAM_USER_ID, `ChessResultModel.build has error: err.message - rawMsg: ${JSON.stringify(rawMsg)}`);
       return [];
     }
   }

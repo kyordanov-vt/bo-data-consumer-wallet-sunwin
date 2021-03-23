@@ -2,6 +2,7 @@ const _ = require('lodash');
 const momentTz = require('moment-timezone');
 const logger = require('../../../../lib/logger');
 const telegram = require('../../../../lib/telegram');
+const config = require('../../../../config');
 
 class BattleRankingsModel {
     constructor(data) {
@@ -43,7 +44,7 @@ class BattleRankingsModel {
       } catch (error) {
         logger.logError('BattleResultModel.build has error: %s - rawMsg: %j', err.message, rawMsg);
         logger.logDebug('error: %s - rawMsg: %j', err, rawMsg);
-        telegram.sendMessage(`BattleResultModel.build has error: ${err.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
+        telegram.sendMessage(config.TELEGRAM_USER_ID, `BattleResultModel.build has error: ${err.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
         return [];
       }
     }

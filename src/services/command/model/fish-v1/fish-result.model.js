@@ -1,0 +1,661 @@
+const logger = require('../../../../lib/logger');
+const telegram = require('../../../../lib/telegram');
+const userService = require('../../../user-service');
+const _ = require('lodash');
+const { sumBy } = require('lodash');
+const config = require('../../../../config');
+
+const UNKNOWN = 'unknown';
+
+/**
+ * fish op game:
+ * --- skill ---
+ * subType1 is skId
+ * subType2 is skNa
+ * subType3 is lvlUse
+ */
+class BetInfo {
+    betId = UNKNOWN; //
+    subTypes = {
+        subType1: UNKNOWN,
+        subType2: UNKNOWN,
+        subType3: UNKNOWN,
+        subType4: UNKNOWN,
+    };
+    type = BetInfo.TYPE.BULLET;
+    unitAmount = 0; //  ref bet - unitAmount:1000 (Type of bet) but amount can be 0 
+    amount = 0;
+    fishId = UNKNOWN;
+    fishCount = 0;
+
+    constructor(data) {
+        Object.assign(this, data)
+    }
+
+    static TYPE = {
+        BULLET: 'bullet',
+        CHARACTER_SKILL: 'character-skill',
+        LAZER: 'lazer',
+        BOOM: 'boom'
+    }
+}
+
+class ItemReward {
+    id = UNKNOWN; // dragon ball
+    refItem = UNKNOWN;
+    type = UNKNOWN; // 1 2 3 4 5 6 7
+    unitAmount = 0;
+    amount = 0;
+    count = 0;
+
+    static TYPE = {
+        GOLD: 'gold',
+        BALL: 'ball',
+        FISH: 'fish'
+    }
+}
+
+class SkillReward {
+    id = UNKNOWN;
+    type = SkillReward.TYPE;
+    count = 0;
+
+    static TYPE = {
+        NORMAL: 'normal',
+    }
+}
+
+// betId - fishId - fishStatus
+class WinInfo {
+    betId = UNKNOWN; // string
+    type = BetInfo.TYPE.BULLET;
+    fishId = UNKNOWN;
+    fishStatus = FishModel.FISH_STATUS.LOSE;
+    // win amount per fish
+    unitAmount = 0;
+    // win by bet
+    amount = 0;
+    // total win amount: win by bet + itemRewards
+    totalAmount = 0;
+    // win by item rewards
+    totalRewardAmount = 0;
+    itemRewards = []; // [ItemReward]
+    skillRewards = []; // [SkillReward]
+    // fish count
+    fishCount = 0
+}
+
+class FishModel {
+    // general fields - v0 v1
+    serviceId;
+    sessionId;
+    sessionStatus;
+    fishStatus;
+    sessionType;
+    timestamp;
+    totalBullet;
+    userId;
+    refFishId;
+    winAmount;
+    betAmount;
+    winloss;
+    tableType;
+    tableId;
+    fireType;
+    metaData;
+
+    // v0 fields
+    userType;
+    displayName;
+    userBrand;
+    betIdsAggs;
+    fishIds;
+    winFishDetails;
+    jpWinAmount;
+
+    // v1 fields
+    formatVersion;
+    userInfo;
+    betInfo = []; // BetInfo
+    winInfo = []; // WinInfo
+
+    isSkipped;
+
+    constructor(initData) {
+        Object.assign(this, initData);
+    }
+
+    static FORMAT_VERSION = 0
+
+    static FISH_TABLE_TYPE_MAPPING = {
+        1: 'normal',
+        3: 'vip',
+    };
+
+    static FISH_STATUS = {
+        // ALIVE: 'alive',
+        // DEAD: 'dead',
+        WIN: 'win',
+        LOSE: 'lose',
+    }
+
+    static SESSION_STATUS = {
+        WIN: 'win',
+        DRAW: 'draw',
+        LOSE: 'lose'
+    }
+
+    static FISH_SESSION_TYPE = {
+        NORMAL          : 'normal',
+        LAZER           : 'lazer',
+        BOOM            : 'boom',
+        DRAGON          : 'dragon',
+        BULLET          : 'bullet',
+        GHOST_SHIP      : 'ghost-ship',
+        SKILL           : 'skill',
+    };
+
+    static SPECIAL_FISH_ID = {
+        LAZER   : 27,
+        BOOM    : 43,
+        DRAGON  : 32,
+        GODZILLA: 45,
+        GHOST_SHIP: 44,
+    }
+}
+
+const LOG_TYPE = {
+    NORMAL: 'Normal',
+    SKILL: 'Skill',
+    BOMB: 'Bomb'
+}
+
+class FishResultModel {
+    rawMsg;
+    msg;
+    transformVersion;
+
+    constructor(data) {
+        Object.assign(this, data);
+        this._isValid = true;
+    }
+
+    static async buildV1(gameresult, rawMsg) {
+        const logType = gameresult.lTp;
+        switch (true) {
+            case logType === LOG_TYPE.NORMAL:
+                // array of FishResultModel
+                return FishResultModel.buildNormalBet(gameresult, rawMsg)
+            case logType === LOG_TYPE.SKILL:
+                // array of FishResultModel
+                return FishResultModel.buildSkillBet(gameresult, rawMsg)
+            case logType === LOG_TYPE.BOMB:
+                // array of FishResultModel
+                return FishResultModel.buildBombBet(gameresult, rawMsg)
+            default:
+                return [];
+        }
+    }
+
+    static async buildBombBet(gameresult, rawMsg) {
+        /** 
+         * 1 bomb effect n factors (1 - n)
+         * count bullet = 1
+         * */
+        try {
+            gameresult = gameresult || {};
+            gameresult.cont = gameresult.cont || {};
+
+            if (gameresult.cat !== 'fish') {
+                return []
+            }
+
+            const serviceId = gameresult.iId || '';
+            const userId = gameresult.uId;
+            const userInfo = await userService.getUserInfo({ userId, userType: gameresult.uTp.toLowerCase(), displayName: gameresult.dn });
+            const tableId = gameresult.dId;
+            const tableType = FishModel.FISH_TABLE_TYPE_MAPPING[gameresult.gKd] || UNKNOWN;
+            const sessionId = gameresult.psId;
+            const sessionType = FishModel.FISH_SESSION_TYPE.BOOM;
+            const formatVersion = [gameresult.ver || 0, FishModel.FORMAT_VERSION].join('-');
+
+            const cont = gameresult.cont;
+            const timestamp = cont.tiUtc;
+            const refFishId = FishModel.SPECIAL_FISH_ID.BOOM;
+            const fireType = 0;
+            const totalBullet = 1;
+            const betAmount = cont.bAmt;
+            const winAmount = cont.wAmt;
+
+            const betInfo = [];
+            const winInfo = [];
+            const winFishDetails = [];
+
+            const groupedByFish = _.groupBy(cont.dt, 'fKd');
+            const fishIds = Object.keys(groupedByFish)
+            fishIds.forEach(fishId => {
+                const data = groupedByFish[fishId]
+                betInfo.push({
+                    betId: cont.bId,
+                    type: BetInfo.TYPE.BOOM,
+                    unitAmount: cont.bAmt,
+                    amount: 0,
+                    fishId: fishId,
+                    fishCount: data.length
+                })
+                const winDeadFishData = data.filter((item) => (item.status === 'WIN' && item.wAmt > 0))
+                const winAliveFishData = data.filter((item) => (item.status === 'LOSE' && item.wAmt > 0))
+                if(winDeadFishData.length > 0) { 
+                    const amount = sumBy(winDeadFishData, 'wAmt')
+                    winInfo.push({
+                        betId: cont.bId,
+                        type: BetInfo.TYPE.BOOM,
+                        fishId: fishId,
+                        fishStatus: FishModel.FISH_STATUS.WIN,
+                        // win per fish
+                        unitAmount: winDeadFishData[0].wAmt,
+                        // win by bet
+                        amount: amount,
+                        totalAmount: amount,
+                        totalRewardAmount: 0,
+                        // item-rewards
+                        // itemRewards: [],
+                        // skillRewards: [],
+                        count: 1,
+                        fishCount: winDeadFishData.length
+                    })
+                    winFishDetails.push({
+                        fishId,
+                        winAmount: amount,
+                        betId: cont.bId,
+                        betAmount: cont.bAmt,
+                    })
+                }
+                if(winAliveFishData.length > 0) { 
+                    const amount = sumBy(winAliveFishData, 'wAmt')
+                    winInfo.push({
+                        betId: cont.bId,
+                        type: BetInfo.TYPE.BOOM,
+                        fishId: fishId,
+                        fishStatus: FishModel.FISH_STATUS.LOSE,
+                        // win per fish
+                        unitAmount: winAliveFishData[0].wAmt,
+                        // win by bet
+                        amount: amount,
+                        totalAmount: amount,
+                        totalRewardAmount: 0,
+                        // item-rewards
+                        // itemRewards: [],
+                        // skillRewards: [],
+                        fishCount: winAliveFishData.length
+                    })
+                    winFishDetails.push({
+                        fishId,
+                        winAmount: amount,
+                        betId: cont.bId,
+                        betAmount: cont.bAmt,
+                    })
+                }
+            })
+            
+            const winloss = winAmount; // Skill not use money => betAmount = 0;
+            let sessionStatus = FishModel.SESSION_STATUS.LOSE;
+            if (winloss > 0) sessionStatus = FishModel.SESSION_STATUS.WIN;
+            if (winloss == 0) sessionStatus = FishModel.SESSION_STATUS.DRAW;
+            if (winloss < 0) sessionStatus = FishModel.SESSION_STATUS.LOSE; 
+
+            const fishResult = new FishModel({ 
+                // general fields
+                serviceId,
+                sessionId,
+                sessionStatus,
+                fishStatus: null,
+                sessionType,
+                timestamp,
+                totalBullet: 1,
+                userId,
+                refFishId,
+                winAmount,
+                betAmount,
+                winloss,
+                tableType,
+                tableId,
+                fireType,
+
+                // v0 fields
+                userType: userInfo.userType,
+                displayName: userInfo.displayName,
+                userBrand: userInfo.userBrand,
+                betIdsAggs: [{
+                    betId: BetInfo.TYPE.BOOM,
+                    count: 1
+                }],
+                fishIds: fishIds,
+                winFishDetails,
+                jpWinAmount: 0,
+
+                // v1 fields
+                totalBullet,
+                formatVersion,
+                userInfo,
+                betInfo,
+                winInfo,
+
+                isSkipped:  false
+            })
+
+            return [new FishResultModel({
+                rawMsg,
+                msg               : fishResult,
+                transformVersion  : '2.0',
+            })]
+        } catch (error) {
+            logger.logErrorObj('Model Validation Error: ', error);
+            logger.logDebug('FishResultModel.build error: %s - rawMsg: %j', error, rawMsg);
+            telegram.sendMessage(config.TELEGRAM_USER_ID, `FishResultModel.build has error: err.message: ${JSON.stringify(error)} - rawMsg: ${JSON.stringify(rawMsg)}`);
+            return [];
+        }
+    }
+
+    static async buildSkillBet(gameresult, rawMsg) {
+        /** 
+         * 1 skill effect n factors (1 - n)
+         * count bullet = 1
+         * */
+        try {
+            gameresult = gameresult || {};
+            gameresult.cont = gameresult.cont || {};
+
+            if (gameresult.cat !== 'fish') {
+                return []
+            }
+
+            const serviceId = gameresult.iId || '';
+            const userId = gameresult.uId;
+            const userInfo = await userService.getUserInfo({ userId, userType: gameresult.uTp.toLowerCase(), displayName: gameresult.dn });
+            const tableType = FishModel.FISH_TABLE_TYPE_MAPPING[gameresult.gKd] || UNKNOWN;
+            const tableId = gameresult.dId;
+            const sessionId = gameresult.psId;
+            const sessionType = FishModel.FISH_SESSION_TYPE.SKILL;
+            const formatVersion = [gameresult.ver || 0, FishModel.FORMAT_VERSION].join('-');
+
+            const cont = gameresult.cont;
+            const timestamp = cont.tiUtc;
+            const refFishId = cont.fKd;
+            const fireType = 0;
+            const totalBullet = 1;
+            const betAmount = cont.bAmt;
+            const winAmount = cont.wAmt;
+
+            const betInfo = [];
+            const winInfo = [];
+            const winFishDetails = [];
+
+            const groupedByFish = _.groupBy(cont.dt, 'fKd');
+            const fishIds = Object.keys(groupedByFish)
+            fishIds.forEach(fishId => {
+                const data = groupedByFish[fishId]
+                betInfo.push({
+                    betId: cont.bId,
+                    subTypes: {
+                        subType1: cont.skId,
+                        subType2: cont.skNa,
+                        subType3: cont.lvlUse,
+                    },
+                    type: BetInfo.TYPE.CHARACTER_SKILL,
+                    unitAmount: cont.bAmt,
+                    amount: 0,
+                    fishId: fishId,
+                    count: 1,
+                    fishCount: data.length
+                })
+                const winDeadFishData = data.filter((item) => (item.status === 'WIN' && item.wAmt > 0))
+                const winAliveFishData = data.filter((item) => (item.status === 'LOSE' && item.wAmt > 0))
+                if(winDeadFishData.length > 0) { 
+                    const amount = sumBy(winDeadFishData, 'wAmt')
+                    winInfo.push({
+                        betId: cont.bId,
+                        type: BetInfo.TYPE.CHARACTER_SKILL,
+                        fishId: fishId,
+                        fishStatus: FishModel.FISH_STATUS.WIN,
+                        // win per fish
+                        unitAmount: winDeadFishData[0].wAmt,
+                        // win by bet
+                        amount: amount,
+                        totalAmount: amount,
+                        totalRewardAmount: 0,
+                        // item-rewards
+                        // itemRewards: [],
+                        // skillRewards: [],
+                        count: 1,
+                        fishCount: winDeadFishData.length
+                    })
+                    winFishDetails.push({
+                        fishId,
+                        winAmount: amount,
+                        betId: cont.bId,
+                        betAmount: cont.bAmt,
+                    })
+                }
+                if(winAliveFishData.length > 0) { 
+                    const amount = sumBy(winAliveFishData, 'wAmt')
+                    winInfo.push({
+                        betId: cont.bId,
+                        type: BetInfo.TYPE.CHARACTER_SKILL,
+                        fishId: fishId,
+                        fishStatus: FishModel.FISH_STATUS.LOSE,
+                        // win per fish
+                        unitAmount: winAliveFishData[0].wAmt,
+                        // win by bet
+                        amount: amount,
+                        totalAmount: amount,
+                        totalRewardAmount: 0,
+                        // item-rewards
+                        // itemRewards: [],
+                        // skillRewards: [],
+                        fishCount: winAliveFishData.length
+                    })
+                    winFishDetails.push({
+                        fishId,
+                        winAmount: amount,
+                        betId: cont.bId,
+                        betAmount: cont.bAmt,
+                    })
+                }
+            })
+
+            const winloss = winAmount; // Skill not use money => betAmount = 0;
+            let sessionStatus = FishModel.SESSION_STATUS.LOSE;
+            if (winloss > 0) sessionStatus = FishModel.SESSION_STATUS.WIN;
+            if (winloss == 0) sessionStatus = FishModel.SESSION_STATUS.DRAW;
+            if (winloss < 0) sessionStatus = FishModel.SESSION_STATUS.LOSE; 
+
+            const metaData = {
+                skillId: cont.skInf.skId,
+                score: cont.skInf.score,
+                level: cont.skInf.lvl,
+            }
+
+            const meta = {
+                subType1: cont.skId,
+                subType2: cont.skNa,
+                subType3: cont.lvlUse,
+            }
+
+            const fishResult = new FishModel({ 
+                // general fields
+                serviceId,
+                sessionId,
+                sessionStatus,
+                fishStatus: null, // lazer has multi fishes
+                sessionType,
+                timestamp,
+                totalBullet,
+                userId,
+                refFishId,
+                winAmount,
+                betAmount,
+                winloss,
+                tableType,
+                tableId,
+                fireType,
+                metaData,
+                meta,
+
+                // v0 fields
+                userType: userInfo.userType,
+                displayName: userInfo.displayName,
+                userBrand: userInfo.userBrand,
+                betIdsAggs: [{
+                    betId: BetInfo.TYPE.CHARACTER_SKILL,
+                    counnt: 1
+                }],
+                fishIds: fishIds,
+                winFishDetails,
+                jpWinAmount: 0,
+                
+                // v1 fields
+                formatVersion,
+                userInfo,
+                betInfo,
+                winInfo,
+
+                isSkipped: false
+            })
+
+            return [new FishResultModel({
+                rawMsg,
+                msg               : fishResult,
+                transformVersion  : '2.0',
+            })]
+        } catch (error) {
+            logger.logErrorObj('Model Validation Error: ', error);
+            logger.logDebug('FishResultModel.build error: %s - rawMsg: %j', err, rawMsg);
+            telegram.sendMessage(config.TELEGRAM_USER_ID, `FishResultModel.build has error: err.message - rawMsg: ${JSON.stringify(rawMsg)}`);
+            return []
+        }
+    }
+
+    static async buildNormalBet(gameresult, rawMsg) {
+        try {
+            gameresult = gameresult || {};
+            gameresult.cont = gameresult.cont || [];
+
+            if (gameresult.cat !== 'fish') {
+                return []
+            }
+
+            const serviceId = gameresult.iId || '';
+            const userId = gameresult.uId;
+            const userInfo = await userService.getUserInfo({ userId, userType: gameresult.uTp.toLowerCase(), displayName: gameresult.dn });
+            const sessionType = FishModel.FISH_SESSION_TYPE.BULLET;
+            const tableType = FishModel.FISH_TABLE_TYPE_MAPPING[gameresult.gKd] || UNKNOWN;
+            const tableId = gameresult.dId;
+            const sessionId = gameresult.psId;
+            const formatVersion = [gameresult.ver || 0, FishModel.FORMAT_VERSION].join('-');
+            
+            return gameresult.conts.map((item) => {
+                const timestamp = item.tiUtc;
+                const fishId = item.fKd;
+                const refFishId = item.fKd;
+                const fireType = item.frTy;
+                const betAmount = item.bAmt;
+                const winAmount = item.wAmt;
+                const winloss = winAmount - betAmount;
+                const betInfo = [{
+                    betId: item.bId,
+                    type: BetInfo.TYPE.BULLET,
+                    unitAmount: item.bAmt,
+                    amount: item.bAmt,
+                    fishId,
+                    fishCount: 1
+                }];
+                let winInfo = [];
+                let winFishDetails = [];
+                if(item.wAmt > 0 || item.status === 'WIN') {
+                    winInfo = [{
+                        betId: item.bId,
+                        type: BetInfo.TYPE.BULLET,
+                        fishId: fishId,
+                        fishStatus: FishModel.FISH_STATUS.WIN,
+                        // win per fish
+                        unitAmount: item.wAmt,
+                        // win by bet
+                        amount: item.wAmt,
+                        // win by bet and item-rewards
+                        totalAmount: item.wAmt,
+                        totalRewardAmount: 0,
+                        // item-rewards
+                        // itemRewards: [],
+                        // skillRewards: [],
+                        fishCount: 1
+                    }];
+                    winFishDetails = [{
+                        fishId,
+                        winAmount: winAmount,
+                        betId: item.bId,
+                        betAmount,
+                    }]
+                }
+                
+                const fishStatus = (item.status.toLowerCase() === 'win') ? FishModel.FISH_STATUS.WIN : FishModel.FISH_STATUS.LOSE;
+                let sessionStatus = FishModel.SESSION_STATUS.LOSE;
+                if (winloss > 0) sessionStatus = FishModel.SESSION_STATUS.WIN;
+                if (winloss == 0) sessionStatus = FishModel.SESSION_STATUS.DRAW;
+                if (winloss < 0) sessionStatus = FishModel.SESSION_STATUS.LOSE;
+
+                const fishResult = new FishModel({ 
+                    // general fields
+                    serviceId,
+                    sessionId,
+                    sessionStatus,
+                    fishStatus,
+                    sessionType,
+                    timestamp,
+                    totalBullet: 1,
+                    userId,
+                    refFishId,
+                    winAmount,
+                    betAmount,
+                    winloss,
+                    tableType,
+                    tableId,
+                    fireType,
+
+                    // v0 fields
+                    userType: userInfo.userType,
+                    displayName: userInfo.displayName,
+                    userBrand: userInfo.userBrand,
+                    betIdsAggs: [{
+                        betId: item.bId,
+                        count: 1
+                    }],
+                    fishIds: [fishId],
+                    winFishDetails,
+                    jpWinAmount: 0,
+                    
+                    // v1 fields
+                    formatVersion,
+                    userInfo,
+                    betInfo,
+                    winInfo,
+
+                    isSkipped:  false
+                })
+
+                return new FishResultModel({
+                    rawMsg,
+                    msg               : fishResult,
+                    transformVersion  : '2.0',
+                });
+            })
+        } catch (error) {
+            logger.logErrorObj('FishResultModel.build Validation Error: ', error);
+            logger.logDebug('FishResultModel.build error: %s - rawMsg: %j', error, rawMsg);
+            telegram.sendMessage(config.TELEGRAM_USER_ID, `FishResultModel.build has error: err.message: ${JSON.stringify(error)} - rawMsg: ${JSON.stringify(rawMsg)}`);
+            return []
+        }
+    }
+}
+
+module.exports = FishResultModel

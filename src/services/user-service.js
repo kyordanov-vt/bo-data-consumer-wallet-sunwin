@@ -7,6 +7,7 @@ const memoryCacheInstance = new MemoryCache(3000);
 module.exports = {
   getUserById,
   populateBasicUser,
+  getUserInfo
 };
 
 async function getUserById(userId) {
@@ -26,10 +27,7 @@ async function getUserById(userId) {
       memoryCacheInstance.insert(userId, user);
       return user;
     } else {
-      throw {
-        code: 404,
-        message: `Not found user [id=${userId}].`,
-      };
+      return {userId};
     }
   } catch (err) {
     console.error(err);
@@ -59,4 +57,14 @@ async function populateBasicUser(gameresult) {
   gameresult.userType = (gameresult.userType || 'USER').toLowerCase();
 
   return gameresult;
+}
+
+async function getUserInfo(user) {
+  const userData = await getUserById(user.userId);
+  return { 
+      userId: user.userId,
+      userType: user.userType || userData.type, 
+      userBranch: userData.brandId,
+      displayName: user.displayName || userData.displayName,
+  }
 }

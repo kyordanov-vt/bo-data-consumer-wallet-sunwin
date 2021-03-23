@@ -2,7 +2,8 @@ const _ = require('lodash');
 
 const logger = require('../../../../lib/logger');
 const telegram = require('../../../../lib/telegram');
-const momentTz = require('moment-timezone')
+const momentTz = require('moment-timezone');
+const config = require('../../../../config');
 
 class TurnOverModel {
   constructor(data) {
@@ -48,7 +49,7 @@ class TurnOverModel {
     } catch (error) {
       logger.logError('TurnOverModel.build has error: %s - rawMsg: %j', err.message, rawMsg);
       logger.logDebug('error: %s - rawMsg: %j', err, rawMsg);
-      telegram.sendMessage(`TurnOverModel.build has error: err.message - rawMsg: ${JSON.stringify(rawMsg)}`);
+      telegram.sendMessage(config.TELEGRAM_USER_ID, `TurnOverModel.build has error: err.message - rawMsg: ${JSON.stringify(rawMsg)}`);
       return [];
     }
   }

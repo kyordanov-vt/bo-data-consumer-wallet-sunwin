@@ -4,6 +4,7 @@ const userService = require('../../../user-service');
 
 const logger = require('../../../../lib/logger');
 const telegram = require('../../../../lib/telegram');
+const config = require('../../../../config');
 
 const SLOT_ACTION = {
     NORMAL      : 'NormalGame',
@@ -147,7 +148,7 @@ class SlotResultModel {
         } catch (err) {
           logger.logError('SlotResultModel.build has error: %s - rawMsg: %j', err.message, rawMsg);
           logger.logDebug('error: %s - rawMsg: %j', err, rawMsg);
-          telegram.sendMessage(`SlotResultModel.build has error: ${err.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
+          telegram.sendMessage(config.TELEGRAM_USER_ID, `SlotResultModel.build has error: ${err.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
           const slotResult = new SlotResultModel({});
           slotResult.setValid(false);
           return slotResult;

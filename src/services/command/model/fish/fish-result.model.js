@@ -61,7 +61,8 @@ class FishResultModel {
             gameresult.requestType === 'GhostShipInheritance' ||
             gameresult.requestType === 'GhostShipSessionExpiry' ||
             gameresult.requestType === 'IdleGhostShipSession' ||
-            gameresult.requestType === 'ActiveGhostShipSession'
+            gameresult.requestType === 'ActiveGhostShipSession' ||
+            gameresult.requestType === 'GhostShipAmountUpdated' 
           ) {
             return new FishResultModel({ msg: { isSkipped: true } });
           }
@@ -439,7 +440,7 @@ class FishResultModel {
         } catch (err) {
           logger.logError('FishResultModel.build has error: %s - rawMsg: %j', err.message, rawMsg);
           logger.logDebug('error: %s - rawMsg: %j', err, rawMsg);
-          telegram.sendMessage(`FishResultModel.build has error: err.message - rawMsg: ${JSON.stringify(rawMsg)}`);
+          telegram.sendMessage(config.TELEGRAM_USER_ID, `FishResultModel.build has error: err.message - rawMsg: ${JSON.stringify(rawMsg)}`);
           const fishResult = new FishResultModel({});
           fishResult.setValid(false);
           return fishResult;

@@ -5,10 +5,16 @@ const FishResultModel = require('../command/model/fish/fish-result.model');
 const FishEventSantaResultModel = require('../command/model/fish/fish-event-santa-result.model');
 const FishOpenLixiResultModel = require('../command/model/fish/fish-open-lixi-result.model');
 const FishGhostShipSessionModel = require('../command/model/fish/fish-ghost-ship-session.model');
+const FishNoahEndSessionModel = require('../command/model/fish-v1/fish-noah-end-session.model');
 const FishResultCommand = require('../command/model/fish/fish-result.command');
 const FishEventSantaCommand = require('../command/model/fish/fish-event-santa-result.command');
 const FishOpenLixiCommand = require('../command/model/fish/fish-open-lixi-result.command');
 const FishGhostShipSessionCommand = require('../command/model/fish/fish-ghost-ship-session.command');
+const FishGhostShipFundingSessionModel = require('../command/model/fish/fish-ghost-ship-funding-session.model');
+const FishGhostShipFundingSessionCommand = require('../command/model/fish/fish-ghost-ship-funding-session.command');
+const FishNoahSessionCommand = require('../command/model/fish/fish-noah-session.command');
+
+const FishResultV1 = require('../command/model/fish-v1/fish-result.model')
 
 const logger = require('../../lib/logger');
 const config = require('../../config');
@@ -26,7 +32,12 @@ const REQUEST_TYPE = {
   GHOST_SHIP_INHERITANCE: 'GhostShipInheritance',
   GHOST_SHIP_IDLE: 'IdleGhostShipSession',
   GHOST_SHIP_ACTIVE: 'ActiveGhostShipSession',
+  GHOST_SHIP_UPDATE_AMOUNT: 'GhostShipAmountUpdated',
+  GHOST_SHIP_FUND_UPDATE: 'GhostShipFundAmountUpdated',
+  GHOST_SHIP_FUND_DEPOSIT: 'GhostShipFundAmountDeposit',
+  GHOST_SHIP_FUND_WITHDRAW: 'GhostShipFundAmountWithdrawal'
 }
+
 class FishMessageHandler extends MessageHandler{
   constructor() {
     super(new CommandManager({
@@ -46,6 +57,15 @@ class FishMessageHandler extends MessageHandler{
     })
   }
   async processData(gameresult, rawMsg){
+    switch (gameresult.ver) {
+      case 1:
+        return this._processDataV1(gameresult, rawMsg)
+      default:
+        return this._processDataV0(gameresult, rawMsg)
+    } 
+  };
+
+  async _processDataV0(gameresult, rawMsg) {
     try {
       logger.logDebug(`Fish hanlder received new message %j`, gameresult);
 
@@ -72,10 +92,20 @@ class FishMessageHandler extends MessageHandler{
         case REQUEST_TYPE.GHOST_SHIP_END_SESSION:
         case REQUEST_TYPE.GHOST_SHIP_IDLE:
         case REQUEST_TYPE.GHOST_SHIP_ACTIVE:
+        case REQUEST_TYPE.GHOST_SHIP_UPDATE_AMOUNT:
           const fishGhostShipSession = await FishGhostShipSessionModel.build(gameresult, rawMsg);
           if(fishGhostShipSession.isValid() && !fishGhostShipSession.isSkipped()) {
             const fishGhostShipSessionCommand = new FishGhostShipSessionCommand({ data: fishGhostShipSession })
             return this.iteratorCommandManager.push(fishGhostShipSessionCommand);
+          }
+          break;
+        case REQUEST_TYPE.GHOST_SHIP_FUND_UPDATE:
+        case REQUEST_TYPE.GHOST_SHIP_FUND_DEPOSIT:
+        case REQUEST_TYPE.GHOST_SHIP_FUND_WITHDRAW:
+          const fishGhostShipFundSession = await FishGhostShipFundingSessionModel.build(gameresult, rawMsg);
+          if(fishGhostShipFundSession.isValid() && !fishGhostShipFundSession.isSkipped()) {
+            const fishGhostShipFundSessionCommand = new FishGhostShipFundingSessionCommand({ data: fishGhostShipFundSession })
+            return this.commandManager.push(fishGhostShipFundSessionCommand);
           }
           break;
           
@@ -103,9 +133,58 @@ class FishMessageHandler extends MessageHandler{
     } catch (err) {
       logger.logError('FishMessageHandler.processData has error: %s - rawMsg: %j', err.message, rawMsg);
       logger.logDebug('error: %s - rawMsg: %j', err, rawMsg);
-      telegram.sendMessage(`FishMessageHandler.processData has error: err.message - rawMsg: ${JSON.stringify(rawMsg)}`);
+      telegram.sendMessage(config.TELEGRAM_USER_ID, `FishMessageHandler.processData has error: err.message - rawMsg: ${JSON.stringify(rawMsg)}`);
     }
-  };
+  }
+
+  async _processDataV1(gameresult, rawMsg) {
+    logger.logDebug(`Fish V1 hanlder received new message %j`, gameresult);
+    if (gameresult.ver !== 1) {
+      return;
+    }
+    const logType = gameresult.lTp;
+
+    const LOG_TYPES = {
+      NORMAL: 'Normal',
+      SKILL: 'Skill',
+      BOMB: 'Bomb',
+      NOAH_END_SESSION: 'NoahEndSession'
+  }
+
+    switch (logType) {
+      //NORMAL
+      case LOG_TYPES.NORMAL:
+      case LOG_TYPES.SKILL:
+      case LOG_TYPES.BOMB:
+        const fishResults = await FishResultV1.buildV1(gameresult, rawMsg);
+        fishResults.forEach((fishResultData) => {
+          const fishResultCommand = new FishResultCommand({
+            data: fishResultData,
+          });
+          if (fishResultCommand.isValid()) {
+            this.commandManager.push(fishResultCommand);
+          }
+        });
+        break;
+      //NOAH
+      case LOG_TYPES.NOAH_END_SESSION:
+        const fishNoalResults = await FishNoahEndSessionModel.build(
+          gameresult,
+          rawMsg
+        );
+        const fishNoahSessionCommand = new FishNoahSessionCommand({
+          data: fishNoalResults,
+        });
+
+        if (fishNoahSessionCommand.isValid()) {
+          this.commandManager.push(fishNoahSessionCommand);
+        }
+        break;
+      default:
+        break;
+    }
+
+  }
 }
 
 module.exports = FishMessageHandler;

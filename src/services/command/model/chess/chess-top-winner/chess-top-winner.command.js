@@ -25,6 +25,7 @@ class ChessTopWinnerCommand extends Command {
     _buildEsQuery() {
         const chessResult = _.get(this, 'data.msg', {});
         const script = `
+            ctx._source.userBrand = params.userBrand;
             ctx._source.totalBet = (double) ctx._source.totalBet + (double) params.totalBet; 
             ctx._source.totalWin = (double)  ctx._source.totalWin + (double) params.totalWin; 
             ctx._source.totalWinLoss = (double) ctx._source.totalWinLoss + (double) params.totalWinLoss; 
@@ -43,6 +44,7 @@ class ChessTopWinnerCommand extends Command {
                     "source": script,
                     "lang": "painless",
                     "params": {
+                        "userBrand": chessResult.userBrand,
                         "totalBet": chessResult.totalBet,
                         "totalWin": chessResult.totalWin,
                         "totalWinLoss": chessResult.totalWinLoss,
@@ -57,6 +59,7 @@ class ChessTopWinnerCommand extends Command {
                 "upsert": {
                     "serviceId": chessResult.serviceId,
                     "userId": chessResult.userId,
+                    "userBrand": chessResult.userBrand,
                     "userType": !chessResult.userType ? 'user' : chessResult.userType.toLowerCase(),
                     "dt": chessResult.date,
                     "totalBet": chessResult.totalBet,
@@ -107,7 +110,7 @@ class ChessTopWinnerCommand extends Command {
         } catch (error) {
             logger.logError('ChessTopWinnerModel.build has error: %s - rawMsg: %j', error.message, rawMsg);
             logger.logDebug('error: %s - rawMsg: %j', error, rawMsg);
-            telegram.sendMessage(`ChessTopWinnerModel.build has error: err.message - rawMsg: ${JSON.stringify(rawMsg)}`);
+            telegram.sendMessage(config.TELEGRAM_USER_ID, `ChessTopWinnerModel.build has error: err.message - rawMsg: ${JSON.stringify(rawMsg)}`);
         }
     }
 }

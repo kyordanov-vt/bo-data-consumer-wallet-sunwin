@@ -43,7 +43,8 @@ class SlotResultCommand extends Command {
             bonusGameTotal: slotResult.bonusGameTotal,
             promotion: slotResult.promotion,
             psRefId : slotResult.psRefId,
-            level : slotResult.level
+            level : slotResult.level,
+            selectedOption: slotResult.selectedOption
           };
           
           return [

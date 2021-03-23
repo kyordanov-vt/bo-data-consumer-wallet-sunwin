@@ -4,6 +4,8 @@ const ChessResultModel = require('../command/model/chess/chess-result/chess-resu
 const logger = require('../../lib/logger');
 const config = require('../../config');
 const ChessResultCommand = require('../command/model/chess/chess-result/chess-result.command');
+const ChessSessionModel = require('../command/model/chess/chess-session/chess-session.model');
+const ChessSessionCommand = require('../command/model/chess/chess-session/chess-session.command');
 
 const NB_PROCESS_MSG = config.NB_PROCESS_MSG || 50;
 const INTERVAL_PROCESS_TIME = config.INTERVAL_PROCESS_TIME || 2000;
@@ -34,6 +36,13 @@ class ChessMessageHandler extends MessageHandler{
                 this.commandManager.push(chessResultCommmand);
             }
         });
+
+        const chessSessionModel = await ChessSessionModel.build(gameresult, rawMsg);
+        const chessSessionCommand = new ChessSessionCommand({ data: chessSessionModel });
+
+        if (chessSessionCommand.isValid()) {
+            this.commandManager.push(chessSessionCommand);
+        }
     };
 }
 
