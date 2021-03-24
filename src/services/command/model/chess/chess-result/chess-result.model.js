@@ -95,6 +95,7 @@ class ChessResultModel {
         const avatar = _.get(playerLog, 'avatar', '');
         const taxDetail = _.get(playerLog, 'playerMoney.tax', {});
         const totalTime = _.get(playerLog, 'totalTime', 0);
+        const betAmount = _.get(gameresult, 'logInfo.result.tienBan', 0);
 
         return new ChessResultModel({
           rawMsg,
@@ -126,7 +127,8 @@ class ChessResultModel {
             taxMoney,
             avatar,
             taxDetail,
-            totalTime
+            totalTime,
+            betAmount,
           },
           _isSkipped: ChessResultModel.ignoreResult({ userType }),
           transformVersion  : '1.0',
