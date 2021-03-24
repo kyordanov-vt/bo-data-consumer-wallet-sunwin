@@ -44,7 +44,9 @@ class SlotResultCommand extends Command {
             promotion: slotResult.promotion,
             psRefId : slotResult.psRefId,
             level : slotResult.level,
-            selectedOption: slotResult.selectedOption
+            selectedOption: slotResult.selectedOption,
+            jackpotInfo: slotResult.jackpotInfo,
+            scatterAmount: slotResult.scatterAmount
           };
           
           return [
