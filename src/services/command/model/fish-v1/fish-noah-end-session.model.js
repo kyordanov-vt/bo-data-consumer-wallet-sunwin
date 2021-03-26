@@ -3,6 +3,8 @@ const telegram = require('../../../../lib/telegram');
 const config = require('../../../../config');
 const { isEmpty } = require('lodash');
 
+const UNKNOWN = 'unknown';
+
 const buildBetInfo = (betDetails) => {
   const betInfo = [];
   let totalHit = 0;
