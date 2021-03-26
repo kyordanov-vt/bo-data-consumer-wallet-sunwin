@@ -19,6 +19,7 @@ const FishResultV1 = require('../command/model/fish-v1/fish-result.model')
 const logger = require('../../lib/logger');
 const config = require('../../config');
 const telegram = require('../../lib/telegram');
+const { LOG_TYPE } = require('../command/model/fish-v1/fish-result.model');
 
 const NB_PROCESS_MSG = config.NB_PROCESS_MSG || 50;
 const INTERVAL_PROCESS_TIME = config.INTERVAL_PROCESS_TIME || 2000;
@@ -144,18 +145,12 @@ class FishMessageHandler extends MessageHandler{
     }
     const logType = gameresult.lTp;
 
-    const LOG_TYPES = {
-      NORMAL: 'Normal',
-      SKILL: 'Skill',
-      BOMB: 'Bomb',
-      NOAH_END_SESSION: 'NoahEndSession'
-  }
 
     switch (logType) {
       //NORMAL
-      case LOG_TYPES.NORMAL:
-      case LOG_TYPES.SKILL:
-      case LOG_TYPES.BOMB:
+      case LOG_TYPE.NORMAL:
+      case LOG_TYPE.SKILL:
+      case LOG_TYPE.BOMB:
         const fishResults = await FishResultV1.buildV1(gameresult, rawMsg);
         fishResults.forEach((fishResultData) => {
           const fishResultCommand = new FishResultCommand({
@@ -167,7 +162,7 @@ class FishMessageHandler extends MessageHandler{
         });
         break;
       //NOAH
-      case LOG_TYPES.NOAH_END_SESSION:
+      case LOG_TYPE.NOAH_END_SESSION:
         const fishNoalResults = await FishNoahEndSessionModel.build(
           gameresult,
           rawMsg

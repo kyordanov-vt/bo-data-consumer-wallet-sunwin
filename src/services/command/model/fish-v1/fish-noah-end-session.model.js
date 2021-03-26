@@ -3,6 +3,8 @@ const telegram = require('../../../../lib/telegram');
 const config = require('../../../../config');
 const { isEmpty } = require('lodash');
 
+const UNKNOWN = 'unknown';
+
 const buildBetInfo = (betDetails) => {
   const betInfo = [];
   let totalHit = 0;
@@ -163,8 +165,8 @@ class FishNoahEndSessionModel {
       });
     } catch (error) {
       logger.logErrorObj(
-        'FishNoahEndSessionModel.build Validation Error: ',
-        error
+        'FishNoahEndSessionModel.build Validation Error %s %j: ',
+        error,error
       );
       logger.logDebug(
         'FishNoahEndSessionModel.build error: %s - rawMsg: %j',
@@ -173,9 +175,9 @@ class FishNoahEndSessionModel {
       );
       telegram.sendMessage(
         config.TELEGRAM_USER_ID,
-        `FishNoahEndSessionModel.build has error: err.message: ${JSON.stringify(
-          error
-        )} - rawMsg: ${JSON.stringify(rawMsg)}`
+        `FishNoahEndSessionModel.build has error: err.message: ${error} - rawMsg: ${JSON.stringify(
+          rawMsg
+        )}`
       );
       return [];
     }

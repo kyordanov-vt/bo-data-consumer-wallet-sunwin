@@ -65,10 +65,29 @@ class SlotResultModel {
   
           let latestWinJackpotInfo = null;
           const paylines = gameresult.logInfo.result.latestPaylines;
-  
+
+          const {
+            amtA = 0,
+            amtA1 = 0,
+            amtA2 = 0,
+          } = gameresult.logInfo.result.extraData;
+          const scatterAmount = {
+            amtA,
+            amtA1,
+            amtA2,
+          };
+
           /* jackpot */
+          const jackpotInfo = [];
           if (!_.isEmpty(gameresult.logInfo.result.jackpotInfo)) {
               for (const jpInfo of gameresult.logInfo.result.jackpotInfo) {
+                jackpotInfo.push({
+                  jackpotId:jpInfo.jackpotId,
+                  jackpotAmount: jpInfo.jackpotAmount,
+                  winTime:jpInfo.winTime,
+                  state:SLOT_MODE_MAPPING[jpInfo.state]
+                })
+
               totalJpWinAmount += jpInfo.jackpotAmount;
               totalJpWinIds.push(jpInfo.jackpotId);
               }
@@ -138,6 +157,8 @@ class SlotResultModel {
               latestWinJackpotInfo,
               paylines,
               promotion,
+              scatterAmount,
+              jackpotInfo,
               psRefId              : gameresult.logInfo.result.extraData.psRefId,
               level                : gameresult.logInfo.result.extraData.level,
               selectedOption       : gameresult.logInfo.result.selectedOption,
