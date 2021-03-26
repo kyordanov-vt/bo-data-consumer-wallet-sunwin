@@ -22,7 +22,7 @@ class FishNoahSessionCommand extends Command {
         const fishNoahResult = _.get(this, 'data.msg', {});
         
         return [
-            { "index": { "_index": this._getIndexName(fishNoahResult.timestamp), "_id": fishNoahResult.noahId } },
+            { "index": { "_index": this._getIndexName(fishNoahResult.endTime), "_id": fishNoahResult.noahId } },
             fishNoahResult
         ];
     }
