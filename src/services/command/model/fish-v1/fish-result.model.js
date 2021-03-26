@@ -532,7 +532,7 @@ class FishResultModel {
             })]
         } catch (error) {
             logger.logErrorObj('Model Validation Error: %s %j', error, error);
-            logger.logDebug('FishResultModel.build error: %s - rawMsg: %j', err, rawMsg);
+            logger.logDebug('FishResultModel.build error: %s - rawMsg: %j', error, rawMsg);
             telegram.sendMessage(config.TELEGRAM_USER_ID, `FishResultModel.build has error: err.message ${JSON.stringify(error)} - rawMsg: ${JSON.stringify(rawMsg)}`);
             return []
         }
