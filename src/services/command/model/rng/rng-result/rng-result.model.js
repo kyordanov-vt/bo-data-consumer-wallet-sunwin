@@ -75,6 +75,8 @@ class RngResultModel {
               winAmount : bi.moneyWin,
               refundAmount : bi.moneyBack || 0,
               rate : bi.rate,
+              rateCollect : bi.rateCollect || 0,
+              scoreCollect: bi.winCollect || 0,
               bonus,
             });
           }
