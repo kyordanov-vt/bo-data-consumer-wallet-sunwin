@@ -151,6 +151,8 @@ class FishMessageHandler extends MessageHandler{
       case LOG_TYPE.NORMAL:
       case LOG_TYPE.SKILL:
       case LOG_TYPE.BOMB:
+      case LOG_TYPE.DRILL:
+      case LOG_TYPE.LASER:
         const fishResults = await FishResultV1.buildV1(gameresult, rawMsg);
         fishResults.forEach((fishResultData) => {
           const fishResultCommand = new FishResultCommand({
