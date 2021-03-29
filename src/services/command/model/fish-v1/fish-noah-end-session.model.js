@@ -57,9 +57,7 @@ class FishNoahEndSessionModel {
       }
 
       const serviceId = gameresult.iId || '';
-      const tableType =
-        FishNoahEndSessionModel.FISH_TABLE_TYPE_MAPPING[gameresult.gKd] ||
-        UNKNOWN;
+      const tableType = FishNoahEndSessionModel.FISH_TABLE_TYPE_MAPPING[gameresult.gKd] || UNKNOWN;
       const tableId = gameresult.dId;
       const formatVersion = [
         gameresult.ver || 0,
@@ -90,7 +88,7 @@ class FishNoahEndSessionModel {
             beginMutiple: levelDetail.beginMultiple,
             currentMutiple: levelDetail.currentMultiple,
             totalHit: levelDetail.totalHit,
-            totalMoney: levelDetail.totalMoney,
+            totalBet: levelDetail.totalBet,
             startTime: levelDetail.startTime,
             endTime: levelDetail.endTime,
           });
