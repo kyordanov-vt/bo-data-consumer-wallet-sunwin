@@ -5,6 +5,11 @@ const { isEmpty } = require('lodash');
 
 const UNKNOWN = 'unknown';
 
+const STATUS_NOAH = {
+  ALIVE: 'alive',
+  DIE: 'die'
+}
+
 const buildBetInfo = (betDetails) => {
   const betInfo = [];
   let totalHit = 0;
@@ -76,6 +81,7 @@ class FishNoahEndSessionModel {
       const multiple = cont.currentMultiple;
       const level = cont.currentLevel;
 
+      const status = isEmpty(cont.winInfo) ? STATUS_NOAH.ALIVE :  STATUS_NOAH.DIE;
       const userInfo = [];
       const levelInfo = [];
       const winInfo = {};
@@ -150,6 +156,7 @@ class FishNoahEndSessionModel {
           totalBet,
           multiple,
           level,
+          status,
 
           // fields v1 nested
           formatVersion,
