@@ -88,7 +88,7 @@ class FishNoahEndSessionModel {
             beginMutiple: levelDetail.beginMultiple,
             currentMutiple: levelDetail.currentMultiple,
             totalHit: levelDetail.totalHit,
-            totalMoney: levelDetail.totalMoney,
+            totalBet: levelDetail.totalBet,
             startTime: levelDetail.startTime,
             endTime: levelDetail.endTime,
           });
