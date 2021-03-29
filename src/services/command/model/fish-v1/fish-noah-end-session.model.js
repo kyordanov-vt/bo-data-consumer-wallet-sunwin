@@ -81,7 +81,7 @@ class FishNoahEndSessionModel {
       const multiple = cont.currentMultiple;
       const level = cont.currentLevel;
 
-      const status = isEmpty(winInfo) ? STATUS_NOAH.ALIVE :  STATUS_NOAH.DIE;
+      const status = isEmpty(cont.winInfo) ? STATUS_NOAH.ALIVE :  STATUS_NOAH.DIE;
       const userInfo = [];
       const levelInfo = [];
       const winInfo = {};
@@ -157,7 +157,7 @@ class FishNoahEndSessionModel {
           multiple,
           level,
           status,
-
+        
           // fields v1 nested
           formatVersion,
           levelInfo,
