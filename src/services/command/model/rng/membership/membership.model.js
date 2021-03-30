@@ -124,6 +124,7 @@ function transformLevelInfo(data) {
 function transfromDetails(data) {
   return {
     level: data.level,
+    time: data.time,
     score: data.winCollect || 0,
     scoreFrom: data.fromWinCollect || 0,
     scoreTo: data.toWinCollect || 0,
