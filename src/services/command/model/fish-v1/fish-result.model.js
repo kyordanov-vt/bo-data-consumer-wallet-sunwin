@@ -479,9 +479,12 @@ class FishResultModel {
             if (winloss < 0) sessionStatus = FishModel.SESSION_STATUS.LOSE;
 
             const metaData = {
-                skillId: cont.skInf.skId,
-                score: cont.skInf.score,
-                level: cont.skInf.lvl,
+            }
+
+            if (cont && cont.skInf) {
+                metaData.skillId = cont.skInf.skId;
+                metaData.score = cont.skInf.score;
+                metaData.level = cont.skInf.lvl;
             }
 
             const meta = {

@@ -158,6 +158,8 @@ class FishGhostShipSessionModel {
             return {
               type: toFishData.type || 'server', // GhostShipSessionExpiry -> distribute to 'server'
               ghostShipId: toFishData.fishId,
+              deskId: toFishData.deskId,
+              fundId: toFishData.fundId,
               amount: toFishData.amount,
             }
           });
