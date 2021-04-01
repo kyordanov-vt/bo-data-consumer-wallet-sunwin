@@ -29,6 +29,9 @@ class MembershipModel {
       const lsUsers = [];
       if (!isEmpty(gameresult.logInfo.result.playerLogs)) {
         for (const playerLog of gameresult.logInfo.result.playerLogs) {
+          if (!playerLog.vipInfo) {
+            continue;
+          }
           const levelInfo = {};
 
           const userId = playerLog.playerId;
