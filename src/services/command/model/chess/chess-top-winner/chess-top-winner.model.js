@@ -19,7 +19,7 @@ class ChessTopWinnerModel {
       gameresult.logInfo.result = gameresult.logInfo.result || {};
       const sessionId = gameresult.playSessionId;
       const playerLogs = gameresult.logInfo.result.playerLogs || [];
-    
+
       const serviceId = gameresult.internal;
       const lastUpdatedAt = gameresult.logInfo.result.endTime;
       const sessionTimeLength = gameresult.logInfo.result.endTime - gameresult.logInfo.result.startTime;
@@ -36,7 +36,18 @@ class ChessTopWinnerModel {
         const totalBet = playerLog.totalBet;
         const totalWin = playerLog.totalWin;
         const totalWinLoss = totalWin - totalBet;
-        
+
+        const defaultTaxDetail = {
+          pieces: 0,
+          win: 0,
+          theco: 0,
+          total: 0,
+        };
+        const taxDetail = {
+          ...defaultTaxDetail,
+          ..._.get(playerLog, 'playerMoney.tax', defaultTaxDetail) || defaultTaxDetail,
+        };
+
         let countWin = 0;
         let countLose = 0;
         let countDraw = 0;
@@ -52,7 +63,7 @@ class ChessTopWinnerModel {
 
         return new ChessTopWinnerModel({
           rawMsg,
-          msg : {
+          msg: {
             userId,
             userBrand,
             userType,
@@ -70,10 +81,11 @@ class ChessTopWinnerModel {
             displayName,
             lastUpdatedAt,
             sessionTimeLength,
+            taxDetail,
           },
           _sessionId: sessionId,
           _isSkipped: ChessTopWinnerModel.ignoreResult({ userType }),
-          transformVersion  : '1.0',
+          transformVersion: '1.0',
         });
       });
 
@@ -93,7 +105,7 @@ class ChessTopWinnerModel {
   getSessionId() {
     return this._sessionId;
   }
-  
+
   static ignoreResult(data) {
     const userType = data.userType ? data.userType.toLowerCase() : '';
     return userType === 'bot';
