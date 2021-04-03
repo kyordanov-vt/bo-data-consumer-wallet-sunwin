@@ -121,6 +121,7 @@ class SlotResultModel {
           return new SlotResultModel({
             rawMsg,
             msg               : {
+              result               : gameresult.logInfo.result,
               serviceId            : gameresult.internal,
               sessionId            : gameresult.playSessionId,
               sessionStatus        : sessionStatus,
