@@ -4,6 +4,7 @@ const NoBufferCommandManager = require('../command/manager/nobuffer-commands-man
 const WalletModel = require('../command/model/wallet/wallet.model');
 const WalletCommand = require('../command/model/wallet/wallet.command');
 const WalletDeleteOldIndexCommand = require('../command/model/wallet/wallet-delete-old-index.command');
+const WalletDetailCommand = require('../command/model/wallet/wallet.detail.command');
 
 const logger = require('../../lib/logger');
 const config = require('../../config');
@@ -36,6 +37,12 @@ class WalletMessageHandler extends MessageHandler{
         const walletCommand = new WalletCommand({ data: walletModel });
         if (walletCommand.isValid()) {
             this.commandManager.push(walletCommand);
+        }
+        
+        // upsert wallet detail
+        const walletDetailCommand = new WalletDetailCommand({data: walletModel});
+        if (walletDetailCommand.isValid()) {
+            this.commandManager.push(walletDetailCommand);
         }
         
         // delete
