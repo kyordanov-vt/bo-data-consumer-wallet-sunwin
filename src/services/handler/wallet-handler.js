@@ -31,7 +31,7 @@ class WalletMessageHandler extends MessageHandler {
     let walletModel;
     logger.logDebug(`Wallet handler received new message %j`, gameresult);
 
-    if (gameresult.version === 2) {
+    if (gameresult.version === 'v2') {
       walletModel = await WalletModel.buildV2(gameresult, rawMsg);
     } else {
       walletModel = await WalletModel.build(gameresult, rawMsg);
