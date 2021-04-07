@@ -2,7 +2,7 @@ const logger = require('../../../../lib/logger');
 const telegram = require('../../../../lib/telegram');
 const userService = require('../../../user-service');
 const _ = require('lodash');
-const { sumBy } = require('lodash');
+const { sumBy, isEmpty } = require('lodash');
 const config = require('../../../../config');
 
 const UNKNOWN = 'unknown';
@@ -66,6 +66,20 @@ class SkillReward {
     }
 }
 
+class JackpotReward {
+    id = UNKNOWN;
+    bulletMultiple = 0;
+    amount = 0;
+    winAmount = 0;
+    winTime = 0;
+
+    type = SkillReward.TYPE;
+
+    static TYPE = {
+        NORMAL: 'normal',
+    }
+}
+
 // betId - fishId - fishStatus
 class WinInfo {
     betId = UNKNOWN; // string
@@ -82,6 +96,7 @@ class WinInfo {
     totalRewardAmount = 0;
     itemRewards = []; // [ItemReward]
     skillRewards = []; // [SkillReward]
+    jackpotRewards = []; // [JackpotReward]
     // fish count
     fishCount = 0
 }
@@ -601,12 +616,21 @@ class FishResultModel {
                         // skillRewards: [],
                         fishCount: 1
                     }];
+
                     winFishDetails = [{
                         fishId,
                         winAmount: winAmount,
                         betId: item.bId,
                         betAmount,
-                    }]
+                    }];
+
+                    if(!isEmpty(item.items)) {
+                        winInfo[0]['itemRewards'] = item.items.map(transformItemReward);
+                    }
+
+                    if(!isEmpty(item.jpInf)) {
+                        winInfo[0]['jackpotRewards'] = item.jpInf.map(transformJackpotReward);
+                    }
                 }
 
                 const fishStatus = (item.status.toLowerCase() === 'win') ? FishModel.FISH_STATUS.WIN : FishModel.FISH_STATUS.LOSE;
@@ -666,6 +690,27 @@ class FishResultModel {
             telegram.sendMessage(config.TELEGRAM_USER_ID, `FishResultModel.build has error: err.message: ${JSON.stringify(error)} - rawMsg: ${JSON.stringify(rawMsg)}`);
             return []
         }
+    }
+}
+
+function transformItemReward(data) {
+    return {
+        refItem : data.refItem || UNKNOWN,
+        type :data.type || UNKNOWN, // 1 2 3 4 5 6 7
+        unitAmount: data.unitAmount || 0,
+        amount: data.amount || 0,
+        count: data.count || 0
+    }
+}
+
+function transformJackpotReward(data) {
+    return {
+        id: data.jpId,
+        bulletMultiple : data.bmul || 0,
+        type :data.type || UNKNOWN, // 1 2 3 4 5 6 7
+        winAmount: data.wAmt || 0,
+        amount: data.jpAmt || 0,
+        winTime: data.wti || 0
     }
 }
 
