@@ -401,6 +401,7 @@ class FishResultModel {
             const serviceId = gameresult.iId || '';
             const userId = gameresult.uId;
             const userInfo = await userService.getUserInfo({ userId, userType: gameresult.uTp.toLowerCase(), displayName: gameresult.dn });
+            const gameKind = gameresult.gKd || UNKNOWN;
             const tableType = FishModel.FISH_TABLE_TYPE_MAPPING[gameresult.gKd] || UNKNOWN;
             const tableId = gameresult.dId;
             const sessionId = gameresult.psId;
@@ -527,6 +528,7 @@ class FishResultModel {
                 winAmount,
                 betAmount,
                 winloss,
+                gameKind,
                 tableType,
                 tableId,
                 fireType,
@@ -580,6 +582,7 @@ class FishResultModel {
             const userId = gameresult.uId;
             const userInfo = await userService.getUserInfo({ userId, userType: gameresult.uTp.toLowerCase(), displayName: gameresult.dn });
             const sessionType = FishModel.FISH_SESSION_TYPE.BULLET;
+            const gameKind = gameresult.gKd || UNKNOWN;
             const tableType = FishModel.FISH_TABLE_TYPE_MAPPING[gameresult.gKd] || UNKNOWN;
             const tableId = gameresult.dId;
             const sessionId = gameresult.psId;
@@ -658,6 +661,7 @@ class FishResultModel {
                     winAmount,
                     betAmount,
                     winloss,
+                    gameKind,
                     tableType,
                     tableId,
                     fireType,
