@@ -145,7 +145,10 @@ class FishModel {
 
     static FISH_TABLE_TYPE_MAPPING = {
         1: 'normal',
+        2: 'vip',
         3: 'vip',
+        4: 'vip',
+        5: 'vip',
     };
 
     static FISH_STATUS = {
@@ -237,6 +240,7 @@ class FishResultModel {
             const userId = gameresult.uId;
             const userInfo = await userService.getUserInfo({ userId, userType: gameresult.uTp.toLowerCase(), displayName: gameresult.dn });
             const tableId = gameresult.dId;
+            const gameKind = gameresult.gKd || UNKNOWN;
             const tableType = FishModel.FISH_TABLE_TYPE_MAPPING[gameresult.gKd] || UNKNOWN;
             const sessionId = gameresult.psId;
             const sessionType = specialType;
@@ -343,6 +347,7 @@ class FishResultModel {
                 winloss,
                 tableType,
                 tableId,
+                gameKind,
                 fireType,
 
                 // v0 fields
