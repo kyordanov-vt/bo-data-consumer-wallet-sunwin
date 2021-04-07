@@ -700,6 +700,7 @@ class FishResultModel {
 
 function transformItemReward(data) {
     return {
+        id: data.id || UNKNOWN,
         refItem : data.refItem || UNKNOWN,
         type :data.type || UNKNOWN, // 1 2 3 4 5 6 7
         unitAmount: data.unitAmount || 0,
