@@ -115,7 +115,7 @@ class WalletResultModel {
 
   static async buildV2(gameResult, rawMsg) {
     try {
-      const request = (gameResult.logInfo && gameResult.logInfo.request) || {};
+      const request = (gameResult.logInfo && gameResult.logInfo.gamemsRequest) || {};
       const gameData = request.data || {};
       gameResult.userId = gameResult.userId || request.uid;
 
