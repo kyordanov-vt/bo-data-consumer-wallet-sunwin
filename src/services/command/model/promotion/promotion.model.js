@@ -31,8 +31,8 @@ class PromotionModel {
       })
     })
     } catch (error) {
-      logger.logError('PromotionModel.build has error: %s - rawMsg: %j', err.message, rawMsg);
-      logger.logDebug('error: %s - rawMsg: %j', err, rawMsg);
+      logger.logError('PromotionModel.build has error: %s - rawMsg: %j', error.message, rawMsg);
+      logger.logDebug('error: %s - rawMsg: %j', error, rawMsg);
       telegram.sendMessage(config.TELEGRAM_USER_ID, `PromotionModel.build has error: err.message - rawMsg: ${JSON.stringify(rawMsg)}`);
       return [];
     }

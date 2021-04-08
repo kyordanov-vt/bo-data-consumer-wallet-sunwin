@@ -125,9 +125,9 @@ class BattleResultModel {
           })
         })
       } catch (error) {
-        logger.logError('BattleResultModel.build has error: %s - rawMsg: %j', err.message, rawMsg);
-        logger.logDebug('error: %s - rawMsg: %j', err, rawMsg);
-        telegram.sendMessage(config.TELEGRAM_USER_ID, `BattleResultModel.build has error: ${err.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
+        logger.logError('BattleResultModel.build has error: %s - rawMsg: %j', error.message, rawMsg);
+        logger.logDebug('error: %s - rawMsg: %j', error, rawMsg);
+        telegram.sendMessage(config.TELEGRAM_USER_ID, `BattleResultModel.build has error: ${error.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
         return [];
       }
     }

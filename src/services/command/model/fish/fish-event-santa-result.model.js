@@ -23,8 +23,8 @@ class FishEventSantaResultModel {
           rawMsg : fishResultData.rawMsg
         });
       } catch (error) {
-        logger.logError('FishEventSantaResultModel.build has error: %s - rawMsg: %j', err.message, rawMsg);
-        logger.logDebug('error: %s - rawMsg: %j', err, rawMsg);
+        logger.logError('FishEventSantaResultModel.build has error: %s - rawMsg: %j', error.message, rawMsg);
+        logger.logDebug('error: %s - rawMsg: %j', error, rawMsg);
         telegram.sendMessage(config.TELEGRAM_USER_ID, `FishEventSantaResultModel.build has error: err.message - rawMsg: ${JSON.stringify(rawMsg)}`);
         const fishSanta = new FishEventSantaResultModel({});
         fishSanta.setValid(false);

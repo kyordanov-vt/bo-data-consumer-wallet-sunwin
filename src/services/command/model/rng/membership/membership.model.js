@@ -46,8 +46,7 @@ class MembershipModel {
             transfromDetails
           );
 
-        const userInfo = await userService.populateBasicUser({ userId });
-
+          const userInfo = await userService.populateBasicUser({ userId });
 
           lsUsers.push({
             userId,
