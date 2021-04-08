@@ -15,14 +15,12 @@ class MembershipModel {
   static async build(gameresult, rawMsg) {
     try {
       gameresult = gameresult || {};
-      gameresult.logInfo = gameresult.logInfo || {};
-      gameresult.logInfo.result = gameresult.logInfo.result || {};
-      gameresult.logInfo.result.history = gameresult.logInfo.result.history || {};
 
       const serviceId = gameresult.internal;
       const exServiceId = gameresult.service;
       const sessionId = gameresult.playSessionId;
       const gameNum = gameresult.gameNum;
+      const tableId = gameresult.tableId;
       const timestamp = gameresult.timeUTC;
 
       const lsUsers = [];
@@ -69,6 +67,7 @@ class MembershipModel {
             exServiceId,
             sessionId,
             gameNum,
+            tableId,
             timestamp,
             isSkipped: MembershipModel.ignoreRngResult(user),
           },
