@@ -58,6 +58,7 @@ class ChessSessionModel {
                 serviceId,
                 exServiceId,
                 betAmount,
+                tableType,
                 startType,
                 sessionStartTime,
                 sessionEndTime,
