@@ -32,44 +32,43 @@ class RngMessageHandler extends MessageHandler {
     logger.logDebug(`RNG handler received new message %j`, gameresult);
 
     try {
-        const rngSession = await RngSessionModel.build(gameresult, rawMsg);
-        if(rngSession.isValid() && !rngSession.isSkipped()) {
-            const rngSessionCommand = new RngSessionCommand({data: rngSession });
-            this.commandManager.push(rngSessionCommand);
+        if (gameresult.requestType === 'Command'){
+          const rngSession = await RngSessionModel.build(gameresult, rawMsg);
+          if(rngSession.isValid() && !rngSession.isSkipped()) {
+              const rngSessionCommand = new RngSessionCommand({data: rngSession });
+              this.commandManager.push(rngSessionCommand);
+          }
+
+          const rngResultDatas = await RngResultModel.build(gameresult, rawMsg);
+          for (let i = 0; i < rngResultDatas.length; i++) {
+              if (rngResultDatas[i].isSkipped()) {
+                  continue;
+              }
+              const rngResultCommand = new RngResultCommand({ data: rngResultDatas[i] });
+              if (rngResultCommand.isValid()) {
+                  this.commandManager.push(rngResultCommand);
+              }
+          }
+        } else if (gameresult.requestType === 'membership') {
+          try {
+            const memberships = await MembershipModel.build(
+              gameresult,
+              rawMsg
+            );
+            for (const membership of memberships) {
+              if (membership.isValid() && !membership.isSkipped()) {
+                const membershipCommand = new MembershipCommand({
+                  data: membership,
+                });
+                this.commandManager.push(membershipCommand);
+              }
+            }
+          } catch (err) {
+            console.log(err);
+          }
         }
     } catch (err) {
         console.log(err);
-    }
-
-    const rngResultDatas = await RngResultModel.build(gameresult, rawMsg);
-    for (let i = 0; i < rngResultDatas.length; i++) {
-        if (rngResultDatas[i].isSkipped()) {
-            continue;
-        }
-        const rngResultCommand = new RngResultCommand({ data: rngResultDatas[i] });
-        if (rngResultCommand.isValid()) {
-            this.commandManager.push(rngResultCommand);
-        }
-    }
-
-    if (gameresult.internal === '3998') {
-      //sicbo vip
-      try {
-        const memberships = await MembershipModel.build(
-          gameresult,
-          rawMsg
-        );
-        for (const membership of memberships) {
-          if (membership.isValid() && !membership.isSkipped()) {
-            const membershipCommand = new MembershipCommand({
-              data: membership,
-            });
-            this.commandManager.push(membershipCommand);
-          }
-        }
-      } catch (err) {
-        console.log(err);
-      }
     }
   }
 }
