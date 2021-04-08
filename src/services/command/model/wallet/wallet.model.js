@@ -185,6 +185,7 @@ class WalletResultModel {
         is_add_on_game: gameData.is_add_on_game,
         responseStatus: gameResult.logInfo && gameResult.logInfo.status,
         dues_amount: gameData.dues_amount,
+        bet_type_id: gameData.bet_type_id,
         isSkipped: WalletResultModel.ignoreWalletResult(gameResult),
       };
 
