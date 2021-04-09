@@ -36,7 +36,7 @@ class MembershipCommand extends Command {
         return indicesNameService.buildIndexName(MEMBERSHIP_RESULT_INDEX_PREFIX, timestamp, INDEX_TIME_FRAME_FORMAT);
     }
     _getDocumentId(membershipResult) {
-        return `${membershipResult.userId}-${membershipResult.sessionId}`;
+        return `${membershipResult.userId}-${membershipResult.sessionId}-${membershipResult.timestamp}`;
     }
 }
 
