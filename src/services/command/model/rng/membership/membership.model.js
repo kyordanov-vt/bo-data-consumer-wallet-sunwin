@@ -32,8 +32,8 @@ class MembershipModel {
           const userId = playerLog.playerId;
           //user brand
           const displayName = playerLog.displayName;
-          const score = playerLog.vipInfo.current.winCollect || 0;
-          const bonus = playerLog.vipInfo.current.vipBonus || 0;
+          const score = playerLog.score || 0;
+          const bonus = playerLog.bonus || 0;
 
           levelInfo.from = transformLevelInfo(playerLog.vipInfo.from);
           levelInfo.to = transformLevelInfo(playerLog.vipInfo.to);
