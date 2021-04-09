@@ -47,9 +47,9 @@ class TurnOverModel {
       })
     })
     } catch (error) {
-      logger.logError('TurnOverModel.build has error: %s - rawMsg: %j', err.message, rawMsg);
+      logger.logError('TurnOverModel.build has error: %s - rawMsg: %j', error.message, rawMsg);
       logger.logDebug('error: %s - rawMsg: %j', err, rawMsg);
-      telegram.sendMessage(config.TELEGRAM_USER_ID, `TurnOverModel.build has error: err.message - rawMsg: ${JSON.stringify(rawMsg)}`);
+      telegram.sendMessage(config.TELEGRAM_USER_ID, `TurnOverModel.build has error: ${error.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
       return [];
     }
   }

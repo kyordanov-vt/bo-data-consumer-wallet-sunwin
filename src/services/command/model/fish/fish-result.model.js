@@ -15,7 +15,10 @@ const FISH_SESSION_TYPE = {
 
 const FISH_TABLE_TYPE_MAPPING = {
   1: 'normal',
+  2: 'vip',
   3: 'vip',
+  4: 'vip',
+  5: 'vip',
 };
 
 const SPECIAL_FISH = {
@@ -80,6 +83,7 @@ class FishResultModel {
           let sessionStatus = 'unknown';
           let fishStatus = 'unknown';
           let tableType = FishResultModel.FISH_TABLE_TYPE_MAPPING[gameresult.logInfo.result.gameServerKind] || 'unknown';
+          let gameKind = gameresult.logInfo.result.gameServerKind || 'unknown';
           let jpWinAmount = 0;
           let jpWinIds = [];
           let totalBullet = 0;
@@ -417,6 +421,7 @@ class FishResultModel {
             winloss,
             tableId              : gameresult.logInfo.result.desk || 'unknown',
             tableType,
+            gameKind,
             jpWinAmount,
             jpWinIds,
             fireType,

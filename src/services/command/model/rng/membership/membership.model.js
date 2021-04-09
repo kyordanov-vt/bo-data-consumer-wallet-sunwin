@@ -15,23 +15,18 @@ class MembershipModel {
   static async build(gameresult, rawMsg) {
     try {
       gameresult = gameresult || {};
-      gameresult.logInfo = gameresult.logInfo || {};
-      gameresult.logInfo.result = gameresult.logInfo.result || {};
-      gameresult.logInfo.result.history = gameresult.logInfo.result.history || {};
 
       const serviceId = gameresult.internal;
       const exServiceId = gameresult.service;
       const sessionId = gameresult.playSessionId;
-      const action = 'deposit'; //add score
-      const gameNum = gameresult.logInfo.result.gameNum;
+      const gameNum = gameresult.gameNum;
+      const tableId = gameresult.tableId;
       const timestamp = gameresult.timeUTC;
 
       const lsUsers = [];
-      if (!isEmpty(gameresult.logInfo.result.playerLogs)) {
-        for (const playerLog of gameresult.logInfo.result.playerLogs) {
-          if (!playerLog.vipInfo) {
-            continue;
-          }
+      if (!isEmpty(gameresult.playerVips)) {
+        for (const playerLog of gameresult.playerVips) {
+          const action = playerLog.action;
           const levelInfo = {};
 
           const userId = playerLog.playerId;
@@ -42,12 +37,11 @@ class MembershipModel {
 
           levelInfo.from = transformLevelInfo(playerLog.vipInfo.from);
           levelInfo.to = transformLevelInfo(playerLog.vipInfo.to);
-          const details = playerLog.vipInfo.current.detailLogs.map(
+          const details = playerLog.vipInfo.detailLogs.map(
             transfromDetails
           );
 
-        const userInfo = await userService.populateBasicUser({ userId });
-
+          const userInfo = await userService.populateBasicUser({ userId });
 
           lsUsers.push({
             userId,
@@ -71,10 +65,9 @@ class MembershipModel {
             serviceId,
             sessionId,
             exServiceId,
-            action,
-
             sessionId,
             gameNum,
+            tableId,
             timestamp,
             isSkipped: MembershipModel.ignoreRngResult(user),
           },
@@ -120,7 +113,7 @@ function transformLevelInfo(data) {
   return {
     level: data.level,
     collectedScore: data.winCollect,
-    bonus: data.bonus,
+    bonus: data.vipBonus,
   };
 }
 

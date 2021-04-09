@@ -11,6 +11,7 @@ class ChessSessionModel {
         const serviceId = data.internal || '';
         const exServiceId = data.service || '';
         const betAmount = _.get(data, 'logInfo.result.tienBan', 0);
+        const tableType = _.get(data, 'logInfo.result.tableType', 0);
         const startType = _.get(data, 'logInfo.result.startType', '');
         const sessionStartTime = _.get(data, 'logInfo.result.startTime', 0);
         const sessionEndTime = _.get(data, 'logInfo.result.endTime', 0);
@@ -57,6 +58,7 @@ class ChessSessionModel {
                 serviceId,
                 exServiceId,
                 betAmount,
+                tableType,
                 startType,
                 sessionStartTime,
                 sessionEndTime,
