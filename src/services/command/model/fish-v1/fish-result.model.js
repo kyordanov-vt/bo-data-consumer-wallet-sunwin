@@ -578,6 +578,7 @@ class FishResultModel {
                 return []
             }
 
+            let jpWinAmount = 0;
             const serviceId = gameresult.iId || '';
             const userId = gameresult.uId;
             const userInfo = await userService.getUserInfo({ userId, userType: gameresult.uTp.toLowerCase(), displayName: gameresult.dn });
@@ -637,6 +638,7 @@ class FishResultModel {
                     }
 
                     if(!isEmpty(item.jpInf)) {
+                        jpWinAmount = item.jpInf[0].wAmt || 0;
                         winInfo[0]['jackpotRewards'] = item.jpInf.map(transformJackpotReward);
                     }
                 }
@@ -676,7 +678,7 @@ class FishResultModel {
                     }],
                     fishIds: [fishId],
                     winFishDetails,
-                    jpWinAmount: 0,
+                    jpWinAmount,
 
                     // v1 fields
                     formatVersion,
