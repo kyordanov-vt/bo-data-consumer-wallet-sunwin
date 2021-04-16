@@ -589,6 +589,7 @@ class FishResultModel {
             const formatVersion = [gameresult.ver || 0, FishModel.FORMAT_VERSION].join('-');
 
             return gameresult.conts.map((item) => {
+                let jpWinAmount = 0;
                 const timestamp = item.tiUtc;
                 const fishId = item.fKd;
                 const refFishId = item.fKd;
@@ -637,6 +638,7 @@ class FishResultModel {
                     }
 
                     if(!isEmpty(item.jpInf)) {
+                        jpWinAmount = item.jpInf[0].wAmt || 0;
                         winInfo[0]['jackpotRewards'] = item.jpInf.map(transformJackpotReward);
                     }
                 }
@@ -676,7 +678,7 @@ class FishResultModel {
                     }],
                     fishIds: [fishId],
                     winFishDetails,
-                    jpWinAmount: 0,
+                    jpWinAmount,
 
                     // v1 fields
                     formatVersion,

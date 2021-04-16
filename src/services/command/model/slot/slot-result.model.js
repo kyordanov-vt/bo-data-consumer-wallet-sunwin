@@ -96,8 +96,13 @@ class SlotResultModel {
           if (!_.isEmpty(gameresult.logInfo.result.latestJackpotInfo)) {
               let latestJackpotInfo = gameresult.logInfo.result.latestJackpotInfo;
               latestWinJackpotInfo = {
-              jackpotId : latestJackpotInfo.jackpotId,
-              jackpotAmount : latestJackpotInfo.jackpotAmount
+                jackpotId : latestJackpotInfo.jackpotId,
+                jackpotAmount : latestJackpotInfo.jackpotAmount,
+                winTime: latestJackpotInfo.winTime,
+                initJPDefault: latestJackpotInfo.initJPDefault,
+                eventName: latestJackpotInfo.eventName,
+                userId: latestJackpotInfo.userId,
+                level: latestJackpotInfo.level
               }
           }
   
