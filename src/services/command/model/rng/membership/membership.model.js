@@ -45,7 +45,7 @@ class MembershipModel {
 
           lsUsers.push({
             userId,
-            userType: playerLog.playerType || userInfo.userType,
+            userType: (playerLog.playerType || userInfo.userType || 'user').toLowerCase(),
             userBrand: userInfo.userBrand,
             displayName,
             action,
