@@ -22,6 +22,7 @@ class MembershipModel {
       const gameNum = gameresult.gameNum;
       const tableId = gameresult.tableId;
       const timestamp = gameresult.timeUTC;
+      const category = gameresult.category;
 
       const lsUsers = [];
       if (!isEmpty(gameresult.playerVips)) {
@@ -69,6 +70,7 @@ class MembershipModel {
             gameNum,
             tableId,
             timestamp,
+            category,
             isSkipped: MembershipModel.ignoreRngResult(user),
           },
           transformVersion: '1.0',
