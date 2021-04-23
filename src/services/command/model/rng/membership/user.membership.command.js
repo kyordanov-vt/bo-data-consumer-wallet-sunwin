@@ -32,6 +32,7 @@ class UserMembershipCommand extends Command {
                 level: membershipResult.levelInfo.to.level,
                 bonus: membershipResult.levelInfo.to.bonus,
                 collect: membershipResult.levelInfo.to.collectedScore,
+                gameNum: membershipResult.gameNum,
                 lastUpdate: membershipResult.timestamp
             }
         ]
