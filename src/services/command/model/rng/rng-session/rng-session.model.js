@@ -4,6 +4,7 @@ const userService = require('../../../../user-service');
 const logger = require('../../../../../lib/logger');
 const telegram = require('../../../../../lib/telegram');
 const config = require('../../../../../config');
+const { isEmpty } = require('lodash');
 
 class RngSessionModel {
     constructor(data) {
@@ -33,11 +34,21 @@ class RngSessionModel {
           gateMap: {}
         };
         let gateStatusResult = [];
+        let groupGateLogs = [];
 
         if (serviceId === '5998') { // skip BC at that time.
           const rngSession = new RngSessionModel({});
           rngSession.setValid(false);
           return rngSession;
+        }
+
+        if(serviceId === '3984') {
+          if(!isEmpty(gameLog.logInfo.result.groupGateLogs)) {
+            groupGateLogs = gameLog.logInfo.result.groupGateLogs.map((groupGate) => ({
+              groupId: groupGate.groupId,
+              totalBet: groupGate.totalBet
+            }));
+          }
         }
       
         /* build result */
@@ -133,7 +144,7 @@ class RngSessionModel {
             gateId,
             status
           })
-        })
+        });
       
         /* build aggregations */
         for (const user of users) {
@@ -179,7 +190,8 @@ class RngSessionModel {
             gameResult,
             users,
             aggregations,
-            gateStatusResult
+            gateStatusResult,
+            groupGateLogs
           },
           transformVersion  : '1.0',
         });
