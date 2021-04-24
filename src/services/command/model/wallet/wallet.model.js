@@ -229,6 +229,6 @@ class WalletResultModel {
 }
 
 WalletResultModel.ACTION_IGNORE_WINLOSS = ['BET'];
-WalletResultModel.ACTION_FINISH = ['WIN', 'RESERVE', 'RELEASE', 'CANCEL'];
+WalletResultModel.ACTION_FINISH = ['WIN', 'RESERVE', 'RELEASE', 'CANCEL', 'win', 'reserve', 'release', 'cancel'];
 
 module.exports = WalletResultModel;

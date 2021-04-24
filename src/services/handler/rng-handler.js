@@ -5,6 +5,7 @@ const RngResultCommand = require('../command/model/rng/rng-result/rng-result.com
 const RngSessionCommand = require('../command/model/rng/rng-session/rng-session.command');
 const MembershipModel = require('../command/model/rng/membership/membership.model');
 const MembershipCommand = require('../command/model/rng/membership/membership.command');
+const UserMembershipCommand = require('../command/model/rng/membership/user.membership.command');
 const CommandManager = require('../command/manager/buffer-commands-manager');
 
 const logger = require('../../lib/logger');
@@ -56,11 +57,16 @@ class RngMessageHandler extends MessageHandler {
               rawMsg
             );
             for (const membership of memberships) {
-              if (membership.isValid() && !membership.isSkipped()) {
+              if (membership.isValid() && !membership.isSkipped()) { // {"rawMsg":{},"msg":{"userId":"ktek_user1104","userType":"user","userBrand":"ktek","displayName":"Ktek U.1104","action":"claim","score":0,"bonus":784000,"levelInfo":{"from":{"level":6,"collectedScore":3328100000,"bonus":784000},"to":{"level":6,"collectedScore":3328100000,"bonus":0}},"details":[{"level":6,"time":1617946473174,"score":0,"scoreFrom":3328100000,"scoreTo":3328100000,"bonus":-784000,"bonusFrom":784000,"bonusTo":0}],"serviceId":"3998","exServiceId":"ktrng_3998","sessionId":"41a65cd6e98548619c84f4c14d4c54bd","gameNum":"#352832","tableId":"39981215743193","timestamp":1617946473174,"isSkipped":false},"transformVersion":"1.0","_isValid":true}
                 const membershipCommand = new MembershipCommand({
                   data: membership,
                 });
                 this.commandManager.push(membershipCommand);
+
+                const userMembershipCommnad = new UserMembershipCommand({
+                  data: membership,
+                })
+                this.commandManager.push(userMembershipCommnad);
               }
             }
           } catch (err) {

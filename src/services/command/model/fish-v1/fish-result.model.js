@@ -607,12 +607,12 @@ class FishResultModel {
                 }];
                 let winInfo = [];
                 let winFishDetails = [];
-                if (item.wAmt > 0 || item.status === 'WIN') {
+                if (item.wAmt > 0 || item.status === 'WIN' || !isEmpty(item.items)) {
                     winInfo = [{
                         betId: item.bId,
                         type: BetInfo.TYPE.BULLET,
                         fishId: fishId,
-                        fishStatus: FishModel.FISH_STATUS.WIN,
+                        fishStatus: item.wAmt > 0 ? FishModel.FISH_STATUS.WIN : FishModel.FISH_STATUS.LOSE,
                         // win per fish
                         unitAmount: item.wAmt,
                         // win by bet
@@ -626,13 +626,6 @@ class FishResultModel {
                         fishCount: 1
                     }];
 
-                    winFishDetails = [{
-                        fishId,
-                        winAmount: winAmount,
-                        betId: item.bId,
-                        betAmount,
-                    }];
-
                     if(!isEmpty(item.items)) {
                         winInfo[0]['itemRewards'] = item.items.map(transformItemReward);
                     }
@@ -641,6 +634,15 @@ class FishResultModel {
                         jpWinAmount = item.jpInf[0].wAmt || 0;
                         winInfo[0]['jackpotRewards'] = item.jpInf.map(transformJackpotReward);
                     }
+                }
+
+                if (item.wAmt > 0 || item.status === 'WIN' ) {
+                    winFishDetails = [{
+                        fishId,
+                        winAmount: winAmount,
+                        betId: item.bId,
+                        betAmount,
+                    }];
                 }
 
                 const fishStatus = (item.status.toLowerCase() === 'win') ? FishModel.FISH_STATUS.WIN : FishModel.FISH_STATUS.LOSE;
