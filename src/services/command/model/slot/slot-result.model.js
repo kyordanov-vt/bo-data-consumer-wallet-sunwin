@@ -128,6 +128,7 @@ class SlotResultModel {
           if (gameresult.internal === '9969') {
             metaData.czTalwAmt = gameresult.logInfo.result.czTalwAmt;
             metaData.blTalwAmt = gameresult.logInfo.result.blTalwAmt;
+            metaData.btyList = gameresult.logInfo.result.btyList;
           }
   
           return new SlotResultModel({
