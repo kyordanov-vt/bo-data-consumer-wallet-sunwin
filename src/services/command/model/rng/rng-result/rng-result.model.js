@@ -71,6 +71,7 @@ class RngResultModel {
             }
             betInfo.betGates.push({
               gateId    : bi.gate,
+              groupId : bi.groupId,
               betAmount : bi.moneyBet,
               winAmount : bi.moneyWin,
               refundAmount : bi.moneyBack || 0,

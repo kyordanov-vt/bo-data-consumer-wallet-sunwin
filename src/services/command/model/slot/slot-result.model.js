@@ -122,6 +122,14 @@ class SlotResultModel {
               betId : gameresult.logInfo.result.promotionBetId,
               }
           }
+
+          const metaData = {};
+          
+          if (gameresult.internal === '9969') {
+            metaData.czTalwAmt = gameresult.logInfo.result.czTalwAmt;
+            metaData.blTalwAmt = gameresult.logInfo.result.blTalwAmt;
+            metaData.btyList = gameresult.logInfo.result.btyList;
+          }
   
           return new SlotResultModel({
             rawMsg,
@@ -168,6 +176,7 @@ class SlotResultModel {
               psRefId              : gameresult.logInfo.result.extraData.psRefId,
               level                : gameresult.logInfo.result.extraData.level,
               selectedOption       : gameresult.logInfo.result.selectedOption,
+              metaData,
               isSkipped            : SlotResultModel.ignoreSlotResult(gameresult),
             },
             transformVersion  : '1.0',

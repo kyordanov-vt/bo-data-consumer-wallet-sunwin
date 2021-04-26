@@ -46,7 +46,8 @@ class SlotResultCommand extends Command {
             level : slotResult.level,
             selectedOption: slotResult.selectedOption,
             jackpotInfo: slotResult.jackpotInfo,
-            scatterAmount: slotResult.scatterAmount
+            scatterAmount: slotResult.scatterAmount,
+            metaData: slotResult.metaData
           };
           
           return [
