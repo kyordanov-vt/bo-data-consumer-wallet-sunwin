@@ -59,15 +59,15 @@ async function initEs(templateName, indexTemplatePattern, searchAlias, mappings 
             }
         }
 
-        await axios({
-            url : `${config.ES_HOST}/${searchAlias}/_settings`,
-            method : 'put',
-            data : {
-                "index": {
-                    "refresh_interval": "1s"
-                }
-            }
-        })
+        // await axios({
+        //     url : `${config.ES_HOST}/${searchAlias}/_settings`,
+        //     method : 'put',
+        //     data : {
+        //         "index": {
+        //             "refresh_interval": "1s"
+        //         }
+        //     }
+        // })
     } catch (err) {
         // console.error(err);
         console.error(JSON.stringify(err.response.data));
