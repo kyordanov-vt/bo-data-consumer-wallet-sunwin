@@ -325,10 +325,8 @@ class SlotResultModel {
     * @param gameresult
     */
     static ignoreSlotResult(gameresult) {
-     const userId = gameresult.userId ? gameresult.userId.toLowerCase() : '';
-     const userType = gameresult.userType ? gameresult.userType.toLowerCase() : '';
-     return (userId && userId.includes('botslot')) || (userType === 'bot');
-   }
+      return false;
+    }
 
    // 
    checkGambleMode() {
