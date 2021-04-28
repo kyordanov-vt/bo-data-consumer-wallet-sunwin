@@ -153,6 +153,7 @@ class FishMessageHandler extends MessageHandler{
       case LOG_TYPE.BOMB:
       case LOG_TYPE.DRILL:
       case LOG_TYPE.LASER:
+      case LOG_TYPE.BORIS_END_SESSION:
         const fishResults = await FishResultV1.buildV1(gameresult, rawMsg);
         fishResults.forEach((fishResultData) => {
           const fishResultCommand = new FishResultCommand({
