@@ -39,7 +39,8 @@ class BetInfo {
         BOOM: 'boom',
         DRILL: 'drill',
         BORIS: 'boris',
-        FIRE_STORM: 'fire-storm'
+        FIRE_STORM: 'fire-storm',
+        POISON: 'poison',
     }
 }
 
@@ -99,6 +100,12 @@ class JackpotReward {
 // betId - fishId - fishStatus
 class WinInfo {
     betId = UNKNOWN; // string
+    subTypes = {
+        subType1: UNKNOWN,
+        subType2: UNKNOWN,
+        subType3: UNKNOWN,
+        subType4: UNKNOWN,
+    };
     type = BetInfo.TYPE.BULLET;
     fishId = UNKNOWN;
     fishStatus = FishModel.FISH_STATUS.LOSE;
@@ -200,6 +207,7 @@ class FishModel {
         DRILL: 46,
         FIRE_STORM: 49,
         BORIS: 63,
+        POISON: 47
     }
 }
 
@@ -224,6 +232,7 @@ class FishResultModel {
         BORIS_END_SESSION: 'BorisEndSession',
         FIRE_STORM: 'FireStorm',
         FIRE_STORM_END_SESSION: 'FireStormEndSession',
+        POISON: 'Poison',
     }
 
     static async buildV1(gameresult, rawMsg) {
@@ -234,7 +243,7 @@ class FishResultModel {
                 return FishResultModel.buildNormalBet(gameresult, rawMsg);
             case logType === this.LOG_TYPE.SKILL:
                 // array of FishResultModel
-                return FishResultModel.buildSkillBet(gameresult, rawMsg);
+                return FishResultModel.buildSkillBet(BetInfo.TYPE.CHARACTER_SKILL, gameresult, rawMsg);
             case logType === this.LOG_TYPE.BOMB:
                 // array of FishResultModel
                 return FishResultModel.buildSpecialBet(BetInfo.TYPE.BOOM, gameresult, rawMsg);
@@ -244,6 +253,9 @@ class FishResultModel {
             case logType === this.LOG_TYPE.DRILL:
                 // array of FishResultModel
                 return FishResultModel.buildSpecialBet(BetInfo.TYPE.DRILL, gameresult, rawMsg);
+            case logType === this.LOG_TYPE.POISON:
+                // array of FishResultModel
+                return FishResultModel.buildSpecialBet(BetInfo.TYPE.POISON, gameresult, rawMsg);
             case logType === this.LOG_TYPE.FIRE_STORM:
                 // array of FishResultModel
                 return FishResultModel.buildSpecialBet(BetInfo.TYPE.FIRE_STORM, gameresult, rawMsg);
@@ -281,7 +293,7 @@ class FishResultModel {
             const refFishId = FishModel.SPECIAL_FISH_ID[specialType.toUpperCase()];
             const fireType = 0;
             const totalBullet = 1;
-            const betAmount = cont.bAmt;
+            const betAmount = 0; // special bet allways = 0
             const winAmount = cont.wAmt;
 
             const betInfo = [];
@@ -295,6 +307,7 @@ class FishResultModel {
                     const data = groupedByFish[fishId]
                     betInfo.push({
                         betId: cont.bId,
+                        subTypes: FishResultModel.getSubTypes(gameresult, specialType),
                         type: specialType,
                         unitAmount: cont.bAmt,
                         amount: 0,
@@ -307,6 +320,7 @@ class FishResultModel {
                         const amount = sumBy(winDeadFishData, 'wAmt')
                         winInfo.push({
                             betId: cont.bId,
+                            subTypes: FishResultModel.getSubTypes(gameresult, specialType),
                             type: specialType,
                             fishId: fishId,
                             fishStatus: FishModel.FISH_STATUS.WIN,
@@ -333,6 +347,7 @@ class FishResultModel {
                         const amount = sumBy(winAliveFishData, 'wAmt')
                         winInfo.push({
                             betId: cont.bId,
+                            subTypes: FishResultModel.getSubTypes(gameresult, specialType),
                             type: specialType,
                             fishId: fishId,
                             fishStatus: FishModel.FISH_STATUS.LOSE,
@@ -362,6 +377,8 @@ class FishResultModel {
                 if (winloss == 0) sessionStatus = FishModel.SESSION_STATUS.DRAW;
                 if (winloss < 0) sessionStatus = FishModel.SESSION_STATUS.LOSE;
                 
+                const meta = FishResultModel.getSubTypes(gameresult, specialType);
+
                 const fishResult = new FishModel({
                     // general fields
                     serviceId,
@@ -380,6 +397,7 @@ class FishResultModel {
                     tableId,
                     gameKind,
                     fireType,
+                    meta,
     
                     // v0 fields
                     userType: userInfo.userType,
@@ -488,7 +506,7 @@ class FishResultModel {
                         // v0 fields
                         userType: userInfo.userType,
                         displayName: userInfo.displayName,
-                        userBrand: userInfo.userBrand || userInfo.userBranch,
+                        userBrand: userInfo.userBrand,
                         betIdsAggs: [{
                             betId: item.bId,
                             count: 1
@@ -522,7 +540,7 @@ class FishResultModel {
         }
     }
 
-    static async buildSkillBet(gameresult, rawMsg) {
+    static async buildSkillBet(specialType, gameresult, rawMsg) {
         /** 
          * 1 skill effect n factors (1 - n)
          * count bullet = 1
@@ -563,11 +581,7 @@ class FishResultModel {
                 const data = groupedByFish[fishId]
                 betInfo.push({
                     betId: cont.bId,
-                    subTypes: {
-                        subType1: cont.skId,
-                        subType2: cont.skNa,
-                        subType3: cont.lvlUse,
-                    },
+                    subTypes: FishResultModel.getSubTypes(gameresult, specialType),
                     type: BetInfo.TYPE.CHARACTER_SKILL,
                     unitAmount: cont.bAmt,
                     amount: 0,
@@ -581,6 +595,7 @@ class FishResultModel {
                     const amount = sumBy(winDeadFishData, 'wAmt')
                     winInfo.push({
                         betId: cont.bId,
+                        subTypes: FishResultModel.getSubTypes(gameresult, specialType),
                         type: BetInfo.TYPE.CHARACTER_SKILL,
                         fishId: fishId,
                         fishStatus: FishModel.FISH_STATUS.WIN,
@@ -607,6 +622,7 @@ class FishResultModel {
                     const amount = sumBy(winAliveFishData, 'wAmt')
                     winInfo.push({
                         betId: cont.bId,
+                        subTypes: FishResultModel.getSubTypes(gameresult, specialType),
                         type: BetInfo.TYPE.CHARACTER_SKILL,
                         fishId: fishId,
                         fishStatus: FishModel.FISH_STATUS.LOSE,
@@ -636,20 +652,14 @@ class FishResultModel {
             if (winloss == 0) sessionStatus = FishModel.SESSION_STATUS.DRAW;
             if (winloss < 0) sessionStatus = FishModel.SESSION_STATUS.LOSE;
 
-            const metaData = {
-            }
-
+            const metaData = {}
             if (cont && cont.skInf) {
                 metaData.skillId = cont.skInf.skId;
                 metaData.score = cont.skInf.score;
                 metaData.level = cont.skInf.lvl;
             }
 
-            const meta = {
-                subType1: cont.skId,
-                subType2: cont.skNa,
-                subType3: cont.lvlUse,
-            }
+            const meta = FishResultModel.getSubTypes(gameresult, specialType)
 
             const fishResult = new FishModel({
                 // general fields
@@ -927,7 +937,7 @@ class FishResultModel {
                 // v0 fields
                 userType: userInfo.userType,
                 displayName: userInfo.displayName,
-                userBrand: userInfo.userBrand || userInfo.userBranch,
+                userBrand: userInfo.userBrand,
                 betIdsAggs: [],
                 // fishIds: fishIds,
                 // winFishDetails,
@@ -962,8 +972,23 @@ class FishResultModel {
         }
     }
 
-    static getBetType(gameresult) {
-        return 'test'
+    static getSubTypes(gameresult, specialType) {
+        const cont = gameresult.cont;
+        switch (specialType) {
+            case BetInfo.TYPE.CHARACTER_SKILL:
+                return {
+                    subType1: cont.skId,
+                    subType2: cont.skNa,
+                    subType3: cont.lvlUse,
+                };
+            case BetInfo.TYPE.POISON:
+                return {
+                    subType1: 'poison-level', // poison bet level
+                    subType2: cont.fon,
+                };
+            default:
+                return;
+        }
     }
 }
 
