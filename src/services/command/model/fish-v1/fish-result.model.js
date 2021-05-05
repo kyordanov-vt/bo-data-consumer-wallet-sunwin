@@ -90,8 +90,6 @@ class JackpotReward {
     winAmount = 0;
     winTime = 0;
 
-    type = SkillReward.TYPE;
-
     static TYPE = {
         NORMAL: 'normal',
     }
@@ -107,21 +105,22 @@ class WinInfo {
         subType4: UNKNOWN,
     };
     type = BetInfo.TYPE.BULLET;
+    count = 0;
     fishId = UNKNOWN;
     fishStatus = FishModel.FISH_STATUS.LOSE;
     // win amount per fish
     unitAmount = 0;
     // win by bet
     amount = 0;
-    // total win amount: win by bet + itemRewards
+    // total win amount: win by bet, itemRewards, jackpotRewards
     totalAmount = 0;
-    // win by item rewards
+    // win by item rewards, jackpotRewards
     totalRewardAmount = 0;
     itemRewards = []; // [ItemReward]
     skillRewards = []; // [SkillReward]
     jackpotRewards = []; // [JackpotReward]
     // fish count
-    fishCount = 0
+    fishCount = 0;
 }
 
 class FishModel {
@@ -157,6 +156,7 @@ class FishModel {
     userInfo;
     betInfo = []; // BetInfo
     winInfo = []; // WinInfo
+    meta;
 
     isSkipped;
 
