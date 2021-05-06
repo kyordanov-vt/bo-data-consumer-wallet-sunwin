@@ -3,11 +3,13 @@ const CommandManager = require('../command/manager/buffer-commands-manager');
 const IteratorCommandManager = require('../command/manager/iterator-commands-manager');
 const FishResultModel = require('../command/model/fish/fish-result.model');
 const FishEventSantaResultModel = require('../command/model/fish/fish-event-santa-result.model');
+const FishEuro21ResultModel = require('../command/model/fish/euro21/fish-euro21-result.model');
 const FishOpenLixiResultModel = require('../command/model/fish/fish-open-lixi-result.model');
 const FishGhostShipSessionModel = require('../command/model/fish/fish-ghost-ship-session.model');
 const FishNoahEndSessionModel = require('../command/model/fish-v1/fish-noah-end-session.model');
 const FishResultCommand = require('../command/model/fish/fish-result.command');
 const FishEventSantaCommand = require('../command/model/fish/fish-event-santa-result.command');
+const FishEuro21Command = require('../command/model/fish/euro21/fish-euro21-result.command');
 const FishOpenLixiCommand = require('../command/model/fish/fish-open-lixi-result.command');
 const FishGhostShipSessionCommand = require('../command/model/fish/fish-ghost-ship-session.command');
 const FishGhostShipFundingSessionModel = require('../command/model/fish/fish-ghost-ship-funding-session.model');
@@ -122,6 +124,13 @@ class FishMessageHandler extends MessageHandler{
             const fishSantaData = FishEventSantaResultModel.fromFishResult(fishResultData);
             const fishEventSantaCommand = new FishEventSantaCommand({ data: fishSantaData });
             this.commandManager.push(fishEventSantaCommand);
+          }
+
+          // fish euro21
+          if(fishResultData.isEuro21()) {
+            const fishEuro21Data = FishEuro21ResultModel.fromFishResult(fishResultData, rawMsg);
+            const fishEuro21Command = new FishEuro21Command({ data: fishEuro21Data });
+            this.commandManager.push(fishEuro21Command);
           }
           
           // fish result

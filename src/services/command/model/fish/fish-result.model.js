@@ -416,7 +416,7 @@ class FishResultModel {
             tableType,
             tableId              : gameresult.logInfo.result.desk || 'unknown',
             fireType,
-            metaData,
+            metaData: { ...metaData, ...v1fields.metaData },
 
             // v0 fields
             userType             : (gameresult.userType || userInfo.userType || 'USER').toLowerCase(),
@@ -513,6 +513,18 @@ class FishResultModel {
         return this.msg && this.msg.eventSanta && this.msg.eventSanta.goldReward > 0;
     }
 
+    isEuro21() {
+      const winInfo = _.get(this, 'msg.winInfo', []);
+
+      const result = winInfo.reduce((isEuro21, winData) => {
+        const euro21Reward = winData.itemRewards.find((data) => (data.id === 'euro21' && data.amount > 0));
+        isEuro21 = euro21Reward? true : false
+        return isEuro21;
+      }, false);
+
+      return result;
+    }
+
     setValid(isValid) {
       this._isValid = isValid;
     }
@@ -526,6 +538,7 @@ class FishResultModel {
       const betInfo = [];
       const winInfo = [];
       let meta;
+      let metaData;
 
       const logResult = _.get(gameresult, 'logInfo.result', {});
     
@@ -542,16 +555,41 @@ class FishResultModel {
           fishId,
           fishCount: 1,
         })
-        if(_.get(gameresult, 'logInfo.result.winAmount') > 0) {
+        const winAmountByBet = _.get(gameresult, 'logInfo.result.winAmount', 0);
+        if(winAmountByBet > 0 || _.get(gameresult, 'logInfo.result.eventEuro21Info.itemId')) {
+          const eventEuro21Info = _.get(gameresult, 'logInfo.result.eventEuro21Info');
+
+          let itemRewards;
+          if(eventEuro21Info && eventEuro21Info.itemId) {
+            itemRewards = [{
+              id: 'euro21',
+              type: eventEuro21Info.itemId,
+              amount: eventEuro21Info.goldReward,
+              count: 1,
+            }]
+            metaData = {
+              euro21: {
+                id: 'euro21',
+                type: eventEuro21Info.itemId,
+                amount: eventEuro21Info.goldReward,
+                count: 1,
+                currentItems: eventEuro21Info.listCurrentItem
+              }
+            }
+          }
+          
+          const totalRewardAmount = _.isEmpty(itemRewards) ? 0 : _.sumBy(itemRewards, 'amount');
           winInfo.push({
             betId,
             type,
             fishId,
-            fishStatus: 'win',
-            unitAmount: _.get(gameresult, 'logInfo.result.winAmount'),
-            amount: _.get(gameresult, 'logInfo.result.winAmount'),
-            totalAmount: _.get(gameresult, 'logInfo.result.winAmount'),
-            fishCount: 1
+            fishStatus: _.get(gameresult, 'logInfo.result.status').toLowerCase(),
+            unitAmount: winAmountByBet,
+            amount: winAmountByBet,
+            totalAmount: winAmountByBet + totalRewardAmount,
+            fishCount: 1,
+            itemRewards,
+            totalRewardAmount
           })
         }
       }
@@ -622,7 +660,8 @@ class FishResultModel {
         formatVersion,
         betInfo,
         winInfo,
-        meta
+        meta,
+        metaData
       }
     }
 }
