@@ -517,7 +517,7 @@ class FishResultModel {
       const winInfo = _.get(this, 'msg.winInfo', []);
 
       const result = winInfo.reduce((isEuro21, winData) => {
-        const euro21Reward = winData.itemRewards.find((data) => (data.id === 'euro21' && data.amount > 0));
+        const euro21Reward = (winData.itemRewards || []).find((data) => (data.id === 'euro21' && data.amount > 0));
         isEuro21 = euro21Reward? true : false
         return isEuro21;
       }, false);
