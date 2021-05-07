@@ -50,7 +50,10 @@ class FishNoahEndSessionModel {
 
   static FISH_TABLE_TYPE_MAPPING = {
     1: 'normal',
+    2: 'vip',
     3: 'vip',
+    4: 'vip',
+    5: 'vip'
   };
   static async build(gameresult, rawMsg) {
     try {
