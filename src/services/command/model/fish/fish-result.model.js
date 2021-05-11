@@ -125,7 +125,8 @@ class FishResultModel {
           if (sessionType === FishResultModel.FISH_SESSION_TYPE.DRAGON) {
             winAmount = gameresult.logInfo.result.totalGoldWin;
           } else {
-            winAmount = gameresult.logInfo.result.winAmount;
+            const euro21WinAmount = _.get(gameresult, 'logInfo.result.eventEuro21Info.goldReward', 0)
+            winAmount = gameresult.logInfo.result.winAmount + euro21WinAmount;
           }
         
           let winloss = (winAmount - betAmount) || 0;
