@@ -168,6 +168,9 @@ class FishMessageHandler extends MessageHandler{
       case LOG_TYPE.POISON:
         const fishResults = await FishResultV1.buildV1(gameresult, rawMsg);
         fishResults.forEach((fishResultData) => {
+          if(fishResultData.isSkipped()) {
+            return
+          }
           const fishResultCommand = new FishResultCommand({
             data: fishResultData,
           });
