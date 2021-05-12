@@ -556,10 +556,20 @@ class FishResultModel {
           fishId,
           fishCount: 1,
         })
+        const eventEuro21Info = _.get(gameresult, 'logInfo.result.eventEuro21Info');
+        if(eventEuro21Info) {
+          if (!metaData) {
+            metaData = {};
+          }
+          metaData['euro21'] = {
+            type: eventEuro21Info.itemId,
+            amount: eventEuro21Info.goldReward,
+            currentItems: eventEuro21Info.listCurrentItem
+          }
+        }
+
         const winAmountByBet = _.get(gameresult, 'logInfo.result.winAmount', 0);
         if(winAmountByBet > 0 || _.get(gameresult, 'logInfo.result.eventEuro21Info.itemId')) {
-          const eventEuro21Info = _.get(gameresult, 'logInfo.result.eventEuro21Info');
-
           let itemRewards;
           if(eventEuro21Info && eventEuro21Info.itemId) {
             itemRewards = [{
@@ -568,16 +578,6 @@ class FishResultModel {
               amount: eventEuro21Info.goldReward,
               count: 1,
             }]
-          }
-          if(eventEuro21Info) {
-            if (!metaData) {
-              metaData = {};
-            }
-            metaData['euro21'] = {
-              type: eventEuro21Info.itemId,
-              amount: eventEuro21Info.goldReward,
-              currentItems: eventEuro21Info.listCurrentItem
-            }
           }
           
           const totalRewardAmount = _.isEmpty(itemRewards) ? 0 : _.sumBy(itemRewards, 'amount');
