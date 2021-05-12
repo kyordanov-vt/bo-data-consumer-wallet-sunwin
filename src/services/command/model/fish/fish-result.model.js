@@ -568,14 +568,15 @@ class FishResultModel {
               amount: eventEuro21Info.goldReward,
               count: 1,
             }]
-            metaData = {
-              euro21: {
-                id: 'euro21',
-                type: eventEuro21Info.itemId,
-                amount: eventEuro21Info.goldReward,
-                count: 1,
-                currentItems: eventEuro21Info.listCurrentItem
-              }
+          }
+          if(eventEuro21Info) {
+            if (!metaData) {
+              metaData = {};
+            }
+            metaData['euro21'] = {
+              type: eventEuro21Info.itemId,
+              amount: eventEuro21Info.goldReward,
+              currentItems: eventEuro21Info.listCurrentItem
             }
           }
           
