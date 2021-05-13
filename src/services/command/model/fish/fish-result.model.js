@@ -503,7 +503,8 @@ class FishResultModel {
     }
 
     static _ignoreFishResult(gameresult) {
-      return false;
+      const userType = gameresult.userType ? gameresult.userType.toLowerCase() : '';
+      return userType === 'bot';
     }
 
     isSkipped() {

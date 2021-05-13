@@ -235,6 +235,10 @@ class FishResultModel {
         POISON: 'Poison',
     }
 
+    isSkipped() {
+        return this.msg.isSkipped;
+    }
+
     static async buildV1(gameresult, rawMsg) {
         const logType = gameresult.lTp;
         switch (true) {
@@ -418,7 +422,7 @@ class FishResultModel {
                     betInfo,
                     winInfo,
     
-                    isSkipped: false
+                    isSkipped: FishResultModel._ignoreFishResult(gameresult)
                 })
     
                 return [new FishResultModel({
@@ -521,7 +525,7 @@ class FishResultModel {
                         betInfo,
                         winInfo,
     
-                        isSkipped: false
+                        isSkipped: FishResultModel._ignoreFishResult(gameresult)
                     })
     
                     return new FishResultModel({
@@ -700,7 +704,7 @@ class FishResultModel {
                 betInfo,
                 winInfo,
 
-                isSkipped: false
+                isSkipped: FishResultModel._ignoreFishResult(gameresult)
             })
 
             return [new FishResultModel({
@@ -835,7 +839,7 @@ class FishResultModel {
                     betInfo,
                     winInfo,
 
-                    isSkipped: false
+                    isSkipped: FishResultModel._ignoreFishResult(gameresult)
                 })
 
                 return new FishResultModel({
@@ -948,7 +952,7 @@ class FishResultModel {
                 userInfo,
                 winInfo,
 
-                isSkipped: false
+                isSkipped: FishResultModel._ignoreFishResult(gameresult)
             })
 
             return [new FishResultModel({
@@ -989,6 +993,11 @@ class FishResultModel {
             default:
                 return;
         }
+    }
+
+    static _ignoreFishResult(gameresult) {
+        const userType = gameresult.uTp ? gameresult.uTp.toLowerCase() : '';
+        return userType === 'bot';
     }
 }
 
