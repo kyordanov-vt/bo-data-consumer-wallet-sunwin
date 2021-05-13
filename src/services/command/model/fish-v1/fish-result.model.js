@@ -27,6 +27,7 @@ class BetInfo {
     amount = 0;
     fishId = UNKNOWN;
     fishCount = 0;
+    roundTime = 0; // the bullet fired x time after the main round start 
 
     constructor(data) {
         Object.assign(this, data)
@@ -141,6 +142,9 @@ class FishModel {
     tableId;
     fireType;
     metaData;
+    roundIndex;     // round Index
+    roundType;      // round Type
+    // roundStartTime; // round Start Time
 
     // v0 fields
     userType;
@@ -586,7 +590,7 @@ class FishResultModel {
                 betInfo.push({
                     betId: cont.bId,
                     subTypes: FishResultModel.getSubTypes(gameresult, specialType),
-                    type: BetInfo.TYPE.CHARACTER_SKILL,
+                    type: specialType,
                     unitAmount: cont.bAmt,
                     amount: 0,
                     fishId: fishId,
@@ -600,7 +604,7 @@ class FishResultModel {
                     winInfo.push({
                         betId: cont.bId,
                         subTypes: FishResultModel.getSubTypes(gameresult, specialType),
-                        type: BetInfo.TYPE.CHARACTER_SKILL,
+                        type: specialType,
                         fishId: fishId,
                         fishStatus: FishModel.FISH_STATUS.WIN,
                         // win per fish
@@ -627,7 +631,7 @@ class FishResultModel {
                     winInfo.push({
                         betId: cont.bId,
                         subTypes: FishResultModel.getSubTypes(gameresult, specialType),
-                        type: BetInfo.TYPE.CHARACTER_SKILL,
+                        type: specialType,
                         fishId: fishId,
                         fishStatus: FishModel.FISH_STATUS.LOSE,
                         // win per fish
@@ -745,6 +749,9 @@ class FishResultModel {
                 const fishId = item.fKd;
                 const refFishId = item.fKd;
                 const fireType = item.frTy;
+                const roundIndex = item.rIdx;
+                const roundType = item.rTyp;
+                // const roundStartTime = item.srTi;
                 const betAmount = item.bAmt;
                 const winAmount = item.wAmt;
                 const winloss = winAmount - betAmount;
@@ -754,7 +761,8 @@ class FishResultModel {
                     unitAmount: item.bAmt,
                     amount: item.bAmt,
                     fishId,
-                    fishCount: 1
+                    fishCount: 1,
+                    roundTime: item.brTi
                 }];
                 let winInfo = [];
                 let winFishDetails = [];
@@ -820,6 +828,9 @@ class FishResultModel {
                     tableType,
                     tableId,
                     fireType,
+                    roundIndex,
+                    roundType,
+                    // roundStartTime,
 
                     // v0 fields
                     userType: userInfo.userType,
