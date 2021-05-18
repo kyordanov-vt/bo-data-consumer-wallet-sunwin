@@ -123,12 +123,14 @@ class FishResultModel {
               BULLET & LAZER & BOOM & GHOST SHIP-> winAmount
           */
           if (sessionType === FishResultModel.FISH_SESSION_TYPE.DRAGON) {
-            winAmount = gameresult.logInfo.result.totalGoldWin;
-          } else {
-            const euro21WinAmount = _.get(gameresult, 'logInfo.result.eventEuro21Info.goldReward', 0)
-            winAmount = gameresult.logInfo.result.winAmount + euro21WinAmount;
+            winAmount = gameresult.logInfo.result.totalGoldWin || 0;
+          } 
+          // euro21
+          let totalEuro21 = _.get(gameresult, 'logInfo.result.eventEuro21Info.goldReward', 0);
+          if(gameresult.requestType === 'Command' && sessionType === FishResultModel.FISH_SESSION_TYPE.DRAGON) {
+            betAmount = 0;
           }
-        
+
           let winloss = (winAmount - betAmount) || 0;
           
           /* service id */
@@ -411,9 +413,9 @@ class FishResultModel {
             userId               : gameresult.userId || userInfo.userId,
             totalBullet,
             refFishId,
-            winAmount,
+            winAmount: winAmount + totalEuro21,
             betAmount,
-            winloss,
+            winloss: winloss + totalEuro21,
             tableType,
             tableId              : gameresult.logInfo.result.desk || 'unknown',
             fireType,
@@ -532,7 +534,9 @@ class FishResultModel {
     }
 
     isValid() {
-        return this._isValid && ((this.msg.sessionType === FishResultModel.FISH_SESSION_TYPE.DRAGON && this.msg.isFinishedDragon) || this.msg.sessionType !== FishResultModel.FISH_SESSION_TYPE.DRAGON)
+        const isWinEuro21 = !!_.get(this, 'rawMsg.message.logInfo.result.eventEuro21Info.goldReward', 0);
+
+        return this._isValid && ((this.msg.sessionType === FishResultModel.FISH_SESSION_TYPE.DRAGON && this.msg.isFinishedDragon) || this.msg.sessionType !== FishResultModel.FISH_SESSION_TYPE.DRAGON || isWinEuro21)
     }
 
     static getV1fields(gameresult) {
@@ -549,14 +553,19 @@ class FishResultModel {
         const betId = _.get(gameresult, 'logInfo.result.betId');
         const type = FISH_SESSION_TYPE.BULLET;
         const fishId = _.get(gameresult, 'logInfo.result.fishKind');
-        betInfo.push({
-          betId,
-          type,
-          unitAmount: _.get(gameresult, 'logInfo.result.betAmt'),
-          amount: _.get(gameresult, 'logInfo.result.betAmt'),
-          fishId,
-          fishCount: 1,
-        })
+        
+        // euro21
+        if(fishId != 32) {
+          betInfo.push({
+            betId,
+            type,
+            unitAmount: _.get(gameresult, 'logInfo.result.betAmt'),
+            amount: _.get(gameresult, 'logInfo.result.betAmt'),
+            fishId,
+            fishCount: 1,
+          })
+        }
+
         const eventEuro21Info = _.get(gameresult, 'logInfo.result.eventEuro21Info');
         if(eventEuro21Info) {
           if (!metaData) {
