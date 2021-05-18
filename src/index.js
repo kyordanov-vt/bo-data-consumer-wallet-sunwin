@@ -14,10 +14,26 @@ const TurnOverHandler = require('./services/handler/turn-over-handler');
 const ChessMessageHandler = require('./services/handler/chess-handler');
 const TopWinnerMessageHandler = require('./services/handler/top-winner-handler');
 const PromotionMessageHandler = require('./services/handler/promotion-handler');
+const ActivityMessageHandler = require('./services/handler/activity-handler');
 
 const config = require('./config');
 
 const serverReload = require('./lib/server')(config.SERVER_PORT);
+
+
+// activity
+const activitySubscribeLog = new SubscribeLogNoFilter(
+    'activity',
+    new ActivityMessageHandler(),
+    config.SOURCE_KAFKA_ACTIVITY_TOPICS, 
+    config.ACTIVITY_CONSUMER_GROUP_ID || 'subscribe-tracking-activity-es-1',
+    config.MAX_NB_MSG,
+    [''],
+    [],
+    'bo-forward-retry'
+);
+serverReload.addHandler(activitySubscribeLog);
+activitySubscribeLog.start();
 
 // slot
 const slotSubscribeLog = new SubscribeLog(
