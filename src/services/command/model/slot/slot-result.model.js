@@ -318,18 +318,20 @@ class SlotResultModel {
         return bettingLines || [];
     }
 
-    /**
-    * Ignore if
-    *  - nothing for now
-    *
-    * @param gameresult
-    */
-    static ignoreSlotResult(gameresult) {
-      return false;
-    }
+  /**
+  * Ignore if
+  *  - nothing for now
+  *
+  * @param gameresult
+  */
+  static ignoreSlotResult(gameresult) {
+    const userId = gameresult.userId ? gameresult.userId.toLowerCase() : '';
+    const userType = gameresult.userType ? gameresult.userType.toLowerCase() : '';
+    return (userId && userId.includes('botslot')) || (userType === 'bot');
+  }
 
    // 
-   checkGambleMode() {
+  checkGambleMode() {
     return _.get(this, 'msg.mode', '') === SLOT_MODE_MAPPING.GambleGame && _.get(this, 'msg.level', '') > 0;
   }
 
