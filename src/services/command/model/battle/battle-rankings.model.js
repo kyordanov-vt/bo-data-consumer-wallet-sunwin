@@ -40,6 +40,8 @@ class BattleRankingsModel {
               }
             })
           })
+        } else {
+          return [];
         }
       } catch (error) {
         logger.logError('BattleResultModel.build has error: %s - rawMsg: %j', error.message, rawMsg);

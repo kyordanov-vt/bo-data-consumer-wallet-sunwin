@@ -46,7 +46,8 @@ class RngSessionModel {
           if(!isEmpty(gameLog.logInfo.result.groupGateLogs)) {
             groupGateLogs = gameLog.logInfo.result.groupGateLogs.map((groupGate) => ({
               groupId: groupGate.groupId,
-              totalBet: groupGate.totalBet
+              totalBet: groupGate.totalBet,
+              level: groupGate.level
             }));
           }
         }

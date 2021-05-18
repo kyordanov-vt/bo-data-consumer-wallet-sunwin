@@ -36,6 +36,10 @@ class ChessTopWinnerCommand extends Command {
             ctx._source.sessionCount += 1;
             ctx._source.timeLength += params.sessionTimeLength;
             ctx._source.lastUpdatedAt = params.lastUpdatedAt;
+            ctx._source.taxDetail.pieces += params.taxDetail.pieces;
+            ctx._source.taxDetail.win += params.taxDetail.win;
+            ctx._source.taxDetail.theco += params.taxDetail.theco;
+            ctx._source.taxDetail.total += params.taxDetail.total;
         `;
         return [
             { "update": { "_index": this._getIndexName(chessResult.sessionEndTime), "_id": this._getDocumentId(chessResult) } },

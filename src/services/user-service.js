@@ -74,7 +74,7 @@ async function getUserInfo(user) {
   return {
     userId: user.userId,
     userType: user.userType || userData.type,
-    userBranch: userData.brandId,
+    userBrand: userData.brandId,
     displayName: user.displayName || userData.displayName,
   }
 }
