@@ -23,8 +23,8 @@ class ActivityHandler extends MessageHandler{
 
     async processData(activityLog) {
         logger.logDebug(`Activity handler received new message %j`, activityLog);
-        if (activityLog) {
-            const activityCommand = new ActivityCommand({ data: activityLog});
+        if (activityLog && activityLog.message) {
+            const activityCommand = new ActivityCommand({ data: activityLog.message});
             this.commandManager.push(activityCommand);
         }
     };
