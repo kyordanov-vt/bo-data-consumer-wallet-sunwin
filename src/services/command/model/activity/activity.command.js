@@ -22,7 +22,7 @@ class ActivityCommand extends Command {
         const activityData = this.data;
         
         return [
-            { "index": { "_index": this._getIndexName(activityData.time), "_id": randomIdGen() } },
+            { "index": { "_index": this._getIndexName(activityData.time)} },
             activityData
         ];
     }
@@ -36,16 +36,9 @@ class ActivityCommand extends Command {
     _getIndexName(timestamp) {
         return indicesNameService.buildIndexName(CHAT_RESULT_INDEX_PREFIX, timestamp, INDEX_TIME_FRAME_FORMAT);
     }
-    _getDocumentId() {
-        return `${activityData.actorId}-${activityData.time}`;
-    }
-}
-
-function randomIdGen() {
-    const S4 = function() {
-       return (((1+Math.random())*0x10000)|0).toString(16).substring(1);
-    };
-    return (S4()+S4()+"-"+S4()+"-"+S4()+"-"+S4()+"-"+S4()+S4()+S4());
+    // _getDocumentId() {
+    //     return `${activityData.actorId}-${activityData.time}`;
+    // }
 }
 
 module.exports = ActivityCommand;
