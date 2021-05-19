@@ -4,6 +4,7 @@ const BufferCommandManager = require('../command/manager/buffer-commands-manager
 const logger = require('../../lib/logger');
 const config = require('../../config');
 const ActivityCommand = require('../command/model/activity/activity.command');
+const { isEmpty,isArray } = require('lodash');
 
 const NB_PROCESS_MSG = config.NB_PROCESS_MSG || 50;
 const INTERVAL_PROCESS_TIME = config.INTERVAL_PROCESS_TIME || 2000;
@@ -21,11 +22,14 @@ class ActivityHandler extends MessageHandler{
         }));
     }
 
-    async processData(activityLog) {
-        logger.logDebug(`Activity handler received new message %j`, activityLog);
-        if (activityLog && activityLog.message) {
-            const activityCommand = new ActivityCommand({ data: activityLog.message});
-            this.commandManager.push(activityCommand);
+    async processData(activityLogs) {
+        logger.logDebug(`Activity handler received new messages %j`, activityLogs);
+        if (isArray(activityLogs) && !isEmpty(activityLogs)) {
+            for (let i = 0; i < activityLogs.length; i++) {
+                const logMsg = activityLogs[i].message || {};
+                const activityCommand = new ActivityCommand({ data: logMsg});
+                this.commandManager.push(activityCommand);
+            }
         }
     };
 }
