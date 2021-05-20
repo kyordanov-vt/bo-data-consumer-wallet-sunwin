@@ -48,7 +48,9 @@ class BetInfo {
 // use for every session
 class ItemReward {
     id = UNKNOWN; // dragon ball
+    name = UNKNOWN;
     refItem = UNKNOWN;
+    bulletMultiple = 0;
     type = UNKNOWN; // 1 2 3 4 5 6 7
     unitAmount = 0;
     amount = 0;
