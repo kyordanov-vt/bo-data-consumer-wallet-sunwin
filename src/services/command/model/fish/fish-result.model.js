@@ -130,9 +130,8 @@ class FishResultModel {
           if(gameresult.requestType === 'Command' && sessionType === FishResultModel.FISH_SESSION_TYPE.DRAGON) {
             betAmount = 0;
           }
+          winAmount += totalEuro21;
 
-          let winloss = (winAmount - betAmount) || 0;
-          
           /* service id */
           if (serviceId.toString() === '19999') { // hotfix for game
             serviceId = '1999';
@@ -144,11 +143,6 @@ class FishResultModel {
           } else if (sessionType === FishResultModel.FISH_SESSION_TYPE.GHOST_SHIP) {
             fishStatus = gameresult.logInfo.result.isKiller ? 'win' : 'lose';
           }
-          
-          /* session status */
-          sessionStatus = winloss > 0   ? 'win'  : sessionStatus;
-          sessionStatus = winloss < 0   ? 'lose' : sessionStatus;
-          sessionStatus = winloss === 0 ? 'draw' : sessionStatus;
         
           /* fishIds */
           if (sessionType === FishResultModel.FISH_SESSION_TYPE.DRAGON) {
@@ -328,6 +322,7 @@ class FishResultModel {
           /* mini boss */
           const miniBossInfo =  gameresult.logInfo.result.miniBossInfo;
           if (miniBossInfo) {
+            winAmount += gameresult.logInfo.result.winAmount;
             if (!miniBossInfo.bonusItems) {
               miniBossInfo.bonusItems = [];
             } else if (miniBossInfo.bonusItems && miniBossInfo.bonusItems.length > 0 && miniBossInfo.bonusItems[0] == 0) {
@@ -402,6 +397,12 @@ class FishResultModel {
           }
 
           const v1fields = FishResultModel.getV1fields(gameresult);
+
+          let winloss = (winAmount - betAmount) || 0;
+          /* session status */
+          sessionStatus = winloss > 0   ? 'win'  : sessionStatus;
+          sessionStatus = winloss < 0   ? 'lose' : sessionStatus;
+          sessionStatus = winloss === 0 ? 'draw' : sessionStatus;
         
           const validFishResult = {
             serviceId,
@@ -413,9 +414,9 @@ class FishResultModel {
             userId               : gameresult.userId || userInfo.userId,
             totalBullet,
             refFishId,
-            winAmount: winAmount + totalEuro21,
+            winAmount,
             betAmount,
-            winloss: winloss + totalEuro21,
+            winloss,
             tableType,
             tableId              : gameresult.logInfo.result.desk || 'unknown',
             fireType,
@@ -577,17 +578,53 @@ class FishResultModel {
             currentItems: eventEuro21Info.listCurrentItem
           }
         }
+        const miniBoss = _.get(gameresult, 'logInfo.result.miniBossInfo');
+        if(miniBoss) {
+          metaData['miniBoss'] = miniBoss;     
+        }
 
         const winAmountByBet = _.get(gameresult, 'logInfo.result.winAmount', 0);
-        if(winAmountByBet > 0 || _.get(gameresult, 'logInfo.result.eventEuro21Info.itemId')) {
-          let itemRewards;
+        if(
+          winAmountByBet > 0 || 
+          _.get(gameresult, 'logInfo.result.eventEuro21Info.itemId') ||
+          miniBoss
+        ) {
+          const itemRewards = [];
+          let totalWinEuro21 = 0;
           if(eventEuro21Info && eventEuro21Info.itemId) {
-            itemRewards = [{
+            totalWinEuro21 = eventEuro21Info.goldReward;
+            itemRewards.push({
               id: 'euro21',
               type: eventEuro21Info.itemId,
               amount: eventEuro21Info.goldReward,
               count: 1,
-            }]
+            })
+          }
+          if(miniBoss) {
+            itemRewards.push({
+              id: 'miniboss',
+              name: miniBoss.itemName,
+              refItem: null,
+              bulletMultiple: miniBoss.itemMultiple,
+              type: miniBoss.itemId,
+              unitAmount: _.get(gameresult, 'logInfo.result.betAmt'),
+              amount: _.get(gameresult, 'logInfo.result.betAmt') * miniBoss.itemMultiple,
+              count: 1
+            });
+
+            (miniBoss.bonusItems  || []).forEach((bonusItem) => {
+
+              itemRewards.push({
+                id: 'miniboss',
+                name: bonusItem.name,
+                refItem: miniBoss.itemId,
+                bulletMultiple: bonusItem.multiple,
+                type: bonusItem.id,
+                unitAmount: _.get(gameresult, 'logInfo.result.betAmt'),
+                amount: _.get(gameresult, 'logInfo.result.betAmt') * bonusItem.multiple,
+                count: 1
+              });
+            });
           }
           
           const totalRewardAmount = _.isEmpty(itemRewards) ? 0 : _.sumBy(itemRewards, 'amount');
@@ -598,7 +635,9 @@ class FishResultModel {
             fishStatus: _.get(gameresult, 'logInfo.result.status').toLowerCase(),
             unitAmount: winAmountByBet,
             amount: winAmountByBet,
-            totalAmount: winAmountByBet + totalRewardAmount,
+            // totalAmount: winAmountByBet + totalRewardAmount,
+            // winAmountByBet is include miniboss gold reward 
+            totalAmount: winAmountByBet + totalWinEuro21,
             fishCount: 1,
             itemRewards,
             totalRewardAmount
