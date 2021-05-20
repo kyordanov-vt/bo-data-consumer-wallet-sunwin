@@ -12,7 +12,8 @@ class FishEuro21ResultModel {
     static fromFishResult(fishResult, rawMsg) {
       try {
         const fishResultData = fishResult.msg;
-        const betId = _.get(fishResultData, 'betInfo[0].betId');
+        const betId = _.get(fishResultData, 'metaData.euro21.betId');
+        const betAmount = _.get(fishResultData, 'metaData.euro21.betAmount');
         return new FishEuro21ResultModel({
           msg : {
             userId : fishResultData.userId,
@@ -20,7 +21,7 @@ class FishEuro21ResultModel {
             displayName : fishResultData.displayName,
             serviceId : fishResultData.serviceId,
             timestamp : fishResultData.timestamp,
-            betAmount : fishResultData.betAmount,
+            betAmount,
             betId,
             rewardAmount : _.get(fishResultData, 'metaData.euro21.amount')
           },
