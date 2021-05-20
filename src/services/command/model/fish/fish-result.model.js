@@ -575,6 +575,8 @@ class FishResultModel {
           metaData['euro21'] = {
             type: eventEuro21Info.itemId,
             amount: eventEuro21Info.goldReward,
+            betAmount: _.get(gameresult, 'logInfo.result.betAmt'),
+            betId: _.get(gameresult, 'logInfo.result.betId'),
             currentItems: eventEuro21Info.listCurrentItem
           }
         }
