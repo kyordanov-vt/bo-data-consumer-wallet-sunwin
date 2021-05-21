@@ -324,7 +324,6 @@ class FishResultModel {
           /* mini boss */
           const miniBossInfo =  gameresult.logInfo.result.miniBossInfo;
           if (miniBossInfo) {
-            winAmount += gameresult.logInfo.result.winAmount;
             if (!miniBossInfo.bonusItems) {
               miniBossInfo.bonusItems = [];
             } else if (miniBossInfo.bonusItems && miniBossInfo.bonusItems.length > 0 && miniBossInfo.bonusItems[0] == 0) {
