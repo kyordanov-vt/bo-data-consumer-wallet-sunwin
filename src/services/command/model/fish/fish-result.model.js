@@ -545,7 +545,7 @@ class FishResultModel {
       const betInfo = [];
       const winInfo = [];
       let meta;
-      let metaData;
+      let metaData = {};
 
       const logResult = _.get(gameresult, 'logInfo.result', {});
     
