@@ -85,7 +85,7 @@ class MembershipModel {
       logger.logDebug('error: %s - rawMsg: %j', err, rawMsg);
       telegram.sendMessage(
         config.TELEGRAM_USER_ID,
-        `MemberShipModel.build has error: err.message - rawMsg: ${JSON.stringify(
+        `MemberShipModel.build has error: ${err.message} - rawMsg: ${JSON.stringify(
           rawMsg
         )}`
       );

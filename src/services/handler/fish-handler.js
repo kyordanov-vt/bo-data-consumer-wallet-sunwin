@@ -143,7 +143,7 @@ class FishMessageHandler extends MessageHandler{
     } catch (err) {
       logger.logError('FishMessageHandler.processData has error: %s - rawMsg: %j', err.message, rawMsg);
       logger.logDebug('error: %s - rawMsg: %j', err, rawMsg);
-      telegram.sendMessage(config.TELEGRAM_USER_ID, `FishMessageHandler.processData has error: err.message - rawMsg: ${JSON.stringify(rawMsg)}`);
+      telegram.sendMessage(config.TELEGRAM_USER_ID, `FishMessageHandler.processData has error: ${err.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
     }
   }
 
