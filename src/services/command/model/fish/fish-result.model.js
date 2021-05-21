@@ -465,7 +465,7 @@ class FishResultModel {
         } catch (err) {
           logger.logError('FishResultModel.build has error: %s - rawMsg: %j', err.message, rawMsg);
           logger.logDebug('error: %s - rawMsg: %j', err, rawMsg);
-          telegram.sendMessage(config.TELEGRAM_USER_ID, `FishResultModel.build has error: err.message - rawMsg: ${JSON.stringify(rawMsg)}`);
+          telegram.sendMessage(config.TELEGRAM_USER_ID, `FishResultModel.build has error: ${err.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
           const fishResult = new FishResultModel({});
           fishResult.setValid(false);
           return fishResult;

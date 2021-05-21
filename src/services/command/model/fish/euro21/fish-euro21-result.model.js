@@ -27,10 +27,10 @@ class FishEuro21ResultModel {
           },
           rawMsg : fishResult.rawMsg
         });
-      } catch (error) {
-        logger.logError('FishEuro21ResultModel.build has error: %s - rawMsg: %j', error.message, rawMsg);
-        logger.logDebug('error: %s - rawMsg: %j', error, rawMsg);
-        telegram.sendMessage(config.TELEGRAM_USER_ID, `FishEuro21ResultModel.build has error: err.message - rawMsg: ${JSON.stringify(rawMsg)}`);
+      } catch (err) {
+        logger.logError('FishEuro21ResultModel.build has error: %s - rawMsg: %j', err.message, rawMsg);
+        logger.logDebug('error: %s - rawMsg: %j', err, rawMsg);
+        telegram.sendMessage(config.TELEGRAM_USER_ID, `FishEuro21ResultModel.build has error: ${err.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
         const fishEuro21 = new FishEuro21ResultModel({});
         fishEuro21.setValid(false);
         return fishEuro21;

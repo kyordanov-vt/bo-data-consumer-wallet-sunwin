@@ -90,10 +90,10 @@ class ChessTopWinnerModel {
       });
 
       return await Promise.all(chessResultsPromises);
-    } catch (error) {
-      logger.logError('ChessTopWinnerModel.build has error: %s - rawMsg: %j', error.message, rawMsg);
-      logger.logDebug('error: %s - rawMsg: %j', error, rawMsg);
-      telegram.sendMessage(config.TELEGRAM_USER_ID, `ChessTopWinnerModel.build has error: err.message - rawMsg: ${JSON.stringify(rawMsg)}`);
+    } catch (err) {
+      logger.logError('ChessTopWinnerModel.build has error: %s - rawMsg: %j', err.message, rawMsg);
+      logger.logDebug('error: %s - rawMsg: %j', err, rawMsg);
+      telegram.sendMessage(config.TELEGRAM_USER_ID, `ChessTopWinnerModel.build has error: ${err.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
       return [];
     }
   }

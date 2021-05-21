@@ -171,19 +171,19 @@ class FishNoahEndSessionModel {
         },
         transformVersion: '2.0',
       });
-    } catch (error) {
+    } catch (err) {
       logger.logErrorObj(
         'FishNoahEndSessionModel.build Validation Error %s %j: ',
-        error,error
+        err,err
       );
       logger.logDebug(
         'FishNoahEndSessionModel.build error: %s - rawMsg: %j',
-        error,
+        err,
         rawMsg
       );
       telegram.sendMessage(
         config.TELEGRAM_USER_ID,
-        `FishNoahEndSessionModel.build has error: err.message: ${error} - rawMsg: ${JSON.stringify(
+        `FishNoahEndSessionModel.build has error: ${err.message} - rawMsg: ${JSON.stringify(
           rawMsg
         )}`
       );
