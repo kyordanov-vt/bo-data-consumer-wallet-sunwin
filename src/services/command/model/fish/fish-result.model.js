@@ -124,7 +124,9 @@ class FishResultModel {
           */
           if (sessionType === FishResultModel.FISH_SESSION_TYPE.DRAGON) {
             winAmount = gameresult.logInfo.result.totalGoldWin || 0;
-          } 
+          } else {
+            winAmount = gameresult.logInfo.result.winAmount || 0;
+          }
           // euro21
           let totalEuro21 = _.get(gameresult, 'logInfo.result.eventEuro21Info.goldReward', 0);
           if(gameresult.requestType === 'Command' && sessionType === FishResultModel.FISH_SESSION_TYPE.DRAGON) {
@@ -322,7 +324,6 @@ class FishResultModel {
           /* mini boss */
           const miniBossInfo =  gameresult.logInfo.result.miniBossInfo;
           if (miniBossInfo) {
-            winAmount += gameresult.logInfo.result.winAmount;
             if (!miniBossInfo.bonusItems) {
               miniBossInfo.bonusItems = [];
             } else if (miniBossInfo.bonusItems && miniBossInfo.bonusItems.length > 0 && miniBossInfo.bonusItems[0] == 0) {
