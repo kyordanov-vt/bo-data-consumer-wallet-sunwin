@@ -124,7 +124,9 @@ class FishResultModel {
           */
           if (sessionType === FishResultModel.FISH_SESSION_TYPE.DRAGON) {
             winAmount = gameresult.logInfo.result.totalGoldWin || 0;
-          } 
+          } else {
+            winAmount = gameresult.logInfo.result.winAmount || 0;
+          }
           // euro21
           let totalEuro21 = _.get(gameresult, 'logInfo.result.eventEuro21Info.goldReward', 0);
           if(gameresult.requestType === 'Command' && sessionType === FishResultModel.FISH_SESSION_TYPE.DRAGON) {
