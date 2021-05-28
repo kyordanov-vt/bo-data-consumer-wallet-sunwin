@@ -38,6 +38,7 @@ class BetInfo {
         CHARACTER_SKILL: 'character-skill',
         LAZER: 'lazer',
         BOOM: 'boom',
+        BOUNTY_BOOM: 'BountyBomb',
         DRILL: 'drill',
         BORIS: 'boris',
         FIRE_STORM: 'fire-storm',
@@ -109,6 +110,7 @@ class EventReward {
     wAmt = 0;
     startTime;
     endTime;
+    totalTime;
 
     constructor(data) {
         Object.assign(this, data);
@@ -257,6 +259,7 @@ class FishResultModel {
         NORMAL: 'Normal',
         SKILL: 'Skill',
         BOMB: 'Bomb',
+        BOUNTY_BOOM: 'BountyBomb',
         DRILL: 'Drill',
         LASER: 'Laser',
         NOAH_END_SESSION: 'NoahEndSession',
@@ -282,6 +285,9 @@ class FishResultModel {
             case logType === this.LOG_TYPE.BOMB:
                 // array of FishResultModel
                 return FishResultModel.buildSpecialBet(BetInfo.TYPE.BOOM, gameresult, rawMsg);
+                case logType === this.LOG_TYPE.BOUNTY_BOOM:
+                    // array of FishResultModel
+                    return FishResultModel.buildSpecialBet(BetInfo.TYPE.BOUNTY_BOOM, gameresult, rawMsg);
             case logType === this.LOG_TYPE.LASER:
                 // array of FishResultModel
                 return FishResultModel.buildSpecialBet(BetInfo.TYPE.LAZER, gameresult, rawMsg);
@@ -334,6 +340,7 @@ class FishResultModel {
             const betInfo = [];
             const winInfo = [];
             const winFishDetails = [];
+            const eventRewards = !isEmpty(gameresult.eIn) ? new EventReward(gameresult.eIn) : {}
 
             if(cont && cont.dt) {
                 const groupedByFish = _.groupBy(cont.dt, 'fKd');
@@ -349,8 +356,8 @@ class FishResultModel {
                         fishId: fishId,
                         fishCount: data.length
                     })
-                    const winDeadFishData = data.filter((item) => (item.status === 'WIN' && item.wAmt > 0))
-                    const winAliveFishData = data.filter((item) => (item.status === 'LOSE' && item.wAmt > 0))
+                    const winDeadFishData = data.filter((item) => (item.status === 'WIN' && item.wAmt > 0));
+                    const winAliveFishData = data.filter((item) => (item.status === 'LOSE' && item.wAmt > 0));
                     if (winDeadFishData.length > 0) {
                         const amount = sumBy(winDeadFishData, 'wAmt')
                         winInfo.push({
@@ -368,6 +375,7 @@ class FishResultModel {
                             // item-rewards
                             // itemRewards: [],
                             // skillRewards: [],
+                            eventRewards,
                             count: 1,
                             fishCount: winDeadFishData.length
                         })
@@ -395,6 +403,7 @@ class FishResultModel {
                             // item-rewards
                             // itemRewards: [],
                             // skillRewards: [],
+                            eventRewards,
                             fishCount: winAliveFishData.length
                         })
                         winFishDetails.push({
@@ -814,6 +823,10 @@ class FishResultModel {
 
                     if(!isEmpty(item.items)) {
                         winInfo[0]['itemRewards'] = item.items.map(transformItemReward);
+                    }
+
+                    if(!isEmpty(item.eIn)) {
+                        winInfo[0]['eventRewards'] = new EventReward(item.eIn);
                     }
 
                     if(!isEmpty(item.jpInf)) {
