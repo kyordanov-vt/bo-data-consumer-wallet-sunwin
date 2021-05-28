@@ -398,7 +398,9 @@ class FishResultModel {
           }
 
           const v1fields = FishResultModel.getV1fields(gameresult);
-
+          // corona
+          winAmount += _.get(gameresult, 'logInfo.result.eventItem.wAmt', 0);
+          
           let winloss = (winAmount - betAmount) || 0;
           /* session status */
           sessionStatus = winloss > 0   ? 'win'  : sessionStatus;
@@ -555,6 +557,13 @@ class FishResultModel {
         const betId = _.get(gameresult, 'logInfo.result.betId');
         const type = FISH_SESSION_TYPE.BULLET;
         const fishId = _.get(gameresult, 'logInfo.result.fishKind');
+
+        // corona
+        const eventInfo = _.get(gameresult, 'logInfo.result.eventItem', {});
+        const eventCoronaInfo = eventInfo.type === 'corona'? eventInfo : null;
+        if(eventCoronaInfo) {
+          metaData['corona'] = eventInfo;
+        }
         
         // euro21
         if(fishId != 32) {
@@ -570,9 +579,6 @@ class FishResultModel {
 
         const eventEuro21Info = _.get(gameresult, 'logInfo.result.eventEuro21Info');
         if(eventEuro21Info) {
-          if (!metaData) {
-            metaData = {};
-          }
           metaData['euro21'] = {
             type: eventEuro21Info.itemId,
             amount: eventEuro21Info.goldReward,
@@ -629,6 +635,20 @@ class FishResultModel {
               });
             });
           }
+          let totalCoronaRewardAmount = 0;
+          if(eventCoronaInfo) {
+            itemRewards.push({
+              id: 'corona',
+              // name: ,
+              // refItem: ,
+              // bulletMultiple: ,
+              type: eventCoronaInfo.itemId,
+              unitAmount: eventCoronaInfo.reward,
+              amount: eventCoronaInfo.wAmt,
+              count: 1,
+            });
+            totalCoronaRewardAmount = eventCoronaInfo.wAmt;
+          }
           
           const totalRewardAmount = _.isEmpty(itemRewards) ? 0 : _.sumBy(itemRewards, 'amount');
           winInfo.push({
@@ -640,7 +660,7 @@ class FishResultModel {
             amount: winAmountByBet,
             // totalAmount: winAmountByBet + totalRewardAmount,
             // winAmountByBet is include miniboss gold reward 
-            totalAmount: winAmountByBet + totalWinEuro21,
+            totalAmount: winAmountByBet + totalWinEuro21 + totalCoronaRewardAmount,
             fishCount: 1,
             itemRewards,
             totalRewardAmount
