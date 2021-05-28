@@ -98,6 +98,30 @@ class JackpotReward {
     }
 }
 
+class EventReward {
+    id;
+    type = EventReward.TYPE.EMPTY;
+    level = 0;
+    status;
+    fishKind;
+    minBet;
+    reward;
+    wAmt = 0;
+    startTime;
+    endTime;
+
+    constructor(data) {
+        Object.assign(this, data);
+    }
+
+    static TYPE = {
+        EMPTY: undefined,
+        BOUNTY: 'bounty',
+        CORONA: 'corona'
+    }
+}
+
+
 // betId - fishId - fishStatus
 class WinInfo {
     betId = UNKNOWN; // string
@@ -122,6 +146,7 @@ class WinInfo {
     itemRewards = []; // [ItemReward]
     skillRewards = []; // [SkillReward]
     jackpotRewards = []; // [JackpotReward]
+    eventRewards = []; // [EventReward]
     // fish count
     fishCount = 0;
 }
