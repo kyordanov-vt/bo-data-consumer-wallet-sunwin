@@ -29,6 +29,7 @@ const MAX_NUMBER_PROCESS_BATCH = config.MAX_NUMBER_PROCESS_FISH_BATCH || 10;
 const DELAY_PROCESS_TIME = config.FISH_DELAY_PROCESS_TIME || 5000;
 
 const REQUEST_TYPE = {
+  COMMAND: 'Command',
   OPEN_LIXI: 'OpenLixi',
   GHOST_SHIP_END_SESSION: 'GhostShipSessionEnd',
   GHOST_SHIP_SESSION_TERMINATION: 'GhostShipSessionExpiry',
@@ -112,8 +113,7 @@ class FishMessageHandler extends MessageHandler{
           }
           break;
           
-        // default
-        default:
+        case REQUEST_TYPE.COMMAND:
           const fishResultData = await FishResultModel.build(gameresult, rawMsg);
           if(!fishResultData.isValid() || fishResultData.isSkipped()) {
             return;
@@ -138,6 +138,9 @@ class FishMessageHandler extends MessageHandler{
           if(fishResultCommand.isValid()) {
             this.commandManager.push(fishResultCommand);
           };
+          break;
+        // default
+        default:
           break;
       }
     } catch (err) {
@@ -166,6 +169,7 @@ class FishMessageHandler extends MessageHandler{
       case LOG_TYPE.FIRE_STORM:
       case LOG_TYPE.FIRE_STORM_END_SESSION:
       case LOG_TYPE.POISON:
+      case LOG_TYPE.BOUNTY_BOOM:
         const fishResults = await FishResultV1.buildV1(gameresult, rawMsg);
         fishResults.forEach((fishResultData) => {
           if(fishResultData.isSkipped()) {
