@@ -533,6 +533,18 @@ class FishResultModel {
       return result;
     }
 
+    isCorona() {
+      const winInfo = _.get(this, 'msg.winInfo', []);
+
+      const result = winInfo.reduce((isCorona, winData) => {
+        const itemsReward = (winData.itemRewards || []).find((data) => (data.id === 'corona' && data.amount > 0));
+        isCorona = itemsReward? true : false
+        return isCorona;
+      }, false);
+
+      return result;
+    }
+
     setValid(isValid) {
       this._isValid = isValid;
     }

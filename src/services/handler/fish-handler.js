@@ -4,12 +4,14 @@ const IteratorCommandManager = require('../command/manager/iterator-commands-man
 const FishResultModel = require('../command/model/fish/fish-result.model');
 const FishEventSantaResultModel = require('../command/model/fish/fish-event-santa-result.model');
 const FishEuro21ResultModel = require('../command/model/fish/euro21/fish-euro21-result.model');
+const FishCoronaResultModel = require('../command/model/fish/corona/fish-corona-result.model');
 const FishOpenLixiResultModel = require('../command/model/fish/fish-open-lixi-result.model');
 const FishGhostShipSessionModel = require('../command/model/fish/fish-ghost-ship-session.model');
 const FishNoahEndSessionModel = require('../command/model/fish-v1/fish-noah-end-session.model');
 const FishResultCommand = require('../command/model/fish/fish-result.command');
 const FishEventSantaCommand = require('../command/model/fish/fish-event-santa-result.command');
 const FishEuro21Command = require('../command/model/fish/euro21/fish-euro21-result.command');
+const FishCoronaCommand = require('../command/model/fish/corona/fish-corona-result.command');
 const FishOpenLixiCommand = require('../command/model/fish/fish-open-lixi-result.command');
 const FishGhostShipSessionCommand = require('../command/model/fish/fish-ghost-ship-session.command');
 const FishGhostShipFundingSessionModel = require('../command/model/fish/fish-ghost-ship-funding-session.model');
@@ -131,6 +133,13 @@ class FishMessageHandler extends MessageHandler{
             const fishEuro21Data = FishEuro21ResultModel.fromFishResult(fishResultData, rawMsg);
             const fishEuro21Command = new FishEuro21Command({ data: fishEuro21Data });
             this.commandManager.push(fishEuro21Command);
+          }
+
+          // fish corona
+          if(fishResultData.isCorona()) {
+            const fishCoronaData = FishCoronaResultModel.fromFishResult(fishResultData, rawMsg);
+            const fishCoronaCommand = new FishCoronaCommand({ data: fishCoronaData });
+            this.commandManager.push(fishCoronaCommand);
           }
           
           // fish result
