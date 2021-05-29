@@ -59,7 +59,8 @@ class RngResultModel {
                 jackpotWinDetails.push({
                   jackpotId : jpInfo.jackpotId,
                   gateType : jpInfo.gateType,
-                  jackpotAmount : plInfo.winAmount
+                  jackpotAmount : plInfo.winAmount,
+                  winTime: jpInfo.winTime
                 });
               }
             }  else if (jpInfo.userId && jpInfo.userId === userId) {
@@ -67,7 +68,8 @@ class RngResultModel {
               jackpotWinDetails.push({
                 jackpotId : jpInfo.jackpotId,
                 gateType : jpInfo.gateType,
-                jackpotAmount : jpInfo.jackpotAmount
+                jackpotAmount : jpInfo.jackpotAmount,
+                winTime: jpInfo.winTime
               });
             }
           }
