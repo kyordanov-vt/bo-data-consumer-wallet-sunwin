@@ -177,6 +177,7 @@ class SlotResultModel {
               level                : gameresult.logInfo.result.extraData.level,
               selectedOption       : gameresult.logInfo.result.selectedOption,
               metaData,
+              winType              : gameresult.logInfo.result.winType,
               isSkipped            : SlotResultModel.ignoreSlotResult(gameresult),
             },
             transformVersion  : '1.0',
