@@ -4,12 +4,14 @@ const IteratorCommandManager = require('../command/manager/iterator-commands-man
 const FishResultModel = require('../command/model/fish/fish-result.model');
 const FishEventSantaResultModel = require('../command/model/fish/fish-event-santa-result.model');
 const FishEuro21ResultModel = require('../command/model/fish/euro21/fish-euro21-result.model');
+const FishCoronaResultModel = require('../command/model/fish/corona/fish-corona-result.model');
 const FishOpenLixiResultModel = require('../command/model/fish/fish-open-lixi-result.model');
 const FishGhostShipSessionModel = require('../command/model/fish/fish-ghost-ship-session.model');
 const FishNoahEndSessionModel = require('../command/model/fish-v1/fish-noah-end-session.model');
 const FishResultCommand = require('../command/model/fish/fish-result.command');
 const FishEventSantaCommand = require('../command/model/fish/fish-event-santa-result.command');
 const FishEuro21Command = require('../command/model/fish/euro21/fish-euro21-result.command');
+const FishCoronaCommand = require('../command/model/fish/corona/fish-corona-result.command');
 const FishOpenLixiCommand = require('../command/model/fish/fish-open-lixi-result.command');
 const FishGhostShipSessionCommand = require('../command/model/fish/fish-ghost-ship-session.command');
 const FishGhostShipFundingSessionModel = require('../command/model/fish/fish-ghost-ship-funding-session.model');
@@ -29,6 +31,7 @@ const MAX_NUMBER_PROCESS_BATCH = config.MAX_NUMBER_PROCESS_FISH_BATCH || 10;
 const DELAY_PROCESS_TIME = config.FISH_DELAY_PROCESS_TIME || 5000;
 
 const REQUEST_TYPE = {
+  COMMAND: 'Command',
   OPEN_LIXI: 'OpenLixi',
   GHOST_SHIP_END_SESSION: 'GhostShipSessionEnd',
   GHOST_SHIP_SESSION_TERMINATION: 'GhostShipSessionExpiry',
@@ -112,8 +115,7 @@ class FishMessageHandler extends MessageHandler{
           }
           break;
           
-        // default
-        default:
+        case REQUEST_TYPE.COMMAND:
           const fishResultData = await FishResultModel.build(gameresult, rawMsg);
           if(!fishResultData.isValid() || fishResultData.isSkipped()) {
             return;
@@ -132,12 +134,22 @@ class FishMessageHandler extends MessageHandler{
             const fishEuro21Command = new FishEuro21Command({ data: fishEuro21Data });
             this.commandManager.push(fishEuro21Command);
           }
+
+          // fish corona
+          if(fishResultData.isCorona()) {
+            const fishCoronaData = FishCoronaResultModel.fromFishResult(fishResultData, rawMsg);
+            const fishCoronaCommand = new FishCoronaCommand({ data: fishCoronaData });
+            this.commandManager.push(fishCoronaCommand);
+          }
           
           // fish result
           const fishResultCommand = new FishResultCommand({ data: fishResultData });
           if(fishResultCommand.isValid()) {
             this.commandManager.push(fishResultCommand);
           };
+          break;
+        // default
+        default:
           break;
       }
     } catch (err) {
@@ -166,6 +178,7 @@ class FishMessageHandler extends MessageHandler{
       case LOG_TYPE.FIRE_STORM:
       case LOG_TYPE.FIRE_STORM_END_SESSION:
       case LOG_TYPE.POISON:
+      case LOG_TYPE.BOUNTY_BOOM:
         const fishResults = await FishResultV1.buildV1(gameresult, rawMsg);
         fishResults.forEach((fishResultData) => {
           if(fishResultData.isSkipped()) {

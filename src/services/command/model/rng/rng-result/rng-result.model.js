@@ -44,6 +44,7 @@ class RngResultModel {
         };
         let totalJpWinIds = [];
         let totalJpWinGateIds = [];
+        const jackpotWinDetails = [];
         let metadata = {};
         let meta = {};
         let sessionRefId = "";
@@ -55,9 +56,21 @@ class RngResultModel {
               if (_.isObject(plInfo) && !_.isEmpty(plInfo)) {
                 totalJpWinIds.push(jpInfo.jackpotId);
                 totalJpWinGateIds.push(jpInfo.gateType);
+                jackpotWinDetails.push({
+                  jackpotId : jpInfo.jackpotId,
+                  gateType : jpInfo.gateType,
+                  jackpotAmount : plInfo.winAmount,
+                  winTime: jpInfo.winTime
+                });
               }
             }  else if (jpInfo.userId && jpInfo.userId === userId) {
               totalJpWinIds.push(jpInfo.jackpotId);
+              jackpotWinDetails.push({
+                jackpotId : jpInfo.jackpotId,
+                gateType : jpInfo.gateType,
+                jackpotAmount : jpInfo.jackpotAmount,
+                winTime: jpInfo.winTime
+              });
             }
           }
         }
@@ -80,6 +93,7 @@ class RngResultModel {
               rateCollect : bi.rateCollect || 0,
               scoreCollect: bi.winCollect || 0,
               bonus,
+              winDetails: bi.winDetails
             });
           }
         }
@@ -139,6 +153,7 @@ class RngResultModel {
           totalJpWinAmount,
           totalJpWinIds,
           totalJpWinGateIds,
+          jackpotWinDetails,
           metadata,
           meta,
           sessionRefId

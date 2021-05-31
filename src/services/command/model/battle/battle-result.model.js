@@ -10,6 +10,12 @@ class BattleResultModel {
       Object.assign(this, data);
     }
 
+    static GAME_TYPES = {
+      COCK_FIGHTING : '6999',
+      HORSE_3D: '6998',
+    }
+    
+
     static async build(gameResult, rawMsg) {
       try {
         gameResult = gameResult || {};
@@ -19,6 +25,7 @@ class BattleResultModel {
         gameResult.logInfo.result.history = gameResult.logInfo.result.history || {};
 
         const serviceId = gameResult.internal;
+
         let users = [];
 
         for (const playerLog of gameResult.logInfo.result.playerLogs) {
@@ -41,7 +48,7 @@ class BattleResultModel {
           const totalJpWinIds = [];
           const totalJpWinGateIds = [];
 
-          const _getItemId = (gateId, { itemId1, itemId2}) => {
+          const _getItemIdCockFighting = (gateId, { itemId1, itemId2}) => {
             let itemId;
             if (gateId === 1) {
               itemId = itemId1;
@@ -55,18 +62,44 @@ class BattleResultModel {
             return itemId;
           }
 
-          if (!_.isEmpty(playerLog.betInfos)) {
-            for (const bi of playerLog.betInfos) {
-              betInfo.betGates.push({
-                gateId    : bi.gate,
-                itemId    : _getItemId(bi.gate, { 
+
+          const _getItemIdHorse3D = (gateId) => {
+            let itemId;
+            if (gateId === 1) {
+              itemId = itemId1;
+            } 
+            if (gateId === 2) {
+              itemId = itemId2;
+            }
+            if (gateId === 3) {
+              itemId = itemId1 > itemId2 ? `draw-${itemId1}-${itemId2}` : `draw-${itemId2}-${itemId1}`;
+            }
+            return itemId;
+          }
+
+          const _getItemId = (gate) => {
+            switch(serviceId) {
+              case GAME_TYPES.COCK_FIGHTING:
+                return _getItemIdCockFighting(gate, { 
                   itemId1: gameResult.logInfo.result.currentResultObj.fAId, 
                   itemId2: gameResult.logInfo.result.currentResultObj.fBId 
-                }),
+                });
+              case this.GAME_TYPES.HORSE_3D: 
+                return _getItemIdHorse3D(gate);
+              default:
+                return '';
+            }
+          }
+
+          if (!_.isEmpty(playerLog.betInfos)) {
+            for (const bi of betInfo.betGates) {
+              betInfo.betGates.push({
+                gateId    : bi.gate,
+                itemId    : _getItemId(bi.gate),
                 betAmount : bi.moneyBet,
                 winAmount : bi.moneyWin,
                 rate      : bi.rate,
-                round     : bi.round
+                round     : bi.round || 0
               });
             }
           }
@@ -125,13 +158,15 @@ class BattleResultModel {
           })
         })
       } catch (error) {
-        logger.logError('BattleResultModel.build has error: %s - rawMsg: %j', error.message, rawMsg);
+        logger.logError(`BattleResultModel[${gameResult.internal}].build has error: %s - rawMsg: %j`, error.message, rawMsg);
         logger.logDebug('error: %s - rawMsg: %j', error, rawMsg);
-        telegram.sendMessage(config.TELEGRAM_USER_ID, `BattleResultModel.build has error: ${error.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
+        telegram.sendMessage(config.TELEGRAM_USER_ID, `BattleResultModel[${gameResult.internal}].build has error: ${error.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
         return [];
       }
     }
 
+
+    //FUNCTION HELPER
     isSkipped() {
       return this.msg.isSkipped;
     }
