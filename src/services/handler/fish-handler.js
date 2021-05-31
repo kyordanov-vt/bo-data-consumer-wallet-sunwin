@@ -115,7 +115,8 @@ class FishMessageHandler extends MessageHandler{
           }
           break;
           
-        case REQUEST_TYPE.COMMAND:
+        // default : Command - SKillResult - DragonBallInfo
+        default:
           const fishResultData = await FishResultModel.build(gameresult, rawMsg);
           if(!fishResultData.isValid() || fishResultData.isSkipped()) {
             return;
@@ -147,9 +148,6 @@ class FishMessageHandler extends MessageHandler{
           if(fishResultCommand.isValid()) {
             this.commandManager.push(fishResultCommand);
           };
-          break;
-        // default
-        default:
           break;
       }
     } catch (err) {
