@@ -28,6 +28,7 @@ class SlotResultCommand extends Command {
             userId: slotResult.userId,
             userType: slotResult.userType,
             userBrand: slotResult.userBrand,
+            displayName: slotResult.displayName,
             betId: slotResult.betId,
             totalBetAmount: slotResult.totalBetAmount,
             totalWinAmount: slotResult.totalWinAmount,
