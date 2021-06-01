@@ -144,6 +144,8 @@ class FishResultModel {
             fishStatus = gameresult.logInfo.result.status.toLowerCase();
           } else if (sessionType === FishResultModel.FISH_SESSION_TYPE.GHOST_SHIP) {
             fishStatus = gameresult.logInfo.result.isKiller ? 'win' : 'lose';
+          } else if (sessionType === FishResultModel.FISH_SESSION_TYPE.DRAGON) {
+            fishStatus = gameresult.logInfo.result.jackpotInfo && gameresult.logInfo.result.jackpotInfo.length > 0 ? 'win' : 'lose' ;
           }
         
           /* fishIds */
@@ -699,17 +701,19 @@ class FishResultModel {
           })
           
           const amount = _.sumBy(data, 'winAmount');
-          winInfo.push({
-            betId,
-            type,
-            fishId,
-            fishStatus: 'win',
-            unitAmount: data[0].winAmount,
-            amount: amount,
-            totalAmount: amount,
-            count: 1,
-            fishCount: data.length
-          })
+          if (amount) {
+            winInfo.push({
+              betId,
+              type,
+              fishId,
+              fishStatus: 'win',
+              unitAmount: data[0].winAmount,
+              amount: amount,
+              totalAmount: amount,
+              count: 1,
+              fishCount: data.length
+            })
+          }
         })
       }
 
