@@ -7,7 +7,8 @@ const memoryCacheInstance = new MemoryCache(3000);
 module.exports = {
   getUserById,
   populateBasicUser,
-  getUserInfo
+  getUserInfo,
+  setCached,
 };
 
 async function getUserByIdRetry(userId, maxRetry) {
@@ -77,4 +78,9 @@ async function getUserInfo(user) {
     userBrand: userData.brandId,
     displayName: user.displayName || userData.displayName,
   }
+}
+
+
+function setCached (user = {userId: '', userType: '', userBrand : '', displayName : ''}) {
+  memoryCacheInstance.insert(user.userId, user);
 }
