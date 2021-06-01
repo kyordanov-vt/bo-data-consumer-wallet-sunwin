@@ -23,6 +23,7 @@ class FishCoronaResultModel {
             timestamp : fishResultData.timestamp,
             betAmount,
             betId,
+            fishId: fishResultData.refFishId,
             rewardAmount : _.get(fishResultData, 'metaData.corona.wAmt')
           },
           rawMsg : fishResult.rawMsg
