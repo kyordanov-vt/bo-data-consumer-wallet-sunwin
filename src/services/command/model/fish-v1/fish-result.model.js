@@ -802,7 +802,7 @@ class FishResultModel {
                 const roundType = item.rTyp;
                 // const roundStartTime = item.srTi;
                 const betAmount = item.bAmt;
-                let winAmount = item.wAmt;
+                let winAmount = 0;
 
                 const betInfo = [{
                     betId: item.bId,
