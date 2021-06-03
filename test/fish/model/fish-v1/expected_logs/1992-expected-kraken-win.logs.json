@@ -3040,7 +3040,8 @@
               "type": "unknown",
               "unitAmount": 200000,
               "amount": 200000,
-              "count": 1
+              "count": 1,
+              "pwrAmount": 0
             }
           ],
           "skillRewards": [],
@@ -3450,7 +3451,8 @@
               "type": 4,
               "unitAmount": 6000000,
               "amount": 6000000,
-              "count": 1
+              "count": 1,
+              "pwrAmount": 0
             }
           ],
           "skillRewards": [],
@@ -5750,7 +5752,8 @@
               "type": 5,
               "unitAmount": 12500000,
               "amount": 12500000,
-              "count": 1
+              "count": 1,
+              "pwrAmount": 0
             }
           ],
           "skillRewards": [],

@@ -7,6 +7,7 @@ const userService = require('../../../../src/services/user-service');
 
 const expected_logs_bomb_lose = require('./expected_logs/1992-expected-bomb-lose.logs.json');
 const expected_logs_kraken_lose = require('./expected_logs/1992-expected-kraken-lose.logs.json');
+const expected_logs_kraken_win = require('./expected_logs/1992-expected-kraken-win.logs.json');
 
 userService.setCached({userId: 'user1', userType : 'USER', brandId : 'xxx', displayName : 'USER 1'});
 

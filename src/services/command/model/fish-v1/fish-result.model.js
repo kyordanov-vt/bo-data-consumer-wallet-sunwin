@@ -56,6 +56,7 @@ class ItemReward {
     unitAmount = 0;
     amount = 0;
     count = 0;
+    pwrAmount = 0;
 
     static TYPE = {
         GOLD: 'gold',
@@ -155,7 +156,7 @@ class WinInfo {
     constructor(data) {
         Object.assign(this, data);
         // const betInfo = [];
-        const itemWinAmount = _.sumBy(_.filter(this.itemRewards, item => item.id != WinInfo.BOUNTY_ITEM_TYPE.MEAT), 'amount') || 0;
+        const itemWinAmount = _.sumBy(this.itemRewards, 'amount') || 0;
         const jpWinAmount = _.sumBy(this.jackpotRewards, 'winAmount') || 0;
         const totalEventAmount = _.sumBy(this.eventRewards, 'wAmt') || 0;
         this.totalRewardAmount = itemWinAmount + jpWinAmount + totalEventAmount;
@@ -1083,7 +1084,8 @@ function transformItemReward(data) {
         type :data.type || UNKNOWN, // 1 2 3 4 5 6 7
         unitAmount: data.unitAmount || 0,
         amount: data.amount || 0,
-        count: data.count || 0
+        count: data.count || 0,
+        pwrAmount : data.pwrAmount || 0
     }
 }
 
