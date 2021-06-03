@@ -64,22 +64,17 @@ class BattleResultModel {
 
 
           const _getItemIdHorse3D = (gateId) => {
-            let itemId;
-            if (gateId === 1) {
-              itemId = itemId1;
-            } 
-            if (gateId === 2) {
-              itemId = itemId2;
-            }
-            if (gateId === 3) {
-              itemId = itemId1 > itemId2 ? `draw-${itemId1}-${itemId2}` : `draw-${itemId2}-${itemId1}`;
-            }
-            return itemId;
-          }
+            return (
+              (gameResult.logInfo.result.gateLogs || []).find(
+                (gateInfo) => gateInfo.gateId === gateId
+              )['code']
+            ) || '';
+          };
+  
 
           const _getItemId = (gate) => {
             switch(serviceId) {
-              case GAME_TYPES.COCK_FIGHTING:
+              case this.GAME_TYPES.COCK_FIGHTING:
                 return _getItemIdCockFighting(gate, { 
                   itemId1: gameResult.logInfo.result.currentResultObj.fAId, 
                   itemId2: gameResult.logInfo.result.currentResultObj.fBId 
@@ -92,7 +87,7 @@ class BattleResultModel {
           }
 
           if (!_.isEmpty(playerLog.betInfos)) {
-            for (const bi of betInfo.betGates) {
+            for (const bi of playerLog.betInfos) {
               betInfo.betGates.push({
                 gateId    : bi.gate,
                 itemId    : _getItemId(bi.gate),
