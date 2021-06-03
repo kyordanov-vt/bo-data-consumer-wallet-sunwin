@@ -375,6 +375,277 @@ async function testNormalFish_Miniboss_with_GEM() {
     runTestSuccess('testNormalFish_Miniboss_with_GEM()')
 }
 
+async function testNormalFishWinEuroLetter() {
+    const fish_log = {"logType":"GameResult","requestType":"Command","category":"fish","service":"ktf_1999","internal":"1999","action":"Bet","logInfo":{"result":{"playSessionId":"3504773e-3095-4939-8dc1-1cc2696bc82c","betAmt":1000,"betId":50,"dragonRound":"","payout":6,"multiplier":1,"fcate":"normal-fish","skillBetAmt":0,"gameServerID":"6150","gameServerKind":"3","desk":"7ec1c269-cca1-4b3d-8f0d-786ea924f78a","winAmount":0,"bullet":1000,"earn":0,"fishKind":4,"fishID":36,"bulletID":0,"ticketId":0,"bulletID2":"498be01e-c82c-4aac-b7c8-b36c41b0f947","ticketId2":"498be01e-c82c-4aac-b7c8-b36c41b0f947","currentWallet":102289367484,"description":"Bet result - lose","status":"LOSE","isAuto":false,"fireType":0,"cWallet":102289367484,"cJPAmt":20000000,"eventEuro21Info":{"goldReward":0,"itemId":"3","listCurrentItem":"1,2,3,5"}},"userId":"user1"},"playSessionId":"3504773e-3095-4939-8dc1-1cc2696bc82c","userId":"user1","userType":"USER","timeUTC":1622780847503,"kafkaInfo":{"key":"default","offset":2627766762,"partition":0,"timestamp":1622780847503,"topic":"staging-fish"}};
+    const fish_log_raw_message = {message : fish_log};
+    const fish_log_expected = 
+    {
+        "rawMsg": fish_log_raw_message,
+        "msg": {"serviceId":"1999","sessionId":"3504773e-3095-4939-8dc1-1cc2696bc82c","sessionStatus":"lose","fishStatus":"lose","sessionType":"bullet","timestamp":1622780847503,"userId":"user1","totalBullet":1,"refFishId":4,"winAmount":0,"betAmount":1000,"winloss":-1000,"tableType":"vip","tableId":"7ec1c269-cca1-4b3d-8f0d-786ea924f78a","fireType":0,"metaData":{"euro21":{"type":"3","amount":0,"betAmount":1000,"betId":50,"currentItems":"1,2,3,5"}},"userType":"user","displayName":"USER 1","userBrand":"xxx","betIdsAggs":[{"betId":"50","count":1}],"fishIds":[4],"winFishDetails":[],"jpWinAmount":0,"godzillaInfo":null,"gameKind":"3","jpWinIds":[],"dragonRound":"","totalDragonBall":null,"isFinishedDragon":false,"eventSanta":null,"eventNewYearInfo":{"gold":[],"lixi":[],"lixiCount":0},"isAuto":false,"isSkipped":false,"formatVersion":"0-0","userInfo":{"userId":"user1","userType":"user","userBrand":"xxx","displayName":"USER 1"},"betInfo":[{"betId":50,"type":"bullet","unitAmount":1000,"amount":1000,"fishId":4,"fishCount":1}],"winInfo":[{"betId":50,"type":"bullet","fishId":4,"fishStatus":"lose","unitAmount":0,"amount":0,"totalAmount":0,"fishCount":1,"itemRewards":[{"id":"euro21","type":"3","amount":0,"count":1}],"totalRewardAmount":0}]},
+        "transformVersion":"1.0",
+        "_isValid":true
+    }
+    
+    const fish_log_output = await FishResultV0.build(fish_log, fish_log_raw_message);
+    const fish_log_output_cloned = JSON.parse(JSON.stringify(fish_log_output));
+    
+    testUtil.compareRawMessage(fish_log_output, fish_log_raw_message);
+
+    const differences = diff(fish_log_output_cloned, fish_log_expected);
+
+    if (differences) {
+        console.log(differences);
+        console.log(JSON.stringify(differences));
+        console.log(JSON.stringify(fish_log_output.msg));
+        throw new Error('Test fail!');
+    }
+    runTestSuccess('testNormalFishWinEuroLetter()')
+}
+
+async function testNormalFishWinEuroJackpot() {
+    const fish_log = {"logType":"GameResult","requestType":"Command","category":"fish","service":"ktf_1999","internal":"1999","action":"Bet","logInfo":{"result":{"playSessionId":"2e705f5c-63b8-40b6-9e59-7b6eba68a2e9","betAmt":100000,"betId":130,"dragonRound":"","payout":2,"multiplier":1,"fcate":"normal-fish","skillBetAmt":0,"gameServerID":"6150","gameServerKind":"3","desk":"7ec1c269-cca1-4b3d-8f0d-786ea924f78a","winAmount":0,"bullet":100000,"earn":0,"fishKind":0,"fishID":291,"bulletID":0,"ticketId":0,"bulletID2":"4928d918-c9e8-4cff-b471-3c9b6e4048a5","ticketId2":"4928d918-c9e8-4cff-b471-3c9b6e4048a5","currentWallet":5290308040,"description":"Bet result - lose","status":"LOSE","isAuto":false,"fireType":3,"cWallet":5290308040,"cJPAmt":20000000,"eventEuro21Info":{"goldReward":5000000,"itemId":"5","listCurrentItem":"6,1,2,4,3,5"}},"userId":"user1"},"playSessionId":"2e705f5c-63b8-40b6-9e59-7b6eba68a2e9","userId":"user1","userType":"USER","timeUTC":1622780969805,"kafkaInfo":{"key":"default","offset":2627769462,"partition":0,"timestamp":1622780969805,"topic":"staging-fish"}};
+    const fish_log_raw_message = {message : fish_log};
+    const fish_log_expected = 
+    {
+        "rawMsg": fish_log_raw_message,
+        "msg": {"serviceId":"1999","sessionId":"2e705f5c-63b8-40b6-9e59-7b6eba68a2e9","sessionStatus":"win","fishStatus":"lose","sessionType":"bullet","timestamp":1622780969805,"userId":"user1","totalBullet":1,"refFishId":0,"winAmount":5000000,"betAmount":100000,"winloss":4900000,"tableType":"vip","tableId":"7ec1c269-cca1-4b3d-8f0d-786ea924f78a","fireType":3,"metaData":{"euro21":{"type":"5","amount":5000000,"betAmount":100000,"betId":130,"currentItems":"6,1,2,4,3,5"}},"userType":"user","displayName":"USER 1","userBrand":"xxx","betIdsAggs":[{"betId":"130","count":1}],"fishIds":[0],"winFishDetails":[{"fishId":0,"winAmount":5000000,"betId":130,"betAmount":100000}],"jpWinAmount":0,"godzillaInfo":null,"gameKind":"3","jpWinIds":[],"dragonRound":"","totalDragonBall":null,"isFinishedDragon":false,"eventSanta":null,"eventNewYearInfo":{"gold":[],"lixi":[],"lixiCount":0},"isAuto":false,"isSkipped":false,"formatVersion":"0-0","userInfo":{"userId":"user1","userType":"user","userBrand":"xxx","displayName":"USER 1"},"betInfo":[{"betId":130,"type":"bullet","unitAmount":100000,"amount":100000,"fishId":0,"fishCount":1}],"winInfo":[{"betId":130,"type":"bullet","fishId":0,"fishStatus":"lose","unitAmount":0,"amount":0,"totalAmount":5000000,"fishCount":1,"itemRewards":[{"id":"euro21","type":"5","amount":5000000,"count":1}],"totalRewardAmount":5000000}]},
+        "transformVersion":"1.0",
+        "_isValid":true
+    }
+    
+    const fish_log_output = await FishResultV0.build(fish_log, fish_log_raw_message);
+    const fish_log_output_cloned = JSON.parse(JSON.stringify(fish_log_output));
+    
+    testUtil.compareRawMessage(fish_log_output, fish_log_raw_message);
+
+    const differences = diff(fish_log_output_cloned, fish_log_expected);
+
+    if (differences) {
+        console.log(differences);
+        console.log(JSON.stringify(differences));
+        console.log(JSON.stringify(fish_log_output.msg));
+        throw new Error('Test fail!');
+    }
+    runTestSuccess('testNormalFishWinEuroJackpot()')
+}
+
+async function testNormalFish_Lazer_27_Win_Euro_Letter() {
+    const fish_log = {"logType":"GameResult","requestType":"Command","category":"fish","service":"ktf_1999","internal":"1999","action":"Bet","logInfo":{"result":{"playSessionId":"3504773e-3095-4939-8dc1-1cc2696bc82c","betAmt":100000,"betId":130,"dragonRound":"","payout":350,"multiplier":1,"fcate":"special-fish","skillBetAmt":0,"gameServerID":"6150","gameServerKind":"3","desk":"7ec1c269-cca1-4b3d-8f0d-786ea924f78a","winAmount":0,"bullet":100000,"earn":0,"fishKind":27,"fishID":453,"bulletID":0,"ticketId":0,"bulletID2":"617d27fd-9713-489a-bda9-8e2f6970797d","ticketId2":"617d27fd-9713-489a-bda9-8e2f6970797d","currentWallet":102295012484,"description":"Bet result - lose","status":"LOSE","isAuto":false,"fireType":0,"cWallet":102295012484,"cJPAmt":20000000,"eventEuro21Info":{"goldReward":0,"itemId":"2","listCurrentItem":"5,2"}},"userId":"user1"},"playSessionId":"3504773e-3095-4939-8dc1-1cc2696bc82c","userId":"user1","userType":"USER","timeUTC":1622781063087,"kafkaInfo":{"key":"default","offset":2627771654,"partition":0,"timestamp":1622781063087,"topic":"staging-fish"}};
+    const fish_log_raw_message = {message : fish_log};
+    const fish_log_expected = 
+    {
+        "rawMsg": fish_log_raw_message,
+        "msg": {"serviceId":"1999","sessionId":"3504773e-3095-4939-8dc1-1cc2696bc82c","sessionStatus":"lose","fishStatus":"lose","sessionType":"bullet","timestamp":1622781063087,"userId":"user1","totalBullet":1,"refFishId":27,"winAmount":0,"betAmount":100000,"winloss":-100000,"tableType":"vip","tableId":"7ec1c269-cca1-4b3d-8f0d-786ea924f78a","fireType":0,"metaData":{"euro21":{"type":"2","amount":0,"betAmount":100000,"betId":130,"currentItems":"5,2"}},"userType":"user","displayName":"USER 1","userBrand":"xxx","betIdsAggs":[{"betId":"130","count":1}],"fishIds":[27],"winFishDetails":[],"jpWinAmount":0,"godzillaInfo":null,"gameKind":"3","jpWinIds":[],"dragonRound":"","totalDragonBall":null,"isFinishedDragon":false,"eventSanta":null,"eventNewYearInfo":{"gold":[],"lixi":[],"lixiCount":0},"isAuto":false,"isSkipped":false,"formatVersion":"0-0","userInfo":{"userId":"user1","userType":"user","userBrand":"xxx","displayName":"USER 1"},"betInfo":[{"betId":130,"type":"bullet","unitAmount":100000,"amount":100000,"fishId":27,"fishCount":1}],"winInfo":[{"betId":130,"type":"bullet","fishId":27,"fishStatus":"lose","unitAmount":0,"amount":0,"totalAmount":0,"fishCount":1,"itemRewards":[{"id":"euro21","type":"2","amount":0,"count":1}],"totalRewardAmount":0}]},
+        "transformVersion":"1.0",
+        "_isValid":true
+    }
+    
+    const fish_log_output = await FishResultV0.build(fish_log, fish_log_raw_message);
+    const fish_log_output_cloned = JSON.parse(JSON.stringify(fish_log_output));
+    
+    testUtil.compareRawMessage(fish_log_output, fish_log_raw_message);
+
+    const differences = diff(fish_log_output_cloned, fish_log_expected);
+
+    if (differences) {
+        console.log(differences);
+        console.log(JSON.stringify(differences));
+        console.log(JSON.stringify(fish_log_output.msg));
+        throw new Error('Test fail!');
+    }
+    runTestSuccess('testNormalFish_Lazer_27_Win_Euro_Letter()')
+}
+
+async function testNormalFish_Lazer_27_Win_Euro_Jackpot() {
+    const fish_log = {"logType":"GameResult","requestType":"Command","category":"fish","service":"ktf_1999","internal":"1999","action":"Bet","logInfo":{"result":{"playSessionId":"fa0c5203-52e8-47eb-917a-7d401debe5be","betAmt":100000,"betId":130,"dragonRound":"","payout":350,"multiplier":1,"fcate":"special-fish","skillBetAmt":0,"gameServerID":"6150","gameServerKind":"3","desk":"0dbf277a-7680-42a2-a675-a419e303781c","winAmount":0,"bullet":100000,"earn":0,"fishKind":27,"fishID":12929,"bulletID":0,"ticketId":0,"bulletID2":"becd83ad-a26a-4515-95b9-beefa6515e76","ticketId2":"becd83ad-a26a-4515-95b9-beefa6515e76","currentWallet":104390183082,"description":"Bet result - lose","status":"LOSE","isAuto":false,"fireType":2,"cWallet":104390183082,"cJPAmt":20000000,"eventEuro21Info":{"goldReward":5000000,"itemId":"1","listCurrentItem":"2,4,6,3,5,1"}},"userId":"user1"},"playSessionId":"fa0c5203-52e8-47eb-917a-7d401debe5be","userId":"user1","userType":"USER","timeUTC":1622799483438,"kafkaInfo":{"key":"default","offset":2628137086,"partition":0,"timestamp":1622799483438,"topic":"staging-fish"}};
+    const fish_log_raw_message = {message : fish_log};
+    const fish_log_expected = 
+    {
+        "rawMsg": fish_log_raw_message,
+        "msg": {"serviceId":"1999","sessionId":"fa0c5203-52e8-47eb-917a-7d401debe5be","sessionStatus":"win","fishStatus":"lose","sessionType":"bullet","timestamp":1622799483438,"userId":"user1","totalBullet":1,"refFishId":27,"winAmount":5000000,"betAmount":100000,"winloss":4900000,"tableType":"vip","tableId":"0dbf277a-7680-42a2-a675-a419e303781c","fireType":2,"metaData":{"euro21":{"type":"1","amount":5000000,"betAmount":100000,"betId":130,"currentItems":"2,4,6,3,5,1"}},"userType":"user","displayName":"USER 1","userBrand":"xxx","betIdsAggs":[{"betId":"130","count":1}],"fishIds":[27],"winFishDetails":[{"fishId":27,"winAmount":5000000,"betId":130,"betAmount":100000}],"jpWinAmount":0,"godzillaInfo":null,"gameKind":"3","jpWinIds":[],"dragonRound":"","totalDragonBall":null,"isFinishedDragon":false,"eventSanta":null,"eventNewYearInfo":{"gold":[],"lixi":[],"lixiCount":0},"isAuto":false,"isSkipped":false,"formatVersion":"0-0","userInfo":{"userId":"user1","userType":"user","userBrand":"xxx","displayName":"USER 1"},"betInfo":[{"betId":130,"type":"bullet","unitAmount":100000,"amount":100000,"fishId":27,"fishCount":1}],"winInfo":[{"betId":130,"type":"bullet","fishId":27,"fishStatus":"lose","unitAmount":0,"amount":0,"totalAmount":5000000,"fishCount":1,"itemRewards":[{"id":"euro21","type":"1","amount":5000000,"count":1}],"totalRewardAmount":5000000}]},
+        "transformVersion":"1.0",
+        "_isValid":true
+    }
+    
+    const fish_log_output = await FishResultV0.build(fish_log, fish_log_raw_message);
+    const fish_log_output_cloned = JSON.parse(JSON.stringify(fish_log_output));
+    
+    testUtil.compareRawMessage(fish_log_output, fish_log_raw_message);
+
+    const differences = diff(fish_log_output_cloned, fish_log_expected);
+
+    if (differences) {
+        console.log(differences);
+        console.log(JSON.stringify(differences));
+        console.log(JSON.stringify(fish_log_output.msg));
+        throw new Error('Test fail!');
+    }
+    runTestSuccess('testNormalFish_Lazer_27_Win_Euro_Jackpot()')
+}
+
+async function testNormalFish_Bomb_43_Win_Euro_Letter() {
+    const fish_log = {"logType":"GameResult","requestType":"Command","category":"fish","service":"ktf_1999","internal":"1999","action":"Bet","logInfo":{"result":{"playSessionId":"b95c42e5-8652-42eb-8a6d-a14c4f5db427","betAmt":100000,"betId":130,"dragonRound":"","payout":600,"multiplier":1,"fcate":"special-fish","skillBetAmt":0,"gameServerID":"6150","gameServerKind":"3","desk":"7ec1c269-cca1-4b3d-8f0d-786ea924f78a","winAmount":0,"bullet":100000,"earn":0,"fishKind":43,"fishID":783,"bulletID":0,"ticketId":0,"bulletID2":"63171c7e-dd96-40c5-851c-84b9395ae483","ticketId2":"63171c7e-dd96-40c5-851c-84b9395ae483","currentWallet":102299712484,"description":"Bet result - lose","status":"LOSE","isAuto":false,"fireType":0,"cWallet":102299712484,"cJPAmt":20000000,"eventEuro21Info":{"goldReward":0,"itemId":"5","listCurrentItem":"5,2,1,6"}},"userId":"user1"},"playSessionId":"b95c42e5-8652-42eb-8a6d-a14c4f5db427","userId":"user1","userType":"USER","timeUTC":1622782297314,"kafkaInfo":{"key":"default","offset":2627790531,"partition":0,"timestamp":1622782297314,"topic":"staging-fish"}};
+    const fish_log_raw_message = {message : fish_log};
+    const fish_log_expected = 
+    {
+        "rawMsg": fish_log_raw_message,
+        "msg": {"serviceId":"1999","sessionId":"b95c42e5-8652-42eb-8a6d-a14c4f5db427","sessionStatus":"lose","fishStatus":"lose","sessionType":"bullet","timestamp":1622782297314,"userId":"user1","totalBullet":1,"refFishId":43,"winAmount":0,"betAmount":100000,"winloss":-100000,"tableType":"vip","tableId":"7ec1c269-cca1-4b3d-8f0d-786ea924f78a","fireType":0,"metaData":{"euro21":{"type":"5","amount":0,"betAmount":100000,"betId":130,"currentItems":"5,2,1,6"}},"userType":"user","displayName":"USER 1","userBrand":"xxx","betIdsAggs":[{"betId":"130","count":1}],"fishIds":[43],"winFishDetails":[],"jpWinAmount":0,"godzillaInfo":null,"gameKind":"3","jpWinIds":[],"dragonRound":"","totalDragonBall":null,"isFinishedDragon":false,"eventSanta":null,"eventNewYearInfo":{"gold":[],"lixi":[],"lixiCount":0},"isAuto":false,"isSkipped":false,"formatVersion":"0-0","userInfo":{"userId":"user1","userType":"user","userBrand":"xxx","displayName":"USER 1"},"betInfo":[{"betId":130,"type":"bullet","unitAmount":100000,"amount":100000,"fishId":43,"fishCount":1}],"winInfo":[{"betId":130,"type":"bullet","fishId":43,"fishStatus":"lose","unitAmount":0,"amount":0,"totalAmount":0,"fishCount":1,"itemRewards":[{"id":"euro21","type":"5","amount":0,"count":1}],"totalRewardAmount":0}]},
+        "transformVersion":"1.0",
+        "_isValid":true
+    }
+    
+    const fish_log_output = await FishResultV0.build(fish_log, fish_log_raw_message);
+    const fish_log_output_cloned = JSON.parse(JSON.stringify(fish_log_output));
+    
+    testUtil.compareRawMessage(fish_log_output, fish_log_raw_message);
+
+    const differences = diff(fish_log_output_cloned, fish_log_expected);
+
+    if (differences) {
+        console.log(differences);
+        console.log(JSON.stringify(differences));
+        console.log(JSON.stringify(fish_log_output.msg));
+        throw new Error('Test fail!');
+    }
+    runTestSuccess('testNormalFish_Bomb_43_Win_Euro_Letter()')
+}
+
+async function testNormalFish_Bomb_43_Win_Euro_Jackpot() {
+    const fish_log = {"logType":"GameResult","requestType":"Command","category":"fish","service":"ktf_1999","internal":"1999","action":"Bet","logInfo":{"result":{"playSessionId":"c4771d20-7ed1-4fbe-b8a4-62e9b429f2df","betAmt":30000,"betId":110,"dragonRound":"","payout":600,"multiplier":1,"fcate":"special-fish","skillBetAmt":0,"gameServerID":"6150","gameServerKind":"3","desk":"0dbf277a-7680-42a2-a675-a419e303781c","winAmount":0,"bullet":30000,"earn":0,"fishKind":43,"fishID":3373,"bulletID":0,"ticketId":0,"bulletID2":"8a5f701e-1151-4bb1-9cd5-87ad4268b075","ticketId2":"8a5f701e-1151-4bb1-9cd5-87ad4268b075","currentWallet":104170517082,"description":"Bet result - win","status":"WIN","isAuto":true,"fireType":4,"cWallet":104170517082,"cJPAmt":20000000,"eventEuro21Info":{"goldReward":5000000,"itemId":"4","listCurrentItem":"5,2,1,6,3,4"}},"userId":"user1"},"playSessionId":"c4771d20-7ed1-4fbe-b8a4-62e9b429f2df","userId":"user1","userType":"USER","timeUTC":1622793783644,"kafkaInfo":{"key":"default","offset":2627989756,"partition":0,"timestamp":1622793783644,"topic":"staging-fish"}};
+    const fish_log_raw_message = {message : fish_log};
+    const fish_log_expected = 
+    {
+        "rawMsg": fish_log_raw_message,
+        "msg": {"serviceId":"1999","sessionId":"c4771d20-7ed1-4fbe-b8a4-62e9b429f2df","sessionStatus":"win","fishStatus":"win","sessionType":"bullet","timestamp":1622793783644,"userId":"user1","totalBullet":1,"refFishId":43,"winAmount":5000000,"betAmount":30000,"winloss":4970000,"tableType":"vip","tableId":"0dbf277a-7680-42a2-a675-a419e303781c","fireType":4,"metaData":{"euro21":{"type":"4","amount":5000000,"betAmount":30000,"betId":110,"currentItems":"5,2,1,6,3,4"}},"userType":"user","displayName":"USER 1","userBrand":"xxx","betIdsAggs":[{"betId":"110","count":1}],"fishIds":[43],"winFishDetails":[{"fishId":43,"winAmount":5000000,"betId":110,"betAmount":30000}],"jpWinAmount":0,"godzillaInfo":null,"gameKind":"3","jpWinIds":[],"dragonRound":"","totalDragonBall":null,"isFinishedDragon":false,"eventSanta":null,"eventNewYearInfo":{"gold":[],"lixi":[],"lixiCount":0},"isAuto":true,"isSkipped":false,"formatVersion":"0-0","userInfo":{"userId":"user1","userType":"user","userBrand":"xxx","displayName":"USER 1"},"betInfo":[{"betId":110,"type":"bullet","unitAmount":30000,"amount":30000,"fishId":43,"fishCount":1}],"winInfo":[{"betId":110,"type":"bullet","fishId":43,"fishStatus":"win","unitAmount":0,"amount":0,"totalAmount":5000000,"fishCount":1,"itemRewards":[{"id":"euro21","type":"4","amount":5000000,"count":1}],"totalRewardAmount":5000000}]},
+        "transformVersion":"1.0",
+        "_isValid":true
+    }
+    
+    const fish_log_output = await FishResultV0.build(fish_log, fish_log_raw_message);
+    const fish_log_output_cloned = JSON.parse(JSON.stringify(fish_log_output));
+    
+    testUtil.compareRawMessage(fish_log_output, fish_log_raw_message);
+
+    const differences = diff(fish_log_output_cloned, fish_log_expected);
+
+    if (differences) {
+        console.log(differences);
+        console.log(JSON.stringify(differences));
+        console.log(JSON.stringify(fish_log_output.msg));
+        throw new Error('Test fail!');
+    }
+    runTestSuccess('testNormalFish_Bomb_43_Win_Euro_Jackpot()')
+}
+
+async function testNormalFish_Dragon_Euro_Letter() {
+    const fish_log = {"logType":"GameResult","requestType":"Command","category":"fish","service":"ktf_1999","internal":"1999","action":"Bet","logInfo":{"result":{"playSessionId":"ded76623-3862-4588-b542-7c8c5f473ef0","betAmt":100000,"betId":130,"dragonRound":"db75f7dc-edc0-405b-881b-e0306c714ba0","payout":0,"multiplier":1,"fcate":"boss","skillBetAmt":0,"gameServerID":"6150","gameServerKind":"3","desk":"e6f8fe69-c2f5-4113-819d-3cf2ee303212","winAmount":0,"bullet":100000,"earn":0,"fishKind":32,"fishID":320000,"bulletID":0,"ticketId":0,"bulletID2":"fe0a7470-224d-4110-9547-a5a4540bb37e","ticketId2":"fe0a7470-224d-4110-9547-a5a4540bb37e","currentWallet":15094216236,"description":"Bet result - lose","status":"LOSE","isAuto":false,"eventEuro21Info":{"goldReward":20000000,"itemId":"6","listCurrentItem":"1,2,5,3,4,6"}},"userId":"user1"},"playSessionId":"ded76623-3862-4588-b542-7c8c5f473ef0","userId":"user1","userType":"USER","timeUTC":1620221937162,"kafkaInfo":{"key":"default","offset":2593598942,"partition":0,"timestamp":1620221937162,"topic":"staging-fish"}};
+    const fish_log_raw_message = {message : fish_log};
+    const fish_log_expected = 
+    {
+        "rawMsg": fish_log_raw_message,
+        "msg": {"serviceId":"1999","sessionId":"ded76623-3862-4588-b542-7c8c5f473ef0","sessionStatus":"win","fishStatus":"lose","sessionType":"dragon","timestamp":1620221937162,"userId":"user1","totalBullet":0,"refFishId":32,"winAmount":20000000,"betAmount":0,"winloss":20000000,"tableType":"vip","tableId":"e6f8fe69-c2f5-4113-819d-3cf2ee303212","fireType":0,"metaData":{"euro21":{"type":"6","amount":20000000,"betAmount":100000,"betId":130,"currentItems":"1,2,5,3,4,6"}},"userType":"user","displayName":"USER 1","userBrand":"xxx","betIdsAggs":null,"fishIds":[32],"winFishDetails":[],"jpWinAmount":0,"godzillaInfo":null,"gameKind":"3","jpWinIds":[],"dragonRound":"db75f7dc-edc0-405b-881b-e0306c714ba0","totalDragonBall":null,"isFinishedDragon":false,"eventSanta":null,"eventNewYearInfo":{"gold":[],"lixi":[],"lixiCount":0},"isAuto":false,"isSkipped":false,"formatVersion":"0-0","userInfo":{"userId":"user1","userType":"user","userBrand":"xxx","displayName":"USER 1"},"betInfo":[],"winInfo":[{"betId":130,"type":"bullet","fishId":32,"fishStatus":"lose","unitAmount":0,"amount":0,"totalAmount":20000000,"fishCount":1,"itemRewards":[{"id":"euro21","type":"6","amount":20000000,"count":1}],"totalRewardAmount":20000000}]},
+        "transformVersion":"1.0",
+        "_isValid":true
+    }
+    
+    const fish_log_output = await FishResultV0.build(fish_log, fish_log_raw_message);
+    const fish_log_output_cloned = JSON.parse(JSON.stringify(fish_log_output));
+    
+    testUtil.compareRawMessage(fish_log_output, fish_log_raw_message);
+
+    const differences = diff(fish_log_output_cloned, fish_log_expected);
+
+    if (differences) {
+        console.log(differences);
+        console.log(JSON.stringify(differences));
+        console.log(JSON.stringify(fish_log_output.msg));
+
+        throw new Error('Test fail!');
+    }
+    runTestSuccess('testNormalFish_Dragon_Euro_Letter()')
+}
+
+async function testNormalFish_Dragon_Euro_JP() {
+    const fish_log = {"logType":"GameResult","requestType":"Command","category":"fish","service":"ktf_1999","internal":"1999","action":"Bet","logInfo":{"result":{"playSessionId":"fa0c5203-52e8-47eb-917a-7d401debe5be","betAmt":100000,"betId":130,"dragonRound":"7b8a56d0-d79e-4a48-a143-566b232bcf95","payout":0,"multiplier":1,"fcate":"boss","skillBetAmt":0,"gameServerID":"6150","gameServerKind":"3","desk":"0dbf277a-7680-42a2-a675-a419e303781c","winAmount":0,"bullet":100000,"earn":0,"fishKind":32,"fishID":320000,"bulletID":0,"ticketId":0,"bulletID2":"fc076ea3-bc80-4e7a-b3a0-4b94f04eb42a","ticketId2":"fc076ea3-bc80-4e7a-b3a0-4b94f04eb42a","currentWallet":104349552082,"description":"Bet result - lose","status":"LOSE","isAuto":true,"fireType":4,"cWallet":104349552082,"cJPAmt":20000000,"eventEuro21Info":{"goldReward":5000000,"itemId":"2","listCurrentItem":"4,6,5,1,3,2"}},"userId":"user1"},"playSessionId":"fa0c5203-52e8-47eb-917a-7d401debe5be","userId":"user1","userType":"USER","timeUTC":1622798723824,"kafkaInfo":{"key":"default","offset":2628118793,"partition":0,"timestamp":1622798723824,"topic":"staging-fish"}};
+    const fish_log_raw_message = {message : fish_log};
+    const fish_log_expected = 
+    {
+        "rawMsg": fish_log_raw_message,
+        "msg": {"serviceId":"1999","sessionId":"fa0c5203-52e8-47eb-917a-7d401debe5be","sessionStatus":"win","fishStatus":"lose","sessionType":"dragon","timestamp":1622798723824,"userId":"user1","totalBullet":0,"refFishId":32,"winAmount":5000000,"betAmount":0,"winloss":5000000,"tableType":"vip","tableId":"0dbf277a-7680-42a2-a675-a419e303781c","fireType":4,"metaData":{"euro21":{"type":"2","amount":5000000,"betAmount":100000,"betId":130,"currentItems":"4,6,5,1,3,2"}},"userType":"user","displayName":"USER 1","userBrand":"xxx","betIdsAggs":null,"fishIds":[32],"winFishDetails":[],"jpWinAmount":0,"godzillaInfo":null,"gameKind":"3","jpWinIds":[],"dragonRound":"7b8a56d0-d79e-4a48-a143-566b232bcf95","totalDragonBall":null,"isFinishedDragon":false,"eventSanta":null,"eventNewYearInfo":{"gold":[],"lixi":[],"lixiCount":0},"isAuto":true,"isSkipped":false,"formatVersion":"0-0","userInfo":{"userId":"user1","userType":"user","userBrand":"xxx","displayName":"USER 1"},"betInfo":[],"winInfo":[{"betId":130,"type":"bullet","fishId":32,"fishStatus":"lose","unitAmount":0,"amount":0,"totalAmount":5000000,"fishCount":1,"itemRewards":[{"id":"euro21","type":"2","amount":5000000,"count":1}],"totalRewardAmount":5000000}]},
+        "transformVersion":"1.0",
+        "_isValid":true
+    }
+    
+    const fish_log_output = await FishResultV0.build(fish_log, fish_log_raw_message);
+    const fish_log_output_cloned = JSON.parse(JSON.stringify(fish_log_output));
+    
+    testUtil.compareRawMessage(fish_log_output, fish_log_raw_message);
+
+    const differences = diff(fish_log_output_cloned, fish_log_expected);
+
+    if (differences) {
+        console.log(differences);
+        console.log(JSON.stringify(differences));
+        console.log(JSON.stringify(fish_log_output.msg));
+        throw new Error('Test fail!');
+    }
+    runTestSuccess('testNormalFish_Dragon_Euro_JP()')
+}
+
+async function testNormalFish_Miniboss_with_ARMOR_Euro_Letter() {
+    const fish_log = {"logType":"GameResult","requestType":"Command","category":"fish","service":"ktf_1999","internal":"1999","action":"Bet","logInfo":{"result":{"playSessionId":"b95c42e5-8652-42eb-8a6d-a14c4f5db427","betAmt":100000,"betId":130,"dragonRound":"","payout":150,"multiplier":1,"fcate":"mini-boss","skillBetAmt":0,"gameServerID":"6150","gameServerKind":"3","desk":"7ec1c269-cca1-4b3d-8f0d-786ea924f78a","winAmount":200000,"bullet":100000,"earn":200000,"fishKind":33,"fishID":1965,"bulletID":0,"ticketId":0,"bulletID2":"50bae5a5-ef05-4bce-85b8-dbd98eeb5da1","ticketId2":"50bae5a5-ef05-4bce-85b8-dbd98eeb5da1","currentWallet":103123548930,"description":"Bet result - win","status":"WIN","isAuto":true,"fireType":4,"cWallet":103123548930,"cJPAmt":20000000,"miniBossInfo":{"itemId":1,"itemName":"ARMOR","itemMultiple":2,"isKillMiniBoss":false,"bonusItems":[],"bonusFishes":0},"eventEuro21Info":{"goldReward":0,"itemId":"5","listCurrentItem":"5,2,1,6"}},"userId":"user1"},"playSessionId":"b95c42e5-8652-42eb-8a6d-a14c4f5db427","userId":"user1","userType":"USER","timeUTC":1622782646607,"kafkaInfo":{"key":"default","offset":2627796234,"partition":0,"timestamp":1622782646607,"topic":"staging-fish"}};
+    const fish_log_raw_message = {message : fish_log};
+    const fish_log_expected = 
+    {
+        "rawMsg": fish_log_raw_message,
+        "msg": {"serviceId":"1999","sessionId":"b95c42e5-8652-42eb-8a6d-a14c4f5db427","sessionStatus":"win","fishStatus":"win","sessionType":"bullet","timestamp":1622782646607,"userId":"user1","totalBullet":1,"refFishId":33,"winAmount":200000,"betAmount":100000,"winloss":100000,"tableType":"vip","tableId":"7ec1c269-cca1-4b3d-8f0d-786ea924f78a","fireType":4,"metaData":{"euro21":{"type":"5","amount":0,"betAmount":100000,"betId":130,"currentItems":"5,2,1,6"},"miniBoss":{"itemId":1,"itemName":"ARMOR","itemMultiple":2,"isKillMiniBoss":false,"bonusItems":[],"bonusFishes":0}},"userType":"user","displayName":"USER 1","userBrand":"xxx","betIdsAggs":[{"betId":"130","count":1}],"fishIds":[33],"winFishDetails":[{"fishId":33,"winAmount":200000,"betId":130,"betAmount":100000}],"jpWinAmount":0,"godzillaInfo":null,"gameKind":"3","jpWinIds":[],"dragonRound":"","totalDragonBall":null,"isFinishedDragon":false,"miniBossInfo":{"itemId":1,"itemName":"ARMOR","itemMultiple":2,"isKillMiniBoss":false,"bonusItems":[],"bonusFishes":0},"eventSanta":null,"eventNewYearInfo":{"gold":[],"lixi":[],"lixiCount":0},"isAuto":true,"isSkipped":false,"formatVersion":"0-0","userInfo":{"userId":"user1","userType":"user","userBrand":"xxx","displayName":"USER 1"},"betInfo":[{"betId":130,"type":"bullet","unitAmount":100000,"amount":100000,"fishId":33,"fishCount":1}],"winInfo":[{"betId":130,"type":"bullet","fishId":33,"fishStatus":"win","unitAmount":200000,"amount":200000,"totalAmount":200000,"fishCount":1,"itemRewards":[{"id":"euro21","type":"5","amount":0,"count":1},{"id":"miniboss","name":"ARMOR","refItem":null,"bulletMultiple":2,"type":1,"unitAmount":100000,"amount":200000,"count":1}],"totalRewardAmount":200000}]},
+        "transformVersion":"1.0",
+        "_isValid":true
+    }
+    
+    const fish_log_output = await FishResultV0.build(fish_log, fish_log_raw_message);
+    const fish_log_output_cloned = JSON.parse(JSON.stringify(fish_log_output));
+    
+    testUtil.compareRawMessage(fish_log_output, fish_log_raw_message);
+
+    const differences = diff(fish_log_output_cloned, fish_log_expected);
+
+    if (differences) {
+        console.log(differences);
+        console.log(JSON.stringify(differences));
+        console.log(JSON.stringify(fish_log_output.msg));
+        throw new Error('Test fail!');
+    }
+    runTestSuccess('testNormalFish_Miniboss_with_ARMOR_Euro_Letter()')
+}
+
+async function testNormalFish_Miniboss_with_ARMOR_Euro_Jackpot() {
+    const fish_log = {"logType":"GameResult","requestType":"Command","category":"fish","service":"ktf_1999","internal":"1999","action":"Bet","logInfo":{"result":{"playSessionId":"c4771d20-7ed1-4fbe-b8a4-62e9b429f2df","betAmt":100000,"betId":130,"dragonRound":"","payout":150,"multiplier":1,"fcate":"mini-boss","skillBetAmt":0,"gameServerID":"6150","gameServerKind":"3","desk":"0dbf277a-7680-42a2-a675-a419e303781c","winAmount":200000,"bullet":100000,"earn":200000,"fishKind":33,"fishID":5009,"bulletID":0,"ticketId":0,"bulletID2":"e4ade2b7-e8ff-40ea-8082-c17d7dee1ae4","ticketId2":"e4ade2b7-e8ff-40ea-8082-c17d7dee1ae4","currentWallet":104211172082,"description":"Bet result - win","status":"WIN","isAuto":true,"fireType":4,"cWallet":104211172082,"cJPAmt":20000000,"miniBossInfo":{"itemId":1,"itemName":"ARMOR","itemMultiple":2,"isKillMiniBoss":false,"bonusItems":[],"bonusFishes":0},"eventEuro21Info":{"goldReward":5000000,"itemId":"4","listCurrentItem":"5,1,6,2,3,4"}},"userId":"user1"},"playSessionId":"c4771d20-7ed1-4fbe-b8a4-62e9b429f2df","userId":"user1","userType":"USER","timeUTC":1622794632301,"kafkaInfo":{"key":"default","offset":2628011680,"partition":0,"timestamp":1622794632301,"topic":"staging-fish"}};
+    const fish_log_raw_message = {message : fish_log};
+    const fish_log_expected = 
+    {
+        "rawMsg": fish_log_raw_message,
+        "msg": {"serviceId":"1999","sessionId":"c4771d20-7ed1-4fbe-b8a4-62e9b429f2df","sessionStatus":"win","fishStatus":"win","sessionType":"bullet","timestamp":1622794632301,"userId":"user1","totalBullet":1,"refFishId":33,"winAmount":5200000,"betAmount":100000,"winloss":5100000,"tableType":"vip","tableId":"0dbf277a-7680-42a2-a675-a419e303781c","fireType":4,"metaData":{"euro21":{"type":"4","amount":5000000,"betAmount":100000,"betId":130,"currentItems":"5,1,6,2,3,4"},"miniBoss":{"itemId":1,"itemName":"ARMOR","itemMultiple":2,"isKillMiniBoss":false,"bonusItems":[],"bonusFishes":0}},"userType":"user","displayName":"USER 1","userBrand":"xxx","betIdsAggs":[{"betId":"130","count":1}],"fishIds":[33],"winFishDetails":[{"fishId":33,"winAmount":5200000,"betId":130,"betAmount":100000}],"jpWinAmount":0,"godzillaInfo":null,"gameKind":"3","jpWinIds":[],"dragonRound":"","totalDragonBall":null,"isFinishedDragon":false,"miniBossInfo":{"itemId":1,"itemName":"ARMOR","itemMultiple":2,"isKillMiniBoss":false,"bonusItems":[],"bonusFishes":0},"eventSanta":null,"eventNewYearInfo":{"gold":[],"lixi":[],"lixiCount":0},"isAuto":true,"isSkipped":false,"formatVersion":"0-0","userInfo":{"userId":"user1","userType":"user","userBrand":"xxx","displayName":"USER 1"},"betInfo":[{"betId":130,"type":"bullet","unitAmount":100000,"amount":100000,"fishId":33,"fishCount":1}],"winInfo":[{"betId":130,"type":"bullet","fishId":33,"fishStatus":"win","unitAmount":200000,"amount":200000,"totalAmount":5200000,"fishCount":1,"itemRewards":[{"id":"euro21","type":"4","amount":5000000,"count":1},{"id":"miniboss","name":"ARMOR","refItem":null,"bulletMultiple":2,"type":1,"unitAmount":100000,"amount":200000,"count":1}],"totalRewardAmount":5200000}]},
+        "transformVersion":"1.0",
+        "_isValid":true
+    }
+    
+    const fish_log_output = await FishResultV0.build(fish_log, fish_log_raw_message);
+    const fish_log_output_cloned = JSON.parse(JSON.stringify(fish_log_output));
+    
+    testUtil.compareRawMessage(fish_log_output, fish_log_raw_message);
+
+    const differences = diff(fish_log_output_cloned, fish_log_expected);
+
+    if (differences) {
+        console.log(differences);
+        console.log(JSON.stringify(differences));
+        console.log(JSON.stringify(fish_log_output.msg));
+        throw new Error('Test fail!');
+    }
+    runTestSuccess('testNormalFish_Miniboss_with_ARMOR_Euro_Jackpot()')
+}
+
 async function runTest() {
     await testNormalFishWin();
     await testNormalFishLose();
@@ -390,6 +661,17 @@ async function runTest() {
     await testNormalFish_Miniboss_with_SHIELD();
     await testNormalFish_Miniboss_with_GEM();
 
+    // euro 21
+    await testNormalFishWinEuroLetter();
+    await testNormalFishWinEuroJackpot();
+    await testNormalFish_Lazer_27_Win_Euro_Letter();
+    await testNormalFish_Lazer_27_Win_Euro_Jackpot();
+    await testNormalFish_Bomb_43_Win_Euro_Letter();
+    await testNormalFish_Bomb_43_Win_Euro_Jackpot();
+    await testNormalFish_Dragon_Euro_Letter();
+    await testNormalFish_Dragon_Euro_JP();
+    await testNormalFish_Miniboss_with_ARMOR_Euro_Letter();
+    await testNormalFish_Miniboss_with_ARMOR_Euro_Jackpot();
 }
 
 
