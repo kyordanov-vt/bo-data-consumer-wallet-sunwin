@@ -155,11 +155,17 @@ class WinInfo {
     constructor(data) {
         Object.assign(this, data);
         // const betInfo = [];
-        const itemWinAmount = _.sumBy(this.itemRewards, 'amount') || 0;
+        const itemWinAmount = _.sumBy(_.filter(this.itemRewards, item => item.id != WinInfo.BOUNTY_ITEM_TYPE.MEAT), 'amount') || 0;
         const jpWinAmount = _.sumBy(this.jackpotRewards, 'winAmount') || 0;
         const totalEventAmount = _.sumBy(this.eventRewards, 'wAmt') || 0;
         this.totalRewardAmount = itemWinAmount + jpWinAmount + totalEventAmount;
         this.totalAmount = this.amount + this.totalRewardAmount;
+    }
+
+    static BOUNTY_ITEM_TYPE = {
+        MEAT: 'bounty-meat',
+        BOMB: 'bounty-bomb',
+        DARK_FRUIT: 'bounty-dark-fruit'
     }
 }
 
