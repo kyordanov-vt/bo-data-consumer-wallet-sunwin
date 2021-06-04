@@ -152,6 +152,7 @@ class SlotResultModel {
               userType             : gameresult.userType,
               userBrand            : gameresult.userBrand,
               displayName          : gameresult.displayName,
+              avatar               : gameresult.avatar,
               betId,
               totalBetAmount,
               totalWinAmount,
