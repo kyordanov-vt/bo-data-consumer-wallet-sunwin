@@ -1,0 +1,107 @@
+[
+    {
+        "rawMsg": {
+            "message": {
+                "ver": 1,
+                "cat": "fish",
+                "sId": "ktf_1988",
+                "iId": "1988",
+                "svId": "61210",
+                "act": "Bet",
+                "uId": "user1",
+                "dn": "USER 1",
+                "uTp": "USER",
+                "gKd": "3",
+                "dId": "1187cead-0a79-4a01-9e94-c3a8be848439",
+                "psId": "1be07d90-26f8-40ea-bd19-6993c0d86585",
+                "lTp": "BorisEndSession",
+                "cont": {
+                    "walletAmt": 102041283611,
+                    "wAmt": 0,
+                    "jpAmt": 100045400,
+                    "xAmt": 100045400,
+                    "xPer": 1,
+                    "fKd": 63,
+                    "status": "WIN",
+                    "tiUtc": 1623121165558,
+                    "items": [],
+                    "jpInf": [
+                        {
+                            "jpId": "TPDD1988_JP_GRAND",
+                            "jpAmt": 100045400,
+                            "wti": 1623121165000,
+                            "jpPer": 1,
+                            "wAmt": 100045400
+                        }
+                    ]
+                }
+            }
+        },
+        "msg": {
+            "serviceId": "1988",
+            "sessionId": "1be07d90-26f8-40ea-bd19-6993c0d86585",
+            "sessionStatus": "win",
+            "fishStatus": null,
+            "sessionType": "boris",
+            "timestamp": 1623121165558,
+            "userId": "user1",
+            "refFishId": 63,
+            "winAmount": 100045400,
+            "betAmount": 0,
+            "winloss": 100045400,
+            "tableType": "vip",
+            "tableId": "1187cead-0a79-4a01-9e94-c3a8be848439",
+            "fireType": 0,
+            "userType": "user",
+            "displayName": "USER 1",
+            "userBrand": "xxx",
+            "betIdsAggs": [],
+            "jpWinAmount": 100045400,
+            "formatVersion": "1-0",
+            "userInfo": {
+                "userId": "user1",
+                "userType": "user",
+                "userBrand": "xxx",
+                "displayName": "USER 1"
+            },
+            "betInfo": [],
+            "winInfo": [
+                {
+                    "subTypes": {
+                        "subType1": "unknown",
+                        "subType2": "unknown",
+                        "subType3": "unknown",
+                        "subType4": "unknown"
+                    },
+                    "type": "boris",
+                    "count": 0,
+                    "fishId": 63,
+                    "fishStatus": "WIN",
+                    "unitAmount": 0,
+                    "amount": 0,
+                    "totalAmount": 100045400,
+                    "totalRewardAmount": 100045400,
+                    "itemRewards": [],
+                    "skillRewards": [],
+                    "jackpotRewards": [
+                        {
+                            "id": "TPDD1988_JP_GRAND",
+                            "bulletMultiple": 0,
+                            "type": "unknown",
+                            "winAmount": 100045400,
+                            "amount": 100045400,
+                            "winTime": 1623121165000
+                        }
+                    ],
+                    "eventRewards": [],
+                    "fishCount": 0,
+                    "itemRewardSummaries": []
+                }
+            ],
+            "isSkipped": false,
+            "gameKind": "3"
+        },
+        "transformVersion": "2.0",
+        "_isValid": true
+    }
+]
