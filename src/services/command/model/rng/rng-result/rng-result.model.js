@@ -92,6 +92,8 @@ class RngResultModel {
               rate : bi.rate,
               rateCollect : bi.rateCollect || 0,
               scoreCollect: bi.winCollect || 0,
+              multiple: bi.multiple || 1,
+              bonusRate: bi.bonusRate || bi.rate,
               bonus,
               winDetails: bi.winDetails
             });
