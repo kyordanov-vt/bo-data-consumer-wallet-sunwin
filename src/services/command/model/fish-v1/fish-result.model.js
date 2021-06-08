@@ -146,7 +146,7 @@ class FishModel {
     metaData;
     roundIndex;     // round Index
     roundType;      // round Type
-    // roundStartTime; // round Start Time
+    roundStartTime; // round Start Time
 
     // v0 fields
     userType;
@@ -753,7 +753,7 @@ class FishResultModel {
                 const fireType = item.frTy;
                 const roundIndex = item.rIdx;
                 const roundType = item.rTyp;
-                // const roundStartTime = item.srTi;
+                const roundStartTime = item.srTi;
                 const betAmount = item.bAmt;
                 const winAmount = item.wAmt;
                 const winloss = winAmount - betAmount;
@@ -832,7 +832,7 @@ class FishResultModel {
                     fireType,
                     roundIndex,
                     roundType,
-                    // roundStartTime,
+                    roundStartTime,
 
                     // v0 fields
                     userType: userInfo.userType,
