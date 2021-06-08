@@ -279,6 +279,7 @@ class FishResultModel {
         BOUNTY_BOOM: 'BountyBomb',
         DRILL: 'Drill',
         LASER: 'Laser',
+        LAZER: 'Lazer',
         NOAH_END_SESSION: 'NoahEndSession',
         BORIS_END_SESSION: 'BorisEndSession',
         FIRE_STORM: 'FireStorm',
@@ -306,6 +307,7 @@ class FishResultModel {
                 // array of FishResultModel
                 return FishResultModel.buildSpecialBet(BetInfo.TYPE.BOUNTY_BOOM, gameresult, rawMsg);
             case logType === this.LOG_TYPE.LASER:
+            case logType === this.LOG_TYPE.LAZER:
                 // array of FishResultModel
                 return FishResultModel.buildSpecialBet(BetInfo.TYPE.LAZER, gameresult, rawMsg);
             case logType === this.LOG_TYPE.DRILL:
@@ -855,7 +857,7 @@ class FishResultModel {
                 if (item.wAmt > 0 || item.status === 'WIN' ) {
                     winFishDetails.push({
                         fishId,
-                        winAmount: winAmount,
+                        winAmount: item.wAmt,
                         betId: item.bId,
                         betAmount,
                     });

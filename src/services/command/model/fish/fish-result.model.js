@@ -92,7 +92,7 @@ class FishResultModel {
           let fishIds = [];
           let winFishDetails = [];
           let refFishId = null;
-          let fireType = gameresult.logInfo.result.fireType || 0;
+          let fireType = gameresult.logInfo.result.fireType || gameresult.logInfo.result.frTy || 0;
           const sessionType = FishResultModel._getSessionType(gameresult);
         
           let betAmount = 0; 
