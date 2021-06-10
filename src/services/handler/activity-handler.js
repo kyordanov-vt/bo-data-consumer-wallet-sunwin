@@ -27,7 +27,7 @@ class ActivityHandler extends MessageHandler{
         if (isArray(activityLogs) && !isEmpty(activityLogs)) {
             for (let i = 0; i < activityLogs.length; i++) {
                 const logMsg = activityLogs[i].message || {};
-                const activityCommand = new ActivityCommand({ data: logMsg});
+                const activityCommand = new ActivityCommand({ data: {rawMsg: activityLogs[i], msg: logMsg}});
                 this.commandManager.push(activityCommand);
             }
         }
