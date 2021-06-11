@@ -827,6 +827,11 @@ class FishResultModel {
                 const winInfo = [];
                 const winFishDetails = [];
                 if (item.wAmt > 0 || item.status === 'WIN' || !isEmpty(item.items)) {
+                    // TODO hot fix, 1992 Kraken (fKd 60): set wAmt (fish win = 0) due to win amount come from itemRewards.
+                    if (gameresult.iId === '1992' && item.fKd == 60){
+                        item.wAmt = 0;
+                    }
+
                     const itemRewards = !_.isEmpty(item.items) ? item.items.map(transformItemReward) : [];
                     const jackpotRewards = !isEmpty(item.jpInf) ? item.jpInf.map(transformJackpotReward) : [];
                     const eventRewards = !isEmpty(item.eIn) ? [new EventReward(item.eIn)] : [];
