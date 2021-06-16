@@ -5,6 +5,7 @@ const indicesNameService = require('../../../indices-name-service');
 const config = require('../../../../config');
 const { TIME_FRAME_FORMAT } = require('../../../../source/subscribe-constants');
 
+
 indicesNameService.setMaxSizeCache(5000);
 const BATTLE_RESULT_INDEX_PREFIX = config.ES_PREFIX + 'battle-result-';
 const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.WEEK;
