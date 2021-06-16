@@ -82,5 +82,7 @@ async function getUserInfo(user) {
 
 
 function setCached (user = {userId: '', userType: '', userBrand : '', displayName : ''}) {
-  memoryCacheInstance.insert(user.userId, user);
+  if(!memoryCacheInstance.exists(user.userId)) {
+    memoryCacheInstance.insert(user.userId, user);
+  }
 }

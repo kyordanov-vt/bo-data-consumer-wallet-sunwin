@@ -1,0 +1,136 @@
+[
+  {
+    "rawMsg": {
+      "message": {
+        "ver": 1,
+        "cat": "fish",
+        "sId": "ktf_1992",
+        "iId": "1992",
+        "svId": "6830",
+        "act": "Bet",
+        "uId": "user1",
+        "dn": "Ktek U.1138",
+        "uTp": "USER",
+        "gKd": 2,
+        "dId": "6830_1",
+        "tiUtc": 1622641637025,
+        "psId": "e0322e29-b352-4b68-9465-1ebf6f39f529",
+        "lTp": "Normal",
+        "conts": [
+          {
+            "bId": 180,
+            "bAmt": 50000,
+            "fId": 4302,
+            "fKd": 60,
+            "fcate": "boss-kraken",
+            "payout": 0,
+            "status": "LOSE",
+            "wAmt": 0,
+            "frTy": 2,
+            "tiUtc": 1622641626850,
+            "skInf": { "skId": 1, "prog": 0.005, "score": 37037.5, "lvl": 2, "per": 25.04 },
+            "cWallet": 180386850,
+            "cJPAmt": 10048125,
+            "items": [
+              {
+                "id": "coin",
+                "refItem": "bullet",
+                "type": 0,
+                "count": 1,
+                "unitAmount": 200000,
+                "amount": 200000
+              }
+            ]
+          }
+        ],
+        "kafkaInfo": {
+          "key": "default",
+          "offset": 1269101,
+          "partition": 0,
+          "timestamp": 1622641637025,
+          "topic": "staging-fish-v2"
+        },
+        "cont": []
+      }
+    },
+    "msg": {
+      "serviceId": "1992",
+      "sessionId": "e0322e29-b352-4b68-9465-1ebf6f39f529",
+      "sessionStatus": "win",
+      "fishStatus": "lose",
+      "sessionType": "bullet",
+      "timestamp": 1622641626850,
+      "totalBullet": 1,
+      "userId": "user1",
+      "refFishId": 60,
+      "winAmount": 200000,
+      "betAmount": 50000,
+      "winloss": 150000,
+      "tableType": "vip",
+      "tableId": "6830_1",
+      "fireType": 2,
+      "userType": "user",
+      "displayName": "Ktek U.1138",
+      "userBrand": "xxx",
+      "betIdsAggs": [{ "betId": 180, "count": 1 }],
+      "fishIds": [60],
+      "winFishDetails": [],
+      "jpWinAmount": 0,
+      "formatVersion": "1-0",
+      "userInfo": {
+        "userId": "user1",
+        "userType": "user",
+        "userBrand": "xxx",
+        "displayName": "Ktek U.1138"
+      },
+      "betInfo": [
+        {
+          "betId": 180,
+          "type": "bullet",
+          "unitAmount": 50000,
+          "amount": 50000,
+          "fishId": 60,
+          "fishCount": 1
+        }
+      ],
+      "winInfo": [
+        {
+          "betId": 180,
+          "subTypes": {
+            "subType1": "unknown",
+            "subType2": "unknown",
+            "subType3": "unknown",
+            "subType4": "unknown"
+          },
+          "type": "bullet",
+          "count": 0,
+          "fishId": 60,
+          "fishStatus": "lose",
+          "unitAmount": 0,
+          "amount": 0,
+          "totalAmount": 200000,
+          "totalRewardAmount": 200000,
+          "itemRewards": [
+            {
+              "id": "coin",
+              "refItem": "bullet",
+              "type": "unknown",
+              "unitAmount": 200000,
+              "amount": 200000,
+              "count": 1,
+              "pwrAmount": 0
+            }
+          ],
+          "skillRewards": [],
+          "jackpotRewards": [],
+          "eventRewards": [],
+          "fishCount": 1
+        }
+      ],
+      "isSkipped": false,
+      "gameKind": 2
+    },
+    "transformVersion": "2.0",
+    "_isValid": true
+  }
+]
