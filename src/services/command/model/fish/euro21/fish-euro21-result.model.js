@@ -16,6 +16,7 @@ class FishEuro21ResultModel {
         const betAmount = _.get(fishResultData, 'metaData.euro21.betAmount');
         return new FishEuro21ResultModel({
           msg : {
+            sessionId: fishResultData.sessionId,
             userId : fishResultData.userId,
             userBrand : fishResultData.userBrand,
             displayName : fishResultData.displayName,
