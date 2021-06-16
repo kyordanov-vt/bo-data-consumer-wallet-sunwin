@@ -16,6 +16,7 @@ class FishCoronaResultModel {
         const betAmount = _.get(fishResultData, 'betAmount', 0);
         return new FishCoronaResultModel({
           msg : {
+            sessionId: fishResultData.sessionId,
             userId : fishResultData.userId,
             userBrand : fishResultData.userBrand,
             displayName : fishResultData.displayName,
