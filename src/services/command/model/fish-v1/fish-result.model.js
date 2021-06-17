@@ -635,7 +635,7 @@ class FishResultModel {
             const refFishId = cont.fKd;
             const fireType = 0;
             const totalBullet = 1;
-            const betAmount = cont.bAmt;
+            const betAmount = 0;
             const winAmount = cont.wAmt;
 
             const betInfo = [];
