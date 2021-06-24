@@ -1,0 +1,264 @@
+[
+  {
+    "rawMsg": {
+      "message": {
+        "lTp": "Normal",
+        "ver": 1,
+        "cat": "fish",
+        "sId": "ktf_1988",
+        "iId": "1988",
+        "svId": "61200",
+        "act": "Bet",
+        "conts": [
+          {
+            "bId": 120,
+            "bAmt": 50000,
+            "jpAmt": 30074100,
+            "fKd": 2,
+            "fcate": "normal-fish",
+            "payout": 4,
+            "status": "WIN",
+            "wAmt": 200000,
+            "frTy": 0,
+            "rTyp": 1,
+            "rIdx": 0,
+            "brTi": 17699132,
+            "srTi": 1622789847263,
+            "tiUtc": 1622807546395,
+            "skInf": { "skId": 0, "prog": 0, "score": 0, "lvl": 0, "per": 0 },
+            "items": []
+          },
+          {
+            "bId": 120,
+            "bAmt": 50000,
+            "jpAmt": 30074200,
+            "fKd": 0,
+            "fcate": "normal-fish",
+            "payout": 2,
+            "status": "WIN",
+            "wAmt": 100000,
+            "frTy": 0,
+            "rTyp": 1,
+            "rIdx": 0,
+            "brTi": 17701137,
+            "srTi": 1622789847263,
+            "tiUtc": 1622807548400,
+            "skInf": { "skId": 0, "prog": 0, "score": 0, "lvl": 0, "per": 0 },
+            "items": []
+          }
+        ],
+        "uId": "user1",
+        "dn": "USER 1",
+        "uTp": "USER",
+        "gKd": "3",
+        "dId": "444f5106-e957-48b1-a302-1b16751b1a13",
+        "psId": "a9bdbee7-a69f-42f5-9ad2-94db1d91e2a1",
+        "cont": []
+      }
+    },
+    "msg": {
+      "serviceId": "1988",
+      "sessionId": "a9bdbee7-a69f-42f5-9ad2-94db1d91e2a1",
+      "sessionStatus": "win",
+      "fishStatus": "win",
+      "sessionType": "bullet",
+      "timestamp": 1622807546395,
+      "totalBullet": 1,
+      "userId": "user1",
+      "refFishId": 2,
+      "winAmount": 200000,
+      "betAmount": 50000,
+      "winloss": 150000,
+      "tableType": "vip",
+      "tableId": "444f5106-e957-48b1-a302-1b16751b1a13",
+      "fireType": 0,
+      "roundIndex": 0,
+      "roundType": 1,
+      "roundStartTime": 1622789847263,
+      "userType": "user",
+      "displayName": "USER 1",
+      "userBrand": "xxx",
+      "betIdsAggs": [{ "betId": 120, "count": 1 }],
+      "fishIds": [2],
+      "winFishDetails": [{ "fishId": 2, "winAmount": 200000, "betId": 120, "betAmount": 50000 }],
+      "jpWinAmount": 0,
+      "formatVersion": "1-0",
+      "userInfo": {
+        "userId": "user1",
+        "userType": "user",
+        "userBrand": "xxx",
+        "displayName": "USER 1"
+      },
+      "betInfo": [
+        {
+          "betId": 120,
+          "type": "bullet",
+          "unitAmount": 50000,
+          "amount": 50000,
+          "fishId": 2,
+          "fishCount": 1,
+          "roundTime": 17699132
+        }
+      ],
+      "winInfo": [
+        {
+          "betId": 120,
+          "subTypes": {
+            "subType1": "unknown",
+            "subType2": "unknown",
+            "subType3": "unknown",
+            "subType4": "unknown"
+          },
+          "type": "bullet",
+          "count": 0,
+          "fishId": 2,
+          "fishStatus": "win",
+          "unitAmount": 200000,
+          "amount": 200000,
+          "totalAmount": 200000,
+          "totalRewardAmount": 0,
+          "itemRewards": [],
+          "skillRewards": [],
+          "jackpotRewards": [],
+          "eventRewards": [],
+          "fishCount": 1
+        }
+      ],
+      "isSkipped": false,
+      "gameKind": "3"
+    },
+    "transformVersion": "2.0",
+    "_isValid": true
+  },
+  {
+    "rawMsg": {
+      "message": {
+        "lTp": "Normal",
+        "ver": 1,
+        "cat": "fish",
+        "sId": "ktf_1988",
+        "iId": "1988",
+        "svId": "61200",
+        "act": "Bet",
+        "conts": [
+          {
+            "bId": 120,
+            "bAmt": 50000,
+            "jpAmt": 30074100,
+            "fKd": 2,
+            "fcate": "normal-fish",
+            "payout": 4,
+            "status": "WIN",
+            "wAmt": 200000,
+            "frTy": 0,
+            "rTyp": 1,
+            "rIdx": 0,
+            "brTi": 17699132,
+            "srTi": 1622789847263,
+            "tiUtc": 1622807546395,
+            "skInf": { "skId": 0, "prog": 0, "score": 0, "lvl": 0, "per": 0 },
+            "items": []
+          },
+          {
+            "bId": 120,
+            "bAmt": 50000,
+            "jpAmt": 30074200,
+            "fKd": 0,
+            "fcate": "normal-fish",
+            "payout": 2,
+            "status": "WIN",
+            "wAmt": 100000,
+            "frTy": 0,
+            "rTyp": 1,
+            "rIdx": 0,
+            "brTi": 17701137,
+            "srTi": 1622789847263,
+            "tiUtc": 1622807548400,
+            "skInf": { "skId": 0, "prog": 0, "score": 0, "lvl": 0, "per": 0 },
+            "items": []
+          }
+        ],
+        "uId": "user1",
+        "dn": "USER 1",
+        "uTp": "USER",
+        "gKd": "3",
+        "dId": "444f5106-e957-48b1-a302-1b16751b1a13",
+        "psId": "a9bdbee7-a69f-42f5-9ad2-94db1d91e2a1",
+        "cont": []
+      }
+    },
+    "msg": {
+      "serviceId": "1988",
+      "sessionId": "a9bdbee7-a69f-42f5-9ad2-94db1d91e2a1",
+      "sessionStatus": "win",
+      "fishStatus": "win",
+      "sessionType": "bullet",
+      "timestamp": 1622807548400,
+      "totalBullet": 1,
+      "userId": "user1",
+      "refFishId": 0,
+      "winAmount": 100000,
+      "betAmount": 50000,
+      "winloss": 50000,
+      "tableType": "vip",
+      "tableId": "444f5106-e957-48b1-a302-1b16751b1a13",
+      "fireType": 0,
+      "roundIndex": 0,
+      "roundType": 1,
+      "roundStartTime": 1622789847263,
+      "userType": "user",
+      "displayName": "USER 1",
+      "userBrand": "xxx",
+      "betIdsAggs": [{ "betId": 120, "count": 1 }],
+      "fishIds": [0],
+      "winFishDetails": [{ "fishId": 0, "winAmount": 100000, "betId": 120, "betAmount": 50000 }],
+      "jpWinAmount": 0,
+      "formatVersion": "1-0",
+      "userInfo": {
+        "userId": "user1",
+        "userType": "user",
+        "userBrand": "xxx",
+        "displayName": "USER 1"
+      },
+      "betInfo": [
+        {
+          "betId": 120,
+          "type": "bullet",
+          "unitAmount": 50000,
+          "amount": 50000,
+          "fishId": 0,
+          "fishCount": 1,
+          "roundTime": 17701137
+        }
+      ],
+      "winInfo": [
+        {
+          "betId": 120,
+          "subTypes": {
+            "subType1": "unknown",
+            "subType2": "unknown",
+            "subType3": "unknown",
+            "subType4": "unknown"
+          },
+          "type": "bullet",
+          "count": 0,
+          "fishId": 0,
+          "fishStatus": "win",
+          "unitAmount": 100000,
+          "amount": 100000,
+          "totalAmount": 100000,
+          "totalRewardAmount": 0,
+          "itemRewards": [],
+          "skillRewards": [],
+          "jackpotRewards": [],
+          "eventRewards": [],
+          "fishCount": 1
+        }
+      ],
+      "isSkipped": false,
+      "gameKind": "3"
+    },
+    "transformVersion": "2.0",
+    "_isValid": true
+  }
+]

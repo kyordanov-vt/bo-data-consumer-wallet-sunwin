@@ -62,6 +62,15 @@ class Command {
         return Command.ERROR_PROCESS_TYPE.FAIL;
     }
 
+    getKafkaId() {
+        if (this.data && this.data.rawMsg) {
+            const {topic, partition, offset} = this.data.rawMsg;
+            return `${topic}-${partition}-${offset}`;
+        } else {
+            return '';
+        }
+    }
+
 }
 
 Command.ERROR_PROCESS_TYPE = ERROR_PROCESS_TYPE;

@@ -19,7 +19,7 @@ class ActivityCommand extends Command {
     }
 
     _buildEsQuery() {
-        const activityData = this.data;
+        const activityData = this.data.msg;
         
         return [
             { "index": { "_index": this._getIndexName(activityData.time)} },

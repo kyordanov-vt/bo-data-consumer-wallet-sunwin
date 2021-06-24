@@ -92,7 +92,7 @@ class FishResultModel {
           let fishIds = [];
           let winFishDetails = [];
           let refFishId = null;
-          let fireType = gameresult.logInfo.result.fireType || 0;
+          let fireType = gameresult.logInfo.result.fireType || gameresult.logInfo.result.frTy || 0;
           const sessionType = FishResultModel._getSessionType(gameresult);
         
           let betAmount = 0; 
@@ -144,6 +144,8 @@ class FishResultModel {
             fishStatus = gameresult.logInfo.result.status.toLowerCase();
           } else if (sessionType === FishResultModel.FISH_SESSION_TYPE.GHOST_SHIP) {
             fishStatus = gameresult.logInfo.result.isKiller ? 'win' : 'lose';
+          } else if (sessionType === FishResultModel.FISH_SESSION_TYPE.DRAGON) {
+            fishStatus = gameresult.logInfo.result.jackpotInfo && gameresult.logInfo.result.jackpotInfo.length > 0 ? 'win' : 'lose' ;
           }
         
           /* fishIds */
@@ -424,6 +426,9 @@ class FishResultModel {
             tableId              : gameresult.logInfo.result.desk || 'unknown',
             fireType,
             metaData: { ...metaData, ...v1fields.metaData },
+            roundIndex: gameresult.logInfo.result.roundIndex,
+            // roundType: ,
+            roundStartTime: gameresult.logInfo.result.roundTick,
 
             // v0 fields
             userType             : (gameresult.userType || userInfo.userType || 'USER').toLowerCase(),
@@ -699,17 +704,19 @@ class FishResultModel {
           })
           
           const amount = _.sumBy(data, 'winAmount');
-          winInfo.push({
-            betId,
-            type,
-            fishId,
-            fishStatus: 'win',
-            unitAmount: data[0].winAmount,
-            amount: amount,
-            totalAmount: amount,
-            count: 1,
-            fishCount: data.length
-          })
+          if (amount) {
+            winInfo.push({
+              betId,
+              type,
+              fishId,
+              fishStatus: 'win',
+              unitAmount: data[0].winAmount,
+              amount: amount,
+              totalAmount: amount,
+              count: 1,
+              fishCount: data.length
+            })
+          }
         })
       }
 

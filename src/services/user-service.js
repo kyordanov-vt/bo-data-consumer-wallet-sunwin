@@ -7,7 +7,8 @@ const memoryCacheInstance = new MemoryCache(3000);
 module.exports = {
   getUserById,
   populateBasicUser,
-  getUserInfo
+  getUserInfo,
+  setCached,
 };
 
 async function getUserByIdRetry(userId, maxRetry) {
@@ -54,9 +55,9 @@ async function populateBasicUser(gameresult) {
   if (userId) {
     try {
       const user = await getUserById(userId);
-      gameresult.displayName = user.displayName;
+      gameresult.displayName = gameresult.displayName || user.displayName;
       gameresult.userBrand = user.brandId;
-      gameresult.userType = user.type;
+      gameresult.userType = gameresult.userType || user.type;
     } catch (err) {
       /* do nothing */
     }
@@ -76,5 +77,12 @@ async function getUserInfo(user) {
     userType: user.userType || userData.type,
     userBrand: userData.brandId,
     displayName: user.displayName || userData.displayName,
+  }
+}
+
+
+function setCached (user = {userId: '', userType: '', userBrand : '', displayName : ''}) {
+  if(!memoryCacheInstance.exists(user.userId)) {
+    memoryCacheInstance.insert(user.userId, user);
   }
 }

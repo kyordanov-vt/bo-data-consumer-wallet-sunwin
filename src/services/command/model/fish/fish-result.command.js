@@ -37,7 +37,7 @@ class FishResultCommand extends Command {
         return indicesNameService.buildIndexName(FISH_RESULT_INDEX_PREFIX, timestamp, INDEX_TIME_FRAME_FORMAT);
     }
     _getDocumentId(fishGameResult) {
-        return `${fishGameResult.userId}-${fishGameResult.serviceId}-${fishGameResult.timestamp}`;
+        return `${fishGameResult.userId}-${fishGameResult.serviceId}-${fishGameResult.timestamp}-${fishGameResult.sessionType}-${fishGameResult.refFishId}-${this.getKafkaId()}`;
     }
 }
 

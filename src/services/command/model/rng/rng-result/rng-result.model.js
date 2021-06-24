@@ -158,7 +158,8 @@ class RngResultModel {
           jackpotWinDetails,
           metadata,
           meta,
-          sessionRefId
+          sessionRefId,
+          stepBets        : playerLog.stepBets,
         });
       }
     
@@ -217,6 +218,7 @@ class RngResultModel {
             sessionStartTime  : gameresult.logInfo.result.startTime,
             sessionEndTime    : gameresult.logInfo.result.endTime,
             sessionResult,
+            beginJackpotAmount: gameresult.logInfo.result.beginJackpotAmount || 0,
             isSkipped: RngResultModel.ignoreRngResult(user),
           },
           transformVersion  : '1.0',

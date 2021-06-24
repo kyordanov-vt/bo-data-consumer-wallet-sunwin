@@ -35,7 +35,7 @@ class FishCoronaCommand extends Command {
         return FISH_CORONA_INDEX;
     }
     _getDocumentId(fishGameResult) {
-        return `${fishGameResult.userId}-${fishGameResult.serviceId}-${fishGameResult.betId}-${fishGameResult.timestamp}`;
+        return `${fishGameResult.sessionId}-${fishGameResult.userId}-${fishGameResult.serviceId}-${fishGameResult.betId}-${fishGameResult.timestamp}`;
     }
 }
 

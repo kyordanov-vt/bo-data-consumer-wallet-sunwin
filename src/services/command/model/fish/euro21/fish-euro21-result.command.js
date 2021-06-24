@@ -35,7 +35,7 @@ class FishEuro21Command extends Command {
         return FISH_EURO_21_INDEX;
     }
     _getDocumentId(fishGameResult) {
-        return `${fishGameResult.userId}-${fishGameResult.serviceId}-${fishGameResult.betId}-${fishGameResult.timestamp}`;
+        return `${fishGameResult.sessionId}-${fishGameResult.userId}-${fishGameResult.serviceId}-${fishGameResult.betId}-${fishGameResult.timestamp}`;
     }
 }
 

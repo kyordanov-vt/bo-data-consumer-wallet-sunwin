@@ -38,6 +38,7 @@ class BetInfo {
         CHARACTER_SKILL: 'character-skill',
         LAZER: 'lazer',
         BOOM: 'boom',
+        BOUNTY_BOOM: 'BountyBomb',
         DRILL: 'drill',
         BORIS: 'boris',
         FIRE_STORM: 'fire-storm',
@@ -55,6 +56,7 @@ class ItemReward {
     unitAmount = 0;
     amount = 0;
     count = 0;
+    pwrAmount = 0;
 
     static TYPE = {
         GOLD: 'gold',
@@ -98,6 +100,31 @@ class JackpotReward {
     }
 }
 
+class EventReward {
+    id;
+    type = EventReward.TYPE.EMPTY;
+    level = 0;
+    status;
+    fishKind;
+    minBet;
+    reward;
+    wAmt = 0;
+    startTime;
+    endTime;
+    totalTime;
+
+    constructor(data) {
+        Object.assign(this, data);
+    }
+
+    static TYPE = {
+        EMPTY: undefined,
+        BOUNTY: 'bounty',
+        CORONA: 'corona'
+    }
+}
+
+
 // betId - fishId - fishStatus
 class WinInfo {
     betId = UNKNOWN; // string
@@ -117,13 +144,30 @@ class WinInfo {
     amount = 0;
     // total win amount: win by bet, itemRewards, jackpotRewards
     totalAmount = 0;
-    // win by item rewards, jackpotRewards
+    // win by itemRewards, jackpotRewards, eventRewards
     totalRewardAmount = 0;
     itemRewards = []; // [ItemReward]
     skillRewards = []; // [SkillReward]
     jackpotRewards = []; // [JackpotReward]
+    eventRewards = []; // [EventReward]
     // fish count
     fishCount = 0;
+
+    constructor(data) {
+        Object.assign(this, data);
+        // const betInfo = [];
+        const itemWinAmount = _.sumBy(this.itemRewards, 'amount') || 0;
+        const jpWinAmount = _.sumBy(this.jackpotRewards, 'winAmount') || 0;
+        const totalEventAmount = _.sumBy(this.eventRewards, 'wAmt') || 0;
+        this.totalRewardAmount = itemWinAmount + jpWinAmount + totalEventAmount;
+        this.totalAmount = this.amount + this.totalRewardAmount;
+    }
+
+    static BOUNTY_ITEM_TYPE = {
+        MEAT: 'bounty-meat',
+        BOMB: 'bounty-bomb',
+        DARK_FRUIT: 'bounty-dark-fruit'
+    }
 }
 
 class FishModel {
@@ -146,7 +190,7 @@ class FishModel {
     metaData;
     roundIndex;     // round Index
     roundType;      // round Type
-    // roundStartTime; // round Start Time
+    roundStartTime; // round Start Time
 
     // v0 fields
     userType;
@@ -232,8 +276,10 @@ class FishResultModel {
         NORMAL: 'Normal',
         SKILL: 'Skill',
         BOMB: 'Bomb',
+        BOUNTY_BOOM: 'BountyBomb',
         DRILL: 'Drill',
         LASER: 'Laser',
+        LAZER: 'Lazer',
         NOAH_END_SESSION: 'NoahEndSession',
         BORIS_END_SESSION: 'BorisEndSession',
         FIRE_STORM: 'FireStorm',
@@ -257,7 +303,11 @@ class FishResultModel {
             case logType === this.LOG_TYPE.BOMB:
                 // array of FishResultModel
                 return FishResultModel.buildSpecialBet(BetInfo.TYPE.BOOM, gameresult, rawMsg);
+            case logType === this.LOG_TYPE.BOUNTY_BOOM:
+                // array of FishResultModel
+                return FishResultModel.buildSpecialBet(BetInfo.TYPE.BOUNTY_BOOM, gameresult, rawMsg);
             case logType === this.LOG_TYPE.LASER:
+            case logType === this.LOG_TYPE.LAZER:
                 // array of FishResultModel
                 return FishResultModel.buildSpecialBet(BetInfo.TYPE.LAZER, gameresult, rawMsg);
             case logType === this.LOG_TYPE.DRILL:
@@ -310,6 +360,12 @@ class FishResultModel {
             const winInfo = [];
             const winFishDetails = [];
 
+            const metaData = {};
+
+            if(cont.eIn) {
+                metaData['bountyEvent'] = cont.eIn
+            }
+
             if(cont && cont.dt) {
                 const groupedByFish = _.groupBy(cont.dt, 'fKd');
                 const fishIds = Object.keys(groupedByFish)
@@ -328,7 +384,7 @@ class FishResultModel {
                     const winAliveFishData = data.filter((item) => (item.status === 'LOSE' && item.wAmt > 0))
                     if (winDeadFishData.length > 0) {
                         const amount = sumBy(winDeadFishData, 'wAmt')
-                        winInfo.push({
+                        winInfo.push(new WinInfo({
                             betId: cont.bId,
                             subTypes: FishResultModel.getSubTypes(gameresult, specialType),
                             type: specialType,
@@ -345,7 +401,7 @@ class FishResultModel {
                             // skillRewards: [],
                             count: 1,
                             fishCount: winDeadFishData.length
-                        })
+                        }))
                         winFishDetails.push({
                             fishId,
                             winAmount: amount,
@@ -408,7 +464,8 @@ class FishResultModel {
                     gameKind,
                     fireType,
                     meta,
-    
+                    metaData,
+
                     // v0 fields
                     userType: userInfo.userType,
                     displayName: userInfo.displayName,
@@ -746,17 +803,16 @@ class FishResultModel {
             const formatVersion = [gameresult.ver || 0, FishModel.FORMAT_VERSION].join('-');
 
             return gameresult.conts.map((item) => {
-                let jpWinAmount = 0;
                 const timestamp = item.tiUtc;
                 const fishId = item.fKd;
                 const refFishId = item.fKd;
                 const fireType = item.frTy;
                 const roundIndex = item.rIdx;
                 const roundType = item.rTyp;
-                // const roundStartTime = item.srTi;
+                const roundStartTime = item.srTi;
                 const betAmount = item.bAmt;
-                const winAmount = item.wAmt;
-                const winloss = winAmount - betAmount;
+                let winAmount = 0;
+
                 const betInfo = [{
                     betId: item.bId,
                     type: BetInfo.TYPE.BULLET,
@@ -766,10 +822,23 @@ class FishResultModel {
                     fishCount: 1,
                     roundTime: item.brTi
                 }];
-                let winInfo = [];
-                let winFishDetails = [];
+                
+                let jpWinAmount = 0;
+                const winInfo = [];
+                const winFishDetails = [];
                 if (item.wAmt > 0 || item.status === 'WIN' || !isEmpty(item.items)) {
-                    winInfo = [{
+                    // TODO hot fix, 1992 Kraken (fKd 60): set wAmt (fish win = 0) due to win amount come from itemRewards.
+                    if (gameresult.iId === '1992' && item.fKd == 60){
+                        item.wAmt = 0;
+                    }
+
+                    const itemRewards = !_.isEmpty(item.items) ? item.items.map(transformItemReward) : [];
+                    const jackpotRewards = !isEmpty(item.jpInf) ? item.jpInf.map(transformJackpotReward) : [];
+                    const eventRewards = !isEmpty(item.eIn) ? [new EventReward(item.eIn)] : [];
+
+                    jpWinAmount = _.sumBy(jackpotRewards, 'winAmount');
+
+                    winInfo.push(new WinInfo({
                         betId: item.bId,
                         type: BetInfo.TYPE.BULLET,
                         fishId: fishId,
@@ -779,34 +848,32 @@ class FishResultModel {
                         // win by bet
                         amount: item.wAmt,
                         // win by bet and item-rewards
-                        totalAmount: item.wAmt,
-                        totalRewardAmount: 0,
+                        // totalAmount: item.wAmt,
+                        // totalRewardAmount: 0,
                         // item-rewards
-                        // itemRewards: [],
+                        itemRewards,
+                        jackpotRewards,
+                        eventRewards,
                         // skillRewards: [],
                         fishCount: 1
-                    }];
-
-                    if(!isEmpty(item.items)) {
-                        winInfo[0]['itemRewards'] = item.items.map(transformItemReward);
-                    }
-
-                    if(!isEmpty(item.jpInf)) {
-                        jpWinAmount = item.jpInf[0].wAmt || 0;
-                        winInfo[0]['jackpotRewards'] = item.jpInf.map(transformJackpotReward);
-                    }
+                    }));
                 }
 
                 if (item.wAmt > 0 || item.status === 'WIN' ) {
-                    winFishDetails = [{
+                    winFishDetails.push({
                         fishId,
-                        winAmount: winAmount,
+                        winAmount: item.wAmt,
                         betId: item.bId,
                         betAmount,
-                    }];
+                    });
                 }
 
                 const fishStatus = (item.status.toLowerCase() === 'win') ? FishModel.FISH_STATUS.WIN : FishModel.FISH_STATUS.LOSE;
+
+                winAmount += _.sumBy(winInfo, 'totalAmount') || 0;
+
+                const winloss = winAmount - betAmount;
+                
                 let sessionStatus = FishModel.SESSION_STATUS.LOSE;
                 if (winloss > 0) sessionStatus = FishModel.SESSION_STATUS.WIN;
                 if (winloss == 0) sessionStatus = FishModel.SESSION_STATUS.DRAW;
@@ -832,7 +899,7 @@ class FishResultModel {
                     fireType,
                     roundIndex,
                     roundType,
-                    // roundStartTime,
+                    roundStartTime,
 
                     // v0 fields
                     userType: userInfo.userType,
@@ -877,7 +944,6 @@ class FishResultModel {
             if (gameresult.cat !== 'fish') {
                 return [];
             }
-            let jpWinAmount = 0;
             const serviceId = gameresult.iId || '';
             const userId = gameresult.uId;
             const userInfo = await userService.getUserInfo({ userId, userType: gameresult.uTp.toLowerCase(), displayName: gameresult.dn });
@@ -893,7 +959,7 @@ class FishResultModel {
             const timestamp = cont.tiUtc;
             const refFishId = FishResultModel.getRefFishId(specialType);
             const betAmount = 0; // cont.bAmt
-            const winAmount = cont.wAmt;
+            let winAmount = cont.wAmt;
 
             // tranform item-summaries
             const itemRewardSummaries = [];
@@ -911,21 +977,25 @@ class FishResultModel {
             }
 
             // const betInfo = [];
-            const winInfo = [{
+            const itemRewards = !_.isEmpty(cont.items) ? cont.items.map(transformItemReward) : [];
+            const jackpotRewards = !_.isEmpty(cont.jpInf) ? cont.jpInf.map(transformJackpotReward): [];
+            const jpWinAmount = _.sumBy(jackpotRewards, 'winAmount');
+
+            const winInfo = [new WinInfo({
                 betId: cont.bId,
                 type: specialType,
                 fishId: cont.fKd,
                 fishStatus: cont.status,
-                totalAmount: cont.wAmt,
-                totalRewardAmount: 0,
+                // totalAmount: cont.wAmt,
+                // totalRewardAmount: 0,
                 // item-rewards
-                itemRewards: !_.isEmpty(cont.items) ? cont.items.map(transformItemReward) : [], // [ItemReward] 
+                itemRewards,
                 itemRewardSummaries, // [ItemRewardSummary]
-                jackpotRewards: !_.isEmpty(cont.jpInf) ? cont.jpInf.map(transformJackpotReward): [],
-                // fishCount: 0,
+                jackpotRewards,
+                fishCount: 0,
                 // walletAmount : cont.walletAmt || 0
-            }];
-            jpWinAmount = !_.isEmpty(cont.jpInf) ? cont.jpInf[0].wAmt || 0 : 0;
+            })];
+            winAmount += _.sumBy(winInfo, 'totalAmount');
 
             const winloss = winAmount;
             let sessionStatus = FishModel.SESSION_STATUS.LOSE;
@@ -1021,7 +1091,8 @@ function transformItemReward(data) {
         type :data.type || UNKNOWN, // 1 2 3 4 5 6 7
         unitAmount: data.unitAmount || 0,
         amount: data.amount || 0,
-        count: data.count || 0
+        count: data.count || 0,
+        pwrAmount : data.pwrAmount || 0
     }
 }
 
