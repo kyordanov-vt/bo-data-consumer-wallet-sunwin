@@ -43,6 +43,7 @@ class BetInfo {
         BORIS: 'boris',
         FIRE_STORM: 'fire-storm',
         POISON: 'poison',
+        DRAGON: 'dragon'
     }
 }
 
@@ -284,6 +285,7 @@ class FishResultModel {
         BORIS_END_SESSION: 'BorisEndSession',
         FIRE_STORM: 'FireStorm',
         FIRE_STORM_END_SESSION: 'FireStormEndSession',
+        DRAGON_BALL_END_SESSION: 'DragonBallInfo',
         POISON: 'Poison',
     }
 
@@ -323,6 +325,8 @@ class FishResultModel {
                 return FishResultModel.buildEndSessionSpecialBet(BetInfo.TYPE.FIRE_STORM, gameresult, rawMsg);
             case logType === this.LOG_TYPE.BORIS_END_SESSION:
                 return FishResultModel.buildEndSessionSpecialBet(BetInfo.TYPE.BORIS, gameresult, rawMsg);
+            case logType === this.LOG_TYPE.DRAGON_BALL_END_SESSION:
+                return FishResultModel.buildEndSessionSpecialBet(BetInfo.TYPE.DRAGON, gameresult, rawMsg);
             default:
                 return [];
         }
