@@ -1,6 +1,7 @@
 const logger = require('../../../../lib/logger');
 const telegram = require('../../../../lib/telegram');
 const config = require('../../../../config');
+const _ = require('lodash');
 
 class FishEventMidAutumnResultModel {
     constructor(data) {
@@ -11,6 +12,9 @@ class FishEventMidAutumnResultModel {
     static fromFishResult(fishResult) {
       try {
         const fishResultData = fishResult.msg;
+        const midAutumnData = _.get(fishResultData , 'metaData.midAutumn');
+        const hasCombination =  midAutumnData && midAutumnData.combinationId && !_.isEmpty(midAutumnData.currentItems);
+        const combination = hasCombination ? midAutumnData.currentItems : [];
         return new FishEventMidAutumnResultModel({
           msg : {
             userId      : fishResultData.userId,
@@ -19,10 +23,10 @@ class FishEventMidAutumnResultModel {
             userBrand   : fishResultData.userBrand,
             serviceId   : fishResultData.serviceId,
             timestamp   : fishResultData.timestamp,
-            combination : fishResultData.eventMidAutumnInfo.combinationItems.listCurrentItem || [],
+            combination,
             betAmt      : fishResultData.betAmount,
-            eventAmt    : fishResultData.eventMidAutumnInfo.amount,
-            winAmt      : fishResultData.winAmount
+            eventAmt    : fishResultData.winInfo[0].totalRewardAmount || 0,
+            winAmt      : fishResultData.winAmount || 0
           },
           rawMsg : fishResultData.rawMsg
         });
