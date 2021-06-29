@@ -43,7 +43,9 @@ const GODZILLA_TYPE_WIN = {
 }
 
 const EVENT_TYPE = {
-  MID_AUTUMN: 'mid-autumn'
+  MID_AUTUMN: 'mid-autumn',
+  MID_AUTUMN_ITEM : 'mid-autumn-item',
+  MID_AUTUMN_COMBINATION: 'mid-autumn-combination',
 }
 
 class FishResultModel {
@@ -394,28 +396,6 @@ class FishResultModel {
             eventNewYearInfo.lixiCount = eventNewYearInfoObj.currentItemCount || 0;
           }
 
-          //mid-autumn
-          const eventMidAutumnInfo = {items : {}, combinationItems : {}, amount: 0}; //
-          if(gameresult.logInfo.result.eventItem && gameresult.logInfo.result.eventItem.type === EVENT_TYPE.MID_AUTUMN) 
-          {
-            const eventMidAutumnInfoObj = gameresult.logInfo.result.eventItem;
-            if(!_.isEmpty(eventMidAutumnInfoObj.itemIds)) {
-              eventMidAutumnInfo.items = {
-                id: eventMidAutumnInfoObj.wonItemId, //win itemId
-                listCurrentItem: eventMidAutumnInfoObj.itemIds //current winItems
-              }
-            }
-
-            if(!_.isEmpty(eventMidAutumnInfoObj.combinationItems)) {
-              eventMidAutumnInfo.combinationItems = {
-                id: eventMidAutumnInfoObj.combinationId, //combinationId
-                listCurrentItem: eventMidAutumnInfoObj.combinationItems
-              }
-            }
-
-            eventMidAutumnInfo.amount = eventMidAutumnInfoObj.wAmt || 0;
-          }
-
           // ghostShip
           let ghostShipInfo;
           if(sessionType === FishResultModel.FISH_SESSION_TYPE.GHOST_SHIP) {
@@ -474,7 +454,6 @@ class FishResultModel {
             miniBossInfo,
             eventSanta,
             eventNewYearInfo,
-            eventMidAutumnInfo,
             isAuto               : gameresult.logInfo.result.isAuto || false,
             isSkipped            : FishResultModel._ignoreFishResult(gameresult),
 
@@ -554,7 +533,7 @@ class FishResultModel {
     }
 
     isMidAutumn() {
-        return this.msg && this.msg.eventMidAutumnInfo && this.msg.eventMidAutumnInfo.amount > 0;
+      return _.get(this, 'msg.metaData.midAutumn', {});
     }
 
     isEuro21() {
@@ -605,6 +584,7 @@ class FishResultModel {
         const betId = _.get(gameresult, 'logInfo.result.betId');
         const type = FISH_SESSION_TYPE.BULLET;
         const fishId = _.get(gameresult, 'logInfo.result.fishKind');
+        const winAmountByBet = _.get(gameresult, 'logInfo.result.winAmount', 0);
 
         // corona
         const eventInfo = _.get(gameresult, 'logInfo.result.eventItem', {});
@@ -636,9 +616,26 @@ class FishResultModel {
           }
         }
 
-        const eventMidAutumn = gameresult.logInfo.result.eventItem && gameresult.logInfo.result.eventItem.type === EVENT_TYPE.MID_AUTUMN;
-        if(eventMidAutumn) {
-          const eventMidAutumnInfo = gameresult.logInfo.result.eventItem;
+        const miniBoss = _.get(gameresult, 'logInfo.result.miniBossInfo');
+        if(miniBoss) {
+          metaData['miniBoss'] = miniBoss;     
+        }
+
+        //mid-autumn
+        const eventMidAutumnInfo = _.get(gameresult, 'logInfo.result.eventItem');
+        const isMidAutumnEvent = eventMidAutumnInfo && eventMidAutumnInfo.type === EVENT_TYPE.MID_AUTUMN;
+        if(isMidAutumnEvent) 
+        {
+          //metaData
+          const getCurrentItems = () => {
+            //if have combination
+            if(eventMidAutumnInfo.combinationId > 0 || !_.isEmpty(eventMidAutumnInfo.combinationItems))
+              return eventMidAutumnInfo.combinationItems;
+            else if(!_.isEmpty(eventMidAutumnInfo.itemIds))
+              return eventMidAutumnInfo.itemIds;
+            return [];
+          };
+
           metaData['midAutumn'] = {
             // id: eventMidAutumnInfo.id,
             status: eventMidAutumnInfo.status,
@@ -646,22 +643,17 @@ class FishResultModel {
             startTime: eventMidAutumnInfo.startTime,
             endTime: eventMidAutumnInfo.endTime,
             totalTime: eventMidAutumnInfo.totalTime,
-            currentItems: eventMidAutumnInfo.itemIds,
+            combinationId: eventMidAutumnInfo.combinationId,
+            currentItems: getCurrentItems(),
             amount: eventMidAutumnInfo.wAmt
           };     
-
         }
 
-        const miniBoss = _.get(gameresult, 'logInfo.result.miniBossInfo');
-        if(miniBoss) {
-          metaData['miniBoss'] = miniBoss;     
-        }
-
-        const winAmountByBet = _.get(gameresult, 'logInfo.result.winAmount', 0);
         if(
           winAmountByBet > 0 || 
           _.get(gameresult, 'logInfo.result.eventEuro21Info.itemId') ||
-          miniBoss
+          miniBoss || 
+          isMidAutumnEvent
         ) {
           const itemRewards = [];
           let totalWinEuro21 = 0;
@@ -714,6 +706,21 @@ class FishResultModel {
             });
             totalCoronaRewardAmount = eventCoronaInfo.wAmt;
           }
+
+          //Mid autumn itemsReward
+          let totalMidAutumnRewardAmount = 0;
+          const wonItemId = _.get(eventMidAutumnInfo, 'wonItemId');
+          
+          if(wonItemId) {
+            itemRewards.push({
+              id: eventMidAutumnInfo.wAmt > 0 ? EVENT_TYPE.MID_AUTUMN_COMBINATION : EVENT_TYPE.MID_AUTUMN_ITEM,
+              type: wonItemId,
+              unitAmount: eventMidAutumnInfo.reward,
+              amount: eventMidAutumnInfo.wAmt || 0,
+              count: 1,
+            });
+            totalMidAutumnRewardAmount = eventMidAutumnInfo.wAmt;
+          }
           
           const totalRewardAmount = _.isEmpty(itemRewards) ? 0 : _.sumBy(itemRewards, 'amount');
           winInfo.push({
@@ -725,7 +732,7 @@ class FishResultModel {
             amount: winAmountByBet,
             // totalAmount: winAmountByBet + totalRewardAmount,
             // winAmountByBet is include miniboss gold reward 
-            totalAmount: winAmountByBet + totalWinEuro21 + totalCoronaRewardAmount,
+            totalAmount: winAmountByBet + totalWinEuro21 + totalCoronaRewardAmount + totalMidAutumnRewardAmount,
             fishCount: 1,
             itemRewards,
             totalRewardAmount
