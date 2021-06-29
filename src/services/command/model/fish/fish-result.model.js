@@ -42,6 +42,10 @@ const GODZILLA_TYPE_WIN = {
   JACKPOT: "Jackpot",
 }
 
+const EVENT_TYPE = {
+  MID_AUTUMN: 'mid-autumn'
+}
+
 class FishResultModel {
     constructor(data) {
         Object.assign(this, data);
@@ -390,6 +394,28 @@ class FishResultModel {
             eventNewYearInfo.lixiCount = eventNewYearInfoObj.currentItemCount || 0;
           }
 
+          //mid-autumn
+          const eventMidAutumnInfo = {items : {}, combinationItems : {}, amount: 0}; //
+          if(gameresult.logInfo.result.eventItem && gameresult.logInfo.result.eventItem.type === EVENT_TYPE.MID_AUTUMN) 
+          {
+            const eventMidAutumnInfoObj = gameresult.logInfo.result.eventItem;
+            if(!_.isEmpty(eventMidAutumnInfoObj.itemIds)) {
+              eventMidAutumnInfo.items = {
+                id: eventMidAutumnInfoObj.wonItemId, //win itemId
+                listCurrentItem: eventMidAutumnInfoObj.itemIds //current winItems
+              }
+            }
+
+            if(!_.isEmpty(eventMidAutumnInfoObj.combinationItems)) {
+              eventMidAutumnInfo.combinationItems = {
+                id: eventMidAutumnInfoObj.combinationId, //combinationId
+                listCurrentItem: eventMidAutumnInfoObj.combinationItems
+              }
+            }
+
+            eventMidAutumnInfo.amount = eventMidAutumnInfoObj.wAmt || 0;
+          }
+
           // ghostShip
           let ghostShipInfo;
           if(sessionType === FishResultModel.FISH_SESSION_TYPE.GHOST_SHIP) {
@@ -448,6 +474,7 @@ class FishResultModel {
             miniBossInfo,
             eventSanta,
             eventNewYearInfo,
+            eventMidAutumnInfo,
             isAuto               : gameresult.logInfo.result.isAuto || false,
             isSkipped            : FishResultModel._ignoreFishResult(gameresult),
 
@@ -524,6 +551,10 @@ class FishResultModel {
 
     isSanta() {
         return this.msg && this.msg.eventSanta && this.msg.eventSanta.goldReward > 0;
+    }
+
+    isMidAutumn() {
+        return this.msg && this.msg.eventMidAutumnInfo && this.msg.eventMidAutumnInfo.amount > 0;
     }
 
     isEuro21() {
@@ -604,6 +635,23 @@ class FishResultModel {
             currentItems: eventEuro21Info.listCurrentItem
           }
         }
+
+        const eventMidAutumn = gameresult.logInfo.result.eventItem && gameresult.logInfo.result.eventItem.type === EVENT_TYPE.MID_AUTUMN;
+        if(eventMidAutumn) {
+          const eventMidAutumnInfo = gameresult.logInfo.result.eventItem;
+          metaData['midAutumn'] = {
+            // id: eventMidAutumnInfo.id,
+            status: eventMidAutumnInfo.status,
+            fishKind: eventMidAutumnInfo.fishKind,
+            startTime: eventMidAutumnInfo.startTime,
+            endTime: eventMidAutumnInfo.endTime,
+            totalTime: eventMidAutumnInfo.totalTime,
+            currentItems: eventMidAutumnInfo.itemIds,
+            amount: eventMidAutumnInfo.wAmt
+          };     
+
+        }
+
         const miniBoss = _.get(gameresult, 'logInfo.result.miniBossInfo');
         if(miniBoss) {
           metaData['miniBoss'] = miniBoss;     

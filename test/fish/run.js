@@ -1,3 +1,4 @@
+const testFish1993 = require('../fish/model/fish-v0/test-fish-result-1993');
 const testFish1990 = require('../fish/model/fish-v0/test-fish-result-1990');
 const testFish1998 = require('../fish/model/fish-v0/test-fish-result-1998');
 const testFish1999 = require('../fish/model/fish-v0/test-fish-result-1999');
@@ -10,6 +11,7 @@ const testFish1999new = require('../fish/model/fish-v1/fish-1999/test-fish-resul
 
 async function run(){
     //FishV0
+    await testFish1993.runTest();
     await testFish1990.runTest();
     await testFish1998.runTest();
     await testFish1999.runTest();
