@@ -24,6 +24,8 @@ const logger = require('../../lib/logger');
 const config = require('../../config');
 const telegram = require('../../lib/telegram');
 const { LOG_TYPE } = require('../command/model/fish-v1/fish-result.model');
+const FishEventMidAutumnResultModel = require('../command/model/fish/fish-event-mid-autumn-result.model');
+const FishEventMidAutumnCommand = require('../command/model/fish/fish-event-mid-autumn-result.command');
 
 const NB_PROCESS_MSG = config.NB_PROCESS_MSG || 50;
 const INTERVAL_PROCESS_TIME = config.INTERVAL_PROCESS_TIME || 2000;
@@ -127,6 +129,13 @@ class FishMessageHandler extends MessageHandler{
             const fishSantaData = FishEventSantaResultModel.fromFishResult(fishResultData);
             const fishEventSantaCommand = new FishEventSantaCommand({ data: fishSantaData });
             this.commandManager.push(fishEventSantaCommand);
+          }
+
+          // fish event mid autumn
+          if(fishResultData.isMidAutumn()) {
+            const fishMidAutumnData = FishEventMidAutumnResultModel.fromFishResult(fishResultData);
+            const fishEventMidAutumnCommand = new FishEventMidAutumnCommand({ data: fishMidAutumnData });
+            this.commandManager.push(fishEventMidAutumnCommand);
           }
 
           // fish euro21
