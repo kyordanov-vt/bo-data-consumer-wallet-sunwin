@@ -23,6 +23,8 @@ class FishEventMidAutumnResultModel {
             userBrand   : fishResultData.userBrand,
             serviceId   : fishResultData.serviceId,
             timestamp   : fishResultData.timestamp,
+            gameRoundId : fishResultData.sessionId,
+            tableType   : fishResultData.tableType,
             combination,
             betAmt      : fishResultData.betAmount,
             eventAmt    : fishResultData.winInfo[0].totalRewardAmount || 0,
