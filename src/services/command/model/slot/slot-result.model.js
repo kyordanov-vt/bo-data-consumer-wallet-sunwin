@@ -123,7 +123,9 @@ class SlotResultModel {
               }
           }
 
-          const metaData = {};
+          const metaData = {
+            prevPlaySessionId: gameresult.logInfo.result.prevPlaySessionId
+          };
           
           if (gameresult.internal === '9969') {
             metaData.czTalwAmt = gameresult.logInfo.result.czTalwAmt;
