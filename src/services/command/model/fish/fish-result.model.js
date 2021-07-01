@@ -647,6 +647,8 @@ class FishResultModel {
             endTime: eventMidAutumnInfo.endTime,
             totalTime: eventMidAutumnInfo.totalTime,
             combinationId: eventMidAutumnInfo.combinationId,
+            avgBetAmt: eventMidAutumnInfo.avgBetAmt,
+            multiplier: eventMidAutumnInfo.multiplier,
             currentItems: getCurrentItems(),
             amount: eventMidAutumnInfo.wAmt
           };     
