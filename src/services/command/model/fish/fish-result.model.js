@@ -533,7 +533,10 @@ class FishResultModel {
     }
 
     isMidAutumn() {
-      return _.get(this, 'msg.metaData.midAutumn', {});
+      //only check if has combinations
+      const midAutumnData = _.get(this.msg, 'metaData.midAutumn');
+      const hasCombination =  midAutumnData && midAutumnData.combinationId && !_.isEmpty(midAutumnData.currentItems);
+      return hasCombination;
     }
 
     isEuro21() {

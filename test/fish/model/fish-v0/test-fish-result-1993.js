@@ -90,6 +90,12 @@ async function testEventMidAutumn_Items() {
         console.log(JSON.stringify(fish_log_output.msg));
         runTestFail(SERVICE,funcName,differences);
     }
+
+    //check log will pass isMidAutumn (hascombination to build model mid-autumn-index)
+    const passHasCombination = fish_log_output.isMidAutumn(fish_log_output);
+    if(passHasCombination) {
+        runTestFail(SERVICE,funcName,'Logic check mid autumn item with combination fail');
+    }
     runTestSuccess(SERVICE,funcName);
 }
 
@@ -117,6 +123,12 @@ async function testEventMidAutumn_Combination() {
     if (differences) {
         console.log(JSON.stringify(fish_log_output.msg));
         runTestFail(SERVICE,funcName,differences);
+    }
+
+    //check log will pass isMidAutumn (hascombination to build model mid-autumn-index)
+    const passHasCombination = fish_log_output.isMidAutumn(fish_log_output);
+    if(!passHasCombination) {
+        runTestFail(SERVICE,funcName,'Logic check mid autumn with combination fail');
     }
     runTestSuccess(SERVICE,funcName);
 }
