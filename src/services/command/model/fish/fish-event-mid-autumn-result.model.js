@@ -24,6 +24,7 @@ class FishEventMidAutumnResultModel {
             timestamp   : fishResultData.timestamp,
             gameRoundId : fishResultData.sessionId,
             tableType   : fishResultData.tableType,
+            avgBetAmt   : fishResultData.avgBetAmt,
             combination,
             betAmt      : fishResultData.betAmount,
             eventAmt    : fishResultData.winInfo[0].totalRewardAmount || 0,
