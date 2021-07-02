@@ -13,7 +13,7 @@ class FishEventMidAutumnResultModel {
       try {
         const fishResultData = fishResult.msg;
         const midAutumnData = _.get(fishResultData , 'metaData.midAutumn');
-        const combination = midAutumnData.currentItems;
+        const combination = midAutumnData.combinationItems;
         return new FishEventMidAutumnResultModel({
           msg : {
             userId      : fishResultData.userId,
