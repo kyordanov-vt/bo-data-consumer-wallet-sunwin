@@ -535,7 +535,7 @@ class FishResultModel {
     isMidAutumn() {
       //only check if has combinations
       const midAutumnData = _.get(this.msg, 'metaData.midAutumn');
-      const hasCombination =  midAutumnData && midAutumnData.combinationId && !_.isEmpty(midAutumnData.currentItems);
+      const hasCombination =  midAutumnData && midAutumnData.combinationId && !_.isEmpty(midAutumnData.combinationItems);
       return hasCombination;
     }
 
@@ -630,15 +630,6 @@ class FishResultModel {
         if(isMidAutumnEvent) 
         {
           //metaData
-          const getCurrentItems = () => {
-            //if have combination
-            if(eventMidAutumnInfo.combinationId > 0 || !_.isEmpty(eventMidAutumnInfo.combinationItems))
-              return eventMidAutumnInfo.combinationItems;
-            else if(!_.isEmpty(eventMidAutumnInfo.itemIds))
-              return eventMidAutumnInfo.itemIds;
-            return [];
-          };
-
           metaData['midAutumn'] = {
             // id: eventMidAutumnInfo.id,
             status: eventMidAutumnInfo.status,
@@ -647,9 +638,11 @@ class FishResultModel {
             endTime: eventMidAutumnInfo.endTime,
             totalTime: eventMidAutumnInfo.totalTime,
             combinationId: eventMidAutumnInfo.combinationId,
+            combinationItems: eventMidAutumnInfo.combinationItems,
             avgBetAmt: eventMidAutumnInfo.avgBetAmt,
             multiplier: eventMidAutumnInfo.multiplier,
-            currentItems: getCurrentItems(),
+            wonItemId: eventMidAutumnInfo.wonItemId,
+            currentItems: eventMidAutumnInfo.itemIds,
             amount: eventMidAutumnInfo.wAmt
           };     
         }
