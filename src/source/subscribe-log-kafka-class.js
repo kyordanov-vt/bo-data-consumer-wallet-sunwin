@@ -3,7 +3,7 @@ const { KafkaConsumer, KafkaProducer } = require("kafka-lib");
 const { ERR_MSG_REASON } = require("./subscribe-constants");
 const logger = require("../lib/logger");
 const config = require("../config");
-
+const cron = require('node-cron');
 class SubscribeLogSync {
   constructor(
     clientId = "subscribe-tracking-log-game-worker",
@@ -30,6 +30,11 @@ class SubscribeLogSync {
     msgHandler.setEmitErrorMessage(this._emitErrorMessage.bind(this));
 
     this.forceStop = false;
+
+    this.recievedMessageCount = {
+      '1m' : 0,
+      '5m' : 0
+    }
   }
 
   start() {
@@ -51,6 +56,9 @@ class SubscribeLogSync {
 
     this.kafkaConsumer.registerHandler(async (messageList, heartbeat) => {
       const originalMessageList = messageList;
+
+      this.recievedMessageCount['1m'] += originalMessageList ? originalMessageList.length : 0;
+      this.recievedMessageCount['5m'] += originalMessageList ? originalMessageList.length : 0;
 
       this._checkAndTurnConsumerStatus();
 
@@ -109,6 +117,8 @@ class SubscribeLogSync {
     this.kafkaProducer.start();
 
     logger.logDebug("Service started: %j, %s", this.subscribeTopics, this.subscribeGroupId);
+
+    this._startCronCalculateMessageConsumed();
   }
 
   stop(cb) {
@@ -210,6 +220,17 @@ class SubscribeLogSync {
     } else {
       this._resumeConsumer();
     }
+  }
+
+  _startCronCalculateMessageConsumed() {
+    cron.schedule(`*/1 * * * *`, () => {
+      console.log('Report count message in 1m - ', this.clientId, '-', this.recievedMessageCount['1m'], 'message(s)');
+      this.recievedMessageCount['1m'] = 0;
+    })
+    cron.schedule(`*/5 * * * *`, () => {
+      console.log('Report count message in 5m - ', this.clientId, '-', this.recievedMessageCount['5m'], 'message(s)');
+      this.recievedMessageCount['5m'] = 0;
+    })
   }
 }
 
