@@ -119,6 +119,10 @@ class WalletResultModel {
       const gameData = request.data || {};
       gameResult.userId = gameResult.userId || request.uid;
 
+      const requestInf = (gameResult.logInfo && gameResult.logInfo.request) || {};
+      const requestInfData = requestInf.data || {};
+
+
       if (gameData.game_id == 'ktf_1998') {
         // Support Prod fish 2.
         gameResult.userType = 'user';
@@ -161,6 +165,7 @@ class WalletResultModel {
         service_category: gameData.game_id && gameData.game_id.split('_')[0],
         ticket_id: gameData.game_ticket_id,
         game_round_id: gameData.game_round_id,
+        player_round_id: requestInfData.playerRoundId,
         transaction_id: request.transaction_id,
         ref_id: request.reference_id,
         session_timestamp: gameResult.timeUTC,
