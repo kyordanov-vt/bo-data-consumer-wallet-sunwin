@@ -708,13 +708,26 @@ class FishResultModel {
           //Mid autumn itemsReward
           let totalMidAutumnRewardAmount = 0;
           const wonItemId = _.get(eventMidAutumnInfo, 'wonItemId');
-          
+          const combinationId= _.get(eventMidAutumnInfo, 'combinationId');
+          const combinationItems = _.get(eventMidAutumnInfo, 'combinationItems',[]);
           if(wonItemId) {
+            //check has combination
+            if(!_.isEmpty(combinationItems)) {
+              itemRewards.push({
+                id: EVENT_TYPE.MID_AUTUMN_COMBINATION,
+                type: `${combinationId}_${combinationItems.join('')}`,
+                unitAmount: eventMidAutumnInfo.reward,
+                amount: eventMidAutumnInfo.winAmt,
+                count: 1,
+              });
+            }
+
+            //item
             itemRewards.push({
-              id: eventMidAutumnInfo.wAmt > 0 ? EVENT_TYPE.MID_AUTUMN_COMBINATION : EVENT_TYPE.MID_AUTUMN_ITEM,
+              id: EVENT_TYPE.MID_AUTUMN_ITEM,
               type: wonItemId,
-              unitAmount: eventMidAutumnInfo.reward,
-              amount: eventMidAutumnInfo.wAmt || 0,
+              unitAmount: 0,
+              amount: 0,
               count: 1,
             });
             totalMidAutumnRewardAmount = eventMidAutumnInfo.wAmt;
