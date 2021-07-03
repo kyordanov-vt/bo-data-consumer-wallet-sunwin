@@ -717,7 +717,7 @@ class FishResultModel {
                 id: EVENT_TYPE.MID_AUTUMN_COMBINATION,
                 type: `${combinationId}_${combinationItems.join('')}`,
                 unitAmount: eventMidAutumnInfo.reward,
-                amount: eventMidAutumnInfo.winAmt,
+                amount: eventMidAutumnInfo.wAmt,
                 count: 1,
               });
             }
