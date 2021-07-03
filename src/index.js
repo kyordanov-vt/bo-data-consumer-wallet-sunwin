@@ -44,7 +44,7 @@ const slotSubscribeLog = new SubscribeLog(
     config.MAX_NB_MSG,
     ['slot'],
     ['kts'],
-    ['kts_6999'],
+    ['kts_6999', 'kts_6998'],
     'bo-forward-retry'
 );
 serverReload.addHandler(slotSubscribeLog);
