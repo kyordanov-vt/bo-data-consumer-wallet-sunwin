@@ -2,7 +2,8 @@ const diff = require('deep-diff');
 const {
     compareRawMessage,
     runTestFail,
-    runTestSuccess
+    runTestSuccess,
+    testModelFish
 } = require('../../../../common/test-util');
 const fs = require('fs');
 const path = require("path");
@@ -35,6 +36,7 @@ async function testNormalFishLose() {
     
     fish_log_output.forEach( fishResultData => {
         compareRawMessage(fishResultData, fish_log_raw_message);
+        testModelFish(fishResultData, SERVICE, funcName);
     })
 
     const differences = diff(fish_log_output_cloned, fish_log_expected);
@@ -43,6 +45,7 @@ async function testNormalFishLose() {
         console.log(`data: ${JSON.stringify(fish_log_output_cloned[0].msg)}`);
         runTestFail(SERVICE,funcName,differences);
     }
+
     runTestSuccess(SERVICE,funcName);
 }
 
@@ -58,6 +61,7 @@ async function testNormalFishWin() {
 
     fish_log_output.forEach( fishResultData => {
         compareRawMessage(fishResultData, fish_log_raw_message);
+        testModelFish(fishResultData, SERVICE, funcName);
     })
 
     const differences = diff(fish_log_output_cloned, fish_log_expected);
@@ -66,6 +70,7 @@ async function testNormalFishWin() {
         console.log(`data: ${JSON.stringify(fish_log_output_cloned)}`);
         runTestFail(SERVICE,funcName,differences);
     }
+
     runTestSuccess(SERVICE,funcName);
 }
 
@@ -84,6 +89,7 @@ async function testFish_Bomb_43_Lose() {
 
     fish_log_output.forEach( fishResultData => {
         compareRawMessage(fishResultData, fish_log_raw_message);
+        testModelFish(fishResultData, SERVICE, funcName);
     })
 
     const differences = diff(fish_log_output_cloned, fish_log_expected);
@@ -92,6 +98,7 @@ async function testFish_Bomb_43_Lose() {
         console.log(`data: ${JSON.stringify(fish_log_output_cloned)}`);
         runTestFail(SERVICE,funcName,differences);
     }
+
     runTestSuccess(SERVICE,funcName);
 }
 
@@ -106,6 +113,7 @@ async function testFish_Bomb_43_Win() {
     
     fish_log_output.forEach( fishResultData => {
         compareRawMessage(fishResultData, fish_log_raw_message);
+        testModelFish(fishResultData, SERVICE, funcName);
     })
 
     const differences = diff(fish_log_output_cloned, fish_log_expected);
@@ -114,6 +122,7 @@ async function testFish_Bomb_43_Win() {
         console.log(`data: ${JSON.stringify(fish_log_output_cloned)}`);
         runTestFail(SERVICE,funcName,differences);
     }
+
     runTestSuccess(SERVICE,funcName);
 }
 
@@ -138,6 +147,7 @@ async function testFish_Bomb_43_Skill_Effect() {
 
     fish_log_output.forEach( fishResultData => {
         compareRawMessage(fishResultData, fish_log_raw_message);
+        testModelFish(fishResultData, SERVICE, funcName);
     })
 
     const differences = diff(fish_log_output_cloned, fish_log_expected);
@@ -146,6 +156,7 @@ async function testFish_Bomb_43_Skill_Effect() {
         console.log(`data: ${JSON.stringify(fish_log_output_cloned[0].msg)}`);
         runTestFail(SERVICE,funcName,differences);
     }
+
     runTestSuccess(SERVICE,funcName);
 }
 
@@ -164,6 +175,7 @@ async function testFish_FireStorm_49_Lose() {
 
     fish_log_output.forEach( fishResultData => {
         compareRawMessage(fishResultData, fish_log_raw_message);
+        testModelFish(fishResultData, SERVICE, funcName);
     })
 
     const differences = diff(fish_log_output_cloned, fish_log_expected);
@@ -172,6 +184,7 @@ async function testFish_FireStorm_49_Lose() {
         console.log(`data: ${JSON.stringify(fish_log_output_cloned)}`);
         runTestFail(SERVICE,funcName,differences);
     }
+
     runTestSuccess(SERVICE,funcName);
 }
 
@@ -193,6 +206,7 @@ async function testFish_FireStorm_49_Win() {
     
     fish_log_output.forEach( fishResultData => {
         compareRawMessage(fishResultData, fish_log_raw_message);
+        testModelFish(fishResultData, SERVICE, funcName);
     })
 
     const differences = diff(fish_log_output_cloned, fish_log_expected);
@@ -201,6 +215,7 @@ async function testFish_FireStorm_49_Win() {
         console.log(`data: ${JSON.stringify(fish_log_output_cloned[0].msg)}`);
         runTestFail(SERVICE,funcName,differences);
     }
+
     runTestSuccess(SERVICE,funcName);
 }
 
@@ -218,6 +233,7 @@ async function testFish_FireStorm_49_Skill_Effect() {
 
     fish_log_output.forEach( fishResultData => {
         compareRawMessage(fishResultData, fish_log_raw_message);
+        // testModelFish(fishResultData, SERVICE, funcName); // xxxx
     })
 
     const differences = diff(fish_log_output_cloned, fish_log_expected);
@@ -228,6 +244,7 @@ async function testFish_FireStorm_49_Skill_Effect() {
         fs.writeFileSync(fullPath, JSON.stringify(fish_log_output_cloned));
         runTestFail(SERVICE,funcName,differences);
     }
+
     runTestSuccess(SERVICE,funcName);
 }
 
@@ -251,6 +268,7 @@ async function testFish_FireStorm_49_EndSession() {
 
     fish_log_output.forEach( fishResultData => {
         compareRawMessage(fishResultData, fish_log_raw_message);
+        // testModelFish(fishResultData, SERVICE, funcName); // xxxx
     })
 
     const differences = diff(fish_log_output_cloned, fish_log_expected);
@@ -259,6 +277,7 @@ async function testFish_FireStorm_49_EndSession() {
         console.log(`data: ${JSON.stringify(fish_log_output_cloned)}`);
         runTestFail(SERVICE,funcName,differences);
     }
+
     runTestSuccess(SERVICE,funcName);
 }
 
@@ -278,6 +297,7 @@ async function testFish_Drill_46_Lose() {
 
     fish_log_output.forEach( fishResultData => {
         compareRawMessage(fishResultData, fish_log_raw_message);
+        testModelFish(fishResultData, SERVICE, funcName);
     })
 
     const differences = diff(fish_log_output_cloned, fish_log_expected);
@@ -286,6 +306,7 @@ async function testFish_Drill_46_Lose() {
         console.log(`data: ${JSON.stringify(fish_log_output_cloned)}`);
         runTestFail(SERVICE,funcName,differences);
     }
+
     runTestSuccess(SERVICE,funcName);
 }
 
@@ -307,6 +328,7 @@ async function testFish_Drill_46_Win() {
     
     fish_log_output.forEach( fishResultData => {
         compareRawMessage(fishResultData, fish_log_raw_message);
+        testModelFish(fishResultData, SERVICE, funcName);
     })
 
     const differences = diff(fish_log_output_cloned, fish_log_expected);
@@ -315,6 +337,7 @@ async function testFish_Drill_46_Win() {
         console.log(`data: ${JSON.stringify(fish_log_output_cloned)}`);
         runTestFail(SERVICE,funcName,differences);
     }
+
     runTestSuccess(SERVICE,funcName);
 }
 
@@ -335,10 +358,9 @@ async function testFish_Drill_46_Skill_Effect() {
     const fish_log_output = await FishResultV1.buildV1(fish_log, fish_log_raw_message);
     const fish_log_output_cloned = JSON.parse(JSON.stringify(fish_log_output));
     
-
-
     fish_log_output.forEach( fishResultData => {
         compareRawMessage(fishResultData, fish_log_raw_message);
+        // testModelFish(fishResultData, SERVICE, funcName); // xxxx: improve winFish payout
     })
 
     const differences = diff(fish_log_output_cloned, fish_log_expected);
@@ -347,6 +369,7 @@ async function testFish_Drill_46_Skill_Effect() {
         console.log(`data: ${JSON.stringify(fish_log_output_cloned)}`);
         runTestFail(SERVICE,funcName,differences);
     }
+
     runTestSuccess(SERVICE,funcName);
 }
 
@@ -365,6 +388,7 @@ async function testFish_CrabKing_Win() {
 
     fish_log_output.forEach( fishResultData => {
         compareRawMessage(fishResultData, fish_log_raw_message);
+        testModelFish(fishResultData, SERVICE, funcName);
     })
 
     const differences = diff(fish_log_output_cloned, fish_log_expected);
@@ -373,6 +397,7 @@ async function testFish_CrabKing_Win() {
         console.log(`data: ${JSON.stringify(fish_log_output_cloned)}`);
         runTestFail(SERVICE,funcName,differences);
     }
+
     runTestSuccess(SERVICE,funcName);
 }
 

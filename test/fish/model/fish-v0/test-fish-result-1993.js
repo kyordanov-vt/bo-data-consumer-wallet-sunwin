@@ -2,7 +2,8 @@ var diff = require('deep-diff');
 const {
     compareRawMessage,
     runTestFail,
-    runTestSuccess
+    runTestSuccess,
+    testModelFish
 } = require('../../../common/test-util');
 
 const FishResultV0 = require('../../../../src/services/command/model/fish/fish-result.model');
@@ -34,17 +35,20 @@ async function testNormalFishWin() {
         console.log(JSON.stringify(fish_log_output.msg));
         runTestFail(SERVICE,funcName,differences);
     }
+
+    testModelFish(fish_log_output, SERVICE, funcName);
+
     runTestSuccess(SERVICE,funcName);
 }
 
 async function testNormalFishLose() {
     const funcName = `${SERVICE}${arguments.callee.name}`;
-    const fish_log = {"logType":"GameResult","requestType":"Command","category":"fish","service":"ktf_1993","internal":"1993","action":"Bet","logInfo":{"result":{"playSessionId":"b8a9b7c1-a7a2-470e-9db6-042ec0db682d","betAmt":2000,"betId":40,"dragonRound":"2a43e3c0-06e4-402b-9c96-eaec93c13f7a","payout":0,"multiplier":1,"fcate":"boss","skillBetAmt":0,"gameServerID":"6730","gameServerKind":"3","desk":"39437862-ab5d-411f-8e82-5fd2bb7566ce","winAmount":0,"bullet":2000,"earn":0,"fishKind":32,"fishID":320000,"bulletID":0,"ticketId":0,"bulletID2":"b3afe891-8cc4-4e6f-98f5-a62ae4acaf13","ticketId2":"b3afe891-8cc4-4e6f-98f5-a62ae4acaf13","currentWallet":96441680,"description":"Bet result - lose","status":"LOSE","isAuto":false,"fireType":3,"eventItem":{"id":"6bc0dec7-3d5e-4e07-b54e-4a1b3244975d","type":"mid-autumn","status":"running","fishKind":32,"wonItemId":4,"itemIds":[],"startTime":1624416030734,"endTime":1627108046764,"totalTime":2692016030,"combinationId":2,"combinationItems":[5,1,5,4,4],"reward":6000,"wAmt":6000,"avgBetAmt":2000,"multiplier":3}},"userId":"ktek_user1188"},"playSessionId":"b8a9b7c1-a7a2-470e-9db6-042ec0db682d","userId":"user1","userType":"USER","displayName":"                   HL","timeUTC":1625246732404};
+    const fish_log = {"logType":"GameResult","requestType":"Command","category":"fish","service":"ktf_1993","internal":"1993","action":"Bet","logInfo":{"result":{"playSessionId":"b8a9b7c1-a7a2-470e-9db6-042ec0db682d","betAmt":2000,"betId":40,"dragonRound":"","payout":180,"multiplier":1,"fcate":"normal-fish","skillBetAmt":0,"gameServerID":"6730","gameServerKind":"3","desk":"39437862-ab5d-411f-8e82-5fd2bb7566ce","winAmount":0,"bullet":2000,"earn":0,"fishKind":22,"fishID":260,"bulletID":0,"ticketId":0,"bulletID2":"88e169aa-a065-4960-9664-41a251f8d5c3","ticketId2":"88e169aa-a065-4960-9664-41a251f8d5c3","currentWallet":96493680,"description":"Bet result - lose","status":"LOSE","isAuto":false,"fireType":0},"userId":"user1"},"playSessionId":"b8a9b7c1-a7a2-470e-9db6-042ec0db682d","userId":"user1","userType":"USER","displayName":"                   HL","timeUTC":1625246723577};
     const fish_log_raw_message = {message : fish_log};
     const fish_log_expected = 
     {
         "rawMsg": fish_log_raw_message,
-        "msg": {"serviceId":"1999","sessionId":"4914272a-51dd-4900-8211-74d23fe25e11","sessionStatus":"lose","fishStatus":"lose","sessionType":"bullet","timestamp":1610617055264,"userId":"user1","totalBullet":1,"refFishId":5,"winAmount":0,"betAmount":1000,"winloss":-1000,"tableType":"vip","tableId":"8dde8663-f268-485c-be50-ed86d2193ee8","fireType":0,"metaData":{},"userType":"user","displayName":"USER 1","userBrand":"xxx","betIdsAggs":[{"betId":"50","count":1}],"fishIds":[5],"winFishDetails":[],"jpWinAmount":0,"godzillaInfo":null,"gameKind":"3","jpWinIds":[],"dragonRound":"","totalDragonBall":null,"isFinishedDragon":false,"eventSanta":null,"eventNewYearInfo":{"gold":[],"lixi":[],"lixiCount":0},"isAuto":true,"isSkipped":false,"formatVersion":"0-0","userInfo":{"userId":"user1","userType":"user","userBrand":"xxx","displayName":"USER 1"},"betInfo":[{"betId":50,"type":"bullet","unitAmount":1000,"amount":1000,"fishId":5,"fishCount":1}],"winInfo":[]},
+        "msg": {"serviceId":"1993","sessionId":"b8a9b7c1-a7a2-470e-9db6-042ec0db682d","sessionStatus":"lose","fishStatus":"lose","sessionType":"bullet","timestamp":1625246723577,"userId":"user1","totalBullet":1,"refFishId":22,"winAmount":0,"betAmount":2000,"winloss":-2000,"tableType":"vip","tableId":"39437862-ab5d-411f-8e82-5fd2bb7566ce","fireType":0,"metaData":{},"userType":"user","displayName":"                   HL","userBrand":"xxx","betIdsAggs":[{"betId":"40","count":1}],"fishIds":[22],"winFishDetails":[],"jpWinAmount":0,"godzillaInfo":null,"gameKind":"3","jpWinIds":[],"dragonRound":"","totalDragonBall":null,"isFinishedDragon":false,"eventSanta":null,"eventNewYearInfo":{"gold":[],"lixi":[],"lixiCount":0},"isAuto":false,"isSkipped":false,"formatVersion":"0-0","userInfo":{"userId":"user1","userType":"user","userBrand":"xxx","displayName":"                   HL"},"betInfo":[{"betId":40,"type":"bullet","unitAmount":2000,"amount":2000,"fishId":22,"fishCount":1}],"winInfo":[]},
         "transformVersion":"1.0",
         "_isValid":true
     }
@@ -60,6 +64,9 @@ async function testNormalFishLose() {
         console.log(JSON.stringify(fish_log_output.msg));
         runTestFail(SERVICE,funcName,differences);
     }
+
+    testModelFish(fish_log_output, SERVICE, funcName);
+
     runTestSuccess(SERVICE,funcName);
 }
 
@@ -96,6 +103,9 @@ async function testEventMidAutumn_Items() {
     if(passHasCombination) {
         runTestFail(SERVICE,funcName,'Logic check mid autumn item with combination fail');
     }
+
+    testModelFish(fish_log_output, SERVICE, funcName);
+
     runTestSuccess(SERVICE,funcName);
 }
 
@@ -129,6 +139,9 @@ async function testEventMidAutumn_Items_Dragon() {
     if(passHasCombination) {
         runTestFail(SERVICE,funcName,'Logic check mid autumn with combination fail');
     }
+
+    testModelFish(fish_log_output, SERVICE, funcName);
+
     runTestSuccess(SERVICE,funcName);
 }
 
@@ -163,6 +176,9 @@ async function testEventMidAutumn_Combination_Dragon() {
     if(!passHasCombination) {
         runTestFail(SERVICE,funcName,'Logic check mid autumn with combination fail');
     }
+
+    testModelFish(fish_log_output, SERVICE, funcName);
+
     runTestSuccess(SERVICE,funcName);
 }
 
@@ -199,6 +215,9 @@ async function testEventMidAutumn_Items_Miniboss() {
     if(passHasCombination) {
         runTestFail(SERVICE,funcName,'Logic check mid autumn with combination fail');
     }
+
+    testModelFish(fish_log_output, SERVICE, funcName);
+
     runTestSuccess(SERVICE,funcName);
 }
 
@@ -232,6 +251,9 @@ async function testEventMidAutumn_Combination_Miniboss() {
     if(!passHasCombination) {
         runTestFail(SERVICE,funcName,'Logic check mid autumn with combination fail');
     }
+
+    testModelFish(fish_log_output, SERVICE, funcName);
+
     runTestSuccess(SERVICE,funcName);
 }
 
@@ -267,6 +289,9 @@ async function testEventMidAutumn_Combination() {
     if(!passHasCombination) {
         runTestFail(SERVICE,funcName,'Logic check mid autumn with combination fail');
     }
+
+    testModelFish(fish_log_output, SERVICE, funcName);
+
     runTestSuccess(SERVICE,funcName);
 }
 
@@ -274,8 +299,8 @@ async function runTest() {
     console.log('\n===== Begin Unit Test Fish 1993 =====\n');
 
 
-    // await testNormalFishWin();
-    // await testNormalFishLose();
+    await testNormalFishWin();
+    await testNormalFishLose();
 
 
     // event trung thu

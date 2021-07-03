@@ -120,9 +120,6 @@ class FishMessageHandler extends MessageHandler{
         // default : Command - SKillResult - DragonBallInfo
         default:
           const fishResultData = await FishResultModel.build(gameresult, rawMsg);
-          if(!fishResultData.isValid() || fishResultData.isSkipped()) {
-            return;
-          }
       
           // fish event santa
           if(fishResultData.isSanta()) {
@@ -150,6 +147,10 @@ class FishMessageHandler extends MessageHandler{
             const fishCoronaData = FishCoronaResultModel.fromFishResult(fishResultData, rawMsg);
             const fishCoronaCommand = new FishCoronaCommand({ data: fishCoronaData });
             this.commandManager.push(fishCoronaCommand);
+          }
+
+          if(!fishResultData.isValid() || fishResultData.isSkipped()) {
+            return;
           }
           
           // fish result
