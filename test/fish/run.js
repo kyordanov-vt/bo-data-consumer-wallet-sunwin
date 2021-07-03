@@ -11,15 +11,15 @@ const testFish1999new = require('../fish/model/fish-v1/fish-1999/test-fish-resul
 
 async function run(){
     //FishV0
-    await testFish1993.runTest();
     await testFish1990.runTest();
+    await testFish1993.runTest();
     await testFish1998.runTest();
     await testFish1999.runTest();
 
 
     // Fishv1
-    await testFish1992.runTest();
     await testFish1988.runTest();
+    await testFish1992.runTest();
     await testFish1996.runTest();
 
     //1999 new

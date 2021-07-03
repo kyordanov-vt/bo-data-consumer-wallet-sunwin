@@ -769,18 +769,21 @@ class FishResultModel {
             fishCount: data.length
           })
           
-          const amount = _.sumBy(data, 'winAmount');
+          const fishDied = data.filter( (aFish) => { // fish died (winAmount > 0)
+            return aFish.winAmount > 0;
+          })
+          const amount = _.sumBy(fishDied, 'winAmount');
           if (amount) {
             winInfo.push({
               betId,
               type,
               fishId,
               fishStatus: 'win',
-              unitAmount: data[0].winAmount,
+              unitAmount: fishDied[0].winAmount,
               amount: amount,
               totalAmount: amount,
               count: 1,
-              fishCount: data.length
+              fishCount: fishDied.length
             })
           }
         })
