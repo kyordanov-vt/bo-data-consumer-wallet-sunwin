@@ -133,11 +133,13 @@ class FishResultModel {
           } else {
             winAmount = gameresult.logInfo.result.winAmount || 0;
           }
-          // euro21
-          let totalEuro21 = _.get(gameresult, 'logInfo.result.eventEuro21Info.goldReward', 0);
+
           if(gameresult.requestType === 'Command' && sessionType === FishResultModel.FISH_SESSION_TYPE.DRAGON) {
             betAmount = 0;
           }
+
+          // euro21
+          let totalEuro21 = _.get(gameresult, 'logInfo.result.eventEuro21Info.goldReward', 0);
           winAmount += totalEuro21;
 
           /* service id */
@@ -643,7 +645,8 @@ class FishResultModel {
             multiplier: eventMidAutumnInfo.multiplier,
             wonItemId: eventMidAutumnInfo.wonItemId,
             currentItems: eventMidAutumnInfo.itemIds,
-            amount: eventMidAutumnInfo.wAmt
+            amount: eventMidAutumnInfo.wAmt,
+            betAmt:  _.get(gameresult, 'logInfo.result.betAmt', 0),
           };     
         }
 
