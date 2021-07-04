@@ -26,7 +26,7 @@ class FishEventMidAutumnResultModel {
             tableType   : fishResultData.tableType,
             avgBetAmt   : midAutumnData.avgBetAmt,
             combination,
-            betAmt      : fishResultData.betAmount,
+            betAmt      : midAutumnData.betAmt,
             eventAmt    : midAutumnData.amount,
             winAmt      : fishResultData.winAmount || 0
           },
