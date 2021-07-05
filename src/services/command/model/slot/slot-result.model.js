@@ -50,7 +50,8 @@ class SlotResultModel {
           await userService.populateBasicUser(gameresult);
   
           let betId = gameresult.logInfo.result.betId;
-  
+          
+          const walletOption = _.get(gameresult, 'logInfo.result.wo', 0);
           const totalBetAmount = gameresult.logInfo.result.betAmt;
           const totalWinAmount = gameresult.logInfo.result.totalWinAmount;
           const totalWinloss = totalWinAmount - totalBetAmount;
@@ -156,6 +157,7 @@ class SlotResultModel {
               displayName          : gameresult.displayName,
               avatar               : gameresult.avatar,
               betId,
+              walletOption,
               totalBetAmount,
               totalWinAmount,
               totalWinloss,

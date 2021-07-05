@@ -31,6 +31,7 @@ class SlotResultCommand extends Command {
             displayName: slotResult.displayName,
             avatar: slotResult.avatar,
             betId: slotResult.betId,
+            walletOption: slotResult.walletOption,
             totalBetAmount: slotResult.totalBetAmount,
             totalWinAmount: slotResult.totalWinAmount,
             totalWinloss: slotResult.totalWinloss,
