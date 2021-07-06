@@ -1,3 +1,5 @@
+const { isEmpty } = require("lodash");
+
 function compareRawMessage(model, rawMsg) {
     if (model.rawMsg !== rawMsg) {
         throw new Error('compareRawMessage fail: ' + JSON.stringify(rawMsg));
@@ -17,10 +19,22 @@ function runTestFail(service, testcase, differences) {
 }
 
 function testModelFish(fishModel, service, testcase) {
+    try {
+        compareFishModel(fishModel);
+    } catch (err) {
+        runTestFail(service, testcase, err);
+    }
+}
+
+function compareFishModel(fishModel) {
     const msg = fishModel.msg;
 
     if (!msg) {
-        runTestFail(service, testcase, new Error('msg is null'));
+        throw new Error('msg is null');
+    }
+
+    if (isEmpty(msg.fishIds)) {
+        throw new Error('msg.fishIds is empty');
     }
 
     const { winAmount, betAmount, winloss } = msg;
@@ -29,11 +43,11 @@ function testModelFish(fishModel, service, testcase) {
         msg.sessionType === 'skill' // skill in OP
     ) {
         if (winAmount !== winloss) {
-            runTestFail(service, testcase, new Error('skill: winAmount !== winloss'));
+            throw new Error('skill: winAmount !== winloss');
         }
     } else {
         if (winAmount - betAmount !== winloss) {
-            runTestFail(service, testcase, new Error('winAmount - betAmount !== winloss'));
+            throw new Error('winAmount - betAmount !== winloss');
         }
     }
 
@@ -42,7 +56,7 @@ function testModelFish(fishModel, service, testcase) {
     // test betInfo
     betInfo.forEach( (aBetInfo) => {
         if (aBetInfo.type === 'bullet' & aBetInfo.amount !== aBetInfo.unitAmount * aBetInfo.fishCount) {
-            runTestFail(service, testcase, new Error('aBetInfo.amount !== aBetInfo.unitAmount * aBetInfo.fishCount'));
+            throw new Error('aBetInfo.amount !== aBetInfo.unitAmount * aBetInfo.fishCount');
         }
     })
 
@@ -65,7 +79,7 @@ function testModelFish(fishModel, service, testcase) {
         // ignore test betAmount vs totalBetInBetInfo. TODO: try to cover.
     } else {
         if (betAmount !== totalBetInBetInfo) {
-            runTestFail(service, testcase, new Error('betAmount !== totalBetInBetInfo'));
+            throw new Error('betAmount !== totalBetInBetInfo')
         }
     }
 
@@ -74,13 +88,13 @@ function testModelFish(fishModel, service, testcase) {
     // test winInfo
     winInfo.forEach( (aWinInfo) => {
         if (aWinInfo.amount !== aWinInfo.fishCount * aWinInfo.unitAmount) {
-            runTestFail(service, testcase, new Error('aWinInfo.amount !== aWinInfo.fishCount * aWinInfo.unitAmount'));
+            throw new Error('aWinInfo.amount !== aWinInfo.fishCount * aWinInfo.unitAmount');
         }
 
         if (aWinInfo.fishId === 33) { // ignore test with fishId 33. TODO: try to cover.
         } else {
             if (aWinInfo.totalAmount !== aWinInfo.amount +  (aWinInfo.totalRewardAmount || 0)) {
-                runTestFail(service, testcase, new Error('aWinInfo.totalAmount !== aWinInfo.amount + aWinInfo.totalRewardAmount'));
+                throw new Error('aWinInfo.totalAmount !== aWinInfo.amount + aWinInfo.totalRewardAmount')
             }
         }
     })
@@ -98,11 +112,10 @@ function testModelFish(fishModel, service, testcase) {
         // do nothing.
     } else {
         if (winAmount !== totalWinInWinInfo) {
-            runTestFail(service, testcase, new Error('winAmount !== totalWinInWinInfo'));
+            throw new Error('winAmount !== totalWinInWinInfo')
         }
     }
 }
-
 module.exports = {
     compareRawMessage,
     runTestFail,

@@ -24,5 +24,7 @@ async function run(){
 
     //1999 new
     await testFish1999new.runTest();
+
+    console.log(`Run all test case: \x1b[32m Passed ✓ \x1b[0m`);
 }
 run();
