@@ -758,9 +758,11 @@ class FishResultModel {
       if(gameresult.requestType === 'SkillResult') {
         const betId = _.get(gameresult, 'logInfo.result.skillBetId');
         const type = _.get(gameresult, 'logInfo.result.skillEffect') === 'Lazer'? FISH_SESSION_TYPE.LAZER : FISH_SESSION_TYPE.BOOM;
+        const fishIdByType = type === FISH_SESSION_TYPE.LAZER? SPECIAL_FISH.LAZER : SPECIAL_FISH.BOOM;
 
         const groupedByFish = _.groupBy(_.get(gameresult, "logInfo.result.fishes", []), "fishKind");
-        const fishIds = Object.keys(groupedByFish)
+        const fishIds = Object.keys(groupedByFish);
+
         fishIds.forEach((fishId) => {
           const data = groupedByFish[fishId];
           betInfo.push({
@@ -790,6 +792,27 @@ class FishResultModel {
             })
           }
         })
+
+        /** 
+         * FINNALWIN_INFO_RECORD_SPECIAL_FISH
+         * Add final log for special fish
+         * apply for service 1990
+         * TODO: analyze and implement more in here
+         * */
+        if (gameresult.internal === '1990') {
+          const specialFishWinAmount = _.sumBy(winInfo, 'amount');
+          winInfo.push({
+            betId,
+            type: 'bullet',
+            fishId: fishIdByType,
+            fishStatus: 'win',
+            unitAmount: specialFishWinAmount, // multiple amount of fish
+            amount: specialFishWinAmount,
+            totalAmount: specialFishWinAmount,
+            count: 1, // have existing a log for normal command kill boom/lazer 
+            fishCount: 1 // have existing a log for normal command kill boom/lazer
+          })
+        }
       }
 
       // dragon
