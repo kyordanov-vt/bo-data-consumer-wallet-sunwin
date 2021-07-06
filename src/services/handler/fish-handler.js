@@ -67,9 +67,10 @@ class FishMessageHandler extends MessageHandler{
   async processData(gameresult, rawMsg){
     switch (gameresult.ver) {
       case 1:
-        return this._processDataV1(gameresult, rawMsg)
+      case '1':
+        return this._processDataV1(gameresult, rawMsg);
       default:
-        return this._processDataV0(gameresult, rawMsg)
+        return this._processDataV0(gameresult, rawMsg);
     } 
   };
 
@@ -169,7 +170,7 @@ class FishMessageHandler extends MessageHandler{
 
   async _processDataV1(gameresult, rawMsg) {
     logger.logDebug(`Fish V1 hanlder received new message %j`, gameresult);
-    if (gameresult.ver !== 1) {
+    if (gameresult.ver !== 1 && gameresult.ver !== '1') {
       return;
     }
     const logType = gameresult.lTp;
