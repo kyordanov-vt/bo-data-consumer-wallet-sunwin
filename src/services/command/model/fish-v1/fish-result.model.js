@@ -962,6 +962,8 @@ class FishResultModel {
             const cont = gameresult.cont;
             const timestamp = cont.tiUtc;
             const refFishId = FishResultModel.getRefFishId(specialType);
+            const fishId = _.get(cont,'fKd');
+            const fishIds = fishId ? [fishId] : [];
             const betAmount = 0; // cont.bAmt
             let winAmount = cont.wAmt;
 
@@ -1030,7 +1032,7 @@ class FishResultModel {
                 displayName: userInfo.displayName,
                 userBrand: userInfo.userBrand,
                 betIdsAggs: [],
-                // fishIds: fishIds,
+                fishIds: fishIds,
                 // winFishDetails,
                 jpWinAmount,
 
