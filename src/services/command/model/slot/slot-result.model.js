@@ -56,6 +56,9 @@ class SlotResultModel {
           const totalWinAmount = gameresult.logInfo.result.totalWinAmount;
           const totalWinloss = totalWinAmount - totalBetAmount;
           const multiplier = gameresult.logInfo.result.multiplier || 0;
+
+          const quest =  gameresult.logInfo.result.quest || {};
+
           let sessionStatus = 'unknown';
           sessionStatus = totalWinloss > 0 ? 'win'  : sessionStatus;
           sessionStatus = totalWinloss < 0 ? 'lose' : sessionStatus;
@@ -184,6 +187,7 @@ class SlotResultModel {
               selectedOption       : gameresult.logInfo.result.selectedOption,
               metaData,
               winType              : gameresult.logInfo.result.winType,
+              quest,
               isSkipped            : SlotResultModel.ignoreSlotResult(gameresult),
             },
             transformVersion  : '1.0',

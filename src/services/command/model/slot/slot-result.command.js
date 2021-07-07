@@ -52,6 +52,7 @@ class SlotResultCommand extends Command {
             scatterAmount: slotResult.scatterAmount,
             metaData: slotResult.metaData,
             winType: slotResult.winType,
+            quest: slotResult.quest,
           };
           
           return [
