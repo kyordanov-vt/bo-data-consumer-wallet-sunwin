@@ -101,7 +101,7 @@ function compareFishModel(fishModel) {
 
     // test winAmount vs totalWinInWinInfo
     const totalWinInWinInfo = winInfo.reduce( (totalWin, aWinInfo) => {
-        if(aWinInfo.type === 'bullet' || aWinInfo.type === 'character-skill') {
+        if(['bullet', 'character-skill', 'boris'].includes(aWinInfo.type)) {
             return totalWin + aWinInfo.totalAmount;
         }
         return totalWin;

@@ -549,7 +549,23 @@
                     "jackpotRewards": [],
                     "eventRewards": [],
                     "fishCount": 1
-                }
+                },
+                {
+                    "betId": 130,
+                    "type": "bullet",
+                    "count": 1,
+                    "fishId": 46,
+                    "fishStatus": "win",
+                    "unitAmount": 54000000,
+                    "amount": 54000000,
+                    "totalAmount": 54000000,
+                    "totalRewardAmount": 0,
+                    "itemRewards": [],
+                    "skillRewards": [],
+                    "jackpotRewards": [],
+                    "eventRewards": [],
+                    "fishCount": 1
+                  }
             ],
             "isSkipped": false,
             "gameKind": "3"
