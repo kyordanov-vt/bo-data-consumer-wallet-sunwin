@@ -796,10 +796,10 @@ class FishResultModel {
         /** 
          * FINNALWIN_INFO_RECORD_SPECIAL_FISH
          * Add final log for special fish
-         * apply for service 1990, 1998
+         * apply for service 1990, 1998, 1997, 1999
          * TODO: analyze and implement more in here
          * */
-        if (gameresult.internal === '1990' || gameresult.internal === '1998' || gameresult.internal === '1997') {
+        if (gameresult.internal === '1990' || gameresult.internal === '1998' || gameresult.internal === '1997' || gameresult.internal === '1999') {
           const specialFishWinAmount = _.sumBy(winInfo, 'amount');
           winInfo.push({
             betId,
