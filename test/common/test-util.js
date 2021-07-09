@@ -101,10 +101,10 @@ function compareFishModel(fishModel) {
 
     // test winAmount vs totalWinInWinInfo
     const totalWinInWinInfo = winInfo.reduce( (totalWin, aWinInfo) => {
-        if(aWinInfo.type === 'bullet') {
+        if(aWinInfo.type === 'bullet' || aWinInfo.type === 'character-skill') {
             return totalWin + aWinInfo.totalAmount;
         }
-        return totalWin
+        return totalWin;
     }, 0)
 
     if (

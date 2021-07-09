@@ -1,0 +1,471 @@
+{
+    "serviceId": "1992",
+    "sessionId": "67e3de39-29de-4a48-bb43-dacbd66dcc29",
+    "sessionStatus": "win",
+    "fishStatus": null,
+    "sessionType": "skill",
+    "timestamp": 1622634779122,
+    "totalBullet": 1,
+    "userId": "user1",
+    "winAmount": 890000,
+    "betAmount": 1000,
+    "winloss": 890000,
+    "tableType": "vip",
+    "tableId": "6830_1",
+    "fireType": 0,
+    "metaData": {
+        "skillId": 1,
+        "score": 1000000,
+        "level": 4
+    },
+    "userType": "user",
+    "displayName": "Ktek U.1138",
+    "userBrand": "xxx",
+    "betIdsAggs": [
+        {
+            "betId": "character-skill",
+            "counnt": 1
+        }
+    ],
+    "fishIds": [
+        "0",
+        "1",
+        "2",
+        "4",
+        "5",
+        "6",
+        "8",
+        "11",
+        "14",
+        "18",
+        "23"
+    ],
+    "winFishDetails": [
+        {
+            "fishId": "0",
+            "winAmount": 40000,
+            "betId": 1000,
+            "betAmount": 1000
+        },
+        {
+            "fishId": "1",
+            "winAmount": 39000,
+            "betId": 1000,
+            "betAmount": 1000
+        },
+        {
+            "fishId": "2",
+            "winAmount": 48000,
+            "betId": 1000,
+            "betAmount": 1000
+        },
+        {
+            "fishId": "4",
+            "winAmount": 42000,
+            "betId": 1000,
+            "betAmount": 1000
+        },
+        {
+            "fishId": "5",
+            "winAmount": 7000,
+            "betId": 1000,
+            "betAmount": 1000
+        },
+        {
+            "fishId": "6",
+            "winAmount": 48000,
+            "betId": 1000,
+            "betAmount": 1000
+        },
+        {
+            "fishId": "8",
+            "winAmount": 60000,
+            "betId": 1000,
+            "betAmount": 1000
+        },
+        {
+            "fishId": "11",
+            "winAmount": 216000,
+            "betId": 1000,
+            "betAmount": 1000
+        },
+        {
+            "fishId": "14",
+            "winAmount": 90000,
+            "betId": 1000,
+            "betAmount": 1000
+        },
+        {
+            "fishId": "18",
+            "winAmount": 80000,
+            "betId": 1000,
+            "betAmount": 1000
+        },
+        {
+            "fishId": "23",
+            "winAmount": 220000,
+            "betId": 1000,
+            "betAmount": 1000
+        }
+    ],
+    "jpWinAmount": 0,
+    "formatVersion": "1-0",
+    "userInfo": {
+        "userId": "user1",
+        "userType": "user",
+        "userBrand": "xxx",
+        "displayName": "Ktek U.1138"
+    },
+    "betInfo": [
+        {
+            "betId": 1000,
+            "subTypes": {
+                "subType1": 1,
+                "subType2": "LUFFY",
+                "subType3": 3
+            },
+            "type": "character-skill",
+            "unitAmount": 1000,
+            "amount": 0,
+            "fishId": "0",
+            "count": 1,
+            "fishCount": 20
+        },
+        {
+            "betId": 1000,
+            "subTypes": {
+                "subType1": 1,
+                "subType2": "LUFFY",
+                "subType3": 3
+            },
+            "type": "character-skill",
+            "unitAmount": 1000,
+            "amount": 0,
+            "fishId": "1",
+            "count": 1,
+            "fishCount": 13
+        },
+        {
+            "betId": 1000,
+            "subTypes": {
+                "subType1": 1,
+                "subType2": "LUFFY",
+                "subType3": 3
+            },
+            "type": "character-skill",
+            "unitAmount": 1000,
+            "amount": 0,
+            "fishId": "2",
+            "count": 1,
+            "fishCount": 12
+        },
+        {
+            "betId": 1000,
+            "subTypes": {
+                "subType1": 1,
+                "subType2": "LUFFY",
+                "subType3": 3
+            },
+            "type": "character-skill",
+            "unitAmount": 1000,
+            "amount": 0,
+            "fishId": "4",
+            "count": 1,
+            "fishCount": 7
+        },
+        {
+            "betId": 1000,
+            "subTypes": {
+                "subType1": 1,
+                "subType2": "LUFFY",
+                "subType3": 3
+            },
+            "type": "character-skill",
+            "unitAmount": 1000,
+            "amount": 0,
+            "fishId": "5",
+            "count": 1,
+            "fishCount": 1
+        },
+        {
+            "betId": 1000,
+            "subTypes": {
+                "subType1": 1,
+                "subType2": "LUFFY",
+                "subType3": 3
+            },
+            "type": "character-skill",
+            "unitAmount": 1000,
+            "amount": 0,
+            "fishId": "6",
+            "count": 1,
+            "fishCount": 6
+        },
+        {
+            "betId": 1000,
+            "subTypes": {
+                "subType1": 1,
+                "subType2": "LUFFY",
+                "subType3": 3
+            },
+            "type": "character-skill",
+            "unitAmount": 1000,
+            "amount": 0,
+            "fishId": "8",
+            "count": 1,
+            "fishCount": 6
+        },
+        {
+            "betId": 1000,
+            "subTypes": {
+                "subType1": 1,
+                "subType2": "LUFFY",
+                "subType3": 3
+            },
+            "type": "character-skill",
+            "unitAmount": 1000,
+            "amount": 0,
+            "fishId": "11",
+            "count": 1,
+            "fishCount": 12
+        },
+        {
+            "betId": 1000,
+            "subTypes": {
+                "subType1": 1,
+                "subType2": "LUFFY",
+                "subType3": 3
+            },
+            "type": "character-skill",
+            "unitAmount": 1000,
+            "amount": 0,
+            "fishId": "14",
+            "count": 1,
+            "fishCount": 3
+        },
+        {
+            "betId": 1000,
+            "subTypes": {
+                "subType1": 1,
+                "subType2": "LUFFY",
+                "subType3": 3
+            },
+            "type": "character-skill",
+            "unitAmount": 1000,
+            "amount": 0,
+            "fishId": "18",
+            "count": 1,
+            "fishCount": 1
+        },
+        {
+            "betId": 1000,
+            "subTypes": {
+                "subType1": 1,
+                "subType2": "LUFFY",
+                "subType3": 3
+            },
+            "type": "character-skill",
+            "unitAmount": 1000,
+            "amount": 0,
+            "fishId": "23",
+            "count": 1,
+            "fishCount": 1
+        }
+    ],
+    "winInfo": [
+        {
+            "betId": 1000,
+            "subTypes": {
+                "subType1": 1,
+                "subType2": "LUFFY",
+                "subType3": 3
+            },
+            "type": "character-skill",
+            "fishId": "0",
+            "fishStatus": "win",
+            "unitAmount": 2000,
+            "amount": 40000,
+            "totalAmount": 40000,
+            "totalRewardAmount": 0,
+            "count": 1,
+            "fishCount": 20
+        },
+        {
+            "betId": 1000,
+            "subTypes": {
+                "subType1": 1,
+                "subType2": "LUFFY",
+                "subType3": 3
+            },
+            "type": "character-skill",
+            "fishId": "1",
+            "fishStatus": "win",
+            "unitAmount": 3000,
+            "amount": 39000,
+            "totalAmount": 39000,
+            "totalRewardAmount": 0,
+            "count": 1,
+            "fishCount": 13
+        },
+        {
+            "betId": 1000,
+            "subTypes": {
+                "subType1": 1,
+                "subType2": "LUFFY",
+                "subType3": 3
+            },
+            "type": "character-skill",
+            "fishId": "2",
+            "fishStatus": "win",
+            "unitAmount": 4000,
+            "amount": 48000,
+            "totalAmount": 48000,
+            "totalRewardAmount": 0,
+            "count": 1,
+            "fishCount": 12
+        },
+        {
+            "betId": 1000,
+            "subTypes": {
+                "subType1": 1,
+                "subType2": "LUFFY",
+                "subType3": 3
+            },
+            "type": "character-skill",
+            "fishId": "4",
+            "fishStatus": "win",
+            "unitAmount": 6000,
+            "amount": 42000,
+            "totalAmount": 42000,
+            "totalRewardAmount": 0,
+            "count": 1,
+            "fishCount": 7
+        },
+        {
+            "betId": 1000,
+            "subTypes": {
+                "subType1": 1,
+                "subType2": "LUFFY",
+                "subType3": 3
+            },
+            "type": "character-skill",
+            "fishId": "5",
+            "fishStatus": "win",
+            "unitAmount": 7000,
+            "amount": 7000,
+            "totalAmount": 7000,
+            "totalRewardAmount": 0,
+            "count": 1,
+            "fishCount": 1
+        },
+        {
+            "betId": 1000,
+            "subTypes": {
+                "subType1": 1,
+                "subType2": "LUFFY",
+                "subType3": 3
+            },
+            "type": "character-skill",
+            "fishId": "6",
+            "fishStatus": "win",
+            "unitAmount": 8000,
+            "amount": 48000,
+            "totalAmount": 48000,
+            "totalRewardAmount": 0,
+            "count": 1,
+            "fishCount": 6
+        },
+        {
+            "betId": 1000,
+            "subTypes": {
+                "subType1": 1,
+                "subType2": "LUFFY",
+                "subType3": 3
+            },
+            "type": "character-skill",
+            "fishId": "8",
+            "fishStatus": "win",
+            "unitAmount": 10000,
+            "amount": 60000,
+            "totalAmount": 60000,
+            "totalRewardAmount": 0,
+            "count": 1,
+            "fishCount": 6
+        },
+        {
+            "betId": 1000,
+            "subTypes": {
+                "subType1": 1,
+                "subType2": "LUFFY",
+                "subType3": 3
+            },
+            "type": "character-skill",
+            "fishId": "11",
+            "fishStatus": "win",
+            "unitAmount": 18000,
+            "amount": 216000,
+            "totalAmount": 216000,
+            "totalRewardAmount": 0,
+            "count": 1,
+            "fishCount": 12
+        },
+        {
+            "betId": 1000,
+            "subTypes": {
+                "subType1": 1,
+                "subType2": "LUFFY",
+                "subType3": 3
+            },
+            "type": "character-skill",
+            "fishId": "14",
+            "fishStatus": "win",
+            "unitAmount": 30000,
+            "amount": 90000,
+            "totalAmount": 90000,
+            "totalRewardAmount": 0,
+            "count": 1,
+            "fishCount": 3
+        },
+        {
+            "betId": 1000,
+            "subTypes": {
+                "subType1": 1,
+                "subType2": "LUFFY",
+                "subType3": 3
+            },
+            "type": "character-skill",
+            "fishId": "18",
+            "fishStatus": "win",
+            "unitAmount": 80000,
+            "amount": 80000,
+            "totalAmount": 80000,
+            "totalRewardAmount": 0,
+            "count": 1,
+            "fishCount": 1
+        },
+        {
+            "betId": 1000,
+            "subTypes": {
+                "subType1": 1,
+                "subType2": "LUFFY",
+                "subType3": 3
+            },
+            "type": "character-skill",
+            "fishId": "23",
+            "fishStatus": "win",
+            "unitAmount": 220000,
+            "amount": 220000,
+            "totalAmount": 220000,
+            "totalRewardAmount": 0,
+            "count": 1,
+            "fishCount": 1
+        }
+    ],
+    "meta": {
+        "subType1": 1,
+        "subType2": "LUFFY",
+        "subType3": 3
+    },
+    "isSkipped": false,
+    "gameKind": 2
+}

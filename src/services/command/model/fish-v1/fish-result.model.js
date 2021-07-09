@@ -440,6 +440,33 @@ class FishResultModel {
                         })
                     }
                 })
+
+                /** 
+                 * FINNALWIN_INFO_RECORD_SPECIAL_FISH
+                 * Add final log for special fish
+                 * apply for service 1992
+                 * TODO: analyze and implement more in here
+                 * */
+                if (gameresult.iId === '1992' && specialType === BetInfo.TYPE.BOOM) {
+                    winInfo.push(new WinInfo({
+                        betId: cont.bId,
+                        subTypes: FishResultModel.getSubTypes(gameresult, specialType),
+                        type: BetInfo.TYPE.BULLET,
+                        fishId: cont.fKd,
+                        fishStatus: FishModel.FISH_STATUS.WIN,
+                        // win per fish
+                        unitAmount: cont.wAmt,
+                        // win by bet
+                        amount: cont.wAmt,
+                        totalAmount: cont.wAmt,
+                        totalRewardAmount: 0,
+                        // item-rewards
+                        // itemRewards: [],
+                        // skillRewards: [],
+                        count: 1,
+                        fishCount: 1
+                    }))
+                }
     
                 const winloss = winAmount; // Skill not use money => betAmount = 0;
                 let sessionStatus = FishModel.SESSION_STATUS.LOSE;
