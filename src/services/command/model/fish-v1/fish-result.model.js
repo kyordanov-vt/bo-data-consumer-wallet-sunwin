@@ -447,7 +447,10 @@ class FishResultModel {
                  * apply for service 1992
                  * TODO: analyze and implement more in here
                  * */
-                if (gameresult.iId === '1992' && specialType === BetInfo.TYPE.BOOM) {
+                if (
+                    ['1992', '1988'].includes(gameresult.iId) && 
+                    [BetInfo.TYPE.BOOM, BetInfo.TYPE.LAZER, BetInfo.TYPE.POISON, BetInfo.TYPE.DRILL].includes(specialType)
+                ) {
                     winInfo.push(new WinInfo({
                         betId: cont.bId,
                         subTypes: FishResultModel.getSubTypes(gameresult, specialType),

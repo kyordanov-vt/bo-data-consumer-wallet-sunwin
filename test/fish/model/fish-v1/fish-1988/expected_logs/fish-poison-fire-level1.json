@@ -252,6 +252,26 @@
                     "jackpotRewards": [],
                     "eventRewards": [],
                     "fishCount": 5
+                },
+                {
+                    "betId": 130,
+                    "subTypes": {
+                      "subType1": "poison-level",
+                      "subType2": 1
+                    },
+                    "type": "bullet",
+                    "count": 1,
+                    "fishId": 47,
+                    "fishStatus": "win",
+                    "unitAmount": 2500000,
+                    "amount": 2500000,
+                    "totalAmount": 2500000,
+                    "totalRewardAmount": 0,
+                    "itemRewards": [],
+                    "skillRewards": [],
+                    "jackpotRewards": [],
+                    "eventRewards": [],
+                    "fishCount": 1
                 }
             ],
             "meta": {

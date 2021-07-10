@@ -354,8 +354,8 @@ async function runTest() {
 
     await testNormalFishLose();
     await testNormalFishWin();
-    await testNormalFishPoisonLose();
 
+    await testNormalFishPoisonLose();
     await testNormalFishPoisonWin();
     await testFishPoisonFireLevel1();
     await testFishPoisonFireLevel2();
@@ -371,6 +371,8 @@ async function runTest() {
     await testNormalFishBorisWinItems();
     await testNormalFishBorisWinJackpot();
 }
+
+runTest();
 
 module.exports = {
     runTest
