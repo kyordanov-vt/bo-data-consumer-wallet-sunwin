@@ -1,0 +1,114 @@
+[
+    {
+        "msg": {
+            "userId": "user1",
+            "displayName": "USER 1",
+            "userBrand": "xxx",
+            "serviceId": "1999",
+            "timestamp": 1626145873526,
+            "rank": 1,
+            "point": 27629,
+            "numCake": 47,
+            "betAmt": 0,
+            "winAmt": 5500000
+        },
+        "rawMsg": {
+            "message": {
+                "ver": "1",
+                "cat": "fish",
+                "sId": "ktf_1999",
+                "iId": "1999",
+                "svId": "31100",
+                "act": "event",
+                "uId": "",
+                "dn": "",
+                "uTp": "",
+                "gKd": 0,
+                "dId": 0,
+                "tiUtc": 1626145873527,
+                "psId": "cc26ef3f-2999-45a0-992f-896ec8a14c9a",
+                "lTp": "WinTopUser",
+                "cont": {
+                    "userId": "",
+                    "nickName": "",
+                    "listUser": [
+                        {
+                            "rank": 1,
+                            "userID": "user1",
+                            "coin": 5500000,
+                            "nickName": "USER 1",
+                            "point": 27629,
+                            "numCake": 47
+                        },
+                        {
+                            "rank": 2,
+                            "userID": "user2",
+                            "coin": 3300000,
+                            "nickName": "USER 2",
+                            "point": 22105,
+                            "numCake": 58
+                        }
+                    ],
+                    "tiUtc": 1626145873526
+                }
+            }
+        },
+        "_isValid": true
+    },
+    {
+        "msg": {
+            "userId": "user2",
+            "displayName": "USER 2",
+            "userBrand": "xxx",
+            "serviceId": "1999",
+            "timestamp": 1626145873526,
+            "rank": 2,
+            "point": 22105,
+            "numCake": 58,
+            "betAmt": 0,
+            "winAmt": 3300000
+        },
+        "rawMsg": {
+            "message": {
+                "ver": "1",
+                "cat": "fish",
+                "sId": "ktf_1999",
+                "iId": "1999",
+                "svId": "31100",
+                "act": "event",
+                "uId": "",
+                "dn": "",
+                "uTp": "",
+                "gKd": 0,
+                "dId": 0,
+                "tiUtc": 1626145873527,
+                "psId": "cc26ef3f-2999-45a0-992f-896ec8a14c9a",
+                "lTp": "WinTopUser",
+                "cont": {
+                    "userId": "",
+                    "nickName": "",
+                    "listUser": [
+                        {
+                            "rank": 1,
+                            "userID": "user1",
+                            "coin": 5500000,
+                            "nickName": "USER 1",
+                            "point": 27629,
+                            "numCake": 47
+                        },
+                        {
+                            "rank": 2,
+                            "userID": "user2",
+                            "coin": 3300000,
+                            "nickName": "USER 2",
+                            "point": 22105,
+                            "numCake": 58
+                        }
+                    ],
+                    "tiUtc": 1626145873526
+                }
+            }
+        },
+        "_isValid": true
+    }
+]

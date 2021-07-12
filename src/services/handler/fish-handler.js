@@ -16,7 +16,7 @@ const FishOpenLixiCommand = require('../command/model/fish/fish-open-lixi-result
 const FishGhostShipSessionCommand = require('../command/model/fish/fish-ghost-ship-session.command');
 const FishGhostShipFundingSessionModel = require('../command/model/fish/fish-ghost-ship-funding-session.model');
 const FishGhostShipFundingSessionCommand = require('../command/model/fish/fish-ghost-ship-funding-session.command');
-const FishNoahSessionCommand = require('../command/model/fish/fish-noah-session.command');
+const FishNoahSessionCommand = require('../command/model/fish-v1/fish-noah-session.command');
 
 const FishResultV1 = require('../command/model/fish-v1/fish-result.model')
 
@@ -26,6 +26,10 @@ const telegram = require('../../lib/telegram');
 const { LOG_TYPE } = require('../command/model/fish-v1/fish-result.model');
 const FishEventMidAutumnResultModel = require('../command/model/fish/fish-event-mid-autumn-result.model');
 const FishEventMidAutumnCommand = require('../command/model/fish/fish-event-mid-autumn-result.command');
+const FishEventMoonCakeResultModel= require('../command/model/fish/fish-event-moon-cake-result.model');
+const FishEventMoonCakeResultCommand = require('../command/model/fish/fish-event-moon-cake-result.command');
+const FishMoonCakeTopUserCommand = require('../command/model/fish-v1/fish-mooncake-top-user.command');
+const FishMoonCakeTopUserModel = require('../command/model/fish-v1/fish-mooncake-top-user.model');
 
 const NB_PROCESS_MSG = config.NB_PROCESS_MSG || 50;
 const INTERVAL_PROCESS_TIME = config.INTERVAL_PROCESS_TIME || 2000;
@@ -189,10 +193,11 @@ class FishMessageHandler extends MessageHandler{
       case LOG_TYPE.POISON:
       case LOG_TYPE.BOUNTY_BOOM:
       case LOG_TYPE.DRAGON_BALL_END_SESSION:
+      case LOG_TYPE.MOONCAKE_WIN_TOP_USER: {
         const fishResults = await FishResultV1.buildV1(gameresult, rawMsg);
         fishResults.forEach((fishResultData) => {
           if(fishResultData.isSkipped()) {
-            return
+            return;
           }
           const fishResultCommand = new FishResultCommand({
             data: fishResultData,
@@ -200,10 +205,44 @@ class FishMessageHandler extends MessageHandler{
           if (fishResultCommand.isValid()) {
             this.commandManager.push(fishResultCommand);
           }
+
+          // history event
+          if (fishResultData.isMoonCakeEvent()) {
+            const fishMoonCake = FishEventMoonCakeResultModel.fromFishResult(fishResultData);
+
+            const fishEventMoonCakeResultCommand = new FishEventMoonCakeResultCommand({ data: fishMoonCake });
+            if(fishEventMoonCakeResultCommand) {
+              this.commandManager.push(fishEventMoonCakeResultCommand);
+            }
+          }
+          
         });
+
+        //MOON CAKE WIN TOP USER
+        if(logType === LOG_TYPE.MOONCAKE_WIN_TOP_USER) {
+          const fishMoonCakeResults = await FishMoonCakeTopUserModel.build(
+            gameresult,
+            rawMsg
+          );
+
+          fishMoonCakeResults.forEach((fishResultData) => {
+            if(fishResultData.isSkipped()) {
+              return;
+            }
+            const fishMoonCakeTopUserCommand = new FishMoonCakeTopUserCommand({
+              data: fishResultData,
+            });
+  
+            if (fishMoonCakeTopUserCommand.isValid()) {
+              this.commandManager.push(fishMoonCakeTopUserCommand);
+            }
+          });
+
+        }
         break;
+      }
       //NOAH
-      case LOG_TYPE.NOAH_END_SESSION:
+      case LOG_TYPE.NOAH_END_SESSION: {
         const fishNoalResults = await FishNoahEndSessionModel.build(
           gameresult,
           rawMsg
@@ -216,6 +255,7 @@ class FishMessageHandler extends MessageHandler{
           this.commandManager.push(fishNoahSessionCommand);
         }
         break;
+      }
       default:
         break;
     }

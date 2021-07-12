@@ -1,0 +1,192 @@
+[
+    {
+        "rawMsg": {
+            "message": {
+                "ver": "1",
+                "cat": "fish",
+                "sId": "ktf_1999",
+                "iId": "1999",
+                "svId": "31100",
+                "act": "event",
+                "uId": "",
+                "dn": "",
+                "uTp": "",
+                "gKd": 0,
+                "dId": 0,
+                "tiUtc": 1626145873527,
+                "psId": "cc26ef3f-2999-45a0-992f-896ec8a14c9a",
+                "lTp": "WinTopUser",
+                "cont": {
+                    "userId": "",
+                    "nickName": "",
+                    "listUser": [
+                        {
+                            "rank": 1,
+                            "userID": "user1",
+                            "coin": 5500000,
+                            "nickName": "USER 1",
+                            "point": 27629,
+                            "numCake": 47
+                        },
+                        {
+                            "rank": 2,
+                            "userID": "user2",
+                            "coin": 3300000,
+                            "nickName": "USER 2",
+                            "point": 22105,
+                            "numCake": 58
+                        }
+                    ],
+                    "tiUtc": 1626145873526
+                }
+            }
+        },
+        "msg": {
+            "serviceId": "1999",
+            "fishStatus": null,
+            "timestamp": 1626145873526,
+            "userId": "user1",
+            "winAmount": 5500000,
+            "betAmount": 0,
+            "winloss": 5500000,
+            "tableType": "unknown",
+            "tableId": "",
+            "fireType": 0,
+            "displayName": "USER 1",
+            "userBrand": "xxx",
+            "betIdsAggs": [],
+            "fishIds": [],
+            "formatVersion": "1-0",
+            "userInfo": {
+                "userId": "user1",
+                "userBrand": "xxx",
+                "displayName": "USER 1"
+            },
+            "betInfo": [],
+            "winInfo": [
+                {
+                    "betId": "unknown",
+                    "subTypes": {
+                        "subType1": "unknown",
+                        "subType2": "unknown",
+                        "subType3": "unknown",
+                        "subType4": "unknown"
+                    },
+                    "type": "WinTopUser",
+                    "count": 0,
+                    "fishId": "unknown",
+                    "fishStatus": "lose",
+                    "unitAmount": 0,
+                    "amount": 5500000,
+                    "totalAmount": 5500000,
+                    "totalRewardAmount": 0,
+                    "itemRewards": [],
+                    "skillRewards": [],
+                    "jackpotRewards": [],
+                    "eventRewards": [],
+                    "payout": 0,
+                    "fishCount": 0
+                }
+            ],
+            "isSkipped": false,
+            "gameKind": "unknown"
+        },
+        "transformVersion": "2.0",
+        "_isValid": true
+    },
+    {
+        "rawMsg": {
+            "message": {
+                "ver": "1",
+                "cat": "fish",
+                "sId": "ktf_1999",
+                "iId": "1999",
+                "svId": "31100",
+                "act": "event",
+                "uId": "",
+                "dn": "",
+                "uTp": "",
+                "gKd": 0,
+                "dId": 0,
+                "tiUtc": 1626145873527,
+                "psId": "cc26ef3f-2999-45a0-992f-896ec8a14c9a",
+                "lTp": "WinTopUser",
+                "cont": {
+                    "userId": "",
+                    "nickName": "",
+                    "listUser": [
+                        {
+                            "rank": 1,
+                            "userID": "user1",
+                            "coin": 5500000,
+                            "nickName": "USER 1",
+                            "point": 27629,
+                            "numCake": 47
+                        },
+                        {
+                            "rank": 2,
+                            "userID": "user2",
+                            "coin": 3300000,
+                            "nickName": "USER 2",
+                            "point": 22105,
+                            "numCake": 58
+                        }
+                    ],
+                    "tiUtc": 1626145873526
+                }
+            }
+        },
+        "msg": {
+            "serviceId": "1999",
+            "fishStatus": null,
+            "timestamp": 1626145873526,
+            "userId": "user2",
+            "winAmount": 3300000,
+            "betAmount": 0,
+            "winloss": 3300000,
+            "tableType": "unknown",
+            "tableId": "",
+            "fireType": 0,
+            "displayName": "USER 2",
+            "userBrand": "xxx",
+            "betIdsAggs": [],
+            "fishIds": [],
+            "formatVersion": "1-0",
+            "userInfo": {
+                "userId": "user2",
+                "userBrand": "xxx",
+                "displayName": "USER 2"
+            },
+            "betInfo": [],
+            "winInfo": [
+                {
+                    "betId": "unknown",
+                    "subTypes": {
+                        "subType1": "unknown",
+                        "subType2": "unknown",
+                        "subType3": "unknown",
+                        "subType4": "unknown"
+                    },
+                    "type": "WinTopUser",
+                    "count": 0,
+                    "fishId": "unknown",
+                    "fishStatus": "lose",
+                    "unitAmount": 0,
+                    "amount": 3300000,
+                    "totalAmount": 3300000,
+                    "totalRewardAmount": 0,
+                    "itemRewards": [],
+                    "skillRewards": [],
+                    "jackpotRewards": [],
+                    "eventRewards": [],
+                    "payout": 0,
+                    "fishCount": 0
+                }
+            ],
+            "isSkipped": false,
+            "gameKind": "unknown"
+        },
+        "transformVersion": "2.0",
+        "_isValid": true
+    }
+]
