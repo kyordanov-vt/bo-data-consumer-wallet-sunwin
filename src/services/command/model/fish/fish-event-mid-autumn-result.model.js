@@ -13,7 +13,8 @@ class FishEventMidAutumnResultModel {
       try {
         const fishResultData = fishResult.msg;
         const midAutumnData = _.get(fishResultData , 'metaData.midAutumn');
-        const combination = midAutumnData.combinationItems;
+        const combination = midAutumnData.combinationItems || [];
+        const combinationId = midAutumnData.combinationId || 0;
         return new FishEventMidAutumnResultModel({
           msg : {
             userId      : fishResultData.userId,
@@ -26,6 +27,7 @@ class FishEventMidAutumnResultModel {
             tableType   : fishResultData.tableType,
             avgBetAmt   : midAutumnData.avgBetAmt,
             combination,
+            combinationId,
             betAmt      : midAutumnData.betAmt,
             eventAmt    : midAutumnData.amount,
             winAmt      : fishResultData.winAmount || 0
