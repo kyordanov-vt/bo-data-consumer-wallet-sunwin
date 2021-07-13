@@ -188,6 +188,7 @@ class FishMessageHandler extends MessageHandler{
       case LOG_TYPE.FIRE_STORM_END_SESSION:
       case LOG_TYPE.POISON:
       case LOG_TYPE.BOUNTY_BOOM:
+      case LOG_TYPE.DRAGON_BALL_END_SESSION:
         const fishResults = await FishResultV1.buildV1(gameresult, rawMsg);
         fishResults.forEach((fishResultData) => {
           if(fishResultData.isSkipped()) {
