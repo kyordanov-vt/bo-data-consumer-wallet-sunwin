@@ -384,7 +384,7 @@ async function runTest() {
     await testNormalFish_Dragon_with_ball();
     await testNormalFish_Dragon_with_jp();
 }
-runTest();
+// runTest();
 
 module.exports = {
     runTest

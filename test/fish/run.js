@@ -17,14 +17,15 @@ async function run(){
     await testFish1999.runTest();
 
 
-    // Fishv1
+    // // // Fishv1
     await testFish1988.runTest();
     await testFish1992.runTest();
     await testFish1996.runTest();
 
-    //1999 new
+    // //1999 new
     await testFish1999new.runTest();
 
     console.log(`Run all test case: \x1b[32m Passed ✓ \x1b[0m`);
 }
+
 run();

@@ -151,6 +151,7 @@ class WinInfo {
     skillRewards = []; // [SkillReward]
     jackpotRewards = []; // [JackpotReward]
     eventRewards = []; // [EventReward]
+    payout = 0;
     // fish count
     fishCount = 0;
 
@@ -885,6 +886,7 @@ class FishResultModel {
                         // totalAmount: item.wAmt,
                         // totalRewardAmount: 0,
                         // item-rewards
+                        payout: item.payout,
                         itemRewards,
                         jackpotRewards,
                         eventRewards,

@@ -114,6 +114,7 @@
           "skillRewards": [],
           "jackpotRewards": [],
           "eventRewards": [],
+          "payout": 10,
           "fishCount": 1
         }
       ],
@@ -238,6 +239,7 @@
           "skillRewards": [],
           "jackpotRewards": [],
           "eventRewards": [],
+          "payout": 600,
           "fishCount": 1
         }
       ],
