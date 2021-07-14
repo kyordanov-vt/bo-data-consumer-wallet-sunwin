@@ -25,7 +25,13 @@
             "brTi": 17850001,
             "srTi": 1623032252240,
             "tiUtc": 1623050102241,
-            "skInf": { "skId": 0, "prog": 0, "score": 0, "lvl": 0, "per": 0 },
+            "skInf": {
+              "skId": 0,
+              "prog": 0,
+              "score": 0,
+              "lvl": 0,
+              "per": 0
+            },
             "items": []
           }
         ],
@@ -60,9 +66,21 @@
       "userType": "user",
       "displayName": "USER 1",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 130, "count": 1 }],
+      "betIdsAggs": [
+        {
+          "betId": 130,
+          "count": 1
+        }
+      ],
       "fishIds": [47],
-      "winFishDetails": [{ "fishId": 47, "winAmount": 0, "betId": 130, "betAmount": 100000 }],
+      "winFishDetails": [
+        {
+          "fishId": 47,
+          "winAmount": 0,
+          "betId": 130,
+          "betAmount": 100000
+        }
+      ],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
       "userInfo": {
@@ -103,6 +121,7 @@
           "skillRewards": [],
           "jackpotRewards": [],
           "eventRewards": [],
+          "payout": 600,
           "fishCount": 1
         }
       ],
