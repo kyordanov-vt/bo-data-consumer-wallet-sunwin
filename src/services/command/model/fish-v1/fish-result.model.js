@@ -43,6 +43,7 @@ class BetInfo {
         BORIS: 'boris',
         FIRE_STORM: 'fire-storm',
         POISON: 'poison',
+        DRAGON: 'dragon'
     }
 }
 
@@ -150,6 +151,7 @@ class WinInfo {
     skillRewards = []; // [SkillReward]
     jackpotRewards = []; // [JackpotReward]
     eventRewards = []; // [EventReward]
+    payout = 0;
     // fish count
     fishCount = 0;
 
@@ -284,6 +286,7 @@ class FishResultModel {
         BORIS_END_SESSION: 'BorisEndSession',
         FIRE_STORM: 'FireStorm',
         FIRE_STORM_END_SESSION: 'FireStormEndSession',
+        DRAGON_BALL_END_SESSION: 'DragonBallInfo',
         POISON: 'Poison',
     }
 
@@ -323,6 +326,8 @@ class FishResultModel {
                 return FishResultModel.buildEndSessionSpecialBet(BetInfo.TYPE.FIRE_STORM, gameresult, rawMsg);
             case logType === this.LOG_TYPE.BORIS_END_SESSION:
                 return FishResultModel.buildEndSessionSpecialBet(BetInfo.TYPE.BORIS, gameresult, rawMsg);
+            case logType === this.LOG_TYPE.DRAGON_BALL_END_SESSION:
+                return FishResultModel.buildEndSessionSpecialBet(BetInfo.TYPE.DRAGON, gameresult, rawMsg);
             default:
                 return [];
         }
@@ -436,6 +441,36 @@ class FishResultModel {
                         })
                     }
                 })
+
+                /** 
+                 * FINNALWIN_INFO_RECORD_SPECIAL_FISH
+                 * Add final log for special fish
+                 * apply for service 1992
+                 * TODO: analyze and implement more in here
+                 * */
+                if (
+                    ['1992', '1988'].includes(gameresult.iId) && 
+                    [BetInfo.TYPE.BOOM, BetInfo.TYPE.LAZER, BetInfo.TYPE.POISON, BetInfo.TYPE.DRILL].includes(specialType)
+                ) {
+                    winInfo.push(new WinInfo({
+                        betId: cont.bId,
+                        subTypes: FishResultModel.getSubTypes(gameresult, specialType),
+                        type: BetInfo.TYPE.BULLET,
+                        fishId: cont.fKd,
+                        fishStatus: FishModel.FISH_STATUS.WIN,
+                        // win per fish
+                        unitAmount: cont.wAmt,
+                        // win by bet
+                        amount: cont.wAmt,
+                        totalAmount: cont.wAmt,
+                        totalRewardAmount: 0,
+                        // item-rewards
+                        // itemRewards: [],
+                        // skillRewards: [],
+                        count: 1,
+                        fishCount: 1
+                    }))
+                }
     
                 const winloss = winAmount; // Skill not use money => betAmount = 0;
                 let sessionStatus = FishModel.SESSION_STATUS.LOSE;
@@ -851,6 +886,7 @@ class FishResultModel {
                         // totalAmount: item.wAmt,
                         // totalRewardAmount: 0,
                         // item-rewards
+                        payout: item.payout,
                         itemRewards,
                         jackpotRewards,
                         eventRewards,
@@ -958,6 +994,8 @@ class FishResultModel {
             const cont = gameresult.cont;
             const timestamp = cont.tiUtc;
             const refFishId = FishResultModel.getRefFishId(specialType);
+            const fishId = _.get(cont,'fKd');
+            const fishIds = fishId ? [fishId] : [];
             const betAmount = 0; // cont.bAmt
             let winAmount = cont.wAmt;
 
@@ -1026,7 +1064,7 @@ class FishResultModel {
                 displayName: userInfo.displayName,
                 userBrand: userInfo.userBrand,
                 betIdsAggs: [],
-                // fishIds: fishIds,
+                fishIds: fishIds,
                 // winFishDetails,
                 jpWinAmount,
 

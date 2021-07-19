@@ -42,6 +42,12 @@ const GODZILLA_TYPE_WIN = {
   JACKPOT: "Jackpot",
 }
 
+const EVENT_TYPE = {
+  MID_AUTUMN: 'mid-autumn',
+  MID_AUTUMN_ITEM : 'mid-autumn-item',
+  MID_AUTUMN_COMBINATION: 'mid-autumn-combination',
+}
+
 class FishResultModel {
     constructor(data) {
         Object.assign(this, data);
@@ -127,11 +133,13 @@ class FishResultModel {
           } else {
             winAmount = gameresult.logInfo.result.winAmount || 0;
           }
-          // euro21
-          let totalEuro21 = _.get(gameresult, 'logInfo.result.eventEuro21Info.goldReward', 0);
+
           if(gameresult.requestType === 'Command' && sessionType === FishResultModel.FISH_SESSION_TYPE.DRAGON) {
             betAmount = 0;
           }
+
+          // euro21
+          let totalEuro21 = _.get(gameresult, 'logInfo.result.eventEuro21Info.goldReward', 0);
           winAmount += totalEuro21;
 
           /* service id */
@@ -526,6 +534,13 @@ class FishResultModel {
         return this.msg && this.msg.eventSanta && this.msg.eventSanta.goldReward > 0;
     }
 
+    isMidAutumn() {
+      //only check if has combinations
+      const midAutumnData = _.get(this.msg, 'metaData.midAutumn');
+      const hasCombination =  midAutumnData && midAutumnData.combinationId && !_.isEmpty(midAutumnData.combinationItems);
+      return hasCombination;
+    }
+
     isEuro21() {
       const winInfo = _.get(this, 'msg.winInfo', []);
 
@@ -556,8 +571,9 @@ class FishResultModel {
 
     isValid() {
         const isWinEuro21 = !!_.get(this, 'rawMsg.message.logInfo.result.eventEuro21Info.goldReward', 0);
+        const isWinMidAutumn = !!_.get(this, 'msg.metaData.midAutumn.amount',0) > 0 || !!_.get(this, 'msg.metaData.midAutumn.wonItemId');
 
-        return this._isValid && ((this.msg.sessionType === FishResultModel.FISH_SESSION_TYPE.DRAGON && this.msg.isFinishedDragon) || this.msg.sessionType !== FishResultModel.FISH_SESSION_TYPE.DRAGON || isWinEuro21)
+        return this._isValid && ((this.msg.sessionType === FishResultModel.FISH_SESSION_TYPE.DRAGON && this.msg.isFinishedDragon) || this.msg.sessionType !== FishResultModel.FISH_SESSION_TYPE.DRAGON || isWinEuro21 || isWinMidAutumn);
     }
 
     static getV1fields(gameresult) {
@@ -574,6 +590,7 @@ class FishResultModel {
         const betId = _.get(gameresult, 'logInfo.result.betId');
         const type = FISH_SESSION_TYPE.BULLET;
         const fishId = _.get(gameresult, 'logInfo.result.fishKind');
+        const winAmountByBet = _.get(gameresult, 'logInfo.result.winAmount', 0);
 
         // corona
         const eventInfo = _.get(gameresult, 'logInfo.result.eventItem', {});
@@ -604,16 +621,41 @@ class FishResultModel {
             currentItems: eventEuro21Info.listCurrentItem
           }
         }
+
         const miniBoss = _.get(gameresult, 'logInfo.result.miniBossInfo');
         if(miniBoss) {
           metaData['miniBoss'] = miniBoss;     
         }
 
-        const winAmountByBet = _.get(gameresult, 'logInfo.result.winAmount', 0);
+        //mid-autumn
+        const eventMidAutumnInfo = _.get(gameresult, 'logInfo.result.eventItem');
+        const isMidAutumnEvent = eventMidAutumnInfo && eventMidAutumnInfo.type === EVENT_TYPE.MID_AUTUMN;
+        if(isMidAutumnEvent) 
+        {
+          //metaData
+          metaData['midAutumn'] = {
+            // id: eventMidAutumnInfo.id,
+            status: eventMidAutumnInfo.status,
+            fishKind: eventMidAutumnInfo.fishKind,
+            startTime: eventMidAutumnInfo.startTime,
+            endTime: eventMidAutumnInfo.endTime,
+            totalTime: eventMidAutumnInfo.totalTime,
+            combinationId: eventMidAutumnInfo.combinationId,
+            combinationItems: eventMidAutumnInfo.combinationItems,
+            avgBetAmt: eventMidAutumnInfo.avgBetAmt,
+            multiplier: eventMidAutumnInfo.multiplier,
+            wonItemId: eventMidAutumnInfo.wonItemId,
+            currentItems: eventMidAutumnInfo.itemIds,
+            amount: eventMidAutumnInfo.wAmt,
+            betAmt:  _.get(gameresult, 'logInfo.result.betAmt', 0),
+          };     
+        }
+
         if(
           winAmountByBet > 0 || 
           _.get(gameresult, 'logInfo.result.eventEuro21Info.itemId') ||
-          miniBoss
+          miniBoss || 
+          isMidAutumnEvent
         ) {
           const itemRewards = [];
           let totalWinEuro21 = 0;
@@ -666,6 +708,34 @@ class FishResultModel {
             });
             totalCoronaRewardAmount = eventCoronaInfo.wAmt;
           }
+
+          //Mid autumn itemsReward
+          let totalMidAutumnRewardAmount = 0;
+          const wonItemId = _.get(eventMidAutumnInfo, 'wonItemId');
+          const combinationId= _.get(eventMidAutumnInfo, 'combinationId');
+          const combinationItems = _.get(eventMidAutumnInfo, 'combinationItems',[]);
+          if(wonItemId) {
+            //check has combination
+            if(!_.isEmpty(combinationItems)) {
+              itemRewards.push({
+                id: EVENT_TYPE.MID_AUTUMN_COMBINATION,
+                type: `${combinationId}_${combinationItems.join('')}`,
+                unitAmount: eventMidAutumnInfo.reward,
+                amount: eventMidAutumnInfo.wAmt,
+                count: 1,
+              });
+            }
+
+            //item
+            itemRewards.push({
+              id: EVENT_TYPE.MID_AUTUMN_ITEM,
+              type: wonItemId,
+              unitAmount: 0,
+              amount: 0,
+              count: 1,
+            });
+            totalMidAutumnRewardAmount = eventMidAutumnInfo.wAmt;
+          }
           
           const totalRewardAmount = _.isEmpty(itemRewards) ? 0 : _.sumBy(itemRewards, 'amount');
           winInfo.push({
@@ -677,7 +747,7 @@ class FishResultModel {
             amount: winAmountByBet,
             // totalAmount: winAmountByBet + totalRewardAmount,
             // winAmountByBet is include miniboss gold reward 
-            totalAmount: winAmountByBet + totalWinEuro21 + totalCoronaRewardAmount,
+            totalAmount: winAmountByBet + totalWinEuro21 + totalCoronaRewardAmount + totalMidAutumnRewardAmount,
             fishCount: 1,
             itemRewards,
             totalRewardAmount
@@ -689,9 +759,11 @@ class FishResultModel {
       if(gameresult.requestType === 'SkillResult') {
         const betId = _.get(gameresult, 'logInfo.result.skillBetId');
         const type = _.get(gameresult, 'logInfo.result.skillEffect') === 'Lazer'? FISH_SESSION_TYPE.LAZER : FISH_SESSION_TYPE.BOOM;
+        const fishIdByType = type === FISH_SESSION_TYPE.LAZER? SPECIAL_FISH.LAZER : SPECIAL_FISH.BOOM;
 
         const groupedByFish = _.groupBy(_.get(gameresult, "logInfo.result.fishes", []), "fishKind");
-        const fishIds = Object.keys(groupedByFish)
+        const fishIds = Object.keys(groupedByFish);
+
         fishIds.forEach((fishId) => {
           const data = groupedByFish[fishId];
           betInfo.push({
@@ -703,21 +775,45 @@ class FishResultModel {
             fishCount: data.length
           })
           
-          const amount = _.sumBy(data, 'winAmount');
+          const fishDied = data.filter( (aFish) => { // fish died (winAmount > 0)
+            return aFish.winAmount > 0;
+          })
+          const amount = _.sumBy(fishDied, 'winAmount');
           if (amount) {
             winInfo.push({
               betId,
               type,
               fishId,
               fishStatus: 'win',
-              unitAmount: data[0].winAmount,
+              unitAmount: fishDied[0].winAmount,
               amount: amount,
               totalAmount: amount,
               count: 1,
-              fishCount: data.length
+              fishCount: fishDied.length
             })
           }
         })
+
+        /** 
+         * FINNALWIN_INFO_RECORD_SPECIAL_FISH
+         * Add final log for special fish
+         * apply for service 1990, 1998, 1997, 1999
+         * TODO: analyze and implement more in here
+         * */
+        if (gameresult.internal === '1990' || gameresult.internal === '1998' || gameresult.internal === '1997' || gameresult.internal === '1999') {
+          const specialFishWinAmount = _.sumBy(winInfo, 'amount');
+          winInfo.push({
+            betId,
+            type: 'bullet',
+            fishId: fishIdByType,
+            fishStatus: 'win',
+            unitAmount: specialFishWinAmount, // multiple amount of fish
+            amount: specialFishWinAmount,
+            totalAmount: specialFishWinAmount,
+            count: 1, // have existing a log for normal command kill boom/lazer 
+            fishCount: 1 // have existing a log for normal command kill boom/lazer
+          })
+        }
       }
 
       // dragon

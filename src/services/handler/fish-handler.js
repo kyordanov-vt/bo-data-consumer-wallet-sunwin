@@ -24,6 +24,8 @@ const logger = require('../../lib/logger');
 const config = require('../../config');
 const telegram = require('../../lib/telegram');
 const { LOG_TYPE } = require('../command/model/fish-v1/fish-result.model');
+const FishEventMidAutumnResultModel = require('../command/model/fish/fish-event-mid-autumn-result.model');
+const FishEventMidAutumnCommand = require('../command/model/fish/fish-event-mid-autumn-result.command');
 
 const NB_PROCESS_MSG = config.NB_PROCESS_MSG || 50;
 const INTERVAL_PROCESS_TIME = config.INTERVAL_PROCESS_TIME || 2000;
@@ -65,9 +67,10 @@ class FishMessageHandler extends MessageHandler{
   async processData(gameresult, rawMsg){
     switch (gameresult.ver) {
       case 1:
-        return this._processDataV1(gameresult, rawMsg)
+      case '1':
+        return this._processDataV1(gameresult, rawMsg);
       default:
-        return this._processDataV0(gameresult, rawMsg)
+        return this._processDataV0(gameresult, rawMsg);
     } 
   };
 
@@ -118,15 +121,19 @@ class FishMessageHandler extends MessageHandler{
         // default : Command - SKillResult - DragonBallInfo
         default:
           const fishResultData = await FishResultModel.build(gameresult, rawMsg);
-          if(!fishResultData.isValid() || fishResultData.isSkipped()) {
-            return;
-          }
       
           // fish event santa
           if(fishResultData.isSanta()) {
             const fishSantaData = FishEventSantaResultModel.fromFishResult(fishResultData);
             const fishEventSantaCommand = new FishEventSantaCommand({ data: fishSantaData });
             this.commandManager.push(fishEventSantaCommand);
+          }
+
+          // fish event mid autumn
+          if(fishResultData.isMidAutumn()) {
+            const fishMidAutumnData = FishEventMidAutumnResultModel.fromFishResult(fishResultData);
+            const fishEventMidAutumnCommand = new FishEventMidAutumnCommand({ data: fishMidAutumnData });
+            this.commandManager.push(fishEventMidAutumnCommand);
           }
 
           // fish euro21
@@ -141,6 +148,10 @@ class FishMessageHandler extends MessageHandler{
             const fishCoronaData = FishCoronaResultModel.fromFishResult(fishResultData, rawMsg);
             const fishCoronaCommand = new FishCoronaCommand({ data: fishCoronaData });
             this.commandManager.push(fishCoronaCommand);
+          }
+
+          if(!fishResultData.isValid() || fishResultData.isSkipped()) {
+            return;
           }
           
           // fish result
@@ -159,7 +170,7 @@ class FishMessageHandler extends MessageHandler{
 
   async _processDataV1(gameresult, rawMsg) {
     logger.logDebug(`Fish V1 hanlder received new message %j`, gameresult);
-    if (gameresult.ver !== 1) {
+    if (gameresult.ver !== 1 && gameresult.ver !== '1') {
       return;
     }
     const logType = gameresult.lTp;
@@ -177,6 +188,7 @@ class FishMessageHandler extends MessageHandler{
       case LOG_TYPE.FIRE_STORM_END_SESSION:
       case LOG_TYPE.POISON:
       case LOG_TYPE.BOUNTY_BOOM:
+      case LOG_TYPE.DRAGON_BALL_END_SESSION:
         const fishResults = await FishResultV1.buildV1(gameresult, rawMsg);
         fishResults.forEach((fishResultData) => {
           if(fishResultData.isSkipped()) {

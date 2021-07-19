@@ -220,6 +220,7 @@
           "skillRewards": [],
           "jackpotRewards": [],
           "eventRewards": [],
+          "payout": 6,
           "fishCount": 1
         }
       ],
@@ -667,6 +668,7 @@
           "skillRewards": [],
           "jackpotRewards": [],
           "eventRewards": [],
+          "payout": 400,
           "fishCount": 1
         }
       ],
@@ -907,6 +909,7 @@
           "skillRewards": [],
           "jackpotRewards": [],
           "eventRewards": [],
+          "payout": 400,
           "fishCount": 1
         }
       ],
@@ -1561,6 +1564,7 @@
           "skillRewards": [],
           "jackpotRewards": [],
           "eventRewards": [],
+          "payout": 400,
           "fishCount": 1
         }
       ],
@@ -1791,6 +1795,7 @@
           "skillRewards": [],
           "jackpotRewards": [],
           "eventRewards": [],
+          "payout": 250,
           "fishCount": 1
         }
       ],

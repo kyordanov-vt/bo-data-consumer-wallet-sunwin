@@ -1,0 +1,296 @@
+{
+    "serviceId": "1999",
+    "sessionId": "83ce1a6b-888c-4f9d-a93a-b4217f9ec5c9",
+    "sessionStatus": "win",
+    "fishStatus": "win",
+    "sessionType": "lazer",
+    "timestamp": 1622523173589,
+    "userId": "user1",
+    "totalBullet": 0,
+    "refFishId": 27,
+    "winAmount": 2720000,
+    "betAmount": 0,
+    "winloss": 2720000,
+    "tableType": "vip",
+    "tableId": "bf93b07c-cff8-444e-b643-34a90420e4ff",
+    "fireType": 0,
+    "metaData": {},
+    "userType": "user",
+    "displayName": "USER 1",
+    "userBrand": "xxx",
+    "betIdsAggs": null,
+    "fishIds": [
+        0,
+        1,
+        1,
+        2,
+        2,
+        6,
+        8,
+        11,
+        14,
+        14,
+        20,
+        22,
+        22,
+        23,
+        30
+    ],
+    "winFishDetails": [
+        {
+            "fishId": 0,
+            "winAmount": 20000,
+            "betId": "lazer",
+            "betAmount": 0
+        },
+        {
+            "fishId": 1,
+            "winAmount": 30000,
+            "betId": "lazer",
+            "betAmount": 0
+        },
+        {
+            "fishId": 1,
+            "winAmount": 30000,
+            "betId": "lazer",
+            "betAmount": 0
+        },
+        {
+            "fishId": 2,
+            "winAmount": 40000,
+            "betId": "lazer",
+            "betAmount": 0
+        },
+        {
+            "fishId": 2,
+            "winAmount": 40000,
+            "betId": "lazer",
+            "betAmount": 0
+        },
+        {
+            "fishId": 6,
+            "winAmount": 80000,
+            "betId": "lazer",
+            "betAmount": 0
+        },
+        {
+            "fishId": 8,
+            "winAmount": 100000,
+            "betId": "lazer",
+            "betAmount": 0
+        },
+        {
+            "fishId": 11,
+            "winAmount": 180000,
+            "betId": "lazer",
+            "betAmount": 0
+        },
+        {
+            "fishId": 23,
+            "winAmount": 2200000,
+            "betId": "lazer",
+            "betAmount": 0
+        }
+    ],
+    "jpWinAmount": 0,
+    "godzillaInfo": null,
+    "gameKind": "3",
+    "jpWinIds": [],
+    "totalDragonBall": null,
+    "isFinishedDragon": false,
+    "eventSanta": null,
+    "eventNewYearInfo": {
+        "gold": [],
+        "lixi": [],
+        "lixiCount": 0
+    },
+    "isAuto": false,
+    "isSkipped": false,
+    "formatVersion": "0-0",
+    "userInfo": {
+        "userId": "user1",
+        "userType": "user",
+        "userBrand": "xxx",
+        "displayName": "USER 1"
+    },
+    "betInfo": [
+        {
+            "betId": 90,
+            "type": "lazer",
+            "unitAmount": 10000,
+            "amount": 0,
+            "fishId": "0",
+            "fishCount": 1
+        },
+        {
+            "betId": 90,
+            "type": "lazer",
+            "unitAmount": 10000,
+            "amount": 0,
+            "fishId": "1",
+            "fishCount": 2
+        },
+        {
+            "betId": 90,
+            "type": "lazer",
+            "unitAmount": 10000,
+            "amount": 0,
+            "fishId": "2",
+            "fishCount": 2
+        },
+        {
+            "betId": 90,
+            "type": "lazer",
+            "unitAmount": 10000,
+            "amount": 0,
+            "fishId": "6",
+            "fishCount": 1
+        },
+        {
+            "betId": 90,
+            "type": "lazer",
+            "unitAmount": 10000,
+            "amount": 0,
+            "fishId": "8",
+            "fishCount": 1
+        },
+        {
+            "betId": 90,
+            "type": "lazer",
+            "unitAmount": 10000,
+            "amount": 0,
+            "fishId": "11",
+            "fishCount": 1
+        },
+        {
+            "betId": 90,
+            "type": "lazer",
+            "unitAmount": 10000,
+            "amount": 0,
+            "fishId": "14",
+            "fishCount": 2
+        },
+        {
+            "betId": 90,
+            "type": "lazer",
+            "unitAmount": 10000,
+            "amount": 0,
+            "fishId": "20",
+            "fishCount": 1
+        },
+        {
+            "betId": 90,
+            "type": "lazer",
+            "unitAmount": 10000,
+            "amount": 0,
+            "fishId": "22",
+            "fishCount": 2
+        },
+        {
+            "betId": 90,
+            "type": "lazer",
+            "unitAmount": 10000,
+            "amount": 0,
+            "fishId": "23",
+            "fishCount": 1
+        },
+        {
+            "betId": 90,
+            "type": "lazer",
+            "unitAmount": 10000,
+            "amount": 0,
+            "fishId": "30",
+            "fishCount": 1
+        }
+    ],
+    "winInfo": [
+        {
+            "betId": 90,
+            "type": "lazer",
+            "fishId": "0",
+            "fishStatus": "win",
+            "unitAmount": 20000,
+            "amount": 20000,
+            "totalAmount": 20000,
+            "count": 1,
+            "fishCount": 1
+        },
+        {
+            "betId": 90,
+            "type": "lazer",
+            "fishId": "1",
+            "fishStatus": "win",
+            "unitAmount": 30000,
+            "amount": 60000,
+            "totalAmount": 60000,
+            "count": 1,
+            "fishCount": 2
+        },
+        {
+            "betId": 90,
+            "type": "lazer",
+            "fishId": "2",
+            "fishStatus": "win",
+            "unitAmount": 40000,
+            "amount": 80000,
+            "totalAmount": 80000,
+            "count": 1,
+            "fishCount": 2
+        },
+        {
+            "betId": 90,
+            "type": "lazer",
+            "fishId": "6",
+            "fishStatus": "win",
+            "unitAmount": 80000,
+            "amount": 80000,
+            "totalAmount": 80000,
+            "count": 1,
+            "fishCount": 1
+        },
+        {
+            "betId": 90,
+            "type": "lazer",
+            "fishId": "8",
+            "fishStatus": "win",
+            "unitAmount": 100000,
+            "amount": 100000,
+            "totalAmount": 100000,
+            "count": 1,
+            "fishCount": 1
+        },
+        {
+            "betId": 90,
+            "type": "lazer",
+            "fishId": "11",
+            "fishStatus": "win",
+            "unitAmount": 180000,
+            "amount": 180000,
+            "totalAmount": 180000,
+            "count": 1,
+            "fishCount": 1
+        },
+        {
+            "betId": 90,
+            "type": "lazer",
+            "fishId": "23",
+            "fishStatus": "win",
+            "unitAmount": 2200000,
+            "amount": 2200000,
+            "totalAmount": 2200000,
+            "count": 1,
+            "fishCount": 1
+        },
+        {
+            "betId": 90,
+            "type": "bullet",
+            "fishId": 27,
+            "fishStatus": "win",
+            "unitAmount": 2720000,
+            "amount": 2720000,
+            "totalAmount": 2720000,
+            "count": 1,
+            "fishCount": 1
+        }
+    ]
+}

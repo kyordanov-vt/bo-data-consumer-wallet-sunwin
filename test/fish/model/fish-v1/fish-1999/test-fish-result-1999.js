@@ -1,0 +1,379 @@
+var diff = require('deep-diff');
+const {
+    compareRawMessage,
+    runTestFail,
+    runTestSuccess,
+    testModelFish
+} = require('../../../../common/test-util');
+
+const FishResultV1 = require('../../../../../src/services/command/model/fish-v1/fish-result.model');
+const userService = require('../../../../../src/services/user-service');
+
+userService.setCached({userId: 'user1', userType : 'USER', brandId : 'xxx', displayName : 'USER 1'});
+
+const SERVICE = '1999';
+
+async function testNormalFishLose() {
+    const funcName = `${SERVICE}${arguments.callee.name}`;
+
+    const normal_fish_1_1 = {"ver":"1","cat":"fish","sId":"ktf_1999","iId":"1999","svId":"6100","act":"Bet","uId":"user1","dn":"Ktek U.1042","uTp":"user","gKd":"3","dId":"19da85b2-e929-42a6-b923-329b9faed6e9","tiUtc":1624245759249,"psId":"6ff4a152-344d-47a4-878a-8d77c137848e","lTp":"Normal","conts":[{"fId":177,"fKd":11,"fcate":"normal-fish","drgRou":"","mplier":1,"payout":18,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":0,"tiUtc":1624245759248,"cWallet":9869813064,"cJPAmt":20000000}]};
+    const normal_fish_1_1_raw_message = {message : normal_fish_1_1};
+    const normal_fish_1_1_expected = [{
+        "rawMsg": normal_fish_1_1_raw_message,
+        "msg": {"serviceId":"1999","sessionId":"6ff4a152-344d-47a4-878a-8d77c137848e","sessionStatus":"lose","fishStatus":"lose","sessionType":"bullet","timestamp":1624245759248,"totalBullet":1,"userId":"user1","refFishId":11,"winAmount":0,"betAmount":100000,"winloss":-100000,"tableType":"vip","tableId":"19da85b2-e929-42a6-b923-329b9faed6e9","fireType":0,"userType":"user","displayName":"Ktek U.1042","userBrand":"xxx","betIdsAggs":[{"betId":130,"count":1}],"fishIds":[11],"winFishDetails":[],"jpWinAmount":0,"formatVersion":"1-0","userInfo":{"userId":"user1","userType":"user","userBrand":"xxx","displayName":"Ktek U.1042"},"betInfo":[{"betId":130,"type":"bullet","unitAmount":100000,"amount":100000,"fishId":11,"fishCount":1}],"winInfo":[],"isSkipped":false,"gameKind":"3"},
+        "transformVersion":"2.0",
+        "_isValid":true,
+    }];
+    const normal_fish_1_1_output = await FishResultV1.buildV1(normal_fish_1_1, normal_fish_1_1_raw_message);
+    const normal_fish_1_1_output_cloned = JSON.parse(JSON.stringify(normal_fish_1_1_output));
+    
+    normal_fish_1_1_output.forEach( fishResultData => {
+        compareRawMessage(fishResultData, normal_fish_1_1_raw_message);
+        testModelFish(fishResultData, SERVICE, funcName);
+    })
+
+    const differences = diff(normal_fish_1_1_output_cloned, normal_fish_1_1_expected);
+
+    if (differences) {
+        console.log(JSON.stringify(normal_fish_1_1_output_cloned));
+        runTestFail(SERVICE,funcName,differences);
+    }
+
+    runTestSuccess(SERVICE,funcName)
+}
+
+async function testNormalFishWin() {
+    const funcName = `${SERVICE}${arguments.callee.name}`;
+
+    const normal_fish_1_1 = {"ver":"1","cat":"fish","sId":"ktf_1999","iId":"1999","svId":"6100","act":"Bet","uId":"user1","dn":"Ktek U.1042","uTp":"user","gKd":"3","dId":"db46d90f-a2e9-43be-b9db-60693b78dc6f","tiUtc":1624246791564,"psId":"d3b46ea5-fa62-4221-87d4-7324fdce5924","lTp":"Normal","conts":[{"fId":146,"fKd":6,"fcate":"normal-fish","drgRou":"","mplier":1,"payout":8,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":0,"tiUtc":1624246768458,"cWallet":9868813064,"cJPAmt":20000000},{"fId":146,"fKd":6,"fcate":"normal-fish","drgRou":"","mplier":1,"payout":8,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":0,"tiUtc":1624246768726,"cWallet":9868713064,"cJPAmt":20000000},{"fId":146,"fKd":6,"fcate":"normal-fish","drgRou":"","mplier":1,"payout":8,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":0,"tiUtc":1624246769513,"cWallet":9868613064,"cJPAmt":20000000},{"fId":146,"fKd":6,"fcate":"normal-fish","drgRou":"","mplier":1,"payout":8,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":0,"tiUtc":1624246769777,"cWallet":9868513064,"cJPAmt":20000000},{"fId":146,"fKd":6,"fcate":"normal-fish","drgRou":"","mplier":1,"payout":8,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":0,"tiUtc":1624246770024,"cWallet":9868413064,"cJPAmt":20000000},{"fId":146,"fKd":6,"fcate":"normal-fish","drgRou":"","mplier":1,"payout":8,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":0,"tiUtc":1624246770295,"cWallet":9868313064,"cJPAmt":20000000},{"fId":146,"fKd":6,"fcate":"normal-fish","drgRou":"","mplier":1,"payout":8,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":0,"tiUtc":1624246770543,"cWallet":9868213064,"cJPAmt":20000000},{"fId":146,"fKd":6,"fcate":"normal-fish","drgRou":"","mplier":1,"payout":8,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":0,"tiUtc":1624246770778,"cWallet":9868113064,"cJPAmt":20000000},{"fId":146,"fKd":6,"fcate":"normal-fish","drgRou":"","mplier":1,"payout":8,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":0,"tiUtc":1624246771090,"cWallet":9868013064,"cJPAmt":20000000},{"fId":146,"fKd":6,"fcate":"normal-fish","drgRou":"","mplier":1,"payout":8,"bId":130,"bAmt":100000,"wAmt":800000,"status":"WIN","frTy":0,"tiUtc":1624246771318,"cWallet":9868713064,"cJPAmt":20000000},{"fId":153,"fKd":1,"fcate":"normal-fish","drgRou":"","mplier":1,"payout":3,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":0,"tiUtc":1624246771578,"cWallet":9868613064,"cJPAmt":20000000},{"fId":153,"fKd":1,"fcate":"normal-fish","drgRou":"","mplier":1,"payout":3,"bId":130,"bAmt":100000,"wAmt":300000,"status":"WIN","frTy":0,"tiUtc":1624246771840,"cWallet":9868813064,"cJPAmt":20000000},{"fId":193,"fKd":0,"fcate":"normal-fish","drgRou":"","mplier":1,"payout":2,"bId":130,"bAmt":100000,"wAmt":200000,"status":"WIN","frTy":0,"tiUtc":1624246791563,"cWallet":9868913064,"cJPAmt":20000000}]};
+    const normal_fish_1_1_raw_message = {message : normal_fish_1_1};
+    const normal_fish_1_1_expected = require('./expected_logs/normal-fish-win.json');
+    const normal_fish_1_1_output = await FishResultV1.buildV1(normal_fish_1_1, normal_fish_1_1_raw_message);
+    const normal_fish_1_1_output_cloned = JSON.parse(JSON.stringify(normal_fish_1_1_output));
+    
+    normal_fish_1_1_output.forEach( fishResultData => {
+        compareRawMessage(fishResultData, normal_fish_1_1_raw_message);
+        testModelFish(fishResultData, SERVICE, funcName);
+    })
+
+    const differences = diff(normal_fish_1_1_output_cloned, normal_fish_1_1_expected);
+
+    if (differences) {
+        console.log(JSON.stringify(normal_fish_1_1_output_cloned));
+        runTestFail(SERVICE,funcName,differences);
+    }
+
+    runTestSuccess(SERVICE,funcName);
+}
+
+//LAZER
+
+async function testFishLaserLose() {
+    const funcName = `${SERVICE}${arguments.callee.name}`;
+
+    const normal_fish_1_1 = {"ver":"1","cat":"fish","sId":"ktf_1999","iId":"1999","svId":"6100","act":"Bet","uId":"user1","dn":"Ktek U.1042","uTp":"user","gKd":"3","dId":"db46d90f-a2e9-43be-b9db-60693b78dc6f","tiUtc":1624247993005,"psId":"823956e5-9d6b-4dad-a607-909dde9bafa9","lTp":"Normal","conts":[{"fId":661,"fKd":27,"fcate":"special-fish","drgRou":"","mplier":1,"payout":350,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1624247993004,"cWallet":9868613064,"cJPAmt":20000000}]};
+    const normal_fish_1_1_raw_message = {message : normal_fish_1_1};
+    const normal_fish_1_1_expected = [{
+        "rawMsg": normal_fish_1_1_raw_message,
+        "msg": {"serviceId":"1999","sessionId":"823956e5-9d6b-4dad-a607-909dde9bafa9","sessionStatus":"lose","fishStatus":"lose","sessionType":"bullet","timestamp":1624247993004,"totalBullet":1,"userId":"user1","refFishId":27,"winAmount":0,"betAmount":100000,"winloss":-100000,"tableType":"vip","tableId":"db46d90f-a2e9-43be-b9db-60693b78dc6f","fireType":2,"userType":"user","displayName":"Ktek U.1042","userBrand":"xxx","betIdsAggs":[{"betId":130,"count":1}],"fishIds":[27],"winFishDetails":[],"jpWinAmount":0,"formatVersion":"1-0","userInfo":{"userId":"user1","userType":"user","userBrand":"xxx","displayName":"Ktek U.1042"},"betInfo":[{"betId":130,"type":"bullet","unitAmount":100000,"amount":100000,"fishId":27,"fishCount":1}],"winInfo":[],"isSkipped":false,"gameKind":"3"},
+        "transformVersion":"2.0",
+        "_isValid":true,
+    }];
+    const normal_fish_1_1_output = await FishResultV1.buildV1(normal_fish_1_1, normal_fish_1_1_raw_message);
+    const normal_fish_1_1_output_cloned = JSON.parse(JSON.stringify(normal_fish_1_1_output));
+    
+    normal_fish_1_1_output.forEach( fishResultData => {
+        compareRawMessage(fishResultData, normal_fish_1_1_raw_message);
+        testModelFish(fishResultData, SERVICE, funcName);
+    })
+
+    const differences = diff(normal_fish_1_1_output_cloned, normal_fish_1_1_expected);
+
+    if (differences) {
+        console.log(JSON.stringify(normal_fish_1_1_output_cloned[0].msg));
+        runTestFail(SERVICE,funcName,differences);
+    }
+
+    runTestSuccess(SERVICE,funcName)
+}
+
+async function testFishLaserWin() {
+    const funcName = `${SERVICE}${arguments.callee.name}`;
+
+    const normal_fish_1_1 = {"ver":"1","cat":"fish","sId":"ktf_1999","iId":"1999","svId":"6100","act":"Bet","uId":"user1","dn":"Ktek U.1042","uTp":"user","gKd":"3","dId":"db46d90f-a2e9-43be-b9db-60693b78dc6f","tiUtc":1624250134249,"psId":"96050ccb-9d23-4c90-9fd6-16ecd709feb4","lTp":"Normal","conts":[{"fId":2582,"fKd":27,"fcate":"special-fish","drgRou":"","mplier":1,"payout":350,"bId":130,"bAmt":100000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624250134248,"cWallet":10219773064,"cJPAmt":20000000}]};
+    const normal_fish_1_1_raw_message = {message : normal_fish_1_1};
+    const normal_fish_1_1_expected = require('./expected_logs/normal-fish-lazer-win.json');
+    const normal_fish_1_1_output = await FishResultV1.buildV1(normal_fish_1_1, normal_fish_1_1_raw_message);
+    const normal_fish_1_1_output_cloned = JSON.parse(JSON.stringify(normal_fish_1_1_output));
+    
+    normal_fish_1_1_output.forEach( fishResultData => {
+        compareRawMessage(fishResultData, normal_fish_1_1_raw_message);
+        testModelFish(fishResultData, SERVICE, funcName);
+    })
+
+    const differences = diff(normal_fish_1_1_output_cloned, normal_fish_1_1_expected);
+
+    if (differences) {
+        console.log(JSON.stringify(normal_fish_1_1_output_cloned));
+        runTestFail(SERVICE,funcName,differences);
+    }
+
+    runTestSuccess(SERVICE,funcName)
+}
+
+async function testFishLaserSKillEffect() {
+    const funcName = `${SERVICE}${arguments.callee.name}`;
+
+    const normal_fish_1_1 = {"ver":"1","cat":"fish","sId":"ktf_1999","iId":"1999","svId":"6100","act":"Bet","uId":"user1","dn":"Ktek U.1042","uTp":"user","gKd":"3","dId":"db46d90f-a2e9-43be-b9db-60693b78dc6f","tiUtc":1624248492499,"psId":"2c852b4c-8300-4a23-91c8-e153cfb08374","lTp":"Skill","cont":{"bAmt":100000,"mulRe":200,"wAmt":12000000,"frTy":2,"bId":130,"skId":1,"skNa":"Lazer","fKd":27,"dt":[{"wAmt":200000,"pay":2,"fKd":0,"status":"WIN"},{"wAmt":300000,"pay":3,"fKd":1,"status":"WIN"},{"wAmt":300000,"pay":3,"fKd":1,"status":"WIN"},{"wAmt":400000,"pay":4,"fKd":2,"status":"WIN"},{"wAmt":400000,"pay":4,"fKd":2,"status":"WIN"},{"wAmt":400000,"pay":4,"fKd":2,"status":"WIN"},{"wAmt":400000,"pay":4,"fKd":2,"status":"WIN"},{"wAmt":600000,"pay":6,"fKd":4,"status":"WIN"},{"wAmt":600000,"pay":6,"fKd":4,"status":"WIN"},{"wAmt":600000,"pay":6,"fKd":4,"status":"WIN"},{"wAmt":800000,"pay":8,"fKd":6,"status":"WIN"},{"wAmt":800000,"pay":8,"fKd":6,"status":"WIN"},{"wAmt":800000,"pay":8,"fKd":6,"status":"WIN"},{"wAmt":1800000,"pay":18,"fKd":11,"status":"WIN"},{"wAmt":0,"pay":30,"fKd":14,"status":"LOSE"},{"wAmt":0,"pay":180,"fKd":22,"status":"LOSE"},{"wAmt":0,"pay":220,"fKd":23,"status":"LOSE"},{"wAmt":0,"pay":300,"fKd":30,"status":"LOSE"},{"wAmt":900000,"pay":9,"fKd":7,"status":"WIN"},{"wAmt":800000,"pay":8,"fKd":6,"status":"WIN"},{"wAmt":1000000,"pay":10,"fKd":8,"status":"WIN"},{"wAmt":700000,"pay":7,"fKd":5,"status":"WIN"},{"wAmt":200000,"pay":2,"fKd":0,"status":"WIN"}],"status":"WIN","tiUtc":1624248492498}}
+    ;
+    const normal_fish_1_1_raw_message = {message : normal_fish_1_1};
+    const normal_fish_1_1_expected = require('./expected_logs/fish-laser-skill-effect.json');
+    const normal_fish_1_1_output = await FishResultV1.buildV1(normal_fish_1_1, normal_fish_1_1_raw_message);
+    const normal_fish_1_1_output_cloned = JSON.parse(JSON.stringify(normal_fish_1_1_output));
+    
+    normal_fish_1_1_output.forEach( fishResultData => {
+        compareRawMessage(fishResultData, normal_fish_1_1_raw_message);
+        testModelFish(fishResultData, SERVICE, funcName);
+    })
+
+    const differences = diff(normal_fish_1_1_output_cloned, normal_fish_1_1_expected);
+
+    if (differences) {
+        console.log(JSON.stringify(normal_fish_1_1_output_cloned));
+        runTestFail(SERVICE,funcName,differences);
+    }
+
+    runTestSuccess(SERVICE,funcName)
+}
+
+//BOMB
+
+async function testFishBombLose() {
+    const funcName = `${SERVICE}${arguments.callee.name}`;
+
+    const normal_fish_1_1 = {"ver":"1","cat":"fish","sId":"ktf_1999","iId":"1999","svId":"6100","act":"Bet","uId":"user1","dn":"Ktek U.1042","uTp":"user","gKd":"3","dId":"db46d90f-a2e9-43be-b9db-60693b78dc6f","tiUtc":1624248949193,"psId":"6f8d6d01-271d-4bf1-a6f2-40e5cb980a8a","lTp":"Normal","conts":[{"fId":1731,"fKd":43,"fcate":"special-fish","drgRou":"","mplier":1,"payout":600,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1624248945969,"cWallet":9864673064,"cJPAmt":20000000},{"fId":1731,"fKd":43,"fcate":"special-fish","drgRou":"","mplier":1,"payout":600,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1624248946130,"cWallet":9864573064,"cJPAmt":20000000},{"fId":1731,"fKd":43,"fcate":"special-fish","drgRou":"","mplier":1,"payout":600,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1624248946295,"cWallet":9864473064,"cJPAmt":20000000},{"fId":1731,"fKd":43,"fcate":"special-fish","drgRou":"","mplier":1,"payout":600,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1624248946469,"cWallet":9864373064,"cJPAmt":20000000},{"fId":1731,"fKd":43,"fcate":"special-fish","drgRou":"","mplier":1,"payout":600,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1624248946631,"cWallet":9864273064,"cJPAmt":20000000},{"fId":1731,"fKd":43,"fcate":"special-fish","drgRou":"","mplier":1,"payout":600,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1624248946812,"cWallet":9864173064,"cJPAmt":20000000},{"fId":1731,"fKd":43,"fcate":"special-fish","drgRou":"","mplier":1,"payout":600,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1624248946978,"cWallet":9864073064,"cJPAmt":20000000},{"fId":1731,"fKd":43,"fcate":"special-fish","drgRou":"","mplier":1,"payout":600,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1624248947145,"cWallet":9863973064,"cJPAmt":20000000},{"fId":1731,"fKd":43,"fcate":"special-fish","drgRou":"","mplier":1,"payout":600,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1624248947308,"cWallet":9863873064,"cJPAmt":20000000},{"fId":1731,"fKd":43,"fcate":"special-fish","drgRou":"","mplier":1,"payout":600,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1624248947498,"cWallet":9863773064,"cJPAmt":20000000},{"fId":1731,"fKd":43,"fcate":"special-fish","drgRou":"","mplier":1,"payout":600,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1624248947662,"cWallet":9863673064,"cJPAmt":20000000},{"fId":1731,"fKd":43,"fcate":"special-fish","drgRou":"","mplier":1,"payout":600,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1624248947828,"cWallet":9863573064,"cJPAmt":20000000},{"fId":1731,"fKd":43,"fcate":"special-fish","drgRou":"","mplier":1,"payout":600,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1624248947995,"cWallet":9863473064,"cJPAmt":20000000},{"fId":1731,"fKd":43,"fcate":"special-fish","drgRou":"","mplier":1,"payout":600,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1624248948165,"cWallet":9863373064,"cJPAmt":20000000},{"fId":1731,"fKd":43,"fcate":"special-fish","drgRou":"","mplier":1,"payout":600,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1624248948341,"cWallet":9863273064,"cJPAmt":20000000},{"fId":1731,"fKd":43,"fcate":"special-fish","drgRou":"","mplier":1,"payout":600,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1624248948512,"cWallet":9863173064,"cJPAmt":20000000},{"fId":1731,"fKd":43,"fcate":"special-fish","drgRou":"","mplier":1,"payout":600,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1624248948675,"cWallet":9863073064,"cJPAmt":20000000},{"fId":1731,"fKd":43,"fcate":"special-fish","drgRou":"","mplier":1,"payout":600,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1624248948841,"cWallet":9862973064,"cJPAmt":20000000},{"fId":1731,"fKd":43,"fcate":"special-fish","drgRou":"","mplier":1,"payout":600,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1624248949027,"cWallet":9862873064,"cJPAmt":20000000},{"fId":1731,"fKd":43,"fcate":"special-fish","drgRou":"","mplier":1,"payout":600,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1624248949192,"cWallet":9862773064,"cJPAmt":20000000}]};
+    const normal_fish_1_1_raw_message = {message : normal_fish_1_1};
+    const normal_fish_1_1_expected = require('./expected_logs/fish-bomb-lose.json');
+    const normal_fish_1_1_output = await FishResultV1.buildV1(normal_fish_1_1, normal_fish_1_1_raw_message);
+    const normal_fish_1_1_output_cloned = JSON.parse(JSON.stringify(normal_fish_1_1_output));
+    
+    normal_fish_1_1_output.forEach( fishResultData => {
+        compareRawMessage(fishResultData, normal_fish_1_1_raw_message);
+        testModelFish(fishResultData, SERVICE, funcName);
+    })
+
+    const differences = diff(normal_fish_1_1_output_cloned, normal_fish_1_1_expected);
+
+    if (differences) {
+        console.log(JSON.stringify(normal_fish_1_1_output_cloned));
+        runTestFail(SERVICE,funcName,differences);
+    }
+
+    runTestSuccess(SERVICE,funcName)
+}
+
+async function testFishBombWin() {
+    const funcName = `${SERVICE}${arguments.callee.name}`;
+
+    const normal_fish_1_1 = {"ver":"1","cat":"fish","sId":"ktf_1999","iId":"1999","svId":"6100","act":"Bet","uId":"user1","dn":"Ktek U.1042","uTp":"user","gKd":"3","dId":"db46d90f-a2e9-43be-b9db-60693b78dc6f","tiUtc":1624249334241,"psId":"96050ccb-9d23-4c90-9fd6-16ecd709feb4","lTp":"Normal","conts":[{"fId":2215,"fKd":8,"fcate":"normal-fish","drgRou":"","mplier":1,"payout":10,"bId":130,"bAmt":100000,"wAmt":1000000,"status":"WIN","frTy":2,"tiUtc":1624249304276,"cWallet":10015473064,"cJPAmt":20000000},{"fId":2276,"fKd":43,"fcate":"special-fish","drgRou":"","mplier":1,"payout":600,"bId":130,"bAmt":100000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624249334240,"cWallet":10017373064,"cJPAmt":20000000}]};
+    const normal_fish_1_1_raw_message = {message : normal_fish_1_1};
+    const normal_fish_1_1_expected = require('./expected_logs/fish-bomb-win.json');
+    const normal_fish_1_1_output = await FishResultV1.buildV1(normal_fish_1_1, normal_fish_1_1_raw_message);
+    const normal_fish_1_1_output_cloned = JSON.parse(JSON.stringify(normal_fish_1_1_output));
+    
+    normal_fish_1_1_output.forEach( fishResultData => {
+        compareRawMessage(fishResultData, normal_fish_1_1_raw_message);
+        testModelFish(fishResultData, SERVICE, funcName);
+    })
+
+    const differences = diff(normal_fish_1_1_output_cloned, normal_fish_1_1_expected);
+
+    if (differences) {
+        console.log(JSON.stringify(normal_fish_1_1_output_cloned));
+        runTestFail(SERVICE,funcName,differences);
+    }
+
+    runTestSuccess(SERVICE,funcName)
+}
+
+async function testFishBombSkillEffect() {
+    const funcName = `${SERVICE}${arguments.callee.name}`;
+
+    const normal_fish_1_1 = {"ver":"1","cat":"fish","sId":"ktf_1999","iId":"1999","svId":"6100","act":"Bet","uId":"user1","dn":"Ktek U.1042","uTp":"user","gKd":"3","dId":"db46d90f-a2e9-43be-b9db-60693b78dc6f","tiUtc":1624249334244,"psId":"96050ccb-9d23-4c90-9fd6-16ecd709feb4","lTp":"Bomb","cont":{"bAmt":100000,"mulRe":300,"wAmt":146800000,"frTy":2,"bId":130,"skId":5,"fKd":43,"dt":[{"wAmt":200000,"payout":2,"fKd":0,"status":"WIN"},{"wAmt":200000,"payout":2,"fKd":0,"status":"WIN"},{"wAmt":200000,"payout":2,"fKd":0,"status":"WIN"},{"wAmt":200000,"payout":2,"fKd":0,"status":"WIN"},{"wAmt":200000,"payout":2,"fKd":0,"status":"WIN"},{"wAmt":200000,"payout":2,"fKd":0,"status":"WIN"},{"wAmt":200000,"payout":2,"fKd":0,"status":"WIN"},{"wAmt":200000,"payout":2,"fKd":0,"status":"WIN"},{"wAmt":200000,"payout":2,"fKd":0,"status":"WIN"},{"wAmt":200000,"payout":2,"fKd":0,"status":"WIN"},{"wAmt":200000,"payout":2,"fKd":0,"status":"WIN"},{"wAmt":200000,"payout":2,"fKd":0,"status":"WIN"},{"wAmt":200000,"payout":2,"fKd":0,"status":"WIN"},{"wAmt":300000,"payout":3,"fKd":1,"status":"WIN"},{"wAmt":300000,"payout":3,"fKd":1,"status":"WIN"},{"wAmt":300000,"payout":3,"fKd":1,"status":"WIN"},{"wAmt":300000,"payout":3,"fKd":1,"status":"WIN"},{"wAmt":300000,"payout":3,"fKd":1,"status":"WIN"},{"wAmt":300000,"payout":3,"fKd":1,"status":"WIN"},{"wAmt":300000,"payout":3,"fKd":1,"status":"WIN"},{"wAmt":300000,"payout":3,"fKd":1,"status":"WIN"},{"wAmt":300000,"payout":3,"fKd":1,"status":"WIN"},{"wAmt":400000,"payout":4,"fKd":2,"status":"WIN"},{"wAmt":400000,"payout":4,"fKd":2,"status":"WIN"},{"wAmt":400000,"payout":4,"fKd":2,"status":"WIN"},{"wAmt":400000,"payout":4,"fKd":2,"status":"WIN"},{"wAmt":400000,"payout":4,"fKd":2,"status":"WIN"},{"wAmt":400000,"payout":4,"fKd":2,"status":"WIN"},{"wAmt":400000,"payout":4,"fKd":2,"status":"WIN"},{"wAmt":400000,"payout":4,"fKd":2,"status":"WIN"},{"wAmt":600000,"payout":6,"fKd":4,"status":"WIN"},{"wAmt":600000,"payout":6,"fKd":4,"status":"WIN"},{"wAmt":600000,"payout":6,"fKd":4,"status":"WIN"},{"wAmt":600000,"payout":6,"fKd":4,"status":"WIN"},{"wAmt":600000,"payout":6,"fKd":4,"status":"WIN"},{"wAmt":600000,"payout":6,"fKd":4,"status":"WIN"},{"wAmt":800000,"payout":8,"fKd":6,"status":"WIN"},{"wAmt":800000,"payout":8,"fKd":6,"status":"WIN"},{"wAmt":800000,"payout":8,"fKd":6,"status":"WIN"},{"wAmt":3000000,"payout":30,"fKd":14,"status":"WIN"},{"wAmt":3000000,"payout":30,"fKd":14,"status":"WIN"},{"wAmt":3000000,"payout":30,"fKd":14,"status":"WIN"},{"wAmt":3000000,"payout":30,"fKd":14,"status":"WIN"},{"wAmt":12000000,"payout":120,"fKd":20,"status":"WIN"},{"wAmt":14000000,"payout":140,"fKd":20,"status":"WIN"},{"wAmt":14000000,"payout":140,"fKd":20,"status":"WIN"},{"wAmt":18000000,"payout":180,"fKd":22,"status":"WIN"},{"wAmt":18000000,"payout":180,"fKd":22,"status":"WIN"},{"wAmt":22000000,"payout":220,"fKd":23,"status":"WIN"},{"wAmt":22000000,"payout":220,"fKd":23,"status":"WIN"},{"wAmt":300000,"payout":3,"fKd":1,"status":"WIN"}],"status":"WIN","tiUtc":1624249334243}};
+    const normal_fish_1_1_raw_message = {message : normal_fish_1_1};
+    const normal_fish_1_1_expected = require('./expected_logs/fish-bomb-skill-effect.json');
+    const normal_fish_1_1_output = await FishResultV1.buildV1(normal_fish_1_1, normal_fish_1_1_raw_message);
+    const normal_fish_1_1_output_cloned = JSON.parse(JSON.stringify(normal_fish_1_1_output));
+    
+    normal_fish_1_1_output.forEach( fishResultData => {
+        compareRawMessage(fishResultData, normal_fish_1_1_raw_message);
+        // testModelFish(fishResultData, SERVICE, funcName); // xxxx
+    })
+
+    const differences = diff(normal_fish_1_1_output_cloned, normal_fish_1_1_expected);
+
+    if (differences) {
+        console.log(JSON.stringify(normal_fish_1_1_output_cloned));
+        runTestFail(SERVICE,funcName,differences);
+    }
+
+    runTestSuccess(SERVICE,funcName)
+}
+
+
+//MINIBOSS
+
+// - items normal : shield/trident/armor/head...
+async function testMiniBoss_Win_Items() {
+    const funcName = `${SERVICE}${arguments.callee.name}`;
+
+    const normal_fish_1_1 = {"ver":"1","cat":"fish","sId":"ktf_1999","iId":"1999","svId":"5100","act":"Bet","uId":"user1","dn":"Ktek U.1084","uTp":"user","gKd":"1","dId":"968304ab-7cab-4ddd-abc5-f57eeb6267d3","tiUtc":1624413616386,"psId":"dbbde865-4a5c-46bd-a44f-35c9d03c8bd8","lTp":"Normal","conts":[{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413613353,"cWallet":264873520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":2,"iskill":false,"amount":2000,"unitAmount":2000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413613516,"cWallet":264876520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":4,"iskill":false,"amount":4000,"unitAmount":4000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413613684,"cWallet":264881520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":6,"iskill":false,"amount":6000,"unitAmount":6000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413613837,"cWallet":264882520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":2,"iskill":false,"amount":2000,"unitAmount":2000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413613983,"cWallet":264885520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":4,"iskill":false,"amount":4000,"unitAmount":4000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413614150,"cWallet":264886520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":2,"iskill":false,"amount":2000,"unitAmount":2000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413614317,"cWallet":264889520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":4,"iskill":false,"amount":4000,"unitAmount":4000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413614467,"cWallet":265008520,"cJPAmt":0,"items":[{"type":5,"id":"SHIELD","imul":120,"iskill":false,"amount":120000,"unitAmount":120000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413614636,"cWallet":265009520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":2,"iskill":false,"amount":2000,"unitAmount":2000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413614771,"cWallet":265011520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":3,"iskill":false,"amount":3000,"unitAmount":3000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413614954,"cWallet":265100520,"cJPAmt":0,"items":[{"type":4,"id":"TRIDENT","imul":90,"iskill":false,"amount":90000,"unitAmount":90000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413615099,"cWallet":265101520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":2,"iskill":false,"amount":2000,"unitAmount":2000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413615266,"cWallet":265103520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":3,"iskill":false,"amount":3000,"unitAmount":3000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413615454,"cWallet":265104520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":2,"iskill":false,"amount":2000,"unitAmount":2000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413615588,"cWallet":265113520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":10,"iskill":false,"amount":10000,"unitAmount":10000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413615752,"cWallet":265116520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":4,"iskill":false,"amount":4000,"unitAmount":4000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413615918,"cWallet":265117520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":2,"iskill":false,"amount":2000,"unitAmount":2000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413616082,"cWallet":265176520,"cJPAmt":0,"items":[{"type":2,"id":"HAND","imul":60,"iskill":false,"amount":60000,"unitAmount":60000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413616234,"cWallet":265177520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":2,"iskill":false,"amount":2000,"unitAmount":2000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413616385,"cWallet":265178520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":2,"iskill":false,"amount":2000,"unitAmount":2000,"count":1,"refItem":"bullet"}]}]};
+    const normal_fish_1_1_raw_message = {message : normal_fish_1_1};
+    const normal_fish_1_1_expected = require('./expected_logs/miniboss-win-items.json')
+    const normal_fish_1_1_output = await FishResultV1.buildV1(normal_fish_1_1, normal_fish_1_1_raw_message);
+    const normal_fish_1_1_output_cloned = JSON.parse(JSON.stringify(normal_fish_1_1_output));
+    
+    normal_fish_1_1_output.forEach( fishResultData => {
+        compareRawMessage(fishResultData, normal_fish_1_1_raw_message);
+        testModelFish(fishResultData, SERVICE, funcName);
+    })
+
+    const differences = diff(normal_fish_1_1_output_cloned, normal_fish_1_1_expected);
+
+    if (differences) {
+        console.log(JSON.stringify(normal_fish_1_1_output_cloned));
+        runTestFail(SERVICE,funcName,differences);
+    }
+
+    runTestSuccess(SERVICE,funcName)
+}
+
+// items gem with bonus and bonus fish
+async function testMiniBoss_Win_WithGem() {
+    const funcName = `${SERVICE}${arguments.callee.name}`;
+
+    const normal_fish_1_1 = {"ver":"1","cat":"fish","sId":"ktf_1999","iId":"1999","svId":"5100","act":"Bet","uId":"user1","dn":"Ktek U.1084","uTp":"user","gKd":"1","dId":"968304ab-7cab-4ddd-abc5-f57eeb6267d3","tiUtc":1624413688028,"psId":"dbbde865-4a5c-46bd-a44f-35c9d03c8bd8","lTp":"Normal","conts":[{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413616551,"cWallet":265179520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":2,"iskill":false,"amount":2000,"unitAmount":2000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413616717,"cWallet":265180520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":2,"iskill":false,"amount":2000,"unitAmount":2000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413616883,"cWallet":265185520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":6,"iskill":false,"amount":6000,"unitAmount":6000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413617053,"cWallet":265186520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":2,"iskill":false,"amount":2000,"unitAmount":2000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413617202,"cWallet":265187520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":2,"iskill":false,"amount":2000,"unitAmount":2000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413617355,"cWallet":265188520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":2,"iskill":false,"amount":2000,"unitAmount":2000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413617519,"cWallet":265189520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":2,"iskill":false,"amount":2000,"unitAmount":2000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413617684,"cWallet":265191520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":3,"iskill":false,"amount":3000,"unitAmount":3000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413617850,"cWallet":265193520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":3,"iskill":false,"amount":3000,"unitAmount":3000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413618015,"cWallet":265195520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":3,"iskill":false,"amount":3000,"unitAmount":3000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413618182,"cWallet":265198520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":4,"iskill":false,"amount":4000,"unitAmount":4000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413618332,"cWallet":265199520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":2,"iskill":false,"amount":2000,"unitAmount":2000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413618499,"cWallet":265200520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":2,"iskill":false,"amount":2000,"unitAmount":2000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413618667,"cWallet":265201520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":2,"iskill":false,"amount":2000,"unitAmount":2000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413618832,"cWallet":265203520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":3,"iskill":false,"amount":3000,"unitAmount":3000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413618999,"cWallet":265212520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":10,"iskill":false,"amount":10000,"unitAmount":10000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413619166,"cWallet":265631520,"cJPAmt":0,"items":[{"type":6,"id":"GEM","imul":150,"iskill":true,"amount":150000,"unitAmount":150000,"count":1,"refItem":"bullet"},{"id":"HEAD-BONUS","type":3,"mul":30,"amount":30000,"unitAmount":30000,"refItem":"GEM","count":1},{"id":"FISH-BONUS","type":37,"mul":40,"amount":40000,"refItem":"GEM","unitAmount":40000,"count":1},{"id":"FISH-BONUS","type":35,"mul":20,"amount":20000,"refItem":"GEM","unitAmount":20000,"count":1},{"id":"FISH-BONUS","type":35,"mul":20,"amount":20000,"refItem":"GEM","unitAmount":20000,"count":1},{"id":"FISH-BONUS","type":35,"mul":20,"amount":20000,"refItem":"GEM","unitAmount":20000,"count":1},{"id":"FISH-BONUS","type":34,"mul":80,"amount":80000,"refItem":"GEM","unitAmount":80000,"count":1},{"id":"FISH-BONUS","type":36,"mul":5,"amount":5000,"refItem":"GEM","unitAmount":5000,"count":1},{"id":"FISH-BONUS","type":36,"mul":5,"amount":5000,"refItem":"GEM","unitAmount":5000,"count":1},{"id":"FISH-BONUS","type":36,"mul":5,"amount":5000,"refItem":"GEM","unitAmount":5000,"count":1},{"id":"FISH-BONUS","type":36,"mul":5,"amount":5000,"refItem":"GEM","unitAmount":5000,"count":1},{"id":"FISH-BONUS","type":36,"mul":5,"amount":5000,"refItem":"GEM","unitAmount":5000,"count":1},{"id":"FISH-BONUS","type":36,"mul":5,"amount":5000,"refItem":"GEM","unitAmount":5000,"count":1},{"id":"FISH-BONUS","type":36,"mul":5,"amount":5000,"refItem":"GEM","unitAmount":5000,"count":1},{"id":"FISH-BONUS","type":36,"mul":5,"amount":5000,"refItem":"GEM","unitAmount":5000,"count":1},{"id":"FISH-BONUS","type":36,"mul":5,"amount":5000,"refItem":"GEM","unitAmount":5000,"count":1},{"id":"FISH-BONUS","type":36,"mul":5,"amount":5000,"refItem":"GEM","unitAmount":5000,"count":1},{"id":"FISH-BONUS","type":36,"mul":5,"amount":5000,"refItem":"GEM","unitAmount":5000,"count":1},{"id":"FISH-BONUS","type":36,"mul":5,"amount":5000,"refItem":"GEM","unitAmount":5000,"count":1}]},{"fId":740,"fKd":1,"fcate":"normal-fish","drgRou":"","mplier":1,"payout":3,"bId":50,"bAmt":1000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1624413619584,"cWallet":265630520,"cJPAmt":0,"items":[]}]};
+    const normal_fish_1_1_raw_message = {message : normal_fish_1_1};
+    const normal_fish_1_1_expected = require('./expected_logs/miniboss-win-gem.json')
+    const normal_fish_1_1_output = await FishResultV1.buildV1(normal_fish_1_1, normal_fish_1_1_raw_message);
+    const normal_fish_1_1_output_cloned = JSON.parse(JSON.stringify(normal_fish_1_1_output));
+    
+    normal_fish_1_1_output.forEach( fishResultData => {
+        compareRawMessage(fishResultData, normal_fish_1_1_raw_message);
+        testModelFish(fishResultData, SERVICE, funcName);
+    })
+
+    const differences = diff(normal_fish_1_1_output_cloned, normal_fish_1_1_expected);
+
+    if (differences) {
+        console.log(JSON.stringify(normal_fish_1_1_output_cloned));
+        runTestFail(SERVICE,funcName,differences);
+    }
+
+    runTestSuccess(SERVICE,funcName)
+}
+
+
+//DRAGON
+async function testDragonLose() {
+    const funcName = `${SERVICE}${arguments.callee.name}`;
+
+    const normal_fish_1_1 = {"ver":"1","cat":"fish","sId":"ktf_1999","iId":"1999","svId":"6100","act":"Bet","uId":"user1","dn":"Ktek U.1042","uTp":"user","gKd":"3","dId":"db46d90f-a2e9-43be-b9db-60693b78dc6f","tiUtc":1624250620743,"psId":"1ed25e66-149f-45c8-995d-e70d237d1a50","lTp":"Normal","conts":[{"fId":320000,"fKd":32,"fcate":"boss","drgRou":"407c5a07-25af-4492-a590-8c06c33d66eb","mplier":1,"payout":0,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1624250620742,"cWallet":10376973064,"cJPAmt":20000000}]};
+    const normal_fish_1_1_raw_message = {message : normal_fish_1_1};
+    const normal_fish_1_1_expected = [{
+        "rawMsg": normal_fish_1_1_raw_message,
+        "msg": {"serviceId":"1999","sessionId":"1ed25e66-149f-45c8-995d-e70d237d1a50","sessionStatus":"lose","fishStatus":"lose","sessionType":"bullet","timestamp":1624250620742,"totalBullet":1,"userId":"user1","refFishId":32,"winAmount":0,"betAmount":100000,"winloss":-100000,"tableType":"vip","tableId":"db46d90f-a2e9-43be-b9db-60693b78dc6f","fireType":2,"userType":"user","displayName":"Ktek U.1042","userBrand":"xxx","betIdsAggs":[{"betId":130,"count":1}],"fishIds":[32],"winFishDetails":[],"jpWinAmount":0,"formatVersion":"1-0","userInfo":{"userId":"user1","userType":"user","userBrand":"xxx","displayName":"Ktek U.1042"},"betInfo":[{"betId":130,"type":"bullet","unitAmount":100000,"amount":100000,"fishId":32,"fishCount":1}],"winInfo":[],"isSkipped":false,"gameKind":"3"},
+        "transformVersion":"2.0",
+        "_isValid":true,
+    }];;
+    const normal_fish_1_1_output = await FishResultV1.buildV1(normal_fish_1_1, normal_fish_1_1_raw_message);
+    const normal_fish_1_1_output_cloned = JSON.parse(JSON.stringify(normal_fish_1_1_output));
+    
+    normal_fish_1_1_output.forEach( fishResultData => {
+        compareRawMessage(fishResultData, normal_fish_1_1_raw_message);
+        testModelFish(fishResultData, SERVICE, funcName);
+    })
+
+    const differences = diff(normal_fish_1_1_output_cloned, normal_fish_1_1_expected);
+
+    if (differences) {
+        console.log(JSON.stringify(normal_fish_1_1_output_cloned[0].msg));
+        runTestFail(SERVICE,funcName,differences);
+    }
+
+    runTestSuccess(SERVICE,funcName)
+}
+
+async function testDragonWinItems() {
+    const funcName = `${SERVICE}${arguments.callee.name}`;
+
+    const normal_fish_1_1 = {"ver":"1","cat":"fish","sId":"ktf_1999","iId":"1999","svId":"6100","act":"Bet","uId":"user1","dn":"Ktek U.1042","uTp":"user","gKd":"3","dId":"96b3e517-fe48-417f-85a3-6d35924f9eae","tiUtc":1624272793714,"psId":"d18857c9-333b-455d-a943-201b7616829e","lTp":"Normal","conts":[{"fId":320000,"fKd":32,"fcate":"boss","drgRou":"fc2519de-7edc-4981-bbc3-47ce23693ccc","mplier":1,"payout":0,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1624272790465,"cWallet":10423747664,"cJPAmt":20000000},{"fId":320000,"fKd":32,"fcate":"boss","drgRou":"fc2519de-7edc-4981-bbc3-47ce23693ccc","mplier":1,"payout":0,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1624272790636,"cWallet":10423647664,"cJPAmt":20000000,"items":[{"id":"dragon-ball","type":2,"count":1,"refItem":"bullet","unitAmount":0,"amount":0}]},{"fId":320000,"fKd":32,"fcate":"boss","drgRou":"fc2519de-7edc-4981-bbc3-47ce23693ccc","mplier":1,"payout":0,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1624272790785,"cWallet":10423547664,"cJPAmt":20000000},{"fId":320000,"fKd":32,"fcate":"boss","drgRou":"fc2519de-7edc-4981-bbc3-47ce23693ccc","mplier":1,"payout":0,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1624272790937,"cWallet":10423447664,"cJPAmt":20000000},{"fId":320000,"fKd":32,"fcate":"boss","drgRou":"fc2519de-7edc-4981-bbc3-47ce23693ccc","mplier":1,"payout":0,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1624272791102,"cWallet":10423347664,"cJPAmt":20000000},{"fId":320000,"fKd":32,"fcate":"boss","drgRou":"fc2519de-7edc-4981-bbc3-47ce23693ccc","mplier":1,"payout":0,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1624272791250,"cWallet":10423247664,"cJPAmt":20000000},{"fId":320000,"fKd":32,"fcate":"boss","drgRou":"fc2519de-7edc-4981-bbc3-47ce23693ccc","mplier":1,"payout":0,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1624272791440,"cWallet":10423147664,"cJPAmt":20000000},{"fId":320000,"fKd":32,"fcate":"boss","drgRou":"fc2519de-7edc-4981-bbc3-47ce23693ccc","mplier":1,"payout":0,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1624272791581,"cWallet":10423047664,"cJPAmt":20000000},{"fId":320000,"fKd":32,"fcate":"boss","drgRou":"fc2519de-7edc-4981-bbc3-47ce23693ccc","mplier":1,"payout":0,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1624272791746,"cWallet":10422947664,"cJPAmt":20000000,"items":[{"id":"dragon-ball","type":3,"count":1,"refItem":"bullet","unitAmount":0,"amount":0}]},{"fId":320000,"fKd":32,"fcate":"boss","drgRou":"fc2519de-7edc-4981-bbc3-47ce23693ccc","mplier":1,"payout":0,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1624272791916,"cWallet":10422847664,"cJPAmt":20000000},{"fId":320000,"fKd":32,"fcate":"boss","drgRou":"fc2519de-7edc-4981-bbc3-47ce23693ccc","mplier":1,"payout":0,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1624272792082,"cWallet":10422747664,"cJPAmt":20000000},{"fId":320000,"fKd":32,"fcate":"boss","drgRou":"fc2519de-7edc-4981-bbc3-47ce23693ccc","mplier":1,"payout":0,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1624272792248,"cWallet":10422647664,"cJPAmt":20000000},{"fId":320000,"fKd":32,"fcate":"boss","drgRou":"fc2519de-7edc-4981-bbc3-47ce23693ccc","mplier":1,"payout":0,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1624272792411,"cWallet":10422547664,"cJPAmt":20000000},{"fId":320000,"fKd":32,"fcate":"boss","drgRou":"fc2519de-7edc-4981-bbc3-47ce23693ccc","mplier":1,"payout":0,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1624272792593,"cWallet":10422447664,"cJPAmt":20000000},{"fId":320000,"fKd":32,"fcate":"boss","drgRou":"fc2519de-7edc-4981-bbc3-47ce23693ccc","mplier":1,"payout":0,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1624272792798,"cWallet":10422347664,"cJPAmt":20000000},{"fId":320000,"fKd":32,"fcate":"boss","drgRou":"fc2519de-7edc-4981-bbc3-47ce23693ccc","mplier":1,"payout":0,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1624272792978,"cWallet":10422247664,"cJPAmt":20000000,"items":[{"id":"dragon-ball","type":6,"count":1,"refItem":"bullet","unitAmount":0,"amount":0}]},{"fId":320000,"fKd":32,"fcate":"boss","drgRou":"fc2519de-7edc-4981-bbc3-47ce23693ccc","mplier":1,"payout":0,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1624272793148,"cWallet":10422147664,"cJPAmt":20000000},{"fId":320000,"fKd":32,"fcate":"boss","drgRou":"fc2519de-7edc-4981-bbc3-47ce23693ccc","mplier":1,"payout":0,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1624272793350,"cWallet":10422047664,"cJPAmt":20000000},{"fId":320000,"fKd":32,"fcate":"boss","drgRou":"fc2519de-7edc-4981-bbc3-47ce23693ccc","mplier":1,"payout":0,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1624272793513,"cWallet":10421947664,"cJPAmt":20000000},{"fId":320000,"fKd":32,"fcate":"boss","drgRou":"fc2519de-7edc-4981-bbc3-47ce23693ccc","mplier":1,"payout":0,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1624272793713,"cWallet":10421847664,"cJPAmt":20000000}]};
+    const normal_fish_1_1_raw_message = {message : normal_fish_1_1};
+    const normal_fish_1_1_expected = require('./expected_logs/boss-dragon-win-items.json');
+    const normal_fish_1_1_output = await FishResultV1.buildV1(normal_fish_1_1, normal_fish_1_1_raw_message);
+    const normal_fish_1_1_output_cloned = JSON.parse(JSON.stringify(normal_fish_1_1_output));
+    
+    normal_fish_1_1_output.forEach( fishResultData => {
+        compareRawMessage(fishResultData, normal_fish_1_1_raw_message);
+        testModelFish(fishResultData, SERVICE, funcName);
+    })
+
+    const differences = diff(normal_fish_1_1_output_cloned, normal_fish_1_1_expected);
+
+    if (differences) {
+        console.log(JSON.stringify(normal_fish_1_1_output_cloned));
+        runTestFail(SERVICE,funcName,differences);
+    }
+
+    runTestSuccess(SERVICE,funcName)
+}
+
+async function testDragonWinJackpot() {
+    const funcName = `${SERVICE}${arguments.callee.name}`;
+
+    const normal_fish_1_1 = {"ver":"1","cat":"fish","sId":"ktf_1999","iId":"1999","svId":"6100","act":"Bet","uId":"user1","dn":"Ktek U.1042","uTp":"user","gKd":"3","dId":"96b3e517-fe48-417f-85a3-6d35924f9eae","tiUtc":1624272801835,"psId":"d18857c9-333b-455d-a943-201b7616829e","lTp":"DragonBallInfo","cont":{"fKd":32,"drgRou":"fc2519de-7edc-4981-bbc3-47ce23693ccc","ttFire":4400000,"lBuKind":{"130":44},"ballWin":7,"ttWin":20045000,"tiUtc":1624272801834,"wAmt":0,"items":[{"id":"dragon-ball","type":7,"count":1,"refItem":"bullet","unitAmount":0,"amount":0}],"jpInf":[{"jpId":"TPDD1999_JP_GRAND","jpAmt":20045000,"wti":1624272801000,"jpPer":1,"wAmt":20045000,"bId":130}],"status":"WIN"}};
+    const normal_fish_1_1_raw_message = {message : normal_fish_1_1};
+    const normal_fish_1_1_expected = require('./expected_logs/boss-dragon-win-jackpot.json');
+    const normal_fish_1_1_output = await FishResultV1.buildV1(normal_fish_1_1, normal_fish_1_1_raw_message);
+    const normal_fish_1_1_output_cloned = JSON.parse(JSON.stringify(normal_fish_1_1_output));
+    
+    normal_fish_1_1_output.forEach( fishResultData => {
+        compareRawMessage(fishResultData, normal_fish_1_1_raw_message);
+        testModelFish(fishResultData, SERVICE, funcName);
+    })
+
+    const differences = diff(normal_fish_1_1_output_cloned, normal_fish_1_1_expected);
+
+    if (differences) {
+        console.log(JSON.stringify(normal_fish_1_1_output_cloned));
+        runTestFail(SERVICE,funcName,differences);
+    }
+
+    runTestSuccess(SERVICE,funcName)
+}
+
+async function runTest() {
+    console.log('\n===== Begin Unit Test Fish 1999 New =====\n');
+
+    await testNormalFishLose();
+    await testNormalFishWin();
+
+    await testFishLaserLose();
+    await testFishLaserWin();
+    await testFishLaserSKillEffect();
+
+    await testFishBombLose();
+    await testFishBombWin();
+    await testFishBombSkillEffect();
+
+    await testMiniBoss_Win_Items();
+    await testMiniBoss_Win_WithGem();
+
+    await testDragonLose();
+    await testDragonWinItems();
+    await testDragonWinJackpot();
+}
+
+module.exports = {
+    runTest
+}

@@ -40,7 +40,8 @@ class RngResultModel {
         let betInfo = {
           betStartTime      : playerLog.betStartTime,
           betEndTime        : playerLog.betEndTime,
-          betGates: []
+          betGates: [],
+          betNumbers: []
         };
         let totalJpWinIds = [];
         let totalJpWinGateIds = [];
@@ -97,6 +98,21 @@ class RngResultModel {
               bonus,
               winDetails: bi.winDetails
             });
+          }
+        }
+
+        if (!_.isEmpty(playerLog.betNumber) && !_.isEmpty(playerLog.betNumber.numbers)) {
+          for (const betNumber of playerLog.betNumber.numbers) {
+            betInfo.betNumbers.push({
+              betAmount : betNumber.moneyBet,
+              winAmount : betNumber.moneyWin,
+              winJPAmount: betNumber.moneyWinJackpot,
+              rate: betNumber.rate,
+              betNumbers: betNumber.betNumbers,
+              matchedNumbers: betNumber.matchedNumbers,
+              save: betNumber.save,
+              time: betNumber.time
+            })
           }
         }
     

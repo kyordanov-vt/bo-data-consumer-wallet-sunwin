@@ -2,7 +2,8 @@ var diff = require('deep-diff');
 const {
     compareRawMessage,
     runTestFail,
-    runTestSuccess
+    runTestSuccess,
+    testModelFish
 } = require('../../../common/test-util');
 
 const FishResultV0 = require('../../../../src/services/command/model/fish/fish-result.model');
@@ -34,6 +35,9 @@ async function testNormalFishWin() {
         console.log(JSON.stringify(fish_log_output.msg));
         runTestFail(SERVICE,funcName,differences);
     }
+
+    testModelFish(fish_log_output, SERVICE, funcName);
+
     runTestSuccess(SERVICE,funcName);
 }
 
@@ -60,6 +64,9 @@ async function testNormalFishLose() {
         console.log(JSON.stringify(fish_log_output.msg));
         runTestFail(SERVICE,funcName,differences);
     }
+
+    testModelFish(fish_log_output, SERVICE, funcName);
+
     runTestSuccess(SERVICE,funcName);
 }
 
@@ -86,6 +93,9 @@ async function testNormalFish_Lazer_27_lose() {
         console.log(JSON.stringify(fish_log_output.msg));
         runTestFail(SERVICE,funcName,differences);
     }
+
+    testModelFish(fish_log_output, SERVICE, funcName);
+
     runTestSuccess(SERVICE,funcName);
 }
 
@@ -112,6 +122,9 @@ async function testNormalFish_Lazer_27_Win() {
         console.log(JSON.stringify(fish_log_output.msg));
         runTestFail(SERVICE,funcName,differences);
     }
+
+    testModelFish(fish_log_output, SERVICE, funcName);
+    
     runTestSuccess(SERVICE,funcName);
 }
 
@@ -138,6 +151,9 @@ async function testNormalFish_Bomb_43_lose() {
         console.log(JSON.stringify(fish_log_output.msg));
         runTestFail(SERVICE,funcName,differences);
     }
+
+    testModelFish(fish_log_output, SERVICE, funcName);
+
     runTestSuccess(SERVICE,funcName);
 }
 
@@ -165,6 +181,9 @@ async function testNormalFish_Bomb_43_Win() {
         console.log(JSON.stringify(fish_log_output.msg));
         runTestFail(SERVICE,funcName,differences);
     }
+
+    testModelFish(fish_log_output, SERVICE, funcName);
+
     runTestSuccess(SERVICE,funcName);
 }
 
@@ -172,10 +191,11 @@ async function testNormalFish_Skill_Lazer() {
     const funcName = `${SERVICE}${arguments.callee.name}`;
     const fish_log = {"logType":"GameResult","requestType":"SkillResult","category":"fish","service":"ktf_1999","internal":"1999","action":"Bet","logInfo":{"result":{"betAmount":0,"skillBetId":90,"skillBetAmount":10000,"skillEffect":"Lazer","fishKind":27,"fishes":[{"winAmount":20000,"payout":2,"fishId":157407,"fishKind":0,"status":"win","randNumber":67766759,"ratioWin":100000000},{"winAmount":30000,"payout":3,"fishId":157404,"fishKind":1,"status":"win","randNumber":80514916,"ratioWin":100000000},{"winAmount":30000,"payout":3,"fishId":157403,"fishKind":1,"status":"win","randNumber":90764281,"ratioWin":100000000},{"winAmount":40000,"payout":4,"fishId":157411,"fishKind":2,"status":"win","randNumber":92348944,"ratioWin":100000000},{"winAmount":40000,"payout":4,"fishId":157410,"fishKind":2,"status":"win","randNumber":84806276,"ratioWin":100000000},{"winAmount":80000,"payout":8,"fishId":157372,"fishKind":6,"status":"win","randNumber":54081917,"ratioWin":100000000},{"winAmount":100000,"payout":10,"fishId":157376,"fishKind":8,"status":"win","randNumber":10323823,"ratioWin":100000000},{"winAmount":180000,"payout":18,"fishId":157384,"fishKind":11,"status":"win","randNumber":96248004,"ratioWin":100000000},{"winAmount":0,"payout":30,"fishId":157388,"fishKind":14,"status":"lose","randNumber":91537196,"ratioWin":23725490},{"winAmount":0,"payout":30,"fishId":157387,"fishKind":14,"status":"lose","randNumber":70544973,"ratioWin":23725490},{"winAmount":0,"payout":80,"fishId":157396,"fishKind":20,"status":"lose","randNumber":88863476,"ratioWin":23725490},{"winAmount":0,"payout":180,"fishId":157391,"fishKind":22,"status":"lose","randNumber":32163418,"ratioWin":23725490},{"winAmount":0,"payout":180,"fishId":157390,"fishKind":22,"status":"lose","randNumber":50602252,"ratioWin":23725490},{"winAmount":2200000,"payout":220,"fishId":157393,"fishKind":23,"status":"win","randNumber":6919738,"ratioWin":23725490},{"winAmount":0,"payout":300,"fishId":157332,"fishKind":30,"status":"lose","randNumber":54147554,"ratioWin":23725490}],"gameServerKind":"3","desk":"bf93b07c-cff8-444e-b643-34a90420e4ff","winAmount":2720000,"bulletID2":"64cd24d7-751f-426a-b1fa-6eb0c35c68e3","ticketId2":"64cd24d7-751f-426a-b1fa-6eb0c35c68e3","status":"win","isAuto":false,"eventEuro21Info":{"goldReward":0,"itemId":"","listCurrentItem":""}}},"playSessionId":"83ce1a6b-888c-4f9d-a93a-b4217f9ec5c9","userId":"user1","userType":"USER","timeUTC":1622523173589};
     const fish_log_raw_message = {message : fish_log};
+    const expected_log = require('./fish-1999/expected-logs/expected-normal-fish-skill-lazer.json');
     const fish_log_expected = 
     {
         "rawMsg": fish_log_raw_message,
-        "msg": {"serviceId":"1999","sessionId":"83ce1a6b-888c-4f9d-a93a-b4217f9ec5c9","sessionStatus":"win","fishStatus":"win","sessionType":"lazer","timestamp":1622523173589,"userId":"user1","totalBullet":0,"refFishId":27,"winAmount":2720000,"betAmount":0,"winloss":2720000,"tableType":"vip","tableId":"bf93b07c-cff8-444e-b643-34a90420e4ff","fireType":0,"metaData":{},"userType":"user","displayName":"USER 1","userBrand":"xxx","betIdsAggs":null,"fishIds":[0,1,1,2,2,6,8,11,14,14,20,22,22,23,30],"winFishDetails":[{"fishId":0,"winAmount":20000,"betId":"lazer","betAmount":0},{"fishId":1,"winAmount":30000,"betId":"lazer","betAmount":0},{"fishId":1,"winAmount":30000,"betId":"lazer","betAmount":0},{"fishId":2,"winAmount":40000,"betId":"lazer","betAmount":0},{"fishId":2,"winAmount":40000,"betId":"lazer","betAmount":0},{"fishId":6,"winAmount":80000,"betId":"lazer","betAmount":0},{"fishId":8,"winAmount":100000,"betId":"lazer","betAmount":0},{"fishId":11,"winAmount":180000,"betId":"lazer","betAmount":0},{"fishId":23,"winAmount":2200000,"betId":"lazer","betAmount":0}],"jpWinAmount":0,"godzillaInfo":null,"gameKind":"3","jpWinIds":[],"totalDragonBall":null,"isFinishedDragon":false,"eventSanta":null,"eventNewYearInfo":{"gold":[],"lixi":[],"lixiCount":0},"isAuto":false,"isSkipped":false,"formatVersion":"0-0","userInfo":{"userId":"user1","userType":"user","userBrand":"xxx","displayName":"USER 1"},"betInfo":[{"betId":90,"type":"lazer","unitAmount":10000,"amount":0,"fishId":"0","fishCount":1},{"betId":90,"type":"lazer","unitAmount":10000,"amount":0,"fishId":"1","fishCount":2},{"betId":90,"type":"lazer","unitAmount":10000,"amount":0,"fishId":"2","fishCount":2},{"betId":90,"type":"lazer","unitAmount":10000,"amount":0,"fishId":"6","fishCount":1},{"betId":90,"type":"lazer","unitAmount":10000,"amount":0,"fishId":"8","fishCount":1},{"betId":90,"type":"lazer","unitAmount":10000,"amount":0,"fishId":"11","fishCount":1},{"betId":90,"type":"lazer","unitAmount":10000,"amount":0,"fishId":"14","fishCount":2},{"betId":90,"type":"lazer","unitAmount":10000,"amount":0,"fishId":"20","fishCount":1},{"betId":90,"type":"lazer","unitAmount":10000,"amount":0,"fishId":"22","fishCount":2},{"betId":90,"type":"lazer","unitAmount":10000,"amount":0,"fishId":"23","fishCount":1},{"betId":90,"type":"lazer","unitAmount":10000,"amount":0,"fishId":"30","fishCount":1}],"winInfo":[{"betId":90,"type":"lazer","fishId":"0","fishStatus":"win","unitAmount":20000,"amount":20000,"totalAmount":20000,"count":1,"fishCount":1},{"betId":90,"type":"lazer","fishId":"1","fishStatus":"win","unitAmount":30000,"amount":60000,"totalAmount":60000,"count":1,"fishCount":2},{"betId":90,"type":"lazer","fishId":"2","fishStatus":"win","unitAmount":40000,"amount":80000,"totalAmount":80000,"count":1,"fishCount":2},{"betId":90,"type":"lazer","fishId":"6","fishStatus":"win","unitAmount":80000,"amount":80000,"totalAmount":80000,"count":1,"fishCount":1},{"betId":90,"type":"lazer","fishId":"8","fishStatus":"win","unitAmount":100000,"amount":100000,"totalAmount":100000,"count":1,"fishCount":1},{"betId":90,"type":"lazer","fishId":"11","fishStatus":"win","unitAmount":180000,"amount":180000,"totalAmount":180000,"count":1,"fishCount":1},{"betId":90,"type":"lazer","fishId":"20","fishStatus":"win","unitAmount":0,"amount":0,"totalAmount":0,"count":1,"fishCount":1},{"betId":90,"type":"lazer","fishId":"22","fishStatus":"win","unitAmount":0,"amount":0,"totalAmount":0,"count":1,"fishCount":2},{"betId":90,"type":"lazer","fishId":"23","fishStatus":"win","unitAmount":2200000,"amount":2200000,"totalAmount":2200000,"count":1,"fishCount":1}]},
+        "msg": expected_log,
         "transformVersion":"1.0",
         "_isValid":true
     }
@@ -191,43 +211,21 @@ async function testNormalFish_Skill_Lazer() {
         console.log(JSON.stringify(fish_log_output.msg));
         runTestFail(SERVICE,funcName,differences);
     }
+
+    testModelFish(fish_log_output, SERVICE, funcName);
+
     runTestSuccess(SERVICE,funcName);
-}
-
-async function testNormalFish_Skill_Lazer() {
-    const funcName = `${SERVICE}${arguments.callee.name}`;
-    const fish_log = {"logType":"GameResult","requestType":"SkillResult","category":"fish","service":"ktf_1999","internal":"1999","action":"Bet","logInfo":{"result":{"betAmount":0,"skillBetId":90,"skillBetAmount":10000,"skillEffect":"Lazer","fishKind":27,"fishes":[{"winAmount":20000,"payout":2,"fishId":157407,"fishKind":0,"status":"win","randNumber":67766759,"ratioWin":100000000},{"winAmount":30000,"payout":3,"fishId":157404,"fishKind":1,"status":"win","randNumber":80514916,"ratioWin":100000000},{"winAmount":30000,"payout":3,"fishId":157403,"fishKind":1,"status":"win","randNumber":90764281,"ratioWin":100000000},{"winAmount":40000,"payout":4,"fishId":157411,"fishKind":2,"status":"win","randNumber":92348944,"ratioWin":100000000},{"winAmount":40000,"payout":4,"fishId":157410,"fishKind":2,"status":"win","randNumber":84806276,"ratioWin":100000000},{"winAmount":80000,"payout":8,"fishId":157372,"fishKind":6,"status":"win","randNumber":54081917,"ratioWin":100000000},{"winAmount":100000,"payout":10,"fishId":157376,"fishKind":8,"status":"win","randNumber":10323823,"ratioWin":100000000},{"winAmount":180000,"payout":18,"fishId":157384,"fishKind":11,"status":"win","randNumber":96248004,"ratioWin":100000000},{"winAmount":0,"payout":30,"fishId":157388,"fishKind":14,"status":"lose","randNumber":91537196,"ratioWin":23725490},{"winAmount":0,"payout":30,"fishId":157387,"fishKind":14,"status":"lose","randNumber":70544973,"ratioWin":23725490},{"winAmount":0,"payout":80,"fishId":157396,"fishKind":20,"status":"lose","randNumber":88863476,"ratioWin":23725490},{"winAmount":0,"payout":180,"fishId":157391,"fishKind":22,"status":"lose","randNumber":32163418,"ratioWin":23725490},{"winAmount":0,"payout":180,"fishId":157390,"fishKind":22,"status":"lose","randNumber":50602252,"ratioWin":23725490},{"winAmount":2200000,"payout":220,"fishId":157393,"fishKind":23,"status":"win","randNumber":6919738,"ratioWin":23725490},{"winAmount":0,"payout":300,"fishId":157332,"fishKind":30,"status":"lose","randNumber":54147554,"ratioWin":23725490}],"gameServerKind":"3","desk":"bf93b07c-cff8-444e-b643-34a90420e4ff","winAmount":2720000,"bulletID2":"64cd24d7-751f-426a-b1fa-6eb0c35c68e3","ticketId2":"64cd24d7-751f-426a-b1fa-6eb0c35c68e3","status":"win","isAuto":false,"eventEuro21Info":{"goldReward":0,"itemId":"","listCurrentItem":""}}},"playSessionId":"83ce1a6b-888c-4f9d-a93a-b4217f9ec5c9","userId":"user1","userType":"USER","timeUTC":1622523173589};
-    const fish_log_raw_message = {message : fish_log};
-    const fish_log_expected = 
-    {
-        "rawMsg": fish_log_raw_message,
-        "msg": {"serviceId":"1999","sessionId":"83ce1a6b-888c-4f9d-a93a-b4217f9ec5c9","sessionStatus":"win","fishStatus":"win","sessionType":"lazer","timestamp":1622523173589,"userId":"user1","totalBullet":0,"refFishId":27,"winAmount":2720000,"betAmount":0,"winloss":2720000,"tableType":"vip","tableId":"bf93b07c-cff8-444e-b643-34a90420e4ff","fireType":0,"metaData":{},"userType":"user","displayName":"USER 1","userBrand":"xxx","betIdsAggs":null,"fishIds":[0,1,1,2,2,6,8,11,14,14,20,22,22,23,30],"winFishDetails":[{"fishId":0,"winAmount":20000,"betId":"lazer","betAmount":0},{"fishId":1,"winAmount":30000,"betId":"lazer","betAmount":0},{"fishId":1,"winAmount":30000,"betId":"lazer","betAmount":0},{"fishId":2,"winAmount":40000,"betId":"lazer","betAmount":0},{"fishId":2,"winAmount":40000,"betId":"lazer","betAmount":0},{"fishId":6,"winAmount":80000,"betId":"lazer","betAmount":0},{"fishId":8,"winAmount":100000,"betId":"lazer","betAmount":0},{"fishId":11,"winAmount":180000,"betId":"lazer","betAmount":0},{"fishId":23,"winAmount":2200000,"betId":"lazer","betAmount":0}],"jpWinAmount":0,"godzillaInfo":null,"gameKind":"3","jpWinIds":[],"totalDragonBall":null,"isFinishedDragon":false,"eventSanta":null,"eventNewYearInfo":{"gold":[],"lixi":[],"lixiCount":0},"isAuto":false,"isSkipped":false,"formatVersion":"0-0","userInfo":{"userId":"user1","userType":"user","userBrand":"xxx","displayName":"USER 1"},"betInfo":[{"betId":90,"type":"lazer","unitAmount":10000,"amount":0,"fishId":"0","fishCount":1},{"betId":90,"type":"lazer","unitAmount":10000,"amount":0,"fishId":"1","fishCount":2},{"betId":90,"type":"lazer","unitAmount":10000,"amount":0,"fishId":"2","fishCount":2},{"betId":90,"type":"lazer","unitAmount":10000,"amount":0,"fishId":"6","fishCount":1},{"betId":90,"type":"lazer","unitAmount":10000,"amount":0,"fishId":"8","fishCount":1},{"betId":90,"type":"lazer","unitAmount":10000,"amount":0,"fishId":"11","fishCount":1},{"betId":90,"type":"lazer","unitAmount":10000,"amount":0,"fishId":"14","fishCount":2},{"betId":90,"type":"lazer","unitAmount":10000,"amount":0,"fishId":"20","fishCount":1},{"betId":90,"type":"lazer","unitAmount":10000,"amount":0,"fishId":"22","fishCount":2},{"betId":90,"type":"lazer","unitAmount":10000,"amount":0,"fishId":"23","fishCount":1},{"betId":90,"type":"lazer","unitAmount":10000,"amount":0,"fishId":"30","fishCount":1}],"winInfo":[{"betId":90,"type":"lazer","fishId":"0","fishStatus":"win","unitAmount":20000,"amount":20000,"totalAmount":20000,"count":1,"fishCount":1},{"betId":90,"type":"lazer","fishId":"1","fishStatus":"win","unitAmount":30000,"amount":60000,"totalAmount":60000,"count":1,"fishCount":2},{"betId":90,"type":"lazer","fishId":"2","fishStatus":"win","unitAmount":40000,"amount":80000,"totalAmount":80000,"count":1,"fishCount":2},{"betId":90,"type":"lazer","fishId":"6","fishStatus":"win","unitAmount":80000,"amount":80000,"totalAmount":80000,"count":1,"fishCount":1},{"betId":90,"type":"lazer","fishId":"8","fishStatus":"win","unitAmount":100000,"amount":100000,"totalAmount":100000,"count":1,"fishCount":1},{"betId":90,"type":"lazer","fishId":"11","fishStatus":"win","unitAmount":180000,"amount":180000,"totalAmount":180000,"count":1,"fishCount":1},{"betId":90,"type":"lazer","fishId":"23","fishStatus":"win","unitAmount":2200000,"amount":2200000,"totalAmount":2200000,"count":1,"fishCount":1}]},
-        "transformVersion":"1.0",
-        "_isValid":true
-    }
-    
-    const fish_log_output = await FishResultV0.build(fish_log, fish_log_raw_message);
-    const fish_log_output_cloned = JSON.parse(JSON.stringify(fish_log_output));
-    
-    compareRawMessage(fish_log_output, fish_log_raw_message);
-
-    const differences = diff(fish_log_output_cloned, fish_log_expected);
-
-    if (differences) {
-        console.log(JSON.stringify(fish_log_output.msg));
-        runTestFail(SERVICE,funcName,differences);
-    }
-    runTestSuccess('testNormalFish_Skill_Lazer()')
 }
 
 async function testNormalFish_Skill_Boom() {
     const funcName = `${SERVICE}${arguments.callee.name}`;
     const fish_log = {"logType":"GameResult","requestType":"SkillResult","category":"fish","service":"ktf_1999","internal":"1999","action":"Bet","logInfo":{"result":{"betAmount":0,"skillBetId":90,"skillBetAmount":10000,"skillEffect":"Boom (Ngu loi)","fishes":[{"winAmount":20000,"payout":2,"fishId":157463,"fishKind":0,"status":"win","randNumber":75948671,"ratioWin":100000000},{"winAmount":20000,"payout":2,"fishId":157465,"fishKind":0,"status":"win","randNumber":7490658,"ratioWin":100000000},{"winAmount":20000,"payout":2,"fishId":157471,"fishKind":0,"status":"win","randNumber":14242976,"ratioWin":100000000},{"winAmount":20000,"payout":2,"fishId":157476,"fishKind":0,"status":"win","randNumber":99765457,"ratioWin":100000000},{"winAmount":20000,"payout":2,"fishId":157477,"fishKind":0,"status":"win","randNumber":53776460,"ratioWin":100000000},{"winAmount":20000,"payout":2,"fishId":157483,"fishKind":0,"status":"win","randNumber":6062710,"ratioWin":100000000},{"winAmount":20000,"payout":2,"fishId":157484,"fishKind":0,"status":"win","randNumber":84505079,"ratioWin":100000000},{"winAmount":20000,"payout":2,"fishId":157492,"fishKind":0,"status":"win","randNumber":23806654,"ratioWin":100000000},{"winAmount":20000,"payout":2,"fishId":157501,"fishKind":0,"status":"win","randNumber":23369818,"ratioWin":100000000},{"winAmount":20000,"payout":2,"fishId":157509,"fishKind":0,"status":"win","randNumber":33933182,"ratioWin":100000000},{"winAmount":20000,"payout":2,"fishId":157510,"fishKind":0,"status":"win","randNumber":47466974,"ratioWin":100000000},{"winAmount":20000,"payout":2,"fishId":157511,"fishKind":0,"status":"win","randNumber":13800913,"ratioWin":100000000},{"winAmount":30000,"payout":3,"fishId":157467,"fishKind":1,"status":"win","randNumber":5769737,"ratioWin":100000000},{"winAmount":30000,"payout":3,"fishId":157473,"fishKind":1,"status":"win","randNumber":62455733,"ratioWin":100000000},{"winAmount":30000,"payout":3,"fishId":157475,"fishKind":1,"status":"win","randNumber":14710915,"ratioWin":100000000},{"winAmount":30000,"payout":3,"fishId":157485,"fishKind":1,"status":"win","randNumber":66851919,"ratioWin":100000000},{"winAmount":30000,"payout":3,"fishId":157486,"fishKind":1,"status":"win","randNumber":10095043,"ratioWin":100000000},{"winAmount":30000,"payout":3,"fishId":157493,"fishKind":1,"status":"win","randNumber":56401359,"ratioWin":100000000},{"winAmount":30000,"payout":3,"fishId":157512,"fishKind":1,"status":"win","randNumber":29139294,"ratioWin":100000000},{"winAmount":40000,"payout":4,"fishId":157478,"fishKind":2,"status":"win","randNumber":75686757,"ratioWin":100000000},{"winAmount":40000,"payout":4,"fishId":157479,"fishKind":2,"status":"win","randNumber":26643641,"ratioWin":100000000},{"winAmount":40000,"payout":4,"fishId":157487,"fishKind":2,"status":"win","randNumber":47530125,"ratioWin":100000000},{"winAmount":40000,"payout":4,"fishId":157488,"fishKind":2,"status":"win","randNumber":54290084,"ratioWin":100000000},{"winAmount":40000,"payout":4,"fishId":157494,"fishKind":2,"status":"win","randNumber":9771338,"ratioWin":100000000},{"winAmount":40000,"payout":4,"fishId":157499,"fishKind":2,"status":"win","randNumber":47733464,"ratioWin":100000000},{"winAmount":40000,"payout":4,"fishId":157502,"fishKind":2,"status":"win","randNumber":29129891,"ratioWin":100000000},{"winAmount":40000,"payout":4,"fishId":157503,"fishKind":2,"status":"win","randNumber":52099589,"ratioWin":100000000},{"winAmount":60000,"payout":6,"fishId":157469,"fishKind":4,"status":"win","randNumber":88127739,"ratioWin":100000000},{"winAmount":60000,"payout":6,"fishId":157489,"fishKind":4,"status":"win","randNumber":93210471,"ratioWin":100000000},{"winAmount":60000,"payout":6,"fishId":157495,"fishKind":4,"status":"win","randNumber":46271758,"ratioWin":100000000},{"winAmount":60000,"payout":6,"fishId":157496,"fishKind":4,"status":"win","randNumber":49558255,"ratioWin":100000000},{"winAmount":60000,"payout":6,"fishId":157504,"fishKind":4,"status":"win","randNumber":7419743,"ratioWin":100000000},{"winAmount":60000,"payout":6,"fishId":157513,"fishKind":4,"status":"win","randNumber":21458500,"ratioWin":100000000},{"winAmount":80000,"payout":8,"fishId":157460,"fishKind":6,"status":"win","randNumber":87885459,"ratioWin":100000000},{"winAmount":80000,"payout":8,"fishId":157461,"fishKind":6,"status":"win","randNumber":44719814,"ratioWin":100000000},{"winAmount":80000,"payout":8,"fishId":157480,"fishKind":6,"status":"win","randNumber":78039966,"ratioWin":100000000},{"winAmount":80000,"payout":8,"fishId":157481,"fishKind":6,"status":"win","randNumber":83545561,"ratioWin":100000000},{"winAmount":0,"payout":30,"fishId":157455,"fishKind":14,"status":"lose","randNumber":68361214,"ratioWin":21562500},{"winAmount":300000,"payout":30,"fishId":157462,"fishKind":14,"status":"win","randNumber":10734602,"ratioWin":21562500},{"winAmount":0,"payout":30,"fishId":157490,"fishKind":14,"status":"lose","randNumber":74895910,"ratioWin":21562500},{"winAmount":300000,"payout":30,"fishId":157491,"fishKind":14,"status":"win","randNumber":20378378,"ratioWin":21562500},{"winAmount":0,"payout":80,"fishId":157456,"fishKind":20,"status":"lose","randNumber":37796151,"ratioWin":21562500},{"winAmount":0,"payout":120,"fishId":157497,"fishKind":20,"status":"lose","randNumber":80702877,"ratioWin":21562500},{"winAmount":0,"payout":180,"fishId":157390,"fishKind":22,"status":"lose","randNumber":74315473,"ratioWin":21562500},{"winAmount":0,"payout":180,"fishId":157498,"fishKind":20,"status":"lose","randNumber":86165232,"ratioWin":21562500},{"winAmount":0,"payout":180,"fishId":157507,"fishKind":22,"status":"lose","randNumber":99259970,"ratioWin":21562500},{"winAmount":0,"payout":220,"fishId":157392,"fishKind":23,"status":"lose","randNumber":42163608,"ratioWin":21562500},{"winAmount":0,"payout":220,"fishId":157441,"fishKind":23,"status":"lose","randNumber":38476746,"ratioWin":21562500},{"winAmount":0,"payout":300,"fishId":157332,"fishKind":30,"status":"lose","randNumber":74991555,"ratioWin":21562500}],"gameServerKind":"3","desk":"bf93b07c-cff8-444e-b643-34a90420e4ff","winAmount":2050000,"bulletID2":"f1698937-b358-481c-a7bb-96702e3dd4c0","ticketId2":"f1698937-b358-481c-a7bb-96702e3dd4c0","status":"win","isAuto":false,"eventEuro21Info":{"goldReward":0,"itemId":"","listCurrentItem":""}}},"playSessionId":"83ce1a6b-888c-4f9d-a93a-b4217f9ec5c9","userId":"user1","userType":"USER","timeUTC":1622523224126};
     const fish_log_raw_message = {message : fish_log};
+    const expected_logs = require('./fish-1999/expected-logs/expected-normal-fish-skill-boom.json')
     const fish_log_expected = 
     {
         "rawMsg": fish_log_raw_message,
-        "msg": {"serviceId":"1999","sessionId":"83ce1a6b-888c-4f9d-a93a-b4217f9ec5c9","sessionStatus":"win","fishStatus":"win","sessionType":"boom","timestamp":1622523224126,"userId":"user1","totalBullet":0,"refFishId":43,"winAmount":2050000,"betAmount":0,"winloss":2050000,"tableType":"vip","tableId":"bf93b07c-cff8-444e-b643-34a90420e4ff","fireType":0,"metaData":{},"userType":"user","displayName":"USER 1","userBrand":"xxx","betIdsAggs":null,"fishIds":[0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,4,4,4,4,4,4,6,6,6,6,14,14,14,14,20,20,22,20,22,23,23,30],"winFishDetails":[{"fishId":0,"winAmount":20000,"betId":"boom","betAmount":0},{"fishId":0,"winAmount":20000,"betId":"boom","betAmount":0},{"fishId":0,"winAmount":20000,"betId":"boom","betAmount":0},{"fishId":0,"winAmount":20000,"betId":"boom","betAmount":0},{"fishId":0,"winAmount":20000,"betId":"boom","betAmount":0},{"fishId":0,"winAmount":20000,"betId":"boom","betAmount":0},{"fishId":0,"winAmount":20000,"betId":"boom","betAmount":0},{"fishId":0,"winAmount":20000,"betId":"boom","betAmount":0},{"fishId":0,"winAmount":20000,"betId":"boom","betAmount":0},{"fishId":0,"winAmount":20000,"betId":"boom","betAmount":0},{"fishId":0,"winAmount":20000,"betId":"boom","betAmount":0},{"fishId":0,"winAmount":20000,"betId":"boom","betAmount":0},{"fishId":1,"winAmount":30000,"betId":"boom","betAmount":0},{"fishId":1,"winAmount":30000,"betId":"boom","betAmount":0},{"fishId":1,"winAmount":30000,"betId":"boom","betAmount":0},{"fishId":1,"winAmount":30000,"betId":"boom","betAmount":0},{"fishId":1,"winAmount":30000,"betId":"boom","betAmount":0},{"fishId":1,"winAmount":30000,"betId":"boom","betAmount":0},{"fishId":1,"winAmount":30000,"betId":"boom","betAmount":0},{"fishId":2,"winAmount":40000,"betId":"boom","betAmount":0},{"fishId":2,"winAmount":40000,"betId":"boom","betAmount":0},{"fishId":2,"winAmount":40000,"betId":"boom","betAmount":0},{"fishId":2,"winAmount":40000,"betId":"boom","betAmount":0},{"fishId":2,"winAmount":40000,"betId":"boom","betAmount":0},{"fishId":2,"winAmount":40000,"betId":"boom","betAmount":0},{"fishId":2,"winAmount":40000,"betId":"boom","betAmount":0},{"fishId":2,"winAmount":40000,"betId":"boom","betAmount":0},{"fishId":4,"winAmount":60000,"betId":"boom","betAmount":0},{"fishId":4,"winAmount":60000,"betId":"boom","betAmount":0},{"fishId":4,"winAmount":60000,"betId":"boom","betAmount":0},{"fishId":4,"winAmount":60000,"betId":"boom","betAmount":0},{"fishId":4,"winAmount":60000,"betId":"boom","betAmount":0},{"fishId":4,"winAmount":60000,"betId":"boom","betAmount":0},{"fishId":6,"winAmount":80000,"betId":"boom","betAmount":0},{"fishId":6,"winAmount":80000,"betId":"boom","betAmount":0},{"fishId":6,"winAmount":80000,"betId":"boom","betAmount":0},{"fishId":6,"winAmount":80000,"betId":"boom","betAmount":0},{"fishId":14,"winAmount":300000,"betId":"boom","betAmount":0},{"fishId":14,"winAmount":300000,"betId":"boom","betAmount":0}],"jpWinAmount":0,"godzillaInfo":null,"gameKind":"3","jpWinIds":[],"totalDragonBall":null,"isFinishedDragon":false,"eventSanta":null,"eventNewYearInfo":{"gold":[],"lixi":[],"lixiCount":0},"isAuto":false,"isSkipped":false,"formatVersion":"0-0","userInfo":{"userId":"user1","userType":"user","userBrand":"xxx","displayName":"USER 1"},"betInfo":[{"betId":90,"type":"boom","unitAmount":10000,"amount":0,"fishId":"0","fishCount":12},{"betId":90,"type":"boom","unitAmount":10000,"amount":0,"fishId":"1","fishCount":7},{"betId":90,"type":"boom","unitAmount":10000,"amount":0,"fishId":"2","fishCount":8},{"betId":90,"type":"boom","unitAmount":10000,"amount":0,"fishId":"4","fishCount":6},{"betId":90,"type":"boom","unitAmount":10000,"amount":0,"fishId":"6","fishCount":4},{"betId":90,"type":"boom","unitAmount":10000,"amount":0,"fishId":"14","fishCount":4},{"betId":90,"type":"boom","unitAmount":10000,"amount":0,"fishId":"20","fishCount":3},{"betId":90,"type":"boom","unitAmount":10000,"amount":0,"fishId":"22","fishCount":2},{"betId":90,"type":"boom","unitAmount":10000,"amount":0,"fishId":"23","fishCount":2},{"betId":90,"type":"boom","unitAmount":10000,"amount":0,"fishId":"30","fishCount":1}],"winInfo":[{"betId":90,"type":"boom","fishId":"0","fishStatus":"win","unitAmount":20000,"amount":240000,"totalAmount":240000,"count":1,"fishCount":12},{"betId":90,"type":"boom","fishId":"1","fishStatus":"win","unitAmount":30000,"amount":210000,"totalAmount":210000,"count":1,"fishCount":7},{"betId":90,"type":"boom","fishId":"2","fishStatus":"win","unitAmount":40000,"amount":320000,"totalAmount":320000,"count":1,"fishCount":8},{"betId":90,"type":"boom","fishId":"4","fishStatus":"win","unitAmount":60000,"amount":360000,"totalAmount":360000,"count":1,"fishCount":6},{"betId":90,"type":"boom","fishId":"6","fishStatus":"win","unitAmount":80000,"amount":320000,"totalAmount":320000,"count":1,"fishCount":4},{"betId":90,"type":"boom","fishId":"14","fishStatus":"win","unitAmount":0,"amount":600000,"totalAmount":600000,"count":1,"fishCount":4}]},
+        "msg": expected_logs,
         "transformVersion":"1.0",
         "_isValid":true
     }
@@ -240,9 +238,12 @@ async function testNormalFish_Skill_Boom() {
     const differences = diff(fish_log_output_cloned, fish_log_expected);
 
     if (differences) {
-        console.log(JSON.stringify(fish_log_output.msg));
+        console.log(JSON.stringify(fish_log_output_cloned.msg));
         runTestFail(SERVICE,funcName,differences);
     }
+
+    testModelFish(fish_log_output, SERVICE, funcName);
+
     runTestSuccess(SERVICE,funcName);
 }
 
@@ -269,6 +270,9 @@ async function testNormalFish_Dragon_with_ball() {
         console.log(JSON.stringify(fish_log_output.msg));
         runTestFail(SERVICE,funcName,differences);
     }
+
+    testModelFish(fish_log_output, SERVICE, funcName);
+
     runTestSuccess(SERVICE,funcName);
 }
 
@@ -295,6 +299,9 @@ async function testNormalFish_Dragon_with_jp() {
         console.log(JSON.stringify(fish_log_output.msg));
         runTestFail(SERVICE,funcName,differences);
     }
+
+    testModelFish(fish_log_output, SERVICE, funcName);
+
     runTestSuccess(SERVICE,funcName);
 }
 
@@ -321,6 +328,9 @@ async function testNormalFish_Miniboss_with_ARMOR() {
         console.log(JSON.stringify(fish_log_output.msg));
         runTestFail(SERVICE,funcName,differences);
     }
+
+    testModelFish(fish_log_output, SERVICE, funcName);
+
     runTestSuccess(SERVICE,funcName);
 }
 
@@ -347,6 +357,9 @@ async function testNormalFish_Miniboss_with_SHIELD() {
         console.log(JSON.stringify(fish_log_output.msg));
         runTestFail(SERVICE,funcName,differences);
     }
+
+    testModelFish(fish_log_output, SERVICE, funcName);
+
     runTestSuccess(SERVICE,funcName);
 }
 
@@ -373,6 +386,9 @@ async function testNormalFish_Miniboss_with_GEM() {
         console.log(JSON.stringify(fish_log_output.msg));
         runTestFail(SERVICE,funcName,differences);
     }
+
+    testModelFish(fish_log_output, SERVICE, funcName);
+
     runTestSuccess(SERVICE,funcName);
 }
 
@@ -399,6 +415,9 @@ async function testNormalFishWinEuroLetter() {
         console.log(JSON.stringify(fish_log_output.msg));
         runTestFail(SERVICE,funcName,differences);
     }
+
+    testModelFish(fish_log_output, SERVICE, funcName);
+
     runTestSuccess(SERVICE,funcName);
 }
 
@@ -425,6 +444,9 @@ async function testNormalFishWinEuroJackpot() {
         console.log(JSON.stringify(fish_log_output.msg));
         runTestFail(SERVICE,funcName,differences);
     }
+
+    testModelFish(fish_log_output, SERVICE, funcName);
+
     runTestSuccess(SERVICE,funcName);
 }
 
@@ -451,6 +473,9 @@ async function testNormalFish_Lazer_27_Win_Euro_Letter() {
         console.log(JSON.stringify(fish_log_output.msg));
         runTestFail(SERVICE,funcName,differences);
     }
+
+    testModelFish(fish_log_output, SERVICE, funcName);
+
     runTestSuccess(SERVICE,funcName);
 }
 
@@ -477,6 +502,9 @@ async function testNormalFish_Lazer_27_Win_Euro_Jackpot() {
         console.log(JSON.stringify(fish_log_output.msg));
         runTestFail(SERVICE,funcName,differences);
     }
+
+    testModelFish(fish_log_output, SERVICE, funcName);
+
     runTestSuccess(SERVICE,funcName);
 }
 
@@ -503,6 +531,9 @@ async function testNormalFish_Bomb_43_Win_Euro_Letter() {
         console.log(JSON.stringify(fish_log_output.msg));
         runTestFail(SERVICE,funcName,differences);
     }
+
+    testModelFish(fish_log_output, SERVICE, funcName);
+
     runTestSuccess(SERVICE,funcName);
 }
 
@@ -529,6 +560,9 @@ async function testNormalFish_Bomb_43_Win_Euro_Jackpot() {
         console.log(JSON.stringify(fish_log_output.msg));
         runTestFail(SERVICE,funcName,differences);
     }
+
+    testModelFish(fish_log_output, SERVICE, funcName);
+
     runTestSuccess(SERVICE,funcName);
 }
 
@@ -558,6 +592,9 @@ async function testNormalFish_Dragon_Euro_Letter() {
 
         throw new Error('Test fail!');
     }
+
+    testModelFish(fish_log_output, SERVICE, funcName);
+
     runTestSuccess(SERVICE,funcName);
 }
 
@@ -584,6 +621,9 @@ async function testNormalFish_Dragon_Euro_JP() {
         console.log(JSON.stringify(fish_log_output.msg));
         runTestFail(SERVICE,funcName,differences);
     }
+
+    testModelFish(fish_log_output, SERVICE, funcName);
+
     runTestSuccess(SERVICE,funcName);
 }
 
@@ -610,6 +650,9 @@ async function testNormalFish_Miniboss_with_ARMOR_Euro_Letter() {
         console.log(JSON.stringify(fish_log_output.msg));
         runTestFail(SERVICE,funcName,differences);
     }
+
+    testModelFish(fish_log_output, SERVICE, funcName);
+
     runTestSuccess(SERVICE,funcName);
 }
 
@@ -636,6 +679,9 @@ async function testNormalFish_Miniboss_with_ARMOR_Euro_Jackpot() {
         console.log(JSON.stringify(fish_log_output.msg));
         runTestFail(SERVICE,funcName,differences);
     }
+
+    testModelFish(fish_log_output, SERVICE, funcName);
+
     runTestSuccess(SERVICE,funcName);
 }
 

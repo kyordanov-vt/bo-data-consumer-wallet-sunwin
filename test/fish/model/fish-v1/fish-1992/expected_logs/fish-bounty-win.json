@@ -1,0 +1,159 @@
+[
+  {
+    "rawMsg": {
+      "message": {
+        "ver": 1,
+        "cat": "fish",
+        "sId": "ktf_1992",
+        "iId": "1992",
+        "svId": "5830",
+        "act": "Bet",
+        "uId": "user1",
+        "dn": "Ktek U.1035",
+        "uTp": "USER",
+        "gKd": 1,
+        "dId": "5830_1",
+        "tiUtc": 1622697960482,
+        "psId": "92818a54-bc70-4cc1-aa3c-61755ec7aa53",
+        "lTp": "Normal",
+        "conts": [
+          {
+            "bId": 20,
+            "bAmt": 300,
+            "fId": 1846,
+            "fKd": 19,
+            "fcate": "normal-fish",
+            "payout": 100,
+            "status": "WIN",
+            "wAmt": 30000,
+            "frTy": 2,
+            "tiUtc": 1622697956481,
+            "skInf": { "skId": 3, "prog": 0.005, "score": 1001.5, "lvl": 1, "per": 8.35 },
+            "cWallet": 780563562,
+            "cJPAmt": 0,
+            "eIn": {
+              "id": "f9ccac74-6651-47be-845d-f7a363eb025e",
+              "type": "bounty",
+              "level": 2,
+              "status": 3,
+              "fishKind": 19,
+              "minBet": 300,
+              "reward": 200000,
+              "bountyId": 3,
+              "startTime": 1622697885002,
+              "endTime": 1622698065002,
+              "totalTime": 180000,
+              "wAmt": 200000
+            },
+            "items": [
+              {
+                "id": "bounty-meat",
+                "type": "",
+                "unitAmount": "",
+                "amount": "",
+                "count": 1,
+                "pwrAmount": 100000
+              }
+            ]
+          }
+        ],
+        "cont": []
+      }
+    },
+    "msg": {
+      "serviceId": "1992",
+      "sessionId": "92818a54-bc70-4cc1-aa3c-61755ec7aa53",
+      "sessionStatus": "win",
+      "fishStatus": "win",
+      "sessionType": "bullet",
+      "timestamp": 1622697956481,
+      "totalBullet": 1,
+      "userId": "user1",
+      "refFishId": 19,
+      "winAmount": 230000,
+      "betAmount": 300,
+      "winloss": 229700,
+      "tableType": "normal",
+      "tableId": "5830_1",
+      "fireType": 2,
+      "userType": "user",
+      "displayName": "Ktek U.1035",
+      "userBrand": "xxx",
+      "betIdsAggs": [{ "betId": 20, "count": 1 }],
+      "fishIds": [19],
+      "winFishDetails": [{ "fishId": 19, "winAmount": 30000, "betId": 20, "betAmount": 300 }],
+      "jpWinAmount": 0,
+      "formatVersion": "1-0",
+      "userInfo": {
+        "userId": "user1",
+        "userType": "user",
+        "userBrand": "xxx",
+        "displayName": "Ktek U.1035"
+      },
+      "betInfo": [
+        {
+          "betId": 20,
+          "type": "bullet",
+          "unitAmount": 300,
+          "amount": 300,
+          "fishId": 19,
+          "fishCount": 1
+        }
+      ],
+      "winInfo": [
+        {
+          "betId": 20,
+          "subTypes": {
+            "subType1": "unknown",
+            "subType2": "unknown",
+            "subType3": "unknown",
+            "subType4": "unknown"
+          },
+          "type": "bullet",
+          "count": 0,
+          "fishId": 19,
+          "fishStatus": "win",
+          "unitAmount": 30000,
+          "amount": 30000,
+          "totalAmount": 230000,
+          "totalRewardAmount": 200000,
+          "itemRewards": [
+            {
+              "id": "bounty-meat",
+              "refItem": "unknown",
+              "type": "unknown",
+              "unitAmount": 0,
+              "amount": 0,
+              "count": 1,
+              "pwrAmount": 100000
+            }
+          ],
+          "skillRewards": [],
+          "jackpotRewards": [],
+          "eventRewards": [
+            {
+              "id": "f9ccac74-6651-47be-845d-f7a363eb025e",
+              "type": "bounty",
+              "level": 2,
+              "status": 3,
+              "fishKind": 19,
+              "minBet": 300,
+              "reward": 200000,
+              "wAmt": 200000,
+              "startTime": 1622697885002,
+              "endTime": 1622698065002,
+              "totalTime": 180000,
+              "bountyId": 3
+            }
+          ],
+          "payout": 100,
+          "fishCount": 1
+        }
+      ],
+      "isSkipped": false,
+      "gameKind": 1
+    },
+    "transformVersion": "2.0",
+    "_isValid": true
+  }
+]
