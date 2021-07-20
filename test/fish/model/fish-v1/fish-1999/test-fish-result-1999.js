@@ -7,9 +7,13 @@ const {
 } = require('../../../../common/test-util');
 
 const FishResultV1 = require('../../../../../src/services/command/model/fish-v1/fish-result.model');
+const FishEventMoonCakeResultModel = require('../../../../../src/services/command/model/fish/fish-event-moon-cake-result.model');
+const FishMoonCakeTopUserModel = require('../../../../../src/services/command/model/fish-v1/fish-mooncake-top-user.model');
+
 const userService = require('../../../../../src/services/user-service');
 
 userService.setCached({userId: 'user1', userType : 'USER', brandId : 'xxx', displayName : 'USER 1'});
+userService.setCached({userId: 'user2', userType : 'USER', brandId : 'xxx', displayName : 'USER 2'});
 
 const SERVICE = '1999';
 
@@ -352,6 +356,87 @@ async function testDragonWinJackpot() {
     runTestSuccess(SERVICE,funcName)
 }
 
+async function testWinMoonCake() {
+    const funcName = `${SERVICE}${arguments.callee.name}`;
+
+    const normal_fish_1_1 = {"ver":1,"cat":"fish","sId":"ktf_1999","iId":"1999","svId":"5100","act":"Bet","uId":"user1","dn":"USER 1","uTp":"USER","gKd":"3","dId":"803e489c-4546-4968-9580-f5e272bc0461","tiUtc":1626056657649,"psId":"e56e29a0-8bf9-4e3a-800a-77dba7ac3a67","lTp":"Normal","conts":[{"fId":31,"fKd":2,"fcate":"normal-fish","drgRou":"","mplier":1,"payout":4,"bId":50,"bAmt":1000,"wAmt":2000,"status":"WIN","frTy":0,"tiUtc":1626056653684,"cWallet":1638467000,"cJPAmt":20000000,"items":[{"id":"moon-cake-item","name":null,"refItem":null,"bulletMultiple":null,"type":1,"unitAmount":0,"amount":0,"count":3,"unitPoint":0,"totalPoint":0},{"id":"moon-cake","name":null,"refItem":null,"bulletMultiple":null,"type":8,"unitAmount":100,"amount":100,"count":1,"unitPoint":10,"totalPoint":10},{"id":"moon-cake-item-point","name":null,"refItem":null,"bulletMultiple":null,"type":1,"unitAmount":0,"amount":0,"count":2,"unitPoint":1,"totalPoint":2},{"id":"moon-cake-item-point","name":null,"refItem":null,"bulletMultiple":null,"type":1,"unitAmount":0,"amount":0,"count":2,"unitPoint":1,"totalPoint":2}],"meta":{"moonCake":{"listCItems":[],"cnumCake":149,"cpoint":9065}}},{"fId":50,"fKd":11,"fcate":"normal-fish","drgRou":"","mplier":1,"payout":18,"bId":50,"bAmt":1000,"wAmt":0,"status":"LOSE","frTy":1,"tiUtc":1626056653966,"cWallet":1638466000,"cJPAmt":20000000,"infoEvent":0,"items":[]}]};
+    const normal_fish_1_1_raw_message = {message : normal_fish_1_1};
+    const normal_fish_1_1_expected = require('./expected_logs/win-moon-cake.json');
+    const normal_fish_1_1_output = await FishResultV1.buildV1(normal_fish_1_1, normal_fish_1_1_raw_message);
+    const normal_fish_1_1_output_cloned = JSON.parse(JSON.stringify(normal_fish_1_1_output));
+    
+    normal_fish_1_1_output.forEach( fishResultData => {
+        compareRawMessage(fishResultData, normal_fish_1_1_raw_message);
+        testModelFish(fishResultData, SERVICE, funcName);
+    })
+
+    const differences = diff(normal_fish_1_1_output_cloned, normal_fish_1_1_expected);
+
+    if (differences) {
+        console.log(JSON.stringify(normal_fish_1_1_output_cloned));
+        runTestFail(SERVICE,funcName,differences);
+    }
+
+    runTestSuccess(SERVICE,funcName)
+}
+
+async function tesMoonCakeLSH() {
+    const funcName = `${SERVICE}${arguments.callee.name}`;
+
+    const normal_fish_1_1 = {"rawMsg":{"message":{"ver":1,"cat":"fish","sId":"ktf_1999","iId":"1999","svId":"5100","act":"Bet","uId":"user1","dn":"USER 1","uTp":"USER","gKd":"3","dId":"803e489c-4546-4968-9580-f5e272bc0461","tiUtc":1626056657649,"psId":"e56e29a0-8bf9-4e3a-800a-77dba7ac3a67","lTp":"Normal","conts":[{"fId":31,"fKd":2,"fcate":"normal-fish","drgRou":"","mplier":1,"payout":4,"bId":50,"bAmt":1000,"wAmt":2000,"status":"WIN","frTy":0,"tiUtc":1626056653684,"cWallet":1638467000,"cJPAmt":20000000,"items":[{"id":"moon-cake-item","name":null,"refItem":null,"bulletMultiple":null,"type":1,"unitAmount":0,"amount":0,"count":3,"unitPoint":0,"totalPoint":0},{"id":"moon-cake","name":null,"refItem":null,"bulletMultiple":null,"type":8,"unitAmount":100,"amount":100,"count":1,"unitPoint":10,"totalPoint":10},{"id":"moon-cake-item-point","name":null,"refItem":null,"bulletMultiple":null,"type":1,"unitAmount":0,"amount":0,"count":2,"unitPoint":1,"totalPoint":2},{"id":"moon-cake-item-point","name":null,"refItem":null,"bulletMultiple":null,"type":1,"unitAmount":0,"amount":0,"count":2,"unitPoint":1,"totalPoint":2}],"meta":{"moonCake":{"listCItems":[],"cnumCake":149,"cpoint":9065}}},{"fId":50,"fKd":11,"fcate":"normal-fish","drgRou":"","mplier":1,"payout":18,"bId":50,"bAmt":1000,"wAmt":0,"status":"LOSE","frTy":1,"tiUtc":1626056653966,"cWallet":1638466000,"cJPAmt":20000000,"infoEvent":0,"items":[]}],"cont":[]}},"msg":{"serviceId":"1999","sessionId":"e56e29a0-8bf9-4e3a-800a-77dba7ac3a67","sessionStatus":"win","fishStatus":"win","sessionType":"bullet","timestamp":1626056653684,"totalBullet":1,"userId":"user1","refFishId":2,"winAmount":2100,"betAmount":1000,"winloss":1100,"tableType":"vip","tableId":"803e489c-4546-4968-9580-f5e272bc0461","fireType":0,"metaData":{"moonCake":{"listCItems":[],"cnumCake":149,"cpoint":9065}},"userType":"user","displayName":"USER 1","userBrand":"unknown","betIdsAggs":[{"betId":50,"count":1}],"fishIds":[2],"winFishDetails":[{"fishId":2,"winAmount":2000,"betId":50,"betAmount":1000}],"jpWinAmount":0,"formatVersion":"1-0","userInfo":{"userId":"user1","userType":"user","userBrand":"unknown","displayName":"USER 1"},"betInfo":[{"betId":50,"type":"bullet","unitAmount":1000,"amount":1000,"fishId":2,"fishCount":1}],"winInfo":[{"betId":50,"subTypes":{"subType1":"unknown","subType2":"unknown","subType3":"unknown","subType4":"unknown"},"type":"bullet","count":0,"fishId":2,"fishStatus":"win","unitAmount":2000,"amount":2000,"totalAmount":2100,"totalRewardAmount":100,"itemRewards":[{"id":"moon-cake-item","refItem":"unknown","type":1,"unitAmount":0,"amount":0,"count":3,"pwrAmount":0,"unitPoint":0,"totalPoint":0},{"id":"moon-cake","refItem":"unknown","type":8,"unitAmount":100,"amount":100,"count":1,"pwrAmount":0,"unitPoint":10,"totalPoint":10},{"id":"moon-cake-item-point","refItem":"unknown","type":1,"unitAmount":0,"amount":0,"count":2,"pwrAmount":0,"unitPoint":1,"totalPoint":2},{"id":"moon-cake-item-point","refItem":"unknown","type":1,"unitAmount":0,"amount":0,"count":2,"pwrAmount":0,"unitPoint":1,"totalPoint":2}],"skillRewards":[],"jackpotRewards":[],"eventRewards":[],"fishCount":1}],"isSkipped":false,"gameKind":"3"},"transformVersion":"2.0","_isValid":true};
+    const normal_fish_1_1_raw_message = {message : normal_fish_1_1};
+    const normal_fish_1_1_expected = require('./expected_logs/history-event-moon-cake.json');
+    const normal_fish_1_1_output = await FishEventMoonCakeResultModel.fromFishResult(normal_fish_1_1, normal_fish_1_1_raw_message);
+    const normal_fish_1_1_output_cloned = JSON.parse(JSON.stringify(normal_fish_1_1_output));
+    
+    const differences = diff(normal_fish_1_1_output_cloned, normal_fish_1_1_expected);
+
+    if (differences) {
+        console.log(JSON.stringify(normal_fish_1_1_output_cloned));
+        runTestFail(SERVICE,funcName,differences);
+    }
+
+    runTestSuccess(SERVICE,funcName)
+}
+
+async function testTopUserMoonCake() {
+    const funcName = `${SERVICE}${arguments.callee.name}`;
+
+    const normal_fish_1_1 = {"ver":"1","cat":"fish","sId":"ktf_1999","iId":"1999","svId":"31100","act":"event","uId":"","dn":"","uTp":"","gKd":0,"dId":0,"tiUtc":1626145873527,"psId":"cc26ef3f-2999-45a0-992f-896ec8a14c9a","lTp":"WinTopUser","cont":{"userId":"","nickName":"","listUser":[{"rank":1,"userID":"user1","coin":5500000,"nickName":"USER 1","point":27629,"numCake":47},{"rank":2,"userID":"user2","coin":3300000,"nickName":"USER 2","point":22105,"numCake":58}],"tiUtc":1626145873526}};
+    const normal_fish_1_1_raw_message = {message : normal_fish_1_1};
+    const normal_fish_1_1_expected = require('./expected_logs/top-user-moon-cake.json');
+    const normal_fish_1_1_output = await FishResultV1.buildV1(normal_fish_1_1, normal_fish_1_1_raw_message);
+    const normal_fish_1_1_output_cloned = JSON.parse(JSON.stringify(normal_fish_1_1_output));
+
+    const differences = diff(normal_fish_1_1_output_cloned, normal_fish_1_1_expected);
+
+    if (differences) {
+        console.log(JSON.stringify(normal_fish_1_1_output_cloned));
+        runTestFail(SERVICE,funcName,differences);
+    }
+
+    runTestSuccess(SERVICE,funcName)
+}
+
+async function testTopUserMoonCakeLSH() {
+    const funcName = `${SERVICE}${arguments.callee.name}`;
+
+    const normal_fish_1_1 = {"ver":"1","cat":"fish","sId":"ktf_1999","iId":"1999","svId":"31100","act":"event","uId":"","dn":"","uTp":"","gKd":0,"dId":0,"tiUtc":1626145873527,"psId":"cc26ef3f-2999-45a0-992f-896ec8a14c9a","lTp":"WinTopUser","cont":{"userId":"","nickName":"","listUser":[{"rank":1,"userID":"user1","coin":5500000,"nickName":"USER 1","point":27629,"numCake":47},{"rank":2,"userID":"user2","coin":3300000,"nickName":"USER 2","point":22105,"numCake":58}],"tiUtc":1626145873526}};
+    const normal_fish_1_1_raw_message = {message : normal_fish_1_1};
+    const normal_fish_1_1_expected = require('./expected_logs/history-event-top-user-moon-cake.json');
+    const normal_fish_1_1_output = await FishMoonCakeTopUserModel.build(normal_fish_1_1, normal_fish_1_1_raw_message);
+    const normal_fish_1_1_output_cloned = JSON.parse(JSON.stringify(normal_fish_1_1_output));
+
+    const differences = diff(normal_fish_1_1_output_cloned, normal_fish_1_1_expected);
+
+    if (differences) {
+        console.log(JSON.stringify(normal_fish_1_1_output_cloned));
+        runTestFail(SERVICE,funcName,differences);
+    }
+
+    runTestSuccess(SERVICE,funcName)
+}
+
 async function runTest() {
     console.log('\n===== Begin Unit Test Fish 1999 New =====\n');
 
@@ -372,7 +457,15 @@ async function runTest() {
     await testDragonLose();
     await testDragonWinItems();
     await testDragonWinJackpot();
+
+    await testWinMoonCake();
+    await tesMoonCakeLSH();
+
+    await testTopUserMoonCake();
+    await testTopUserMoonCakeLSH();
 }
+
+// runTest();
 
 module.exports = {
     runTest

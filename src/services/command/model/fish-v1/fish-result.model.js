@@ -2,7 +2,7 @@ const logger = require('../../../../lib/logger');
 const telegram = require('../../../../lib/telegram');
 const userService = require('../../../user-service');
 const _ = require('lodash');
-const { sumBy, isEmpty } = require('lodash');
+const { sumBy, isEmpty, forOwnRight } = require('lodash');
 const config = require('../../../../config');
 
 const UNKNOWN = 'unknown';
@@ -43,7 +43,8 @@ class BetInfo {
         BORIS: 'boris',
         FIRE_STORM: 'fire-storm',
         POISON: 'poison',
-        DRAGON: 'dragon'
+        DRAGON: 'dragon',
+        MOONCAKE_WIN_TOP_USER: 'WinTopUser',
     }
 }
 
@@ -58,6 +59,8 @@ class ItemReward {
     amount = 0;
     count = 0;
     pwrAmount = 0;
+    unitPoint = 0;
+    totalPoint = 0;
 
     static TYPE = {
         GOLD: 'gold',
@@ -65,6 +68,13 @@ class ItemReward {
         FISH: 'fish',
         MULTIPLE: 'multiple',
         TIME: 'time',
+        MOON_CAKE: 'moon-cake',
+        MOON_CAKE_ITEM: 'moon-cake-item',
+        MOON_CAKE_ITEM_POINT: 'moon-cake-item-point'
+    }
+
+    constructor(data) {
+        Object.assign(this, data);
     }
 }
 
@@ -259,7 +269,8 @@ class FishModel {
         DRILL: 46,
         FIRE_STORM: 49,
         BORIS: 63,
-        POISON: 47
+        POISON: 47,
+        MOON_CAKE: 199901,
     }
 }
 
@@ -273,6 +284,8 @@ class FishResultModel {
         Object.assign(this, data);
         this._isValid = true;
     }
+
+    static FishModel = FishModel;
 
     static LOG_TYPE = {
         NORMAL: 'Normal',
@@ -288,10 +301,21 @@ class FishResultModel {
         FIRE_STORM_END_SESSION: 'FireStormEndSession',
         DRAGON_BALL_END_SESSION: 'DragonBallInfo',
         POISON: 'Poison',
+        MOONCAKE_WIN_TOP_USER: 'WinTopUser'
     }
 
     isSkipped() {
         return this.msg.isSkipped;
+    }
+
+    isMoonCakeEvent() {
+        const winInfo = _.get(this, 'msg.winInfo', []);
+
+        const result = winInfo.some(winData => {
+            return (winData.itemRewards || []).find((data) => (data.id === ItemReward.TYPE.MOON_CAKE && data.amount > 0))
+        });
+
+        return result;
     }
 
     static async buildV1(gameresult, rawMsg) {
@@ -328,6 +352,8 @@ class FishResultModel {
                 return FishResultModel.buildEndSessionSpecialBet(BetInfo.TYPE.BORIS, gameresult, rawMsg);
             case logType === this.LOG_TYPE.DRAGON_BALL_END_SESSION:
                 return FishResultModel.buildEndSessionSpecialBet(BetInfo.TYPE.DRAGON, gameresult, rawMsg);
+            case logType === this.LOG_TYPE.MOONCAKE_WIN_TOP_USER:
+                return FishResultModel.buildMoonCakeWinTopUserBet(BetInfo.TYPE.MOONCAKE_WIN_TOP_USER, gameresult, rawMsg);
             default:
                 return [];
         }
@@ -936,6 +962,7 @@ class FishResultModel {
                     roundIndex,
                     roundType,
                     roundStartTime,
+                    metaData: item.meta,
 
                     // v0 fields
                     userType: userInfo.userType,
@@ -1088,6 +1115,110 @@ class FishResultModel {
             return [];
         }
     }
+
+    /* 
+        TODO: will remove at the end of event
+    */
+   static async buildMoonCakeWinTopUserBet(specialType, gameresult, rawMsg) {
+    try {
+        gameresult = gameresult || {};
+        gameresult.cont = gameresult.cont || {};
+
+        if (gameresult.cat !== 'fish' || _.isEmpty(gameresult.cont.listUser)) {
+            return [];
+        }
+        const serviceId = gameresult.iId || '';       
+        const tableId = gameresult.dId || '';
+        const gameKind = gameresult.gKd || UNKNOWN;
+        const tableType = FishModel.FISH_TABLE_TYPE_MAPPING[gameresult.gKd] || UNKNOWN;
+        // const sessionId = gameresult.psId;
+        // const sessionType = specialType;
+        const fireType = 0;
+        const formatVersion = [gameresult.ver || 0, FishModel.FORMAT_VERSION].join('-');
+
+        const cont = gameresult.cont;
+        const listUser = gameresult.cont.listUser;
+        const timestamp = cont.tiUtc;
+        const betAmount = 0; // cont.bAmt
+
+        const data = [];
+        
+        for (const userDetail of listUser) {
+            const userId = userDetail.userID;
+            const userInfo = await userService.getUserInfo({ userId, userType: gameresult.uTp.toLowerCase(), displayName: userDetail.nickname });
+            let winAmount = userDetail.coin || 0;
+
+            if (winAmount < 0) {
+                break;
+            }
+
+            const winInfo = [new WinInfo({
+                type: specialType,
+                // fishId: cont.fKd,
+                // fishStatus: cont.status,
+                // totalAmount: cont.wAmt,
+                // totalRewardAmount: 0,
+                // item-rewards
+                fishCount: 0,
+                amount: winAmount
+                // walletAmount : cont.walletAmt || 0
+            })];
+
+            const winloss = winAmount;
+            const fishResult = new FishModel({
+                // general fields
+                serviceId,
+                // sessionId,
+                // sessionStatus,
+                fishStatus: null,
+                timestamp,
+                userId,
+                // refFishId,
+                winAmount,
+                betAmount,
+                winloss,
+                tableType,
+                tableId,
+                gameKind,
+                fireType,
+    
+                // v0 fields
+                userType: userInfo.userType,
+                displayName: userInfo.displayName,
+                userBrand: userInfo.userBrand,
+                betIdsAggs: [],
+                fishIds: [],
+                // winFishDetails,
+                // jpWinAmount,
+    
+                // v1 fields
+                formatVersion,
+                userInfo,
+                winInfo,
+    
+                isSkipped: FishResultModel._ignoreFishResult(gameresult)
+            })
+    
+            data.push(new FishResultModel({
+                rawMsg,
+                msg: fishResult,
+                transformVersion: '2.0',
+            }))
+        }
+
+
+        return data;
+
+        } catch (err) {
+            logger.logErrorObj('Model Validation Error: %s %j', err, err);
+            logger.logDebug('FishResultModel.build error: %s - rawMsg: %j', err, rawMsg);
+            telegram.sendMessage(config.TELEGRAM_USER_ID, `FishResultModel.build has error: ${err.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
+            return [];
+        }
+    }
+
+   
+    
     static getRefFishId(specialType) {
         switch (specialType) {
             case BetInfo.TYPE.FIRE_STORM:
@@ -1130,8 +1261,10 @@ function transformItemReward(data) {
         unitAmount: data.unitAmount || 0,
         amount: data.amount || 0,
         count: data.count || 0,
-        pwrAmount : data.pwrAmount || 0
-    }
+        pwrAmount : data.pwrAmount || 0,
+        unitPoint: data.unitPoint,
+        totalPoint: data.totalPoint
+    };
 }
 
 function transformJackpotReward(data) {
