@@ -402,7 +402,7 @@ async function tesMoonCakeLSH() {
 async function testTopUserMoonCake() {
     const funcName = `${SERVICE}${arguments.callee.name}`;
 
-    const normal_fish_1_1 = {"ver":"1","cat":"fish","sId":"ktf_1999","iId":"1999","svId":"31100","act":"event","uId":"","dn":"","uTp":"","gKd":0,"dId":0,"tiUtc":1626145873527,"psId":"cc26ef3f-2999-45a0-992f-896ec8a14c9a","lTp":"WinTopUser","cont":{"userId":"","nickName":"","listUser":[{"rank":1,"userID":"user1","coin":5500000,"nickName":"USER 1","point":27629,"numCake":47},{"rank":2,"userID":"user2","coin":3300000,"nickName":"USER 2","point":22105,"numCake":58}],"tiUtc":1626145873526}};
+    const normal_fish_1_1 = {"ver":"1","cat":"fish","sId":"ktf_1999","iId":"1999","svId":"31100","act":"event","uId":"","dn":"","uTp":"","gKd":0,"dId":0,"tiUtc":1626145873527,"psId":"cc26ef3f-2999-45a0-992f-896ec8a14c9a","lTp":"WinTopUserMoonCake","cont":{"userId":"","nickName":"","listUser":[{"rank":1,"userID":"user1","coin":5500000,"nickName":"USER 1","point":27629,"numCake":47},{"rank":2,"userID":"user2","coin":3300000,"nickName":"USER 2","point":22105,"numCake":58}],"tiUtc":1626145873526}};
     const normal_fish_1_1_raw_message = {message : normal_fish_1_1};
     const normal_fish_1_1_expected = require('./expected_logs/top-user-moon-cake.json');
     const normal_fish_1_1_output = await FishResultV1.buildV1(normal_fish_1_1, normal_fish_1_1_raw_message);
@@ -421,7 +421,7 @@ async function testTopUserMoonCake() {
 async function testTopUserMoonCakeLSH() {
     const funcName = `${SERVICE}${arguments.callee.name}`;
 
-    const normal_fish_1_1 = {"ver":"1","cat":"fish","sId":"ktf_1999","iId":"1999","svId":"31100","act":"event","uId":"","dn":"","uTp":"","gKd":0,"dId":0,"tiUtc":1626145873527,"psId":"cc26ef3f-2999-45a0-992f-896ec8a14c9a","lTp":"WinTopUser","cont":{"userId":"","nickName":"","listUser":[{"rank":1,"userID":"user1","coin":5500000,"nickName":"USER 1","point":27629,"numCake":47},{"rank":2,"userID":"user2","coin":3300000,"nickName":"USER 2","point":22105,"numCake":58}],"tiUtc":1626145873526}};
+    const normal_fish_1_1 = {"ver":"1","cat":"fish","sId":"ktf_1999","iId":"1999","svId":"31100","act":"event","uId":"","dn":"","uTp":"","gKd":0,"dId":0,"tiUtc":1626145873527,"psId":"cc26ef3f-2999-45a0-992f-896ec8a14c9a","lTp":"WinTopUserMoonCake","cont":{"userId":"","nickName":"","listUser":[{"rank":1,"userID":"user1","coin":5500000,"nickName":"USER 1","point":27629,"numCake":47},{"rank":2,"userID":"user2","coin":3300000,"nickName":"USER 2","point":22105,"numCake":58}],"tiUtc":1626145873526}};
     const normal_fish_1_1_raw_message = {message : normal_fish_1_1};
     const normal_fish_1_1_expected = require('./expected_logs/history-event-top-user-moon-cake.json');
     const normal_fish_1_1_output = await FishMoonCakeTopUserModel.build(normal_fish_1_1, normal_fish_1_1_raw_message);

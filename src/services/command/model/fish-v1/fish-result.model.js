@@ -301,7 +301,7 @@ class FishResultModel {
         FIRE_STORM_END_SESSION: 'FireStormEndSession',
         DRAGON_BALL_END_SESSION: 'DragonBallInfo',
         POISON: 'Poison',
-        MOONCAKE_WIN_TOP_USER: 'WinTopUser'
+        MOONCAKE_WIN_TOP_USER: 'WinTopUserMoonCake'
     }
 
     isSkipped() {
