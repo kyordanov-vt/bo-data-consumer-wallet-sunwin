@@ -2,7 +2,7 @@ const logger = require('../../../../lib/logger');
 const telegram = require('../../../../lib/telegram');
 const userService = require('../../../user-service');
 const _ = require('lodash');
-const { sumBy, isEmpty } = require('lodash');
+const { sumBy, isEmpty, forOwnRight } = require('lodash');
 const config = require('../../../../config');
 
 const UNKNOWN = 'unknown';
@@ -343,9 +343,9 @@ class FishResultModel {
             case logType === this.LOG_TYPE.POISON:
                 // array of FishResultModel
                 return FishResultModel.buildSpecialBet(BetInfo.TYPE.POISON, gameresult, rawMsg);
-            // case logType === this.LOG_TYPE.FIRE_STORM: just use end session
-            //     // array of FishResultModel
-            //     return FishResultModel.buildSpecialBet(BetInfo.TYPE.FIRE_STORM, gameresult, rawMsg);
+            case logType === this.LOG_TYPE.FIRE_STORM:
+                // array of FishResultModel
+                return FishResultModel.buildSpecialBet(BetInfo.TYPE.FIRE_STORM, gameresult, rawMsg);
             case logType === this.LOG_TYPE.FIRE_STORM_END_SESSION:
                 return FishResultModel.buildEndSessionSpecialBet(BetInfo.TYPE.FIRE_STORM, gameresult, rawMsg);
             case logType === this.LOG_TYPE.BORIS_END_SESSION:
@@ -554,7 +554,112 @@ class FishResultModel {
                     msg: fishResult,
                     transformVersion: '2.0',
                 })]
-            }  
+            }
+
+            if (conts.length > 0) {
+                return conts.map(item => {
+                    let jpWinAmount = 0;
+                    const timestamp = item.tiUtc;
+                    const fishId = item.fKd;
+                    const refFishId = FishResultModel.getRefFishId(specialType, gameresult); // getRefFishId
+                    const fireType = item.frTy;
+                    const betId = item.bId;
+                    const betAmount = 0;
+                    const winAmount = item.wAmt;
+                    const winloss = winAmount - betAmount;
+                    const betType = BetInfo.TYPE.FIRE_STORM; // getBetType
+                    const betInfo = [{
+                        betId: betId,
+                        type: betType,
+                        unitAmount: item.bAmt,
+                        amount: 0, // special bet -> amount = 0
+                        fishId,
+                        fishCount: 1
+                    }];
+                    const winInfo = [];
+                    const winFishDetails = [];
+                    if (item.wAmt > 0 || item.status === 'WIN' || !_.isEmpty(item.items)) {
+                        winInfo.push({
+                            betId: betId,
+                            type: betType,
+                            fishId: fishId,
+                            fishStatus: item.status,
+                            // win per fish
+                            unitAmount: 0,
+                            // win by bet
+                            amount: 0,
+                            // win by bet and item-rewards
+                            totalAmount: 0,
+                            totalRewardAmount: 0,
+                            // item-rewards
+                            itemRewards: !_.isEmpty(item.items) ? item.items.map(transformItemReward) : [], // [ItemReward]
+                            // skillRewards: [],
+                            fishCount: 1
+                        });                
+                    }
+                    if (item.wAmt > 0 || item.status === 'WIN' ) {
+                        winFishDetails.push({
+                            fishId,
+                            winAmount: winAmount,
+                            betId: item.bId,
+                            betAmount,
+                        });
+                    }
+
+                    const fishStatus = (item.status.toLowerCase() === 'win') ? FishModel.FISH_STATUS.WIN : FishModel.FISH_STATUS.LOSE;
+                    let sessionStatus = FishModel.SESSION_STATUS.LOSE;
+                    if (winloss > 0) sessionStatus = FishModel.SESSION_STATUS.WIN;
+                    if (winloss == 0) sessionStatus = FishModel.SESSION_STATUS.DRAW;
+                    if (winloss < 0) sessionStatus = FishModel.SESSION_STATUS.LOSE;
+
+                    const fishResult = new FishModel({
+                        // general fields
+                        serviceId,
+                        sessionId,
+                        sessionStatus,
+                        fishStatus,
+                        sessionType,
+                        timestamp,
+                        totalBullet: 1,
+                        userId,
+                        refFishId,
+                        winAmount,
+                        betAmount,
+                        winloss,
+                        gameKind,
+                        tableType,
+                        tableId,
+                        fireType,
+    
+                        // v0 fields
+                        userType: userInfo.userType,
+                        displayName: userInfo.displayName,
+                        userBrand: userInfo.userBrand,
+                        betIdsAggs: [{
+                            betId: item.bId,
+                            count: 1
+                        }],
+                        fishIds: [fishId],
+                        winFishDetails,
+                        jpWinAmount,
+    
+                        // v1 fields
+                        formatVersion,
+                        userInfo,
+                        betInfo,
+                        winInfo,
+    
+                        isSkipped: FishResultModel._ignoreFishResult(gameresult)
+                    })
+    
+                    return new FishResultModel({
+                        rawMsg,
+                        msg: fishResult,
+                        transformVersion: '2.0',
+                    });
+                })
+            }
+            
         } catch (error) {
             logger.logErrorObj('Model Validation Error: %s %j', error, error);
             logger.logDebug('FishResultModel.build error: %s - rawMsg: %j', error, rawMsg);
