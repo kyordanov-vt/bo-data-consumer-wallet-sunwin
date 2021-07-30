@@ -1131,8 +1131,8 @@ class FishResultModel {
         const tableId = gameresult.dId || '';
         const gameKind = gameresult.gKd || UNKNOWN;
         const tableType = FishModel.FISH_TABLE_TYPE_MAPPING[gameresult.gKd] || UNKNOWN;
-        // const sessionId = gameresult.psId;
-        // const sessionType = specialType;
+        const sessionId = gameresult.psId;
+        const sessionType = specialType;
         const fireType = 0;
         const formatVersion = [gameresult.ver || 0, FishModel.FORMAT_VERSION].join('-');
 
@@ -1143,10 +1143,23 @@ class FishResultModel {
 
         const data = [];
         
+
+
+
         for (const userDetail of listUser) {
             const userId = userDetail.userID;
             const userInfo = await userService.getUserInfo({ userId, userType: gameresult.uTp.toLowerCase(), displayName: userDetail.nickname });
+            const metaData = {};
             let winAmount = userDetail.coin || 0;
+
+            //save top user rank 1-5 to metaData 
+            if (_.inRange(userDetail.rank,1,6)) {
+              metaData.moonCakeTopUser = {
+                rank   : userDetail.rank,
+                winAmt : userDetail.coin,
+                point  : userDetail.point
+              }
+            }
 
             if (winAmount < 0) {
                 break;
@@ -1168,11 +1181,12 @@ class FishResultModel {
             const fishResult = new FishModel({
                 // general fields
                 serviceId,
-                // sessionId,
-                // sessionStatus,
+                sessionId,
+                sessionType,
                 fishStatus: null,
                 timestamp,
                 userId,
+                metaData,
                 // refFishId,
                 winAmount,
                 betAmount,
