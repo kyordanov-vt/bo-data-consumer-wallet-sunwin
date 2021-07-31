@@ -41,10 +41,20 @@ class WalletMessageHandler extends MessageHandler {
       return;
     }
 
-    // upsert wallet
-    const walletCommand = new WalletCommand({ data: walletModel });
-    if (walletCommand.isValid()) {
-      this.commandManager.push(walletCommand);
+    if (walletModel.responseStatus == 'success') {
+      // upsert wallet
+      const walletCommand = new WalletCommand({ data: walletModel });
+      if (walletCommand.isValid()) {
+        this.commandManager.push(walletCommand);
+      }
+
+      // delete
+      const deleteOldIndexCommand = await WalletDeleteOldIndexCommand.build({
+        data: walletModel,
+      });
+      if (deleteOldIndexCommand.isValid()) {
+        this.commandManager.push(deleteOldIndexCommand);
+      }
     }
 
     // upsert wallet detail
@@ -52,14 +62,7 @@ class WalletMessageHandler extends MessageHandler {
     if (walletDetailCommand.isValid()) {
       this.commandManager.push(walletDetailCommand);
     }
-
-    // delete
-    const deleteOldIndexCommand = await WalletDeleteOldIndexCommand.build({
-      data: walletModel,
-    });
-    if (deleteOldIndexCommand.isValid()) {
-      this.commandManager.push(deleteOldIndexCommand);
-    }
+    
   }
 }
 
