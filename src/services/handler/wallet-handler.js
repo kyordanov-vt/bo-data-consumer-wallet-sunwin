@@ -41,7 +41,7 @@ class WalletMessageHandler extends MessageHandler {
       return;
     }
 
-    if (walletModel.responseStatus == 'success') {
+    if (walletModel.msg && walletModel.msg.responseStatus == 'success') {
       // upsert wallet
       const walletCommand = new WalletCommand({ data: walletModel });
       if (walletCommand.isValid()) {
