@@ -34,6 +34,7 @@ class WalletDetailCommand extends Command {
                 timestamp : walletResult.timestamp,
                 userId : walletResult.user_id,
                 userBrand : walletResult.user_brand,
+                userType: walletResult.user_type,
                 action : walletResult.action,
                 status : walletResult.responseStatus,
                 detail : gameResult
