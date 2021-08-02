@@ -377,6 +377,8 @@ class FishResultModel {
             const sessionId = gameresult.psId;
             const sessionType = specialType;
             const formatVersion = [gameresult.ver || 0, FishModel.FORMAT_VERSION].join('-');
+            const cWalletAmount = gameresult.cont.cWallet;
+            const cJPAmount = gameresult.cont.cJPAmt;
 
             const cont = gameresult.cont;
             const conts = gameresult.conts || [];
@@ -526,6 +528,8 @@ class FishResultModel {
                     fireType,
                     meta,
                     metaData,
+                    cWalletAmount,
+                    cJPAmount,
 
                     // v0 fields
                     userType: userInfo.userType,
@@ -763,6 +767,8 @@ class FishResultModel {
                 const fishId = item.fKd;
                 const refFishId = item.fKd;
                 const fireType = item.frTy;
+                const cWalletAmount = item.cWallet || 0;
+                const cJPAmount = item.cJPAmt;
                 const roundIndex = item.rIdx;
                 const roundType = item.rTyp;
                 const roundStartTime = item.srTi;
@@ -858,6 +864,8 @@ class FishResultModel {
                     roundType,
                     roundStartTime,
                     metaData: item.meta,
+                    cWalletAmount,
+                    cJPAmount,
 
                     // v0 fields
                     userType: userInfo.userType,
@@ -912,6 +920,8 @@ class FishResultModel {
             const sessionType = specialType;
             const fireType = 0;
             const formatVersion = [gameresult.ver || 0, FishModel.FORMAT_VERSION].join('-');
+            const cWalletAmount = gameresult.cont.cWallet;
+            const cJPAmount = gameresult.cont.jpInf[0].jpAmt;
 
             const cont = gameresult.cont;
             const timestamp = cont.tiUtc;
@@ -980,6 +990,8 @@ class FishResultModel {
                 tableId,
                 gameKind,
                 fireType,
+                cWalletAmount,
+                cJPAmount,
 
                 // v0 fields
                 userType: userInfo.userType,
