@@ -380,7 +380,7 @@ class FishResultModel {
 
             const cont = gameresult.cont;
             const conts = gameresult.conts || [];
-            const timestamp = cont.tiUtc;
+            const timestamp = cont.tiUtc || gameresult.tiUtc;
             const refFishId = FishModel.SPECIAL_FISH_ID[specialType.toUpperCase()];
             const fireType = 0;
             const totalBullet = 1;
