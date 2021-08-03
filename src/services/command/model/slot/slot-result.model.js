@@ -132,6 +132,10 @@ class SlotResultModel {
             metaData.blTalwAmt = gameresult.logInfo.result.blTalwAmt;
             metaData.btyList = gameresult.logInfo.result.btyList;
           }
+
+          if (gameresult.internal === '9952') {
+            metaData.slideWildMode = gameresult.logInfo.result.slideWildMode;
+          }
   
           return new SlotResultModel({
             rawMsg,
