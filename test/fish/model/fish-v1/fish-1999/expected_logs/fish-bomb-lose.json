@@ -360,8 +360,15 @@
       "userType": "user",
       "displayName": "Ktek U.1042",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 130, "count": 1 }],
-      "fishIds": [43],
+      "betIdsAggs": [
+        {
+          "betId": 130,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        43
+      ],
       "winFishDetails": [],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
@@ -383,7 +390,9 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 9864673064,
+      "cJPAmount": 20000000
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -749,8 +758,15 @@
       "userType": "user",
       "displayName": "Ktek U.1042",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 130, "count": 1 }],
-      "fishIds": [43],
+      "betIdsAggs": [
+        {
+          "betId": 130,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        43
+      ],
       "winFishDetails": [],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
@@ -772,7 +788,9 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 9864573064,
+      "cJPAmount": 20000000
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -1138,8 +1156,15 @@
       "userType": "user",
       "displayName": "Ktek U.1042",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 130, "count": 1 }],
-      "fishIds": [43],
+      "betIdsAggs": [
+        {
+          "betId": 130,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        43
+      ],
       "winFishDetails": [],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
@@ -1161,7 +1186,9 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 9864473064,
+      "cJPAmount": 20000000
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -1527,8 +1554,15 @@
       "userType": "user",
       "displayName": "Ktek U.1042",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 130, "count": 1 }],
-      "fishIds": [43],
+      "betIdsAggs": [
+        {
+          "betId": 130,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        43
+      ],
       "winFishDetails": [],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
@@ -1550,7 +1584,9 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 9864373064,
+      "cJPAmount": 20000000
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -1916,8 +1952,15 @@
       "userType": "user",
       "displayName": "Ktek U.1042",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 130, "count": 1 }],
-      "fishIds": [43],
+      "betIdsAggs": [
+        {
+          "betId": 130,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        43
+      ],
       "winFishDetails": [],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
@@ -1939,7 +1982,9 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 9864273064,
+      "cJPAmount": 20000000
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -2305,8 +2350,15 @@
       "userType": "user",
       "displayName": "Ktek U.1042",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 130, "count": 1 }],
-      "fishIds": [43],
+      "betIdsAggs": [
+        {
+          "betId": 130,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        43
+      ],
       "winFishDetails": [],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
@@ -2328,7 +2380,9 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 9864173064,
+      "cJPAmount": 20000000
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -2694,8 +2748,15 @@
       "userType": "user",
       "displayName": "Ktek U.1042",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 130, "count": 1 }],
-      "fishIds": [43],
+      "betIdsAggs": [
+        {
+          "betId": 130,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        43
+      ],
       "winFishDetails": [],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
@@ -2717,7 +2778,9 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 9864073064,
+      "cJPAmount": 20000000
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -3083,8 +3146,15 @@
       "userType": "user",
       "displayName": "Ktek U.1042",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 130, "count": 1 }],
-      "fishIds": [43],
+      "betIdsAggs": [
+        {
+          "betId": 130,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        43
+      ],
       "winFishDetails": [],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
@@ -3106,7 +3176,9 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 9863973064,
+      "cJPAmount": 20000000
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -3472,8 +3544,15 @@
       "userType": "user",
       "displayName": "Ktek U.1042",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 130, "count": 1 }],
-      "fishIds": [43],
+      "betIdsAggs": [
+        {
+          "betId": 130,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        43
+      ],
       "winFishDetails": [],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
@@ -3495,7 +3574,9 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 9863873064,
+      "cJPAmount": 20000000
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -3861,8 +3942,15 @@
       "userType": "user",
       "displayName": "Ktek U.1042",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 130, "count": 1 }],
-      "fishIds": [43],
+      "betIdsAggs": [
+        {
+          "betId": 130,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        43
+      ],
       "winFishDetails": [],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
@@ -3884,7 +3972,9 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 9863773064,
+      "cJPAmount": 20000000
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -4250,8 +4340,15 @@
       "userType": "user",
       "displayName": "Ktek U.1042",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 130, "count": 1 }],
-      "fishIds": [43],
+      "betIdsAggs": [
+        {
+          "betId": 130,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        43
+      ],
       "winFishDetails": [],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
@@ -4273,7 +4370,9 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 9863673064,
+      "cJPAmount": 20000000
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -4639,8 +4738,15 @@
       "userType": "user",
       "displayName": "Ktek U.1042",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 130, "count": 1 }],
-      "fishIds": [43],
+      "betIdsAggs": [
+        {
+          "betId": 130,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        43
+      ],
       "winFishDetails": [],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
@@ -4662,7 +4768,9 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 9863573064,
+      "cJPAmount": 20000000
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -5028,8 +5136,15 @@
       "userType": "user",
       "displayName": "Ktek U.1042",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 130, "count": 1 }],
-      "fishIds": [43],
+      "betIdsAggs": [
+        {
+          "betId": 130,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        43
+      ],
       "winFishDetails": [],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
@@ -5051,7 +5166,9 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 9863473064,
+      "cJPAmount": 20000000
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -5417,8 +5534,15 @@
       "userType": "user",
       "displayName": "Ktek U.1042",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 130, "count": 1 }],
-      "fishIds": [43],
+      "betIdsAggs": [
+        {
+          "betId": 130,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        43
+      ],
       "winFishDetails": [],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
@@ -5440,7 +5564,9 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 9863373064,
+      "cJPAmount": 20000000
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -5806,8 +5932,15 @@
       "userType": "user",
       "displayName": "Ktek U.1042",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 130, "count": 1 }],
-      "fishIds": [43],
+      "betIdsAggs": [
+        {
+          "betId": 130,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        43
+      ],
       "winFishDetails": [],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
@@ -5829,7 +5962,9 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 9863273064,
+      "cJPAmount": 20000000
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -6195,8 +6330,15 @@
       "userType": "user",
       "displayName": "Ktek U.1042",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 130, "count": 1 }],
-      "fishIds": [43],
+      "betIdsAggs": [
+        {
+          "betId": 130,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        43
+      ],
       "winFishDetails": [],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
@@ -6218,7 +6360,9 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 9863173064,
+      "cJPAmount": 20000000
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -6584,8 +6728,15 @@
       "userType": "user",
       "displayName": "Ktek U.1042",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 130, "count": 1 }],
-      "fishIds": [43],
+      "betIdsAggs": [
+        {
+          "betId": 130,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        43
+      ],
       "winFishDetails": [],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
@@ -6607,7 +6758,9 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 9863073064,
+      "cJPAmount": 20000000
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -6973,8 +7126,15 @@
       "userType": "user",
       "displayName": "Ktek U.1042",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 130, "count": 1 }],
-      "fishIds": [43],
+      "betIdsAggs": [
+        {
+          "betId": 130,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        43
+      ],
       "winFishDetails": [],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
@@ -6996,7 +7156,9 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 9862973064,
+      "cJPAmount": 20000000
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -7362,8 +7524,15 @@
       "userType": "user",
       "displayName": "Ktek U.1042",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 130, "count": 1 }],
-      "fishIds": [43],
+      "betIdsAggs": [
+        {
+          "betId": 130,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        43
+      ],
       "winFishDetails": [],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
@@ -7385,7 +7554,9 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 9862873064,
+      "cJPAmount": 20000000
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -7751,8 +7922,15 @@
       "userType": "user",
       "displayName": "Ktek U.1042",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 130, "count": 1 }],
-      "fishIds": [43],
+      "betIdsAggs": [
+        {
+          "betId": 130,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        43
+      ],
       "winFishDetails": [],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
@@ -7774,7 +7952,9 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 9862773064,
+      "cJPAmount": 20000000
     },
     "transformVersion": "2.0",
     "_isValid": true

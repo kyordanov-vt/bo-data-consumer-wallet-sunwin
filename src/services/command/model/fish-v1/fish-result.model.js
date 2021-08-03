@@ -377,8 +377,8 @@ class FishResultModel {
             const sessionId = gameresult.psId;
             const sessionType = specialType;
             const formatVersion = [gameresult.ver || 0, FishModel.FORMAT_VERSION].join('-');
-            const cWalletAmount = gameresult.cont.cWallet;
-            const cJPAmount = gameresult.cont.cJPAmt;
+            const cWalletAmount = gameresult.cont.cWallet || 0;
+            const cJPAmount = gameresult.cont.cJPAmt || 0;
 
             const cont = gameresult.cont;
             const conts = gameresult.conts || [];
@@ -768,7 +768,7 @@ class FishResultModel {
                 const refFishId = item.fKd;
                 const fireType = item.frTy;
                 const cWalletAmount = item.cWallet || 0;
-                const cJPAmount = item.cJPAmt;
+                const cJPAmount = item.cJPAmt || 0;
                 const roundIndex = item.rIdx;
                 const roundType = item.rTyp;
                 const roundStartTime = item.srTi;
@@ -920,8 +920,8 @@ class FishResultModel {
             const sessionType = specialType;
             const fireType = 0;
             const formatVersion = [gameresult.ver || 0, FishModel.FORMAT_VERSION].join('-');
-            const cWalletAmount = gameresult.cont.cWallet;
-            const cJPAmount = gameresult.cont.jpInf[0].jpAmt;
+            const cWalletAmount = gameresult.cont.cWallet || 0;
+            const cJPAmount = _.get(gameresult, 'cont.jpInf.0.jpAmt', 0);
 
             const cont = gameresult.cont;
             const timestamp = cont.tiUtc;

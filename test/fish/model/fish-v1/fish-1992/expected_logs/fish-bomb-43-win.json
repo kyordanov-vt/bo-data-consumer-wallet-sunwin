@@ -28,10 +28,21 @@
             "wAmt": 0,
             "frTy": 2,
             "tiUtc": 1622637464865,
-            "skInf": { "skId": 1, "prog": 0.005, "score": 8532.5, "lvl": 1, "per": 71.1 },
+            "skInf": {
+              "skId": 1,
+              "prog": 0.005,
+              "score": 8532.5,
+              "lvl": 1,
+              "per": 71.1
+            },
             "cWallet": 141475350,
             "cJPAmt": 10035621,
-            "sklRward": [{ "id": 43, "count": 1 }]
+            "sklRward": [
+              {
+                "id": 43,
+                "count": 1
+              }
+            ]
           }
         ],
         "cont": []
@@ -56,9 +67,23 @@
       "userType": "user",
       "displayName": "Ktek U.1138",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 180, "count": 1 }],
-      "fishIds": [43],
-      "winFishDetails": [{ "fishId": 43, "winAmount": 0, "betId": 180, "betAmount": 50000 }],
+      "betIdsAggs": [
+        {
+          "betId": 180,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        43
+      ],
+      "winFishDetails": [
+        {
+          "fishId": 43,
+          "winAmount": 0,
+          "betId": 180,
+          "betAmount": 50000
+        }
+      ],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
       "userInfo": {
@@ -103,7 +128,9 @@
         }
       ],
       "isSkipped": false,
-      "gameKind": 2
+      "gameKind": 2,
+      "cWalletAmount": 141475350,
+      "cJPAmount": 10035621
     },
     "transformVersion": "2.0",
     "_isValid": true

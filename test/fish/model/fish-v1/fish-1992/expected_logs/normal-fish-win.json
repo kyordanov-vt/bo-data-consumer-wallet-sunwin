@@ -6,31 +6,37 @@
         "cat": "fish",
         "sId": "ktf_1992",
         "iId": "1992",
-        "svId": "5830",
+        "svId": "6800",
         "act": "Bet",
         "uId": "user1",
         "dn": "USER 1",
         "uTp": "USER",
-        "gKd": 1,
-        "dId": "5830_1",
-        "tiUtc": 1622624800418,
-        "psId": "4896d71e-59b3-4463-95b8-5d28127fa5c9",
+        "gKd": 2,
+        "dId": "6800_1",
+        "tiUtc": 1626073898448,
+        "psId": "2b3d2e3d-f0cf-427c-bc07-024b1fb5e38c",
         "lTp": "Normal",
         "conts": [
           {
-            "bId": 90,
-            "bAmt": 10000,
-            "fId": 509,
-            "fKd": 23,
+            "bId": 70,
+            "bAmt": 5000,
+            "fId": 654,
+            "fKd": 3,
             "fcate": "normal-fish",
-            "payout": 220,
+            "payout": 5,
             "status": "WIN",
-            "wAmt": 2200000,
-            "frTy": 0,
-            "tiUtc": 1622624800417,
-            "skInf": { "skId": 1, "prog": 0.005, "score": 100, "lvl": 1, "per": 0.83 },
-            "cWallet": 102210000,
-            "cJPAmt": 0
+            "wAmt": 25000,
+            "frTy": 1,
+            "tiUtc": 1626073895031,
+            "skInf": {
+              "skId": 2,
+              "prog": 0.005,
+              "score": 978189,
+              "lvl": 3,
+              "per": 87.82
+            },
+            "cWallet": 530035557,
+            "cJPAmt": 10155375
           }
         ],
         "cont": []
@@ -38,26 +44,40 @@
     },
     "msg": {
       "serviceId": "1992",
-      "sessionId": "4896d71e-59b3-4463-95b8-5d28127fa5c9",
+      "sessionId": "2b3d2e3d-f0cf-427c-bc07-024b1fb5e38c",
       "sessionStatus": "win",
       "fishStatus": "win",
       "sessionType": "bullet",
-      "timestamp": 1622624800417,
+      "timestamp": 1626073895031,
       "totalBullet": 1,
       "userId": "user1",
-      "refFishId": 23,
-      "winAmount": 2200000,
-      "betAmount": 10000,
-      "winloss": 2190000,
-      "tableType": "normal",
-      "tableId": "5830_1",
-      "fireType": 0,
+      "refFishId": 3,
+      "winAmount": 25000,
+      "betAmount": 5000,
+      "winloss": 20000,
+      "tableType": "vip",
+      "tableId": "6800_1",
+      "fireType": 1,
       "userType": "user",
       "displayName": "USER 1",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 90, "count": 1 }],
-      "fishIds": [23],
-      "winFishDetails": [{ "fishId": 23, "winAmount": 2200000, "betId": 90, "betAmount": 10000 }],
+      "betIdsAggs": [
+        {
+          "betId": 70,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        3
+      ],
+      "winFishDetails": [
+        {
+          "fishId": 3,
+          "winAmount": 25000,
+          "betId": 70,
+          "betAmount": 5000
+        }
+      ],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
       "userInfo": {
@@ -68,17 +88,17 @@
       },
       "betInfo": [
         {
-          "betId": 90,
+          "betId": 70,
           "type": "bullet",
-          "unitAmount": 10000,
-          "amount": 10000,
-          "fishId": 23,
+          "unitAmount": 5000,
+          "amount": 5000,
+          "fishId": 3,
           "fishCount": 1
         }
       ],
       "winInfo": [
         {
-          "betId": 90,
+          "betId": 70,
           "subTypes": {
             "subType1": "unknown",
             "subType2": "unknown",
@@ -87,22 +107,24 @@
           },
           "type": "bullet",
           "count": 0,
-          "fishId": 23,
+          "fishId": 3,
           "fishStatus": "win",
-          "unitAmount": 2200000,
-          "amount": 2200000,
-          "totalAmount": 2200000,
+          "unitAmount": 25000,
+          "amount": 25000,
+          "totalAmount": 25000,
           "totalRewardAmount": 0,
           "itemRewards": [],
           "skillRewards": [],
           "jackpotRewards": [],
           "eventRewards": [],
-          "payout": 220,
+          "payout": 5,
           "fishCount": 1
         }
       ],
       "isSkipped": false,
-      "gameKind": 1
+      "gameKind": 2,
+      "cWalletAmount": 530035557,
+      "cJPAmount": 10155375
     },
     "transformVersion": "2.0",
     "_isValid": true
