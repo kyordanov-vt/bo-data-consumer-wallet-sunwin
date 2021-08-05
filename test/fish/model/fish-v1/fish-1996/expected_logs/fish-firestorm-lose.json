@@ -319,8 +319,15 @@
       "userType": "user",
       "displayName": "YunoBigboy",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 50, "count": 1 }],
-      "fishIds": [49],
+      "betIdsAggs": [
+        {
+          "betId": 50,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        49
+      ],
       "winFishDetails": [],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
@@ -342,7 +349,9 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 0,
+      "cJPAmount": 0
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -667,8 +676,15 @@
       "userType": "user",
       "displayName": "YunoBigboy",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 50, "count": 1 }],
-      "fishIds": [49],
+      "betIdsAggs": [
+        {
+          "betId": 50,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        49
+      ],
       "winFishDetails": [],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
@@ -690,7 +706,9 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 0,
+      "cJPAmount": 0
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -1015,8 +1033,15 @@
       "userType": "user",
       "displayName": "YunoBigboy",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 50, "count": 1 }],
-      "fishIds": [49],
+      "betIdsAggs": [
+        {
+          "betId": 50,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        49
+      ],
       "winFishDetails": [],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
@@ -1038,7 +1063,9 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 0,
+      "cJPAmount": 0
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -1363,8 +1390,15 @@
       "userType": "user",
       "displayName": "YunoBigboy",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 50, "count": 1 }],
-      "fishIds": [49],
+      "betIdsAggs": [
+        {
+          "betId": 50,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        49
+      ],
       "winFishDetails": [],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
@@ -1386,7 +1420,9 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 0,
+      "cJPAmount": 0
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -1711,8 +1747,15 @@
       "userType": "user",
       "displayName": "YunoBigboy",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 50, "count": 1 }],
-      "fishIds": [49],
+      "betIdsAggs": [
+        {
+          "betId": 50,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        49
+      ],
       "winFishDetails": [],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
@@ -1734,7 +1777,9 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 0,
+      "cJPAmount": 0
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -2059,8 +2104,15 @@
       "userType": "user",
       "displayName": "YunoBigboy",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 50, "count": 1 }],
-      "fishIds": [49],
+      "betIdsAggs": [
+        {
+          "betId": 50,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        49
+      ],
       "winFishDetails": [],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
@@ -2082,7 +2134,9 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 0,
+      "cJPAmount": 0
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -2407,8 +2461,15 @@
       "userType": "user",
       "displayName": "YunoBigboy",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 50, "count": 1 }],
-      "fishIds": [49],
+      "betIdsAggs": [
+        {
+          "betId": 50,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        49
+      ],
       "winFishDetails": [],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
@@ -2430,7 +2491,9 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 0,
+      "cJPAmount": 0
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -2755,8 +2818,15 @@
       "userType": "user",
       "displayName": "YunoBigboy",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 50, "count": 1 }],
-      "fishIds": [49],
+      "betIdsAggs": [
+        {
+          "betId": 50,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        49
+      ],
       "winFishDetails": [],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
@@ -2778,7 +2848,9 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 0,
+      "cJPAmount": 0
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -3103,8 +3175,15 @@
       "userType": "user",
       "displayName": "YunoBigboy",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 50, "count": 1 }],
-      "fishIds": [49],
+      "betIdsAggs": [
+        {
+          "betId": 50,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        49
+      ],
       "winFishDetails": [],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
@@ -3126,7 +3205,9 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 0,
+      "cJPAmount": 0
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -3451,8 +3532,15 @@
       "userType": "user",
       "displayName": "YunoBigboy",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 50, "count": 1 }],
-      "fishIds": [49],
+      "betIdsAggs": [
+        {
+          "betId": 50,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        49
+      ],
       "winFishDetails": [],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
@@ -3474,7 +3562,9 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 0,
+      "cJPAmount": 0
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -3799,8 +3889,15 @@
       "userType": "user",
       "displayName": "YunoBigboy",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 50, "count": 1 }],
-      "fishIds": [49],
+      "betIdsAggs": [
+        {
+          "betId": 50,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        49
+      ],
       "winFishDetails": [],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
@@ -3822,7 +3919,9 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 0,
+      "cJPAmount": 0
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -4147,8 +4246,15 @@
       "userType": "user",
       "displayName": "YunoBigboy",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 50, "count": 1 }],
-      "fishIds": [49],
+      "betIdsAggs": [
+        {
+          "betId": 50,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        49
+      ],
       "winFishDetails": [],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
@@ -4170,7 +4276,9 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 0,
+      "cJPAmount": 0
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -4495,8 +4603,15 @@
       "userType": "user",
       "displayName": "YunoBigboy",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 50, "count": 1 }],
-      "fishIds": [49],
+      "betIdsAggs": [
+        {
+          "betId": 50,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        49
+      ],
       "winFishDetails": [],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
@@ -4518,7 +4633,9 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 0,
+      "cJPAmount": 0
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -4843,8 +4960,15 @@
       "userType": "user",
       "displayName": "YunoBigboy",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 50, "count": 1 }],
-      "fishIds": [49],
+      "betIdsAggs": [
+        {
+          "betId": 50,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        49
+      ],
       "winFishDetails": [],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
@@ -4866,7 +4990,9 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 0,
+      "cJPAmount": 0
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -5191,8 +5317,15 @@
       "userType": "user",
       "displayName": "YunoBigboy",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 50, "count": 1 }],
-      "fishIds": [49],
+      "betIdsAggs": [
+        {
+          "betId": 50,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        49
+      ],
       "winFishDetails": [],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
@@ -5214,7 +5347,9 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 0,
+      "cJPAmount": 0
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -5539,8 +5674,15 @@
       "userType": "user",
       "displayName": "YunoBigboy",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 50, "count": 1 }],
-      "fishIds": [49],
+      "betIdsAggs": [
+        {
+          "betId": 50,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        49
+      ],
       "winFishDetails": [],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
@@ -5562,7 +5704,9 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 0,
+      "cJPAmount": 0
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -5887,8 +6031,15 @@
       "userType": "user",
       "displayName": "YunoBigboy",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 50, "count": 1 }],
-      "fishIds": [49],
+      "betIdsAggs": [
+        {
+          "betId": 50,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        49
+      ],
       "winFishDetails": [],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
@@ -5910,7 +6061,9 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 0,
+      "cJPAmount": 0
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -6235,8 +6388,15 @@
       "userType": "user",
       "displayName": "YunoBigboy",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 50, "count": 1 }],
-      "fishIds": [49],
+      "betIdsAggs": [
+        {
+          "betId": 50,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        49
+      ],
       "winFishDetails": [],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
@@ -6258,7 +6418,9 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 0,
+      "cJPAmount": 0
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -6583,8 +6745,15 @@
       "userType": "user",
       "displayName": "YunoBigboy",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 50, "count": 1 }],
-      "fishIds": [49],
+      "betIdsAggs": [
+        {
+          "betId": 50,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        49
+      ],
       "winFishDetails": [],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
@@ -6606,7 +6775,9 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 0,
+      "cJPAmount": 0
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -6931,8 +7102,15 @@
       "userType": "user",
       "displayName": "YunoBigboy",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 50, "count": 1 }],
-      "fishIds": [49],
+      "betIdsAggs": [
+        {
+          "betId": 50,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        49
+      ],
       "winFishDetails": [],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
@@ -6954,7 +7132,9 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 0,
+      "cJPAmount": 0
     },
     "transformVersion": "2.0",
     "_isValid": true

@@ -16,7 +16,7 @@
         "psId": "1be07d90-26f8-40ea-bd19-6993c0d86585",
         "lTp": "BorisEndSession",
         "cont": {
-          "walletAmt": 102041283611,
+          "cWallet": 102041283611,
           "wAmt": 0,
           "jpAmt": 100045400,
           "xAmt": 100045400,
@@ -56,7 +56,9 @@
       "displayName": "USER 1",
       "userBrand": "xxx",
       "betIdsAggs": [],
-      "fishIds": [63],
+      "fishIds": [
+        63
+      ],
       "jpWinAmount": 100045400,
       "formatVersion": "1-0",
       "userInfo": {
@@ -101,7 +103,9 @@
         }
       ],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 102041283611,
+      "cJPAmount": 100045400
     },
     "transformVersion": "2.0",
     "_isValid": true

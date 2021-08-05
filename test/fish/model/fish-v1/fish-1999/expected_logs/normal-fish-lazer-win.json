@@ -56,9 +56,23 @@
       "userType": "user",
       "displayName": "Ktek U.1042",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 130, "count": 1 }],
-      "fishIds": [27],
-      "winFishDetails": [{ "fishId": 27, "winAmount": 0, "betId": 130, "betAmount": 100000 }],
+      "betIdsAggs": [
+        {
+          "betId": 130,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        27
+      ],
+      "winFishDetails": [
+        {
+          "fishId": 27,
+          "winAmount": 0,
+          "betId": 130,
+          "betAmount": 100000
+        }
+      ],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
       "userInfo": {
@@ -103,7 +117,9 @@
         }
       ],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 10219773064,
+      "cJPAmount": 20000000
     },
     "transformVersion": "2.0",
     "_isValid": true

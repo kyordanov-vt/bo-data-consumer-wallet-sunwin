@@ -239,11 +239,14 @@
           "skillRewards": [],
           "jackpotRewards": [],
           "eventRewards": [],
+          "payout": 4,
           "fishCount": 1
         }
       ],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 1638467000,
+      "cJPAmount": 20000000
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -410,7 +413,9 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 1638466000,
+      "cJPAmount": 20000000
     },
     "transformVersion": "2.0",
     "_isValid": true

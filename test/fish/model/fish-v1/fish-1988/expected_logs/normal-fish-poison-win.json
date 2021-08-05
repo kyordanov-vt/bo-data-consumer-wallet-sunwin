@@ -72,7 +72,9 @@
           "count": 1
         }
       ],
-      "fishIds": [47],
+      "fishIds": [
+        47
+      ],
       "winFishDetails": [
         {
           "fishId": 47,
@@ -126,7 +128,9 @@
         }
       ],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 0,
+      "cJPAmount": 0
     },
     "transformVersion": "2.0",
     "_isValid": true

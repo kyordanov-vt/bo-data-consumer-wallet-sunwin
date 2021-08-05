@@ -23,14 +23,7 @@ async function testNormalFishLose() {
     const fish_log = {"ver":1,"cat":"fish","sId":"ktf_1996","iId":"1996","svId":"6420","act":"Bet","uId":"user1","dn":"YunoBigboy","uTp":"USER","gKd":"3","dId":"desk_0","psId":"9c9d6e83-bbfe-40fb-84d7-1820dbc1fadf","lTp":"Normal","conts":[{"bId":50,"bAmt":1000,"fId":233,"fKd":25,"fcate":"normal","payout":100,"status":"LOSE","wAmt":0,"frTy":0,"tiUtc":1623741979608,"items":[],"uid":0}]};
 
     const fish_log_raw_message = {message : fish_log};
-    const fish_log_expected = [
-        {
-            "rawMsg": fish_log_raw_message,
-            "msg": {"serviceId":"1996","sessionId":"9c9d6e83-bbfe-40fb-84d7-1820dbc1fadf","sessionStatus":"lose","fishStatus":"lose","sessionType":"bullet","timestamp":1623741979608,"totalBullet":1,"userId":"user1","refFishId":25,"winAmount":0,"betAmount":1000,"winloss":-1000,"tableType":"vip","tableId":"desk_0","fireType":0,"userType":"user","displayName":"YunoBigboy","userBrand":"xxx","betIdsAggs":[{"betId":50,"count":1}],"fishIds":[25],"winFishDetails":[],"jpWinAmount":0,"formatVersion":"1-0","userInfo":{"userId":"user1","userType":"user","userBrand":"xxx","displayName":"YunoBigboy"},"betInfo":[{"betId":50,"type":"bullet","unitAmount":1000,"amount":1000,"fishId":25,"fishCount":1}],"winInfo":[],"isSkipped":false,"gameKind":"3"},
-            "transformVersion":"2.0",
-            "_isValid":true
-        }
-    ]
+    const fish_log_expected = require('./expected_logs/normal-fish-lose.json');
     const fish_log_output = await FishResultV1.buildV1(fish_log, fish_log_raw_message);
     const fish_log_output_cloned = JSON.parse(JSON.stringify(fish_log_output));
     
@@ -42,7 +35,7 @@ async function testNormalFishLose() {
     const differences = diff(fish_log_output_cloned, fish_log_expected);
 
     if (differences) {
-        console.log(`data: ${JSON.stringify(fish_log_output_cloned[0].msg)}`);
+        console.log(`data: ${JSON.stringify(fish_log_output_cloned)}`);
         runTestFail(SERVICE,funcName,differences);
     }
 
@@ -132,19 +125,10 @@ async function testFish_Bomb_43_Skill_Effect() {
 
     const fish_log = {"ver":1,"cat":"fish","sId":"ktf_1996","iId":"1996","svId":"6420","act":"Bet","uId":"user1","dn":"YunoBigboy","uTp":"USER","gKd":"3","dId":"desk_0","psId":"429cb647-b8e6-4c78-af44-01cad1575000","lTp":"Bomb","cont":{"bAmt":1000,"mulRe":0,"wAmt":327000,"bId":50,"skId":5,"skNa":"Bomb","status":"WIN","tiUtc":1623744380895,"mulg":1,"time":0,"count":0,"dt":[{"wAmt":2000,"pay":2,"fKd":1,"status":"WIN"},{"wAmt":2000,"pay":2,"fKd":1,"status":"WIN"},{"wAmt":2000,"pay":2,"fKd":1,"status":"WIN"},{"wAmt":2000,"pay":2,"fKd":1,"status":"WIN"},{"wAmt":2000,"pay":2,"fKd":1,"status":"WIN"},{"wAmt":2000,"pay":2,"fKd":1,"status":"WIN"},{"wAmt":2000,"pay":2,"fKd":1,"status":"WIN"},{"wAmt":2000,"pay":2,"fKd":1,"status":"WIN"},{"wAmt":2000,"pay":2,"fKd":1,"status":"WIN"},{"wAmt":2000,"pay":2,"fKd":1,"status":"WIN"},{"wAmt":2000,"pay":2,"fKd":1,"status":"WIN"},{"wAmt":2000,"pay":2,"fKd":1,"status":"WIN"},{"wAmt":2000,"pay":2,"fKd":1,"status":"WIN"},{"wAmt":3000,"pay":3,"fKd":2,"status":"WIN"},{"wAmt":3000,"pay":3,"fKd":2,"status":"WIN"},{"wAmt":3000,"pay":3,"fKd":2,"status":"WIN"},{"wAmt":3000,"pay":3,"fKd":2,"status":"WIN"},{"wAmt":3000,"pay":3,"fKd":2,"status":"WIN"},{"wAmt":3000,"pay":3,"fKd":2,"status":"WIN"},{"wAmt":3000,"pay":3,"fKd":2,"status":"WIN"},{"wAmt":3000,"pay":3,"fKd":2,"status":"WIN"},{"wAmt":3000,"pay":3,"fKd":2,"status":"WIN"},{"wAmt":3000,"pay":3,"fKd":2,"status":"WIN"},{"wAmt":3000,"pay":3,"fKd":2,"status":"WIN"},{"wAmt":3000,"pay":3,"fKd":2,"status":"WIN"},{"wAmt":3000,"pay":3,"fKd":2,"status":"WIN"},{"wAmt":3000,"pay":3,"fKd":2,"status":"WIN"},{"wAmt":3000,"pay":3,"fKd":2,"status":"WIN"},{"wAmt":3000,"pay":3,"fKd":2,"status":"WIN"},{"wAmt":3000,"pay":3,"fKd":2,"status":"WIN"},{"wAmt":3000,"pay":3,"fKd":2,"status":"WIN"},{"wAmt":3000,"pay":3,"fKd":2,"status":"WIN"},{"wAmt":3000,"pay":3,"fKd":2,"status":"WIN"},{"wAmt":3000,"pay":3,"fKd":2,"status":"WIN"},{"wAmt":3000,"pay":3,"fKd":2,"status":"WIN"},{"wAmt":3000,"pay":3,"fKd":2,"status":"WIN"},{"wAmt":3000,"pay":3,"fKd":2,"status":"WIN"},{"wAmt":3000,"pay":3,"fKd":2,"status":"WIN"},{"wAmt":3000,"pay":3,"fKd":2,"status":"WIN"},{"wAmt":3000,"pay":3,"fKd":2,"status":"WIN"},{"wAmt":3000,"pay":3,"fKd":2,"status":"WIN"},{"wAmt":3000,"pay":3,"fKd":2,"status":"WIN"},{"wAmt":3000,"pay":3,"fKd":2,"status":"WIN"},{"wAmt":3000,"pay":3,"fKd":2,"status":"WIN"},{"wAmt":0,"pay":7,"fKd":6,"status":"LOSE"},{"wAmt":8000,"pay":8,"fKd":7,"status":"WIN"},{"wAmt":0,"pay":8,"fKd":7,"status":"LOSE"},{"wAmt":0,"pay":8,"fKd":7,"status":"LOSE"},{"wAmt":0,"pay":8,"fKd":7,"status":"LOSE"},{"wAmt":0,"pay":10,"fKd":9,"status":"LOSE"},{"wAmt":0,"pay":10,"fKd":9,"status":"LOSE"},{"wAmt":0,"pay":10,"fKd":9,"status":"LOSE"},{"wAmt":0,"pay":10,"fKd":11,"status":"LOSE"},{"wAmt":0,"pay":12,"fKd":13,"status":"LOSE"},{"wAmt":0,"pay":12,"fKd":13,"status":"LOSE"},{"wAmt":0,"pay":12,"fKd":13,"status":"LOSE"},{"wAmt":0,"pay":18,"fKd":15,"status":"LOSE"},{"wAmt":0,"pay":18,"fKd":15,"status":"LOSE"},{"wAmt":0,"pay":20,"fKd":17,"status":"LOSE"},{"wAmt":0,"pay":20,"fKd":17,"status":"LOSE"},{"wAmt":0,"pay":20,"fKd":17,"status":"LOSE"},{"wAmt":0,"pay":22,"fKd":19,"status":"LOSE"},{"wAmt":0,"pay":22,"fKd":19,"status":"LOSE"},{"wAmt":0,"pay":30,"fKd":11,"status":"LOSE"},{"wAmt":0,"pay":30,"fKd":21,"status":"LOSE"},{"wAmt":0,"pay":40,"fKd":23,"status":"LOSE"},{"wAmt":0,"pay":45,"fKd":21,"status":"LOSE"},{"wAmt":50000,"pay":50,"fKd":25,"status":"WIN"},{"wAmt":0,"pay":60,"fKd":21,"status":"LOSE"},{"wAmt":0,"pay":60,"fKd":23,"status":"LOSE"},{"wAmt":0,"pay":100,"fKd":35,"status":"LOSE"},{"wAmt":0,"pay":120,"fKd":25,"status":"LOSE"},{"wAmt":0,"pay":140,"fKd":35,"status":"LOSE"},{"wAmt":150000,"pay":150,"fKd":29,"status":"WIN"},{"wAmt":0,"pay":300,"fKd":30,"status":"LOSE"}]}};
     const fish_log_raw_message = {message : fish_log};
-    const fish_log_expected = [
-        {
-            "rawMsg": fish_log_raw_message,
-            "msg": {"serviceId":"1996","sessionId":"429cb647-b8e6-4c78-af44-01cad1575000","sessionStatus":"win","fishStatus":null,"sessionType":"boom","timestamp":1623744380895,"totalBullet":1,"userId":"user1","refFishId":43,"winAmount":327000,"betAmount":0,"winloss":327000,"tableType":"vip","tableId":"desk_0","fireType":0,"metaData":{},"userType":"user","displayName":"YunoBigboy","userBrand":"xxx","betIdsAggs":[{"betId":"boom","count":1}],"fishIds":["1","2","6","7","9","11","13","15","17","19","21","23","25","29","30","35"],"winFishDetails":[{"fishId":"1","winAmount":26000,"betId":50,"betAmount":1000},{"fishId":"2","winAmount":93000,"betId":50,"betAmount":1000},{"fishId":"7","winAmount":8000,"betId":50,"betAmount":1000},{"fishId":"25","winAmount":50000,"betId":50,"betAmount":1000},{"fishId":"29","winAmount":150000,"betId":50,"betAmount":1000}],"jpWinAmount":0,"formatVersion":"1-0","userInfo":{"userId":"user1","userType":"user","userBrand":"xxx","displayName":"YunoBigboy"},"betInfo":[{"betId":50,"type":"boom","unitAmount":1000,"amount":0,"fishId":"1","fishCount":13},{"betId":50,"type":"boom","unitAmount":1000,"amount":0,"fishId":"2","fishCount":31},{"betId":50,"type":"boom","unitAmount":1000,"amount":0,"fishId":"6","fishCount":1},{"betId":50,"type":"boom","unitAmount":1000,"amount":0,"fishId":"7","fishCount":4},{"betId":50,"type":"boom","unitAmount":1000,"amount":0,"fishId":"9","fishCount":3},{"betId":50,"type":"boom","unitAmount":1000,"amount":0,"fishId":"11","fishCount":2},{"betId":50,"type":"boom","unitAmount":1000,"amount":0,"fishId":"13","fishCount":3},{"betId":50,"type":"boom","unitAmount":1000,"amount":0,"fishId":"15","fishCount":2},{"betId":50,"type":"boom","unitAmount":1000,"amount":0,"fishId":"17","fishCount":3},{"betId":50,"type":"boom","unitAmount":1000,"amount":0,"fishId":"19","fishCount":2},{"betId":50,"type":"boom","unitAmount":1000,"amount":0,"fishId":"21","fishCount":3},{"betId":50,"type":"boom","unitAmount":1000,"amount":0,"fishId":"23","fishCount":2},{"betId":50,"type":"boom","unitAmount":1000,"amount":0,"fishId":"25","fishCount":2},{"betId":50,"type":"boom","unitAmount":1000,"amount":0,"fishId":"29","fishCount":1},{"betId":50,"type":"boom","unitAmount":1000,"amount":0,"fishId":"30","fishCount":1},{"betId":50,"type":"boom","unitAmount":1000,"amount":0,"fishId":"35","fishCount":2}],"winInfo":[{"betId":50,"type":"boom","count":1,"fishId":"1","fishStatus":"win","unitAmount":2000,"amount":26000,"totalAmount":26000,"totalRewardAmount":0,"itemRewards":[],"skillRewards":[],"jackpotRewards":[],"eventRewards":[],"payout":0,"fishCount":13},{"betId":50,"type":"boom","count":1,"fishId":"2","fishStatus":"win","unitAmount":3000,"amount":93000,"totalAmount":93000,"totalRewardAmount":0,"itemRewards":[],"skillRewards":[],"jackpotRewards":[],"eventRewards":[],"payout":0,"fishCount":31},{"betId":50,"type":"boom","count":1,"fishId":"7","fishStatus":"win","unitAmount":8000,"amount":8000,"totalAmount":8000,"totalRewardAmount":0,"itemRewards":[],"skillRewards":[],"jackpotRewards":[],"eventRewards":[],"payout":0,"fishCount":1},{"betId":50,"type":"boom","count":1,"fishId":"25","fishStatus":"win","unitAmount":50000,"amount":50000,"totalAmount":50000,"totalRewardAmount":0,"itemRewards":[],"skillRewards":[],"jackpotRewards":[],"eventRewards":[],"payout":0,"fishCount":1},{"betId":50,"type":"boom","count":1,"fishId":"29","fishStatus":"win","unitAmount":150000,"amount":150000,"totalAmount":150000,"totalRewardAmount":0,"itemRewards":[],"skillRewards":[],"jackpotRewards":[],"eventRewards":[],"payout":0,"fishCount":1}],"isSkipped":false,"gameKind":"3"},
-            "transformVersion":"2.0",
-            "_isValid":true
-        }
-    ]
+    const fish_log_expected = require('./expected_logs/fish-bomb-skill-effect.json')
     const fish_log_output = await FishResultV1.buildV1(fish_log, fish_log_raw_message);
     const fish_log_output_cloned = JSON.parse(JSON.stringify(fish_log_output));
     
-
-
     fish_log_output.forEach( fishResultData => {
         compareRawMessage(fishResultData, fish_log_raw_message);
         // testModelFish(fishResultData, SERVICE, funcName);
@@ -153,7 +137,7 @@ async function testFish_Bomb_43_Skill_Effect() {
     const differences = diff(fish_log_output_cloned, fish_log_expected);
 
     if (differences) {
-        console.log(`data: ${JSON.stringify(fish_log_output_cloned[0].msg)}`);
+        console.log(`data: ${JSON.stringify(fish_log_output_cloned)}`);
         runTestFail(SERVICE,funcName,differences);
     }
 
@@ -193,14 +177,7 @@ async function testFish_FireStorm_49_Win() {
 
     const fish_log = {"ver":1,"cat":"fish","sId":"ktf_1996","iId":"1996","svId":"6420","act":"Bet","uId":"user1","dn":"YunoBigboy","uTp":"USER","gKd":"3","dId":"desk_0","psId":"34ba3977-5c72-4a7b-83dd-5dd7c944bfd4","lTp":"Normal","conts":[{"bId":50,"bAmt":1000,"fId":330,"fKd":49,"fcate":"normal","payout":500,"status":"WIN","wAmt":0,"frTy":3,"tiUtc":1623747555602,"items":[],"uid":"6f81089b-dbfa-4a89-82a8-b6aff975af16"}]};
     const fish_log_raw_message = {message : fish_log};
-    const fish_log_expected = [
-        {
-            "rawMsg": fish_log_raw_message,
-            "msg": {"serviceId":"1996","sessionId":"34ba3977-5c72-4a7b-83dd-5dd7c944bfd4","sessionStatus":"lose","fishStatus":"win","sessionType":"bullet","timestamp":1623747555602,"totalBullet":1,"userId":"user1","refFishId":49,"winAmount":0,"betAmount":1000,"winloss":-1000,"tableType":"vip","tableId":"desk_0","fireType":3,"userType":"user","displayName":"YunoBigboy","userBrand":"xxx","betIdsAggs":[{"betId":50,"count":1}],"fishIds":[49],"winFishDetails":[{"fishId":49,"winAmount":0,"betId":50,"betAmount":1000}],"jpWinAmount":0,"formatVersion":"1-0","userInfo":{"userId":"user1","userType":"user","userBrand":"xxx","displayName":"YunoBigboy"},"betInfo":[{"betId":50,"type":"bullet","unitAmount":1000,"amount":1000,"fishId":49,"fishCount":1}],"winInfo":[{"betId":50,"subTypes":{"subType1":"unknown","subType2":"unknown","subType3":"unknown","subType4":"unknown"},"type":"bullet","count":0,"fishId":49,"fishStatus":"lose","unitAmount":0,"amount":0,"totalAmount":0,"totalRewardAmount":0,"itemRewards":[],"skillRewards":[],"jackpotRewards":[],"eventRewards":[],"payout":500,"fishCount":1}],"isSkipped":false,"gameKind":"3"},
-            "transformVersion":"2.0",
-            "_isValid":true
-        }
-    ]
+    const fish_log_expected = require('./expected_logs/fish-firestorm-win.json')
     const fish_log_output = await FishResultV1.buildV1(fish_log, fish_log_raw_message);
     const fish_log_output_cloned = JSON.parse(JSON.stringify(fish_log_output));
     
@@ -212,7 +189,7 @@ async function testFish_FireStorm_49_Win() {
     const differences = diff(fish_log_output_cloned, fish_log_expected);
 
     if (differences) {
-        console.log(`data: ${JSON.stringify(fish_log_output_cloned[0].msg)}`);
+        console.log(`data: ${JSON.stringify(fish_log_output_cloned)}`);
         runTestFail(SERVICE,funcName,differences);
     }
 
@@ -250,14 +227,12 @@ async function testFish_FireStorm_49_EndSession() {
 async function testFish_Drill_46_Lose() {
     const funcName = arguments.callee.name;
 
-    const fish_log = {"ver":1,"cat":"fish","sId":"ktf_1996","iId":"1996","svId":"6420","act":"Bet","uId":"user1","dn":"YunoBigboy","uTp":"USER","gKd":"3","dId":"desk_0","psId":"107f2f92-56c9-4e12-8d37-a4890a5563fc","lTp":"Normal","conts":[{"bId":50,"bAmt":1000,"fId":1445,"fKd":46,"fcate":"normal","payout":500,"status":"LOSE","wAmt":0,"frTy":3,"tiUtc":1623754928594,"items":[],"uid":0},{"bId":50,"bAmt":1000,"fId":1445,"fKd":46,"fcate":"normal","payout":500,"status":"LOSE","wAmt":0,"frTy":3,"tiUtc":1623754928734,"items":[],"uid":0},{"bId":50,"bAmt":1000,"fId":1445,"fKd":46,"fcate":"normal","payout":500,"status":"LOSE","wAmt":0,"frTy":3,"tiUtc":1623754928828,"items":[],"uid":0},{"bId":50,"bAmt":1000,"fId":1445,"fKd":46,"fcate":"normal","payout":500,"status":"LOSE","wAmt":0,"frTy":3,"tiUtc":1623754928945,"items":[],"uid":0},{"bId":50,"bAmt":1000,"fId":1445,"fKd":46,"fcate":"normal","payout":500,"status":"LOSE","wAmt":0,"frTy":3,"tiUtc":1623754929059,"items":[],"uid":0},{"bId":50,"bAmt":1000,"fId":1445,"fKd":46,"fcate":"normal","payout":500,"status":"LOSE","wAmt":0,"frTy":3,"tiUtc":1623754929177,"items":[],"uid":0},{"bId":50,"bAmt":1000,"fId":1445,"fKd":46,"fcate":"normal","payout":500,"status":"LOSE","wAmt":0,"frTy":3,"tiUtc":1623754929293,"items":[],"uid":0},{"bId":50,"bAmt":1000,"fId":1445,"fKd":46,"fcate":"normal","payout":500,"status":"LOSE","wAmt":0,"frTy":3,"tiUtc":1623754929409,"items":[],"uid":0},{"bId":50,"bAmt":1000,"fId":1445,"fKd":46,"fcate":"normal","payout":500,"status":"LOSE","wAmt":0,"frTy":3,"tiUtc":1623754929526,"items":[],"uid":0},{"bId":50,"bAmt":1000,"fId":1445,"fKd":46,"fcate":"normal","payout":500,"status":"LOSE","wAmt":0,"frTy":3,"tiUtc":1623754929642,"items":[],"uid":0},{"bId":50,"bAmt":1000,"fId":1445,"fKd":46,"fcate":"normal","payout":500,"status":"LOSE","wAmt":0,"frTy":3,"tiUtc":1623754929759,"items":[],"uid":0},{"bId":50,"bAmt":1000,"fId":1445,"fKd":46,"fcate":"normal","payout":500,"status":"LOSE","wAmt":0,"frTy":3,"tiUtc":1623754929877,"items":[],"uid":0},{"bId":50,"bAmt":1000,"fId":1445,"fKd":46,"fcate":"normal","payout":500,"status":"LOSE","wAmt":0,"frTy":3,"tiUtc":1623754929992,"items":[],"uid":0},{"bId":50,"bAmt":1000,"fId":1445,"fKd":46,"fcate":"normal","payout":500,"status":"LOSE","wAmt":0,"frTy":3,"tiUtc":1623754930110,"items":[],"uid":0},{"bId":50,"bAmt":1000,"fId":1445,"fKd":46,"fcate":"normal","payout":500,"status":"LOSE","wAmt":0,"frTy":3,"tiUtc":1623754930231,"items":[],"uid":0},{"bId":50,"bAmt":1000,"fId":1445,"fKd":46,"fcate":"normal","payout":500,"status":"LOSE","wAmt":0,"frTy":3,"tiUtc":1623754930346,"items":[],"uid":0},{"bId":50,"bAmt":1000,"fId":1445,"fKd":46,"fcate":"normal","payout":500,"status":"LOSE","wAmt":0,"frTy":3,"tiUtc":1623754930516,"items":[],"uid":0},{"bId":50,"bAmt":1000,"fId":1445,"fKd":46,"fcate":"normal","payout":500,"status":"LOSE","wAmt":0,"frTy":3,"tiUtc":1623754930584,"items":[],"uid":0},{"bId":50,"bAmt":1000,"fId":1445,"fKd":46,"fcate":"normal","payout":500,"status":"LOSE","wAmt":0,"frTy":3,"tiUtc":1623754930705,"items":[],"uid":0},{"bId":50,"bAmt":1000,"fId":1445,"fKd":46,"fcate":"normal","payout":500,"status":"LOSE","wAmt":0,"frTy":3,"tiUtc":1623754930812,"items":[],"uid":0}]};
+    const fish_log = {"ver":1,"cat":"fish","sId":"ktf_1996","iId":"1996","svId":"6420","act":"Bet","uId":"user1","dn":"YunoBigboy","uTp":"USER","gKd":"3","dId":"desk_0","psId":"14edb2ce-5156-457b-9459-8ca37ae20395","lTp":"Normal","conts":[{"bId":50,"bAmt":1000,"fId":1124,"fKd":50,"fcate":"normal","payout":400,"status":"LOSE","wAmt":0,"frTy":0,"tiUtc":1623399014117,"items":[],"uid":0}],"cont":[]};
     const fish_log_raw_message = {message : fish_log};
     const fish_log_expected = require('./expected_logs/fish-drill-lose.json');
     const fish_log_output = await FishResultV1.buildV1(fish_log, fish_log_raw_message);
     const fish_log_output_cloned = JSON.parse(JSON.stringify(fish_log_output));
     
-
-
     fish_log_output.forEach( fishResultData => {
         compareRawMessage(fishResultData, fish_log_raw_message);
         testModelFish(fishResultData, SERVICE, funcName);
@@ -371,7 +346,7 @@ async function runTest() {
     await testFish_CrabKing_Win();
 }
 
-// runTest();
+runTest();
 
 module.exports = {
     runTest

@@ -43,7 +43,9 @@
         },
         "msg": {
             "serviceId": "1999",
+            "sessionId": "cc26ef3f-2999-45a0-992f-896ec8a14c9a",
             "fishStatus": null,
+            "sessionType": "WinTopUser",
             "timestamp": 1626145873526,
             "userId": "user1",
             "winAmount": 5500000,
@@ -52,6 +54,13 @@
             "tableType": "unknown",
             "tableId": "",
             "fireType": 0,
+            "metaData": {
+                "moonCakeTopUser": {
+                    "rank": 1,
+                    "winAmt": 5500000,
+                    "point": 27629
+                }
+            },
             "displayName": "USER 1",
             "userBrand": "xxx",
             "betIdsAggs": [],
@@ -138,7 +147,9 @@
         },
         "msg": {
             "serviceId": "1999",
+            "sessionId": "cc26ef3f-2999-45a0-992f-896ec8a14c9a",
             "fishStatus": null,
+            "sessionType": "WinTopUser",
             "timestamp": 1626145873526,
             "userId": "user2",
             "winAmount": 3300000,
@@ -147,6 +158,13 @@
             "tableType": "unknown",
             "tableId": "",
             "fireType": 0,
+            "metaData": {
+                "moonCakeTopUser": {
+                    "rank": 2,
+                    "winAmt": 3300000,
+                    "point": 22105
+                }
+            },
             "displayName": "USER 2",
             "userBrand": "xxx",
             "betIdsAggs": [],

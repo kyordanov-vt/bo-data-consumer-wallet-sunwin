@@ -13,29 +13,45 @@
           {
             "bId": 130,
             "bAmt": 100000,
-            "jpAmt": 30353850,
+            "jpAmt": 30429447,
             "fKd": 63,
             "fcate": "boss-boris",
             "payout": 0,
             "status": "LOSE",
             "wAmt": 0,
-            "frTy": 2,
+            "frTy": 0,
             "rTyp": 1,
             "rIdx": 0,
-            "brTi": 24080837,
-            "srTi": 1623032252240,
-            "tiUtc": 1623056333077,
-            "skInf": { "skId": 0, "prog": 0, "score": 0, "lvl": 0, "per": 0 },
+            "brTi": 102275634,
+            "srTi": 1627039274535,
+            "tiUtc": 1627141550169,
+            "skInf": {
+              "skId": 0,
+              "prog": 0,
+              "score": 0,
+              "lvl": 0,
+              "per": 0
+            },
             "items": [
               {
                 "id": "boris-item",
-                "type": 5,
+                "type": 2,
                 "count": 1,
                 "refType": "bullet",
-                "unitAmount": 2000000,
-                "amount": 2000000
+                "unitAmount": 125000,
+                "amount": 125000
+              },
+              {
+                "id": "boris-item",
+                "type": 3,
+                "count": 1,
+                "refType": "bullet",
+                "unitAmount": 300000,
+                "amount": 300000
               }
-            ]
+            ],
+            "cWallet": 554374814699,
+            "cJPAmt": 30429447
           }
         ],
         "uId": "user1",
@@ -53,24 +69,31 @@
       "sessionStatus": "win",
       "fishStatus": "lose",
       "sessionType": "bullet",
-      "timestamp": 1623056333077,
+      "timestamp": 1627141550169,
       "totalBullet": 1,
       "userId": "user1",
       "refFishId": 63,
-      "winAmount": 2000000,
+      "winAmount": 425000,
       "betAmount": 100000,
-      "winloss": 1900000,
+      "winloss": 325000,
       "tableType": "vip",
       "tableId": "d1e59e02-ec73-4438-b8eb-7ea64b8e33b6",
-      "fireType": 2,
+      "fireType": 0,
       "roundIndex": 0,
       "roundType": 1,
-      "roundStartTime": 1623032252240,
+      "roundStartTime": 1627039274535,
       "userType": "user",
       "displayName": "USER 1",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 130, "count": 1 }],
-      "fishIds": [63],
+      "betIdsAggs": [
+        {
+          "betId": 130,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        63
+      ],
       "winFishDetails": [],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
@@ -88,7 +111,7 @@
           "amount": 100000,
           "fishId": 63,
           "fishCount": 1,
-          "roundTime": 24080837
+          "roundTime": 102275634
         }
       ],
       "winInfo": [
@@ -106,15 +129,24 @@
           "fishStatus": "lose",
           "unitAmount": 0,
           "amount": 0,
-          "totalAmount": 2000000,
-          "totalRewardAmount": 2000000,
+          "totalAmount": 425000,
+          "totalRewardAmount": 425000,
           "itemRewards": [
             {
               "id": "boris-item",
               "refItem": "unknown",
-              "type": 5,
-              "unitAmount": 2000000,
-              "amount": 2000000,
+              "type": 2,
+              "unitAmount": 125000,
+              "amount": 125000,
+              "count": 1,
+              "pwrAmount": 0
+            },
+            {
+              "id": "boris-item",
+              "refItem": "unknown",
+              "type": 3,
+              "unitAmount": 300000,
+              "amount": 300000,
               "count": 1,
               "pwrAmount": 0
             }
@@ -127,7 +159,9 @@
         }
       ],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 554374814699,
+      "cJPAmount": 30429447
     },
     "transformVersion": "2.0",
     "_isValid": true
