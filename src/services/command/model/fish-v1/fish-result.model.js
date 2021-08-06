@@ -990,6 +990,7 @@ class FishResultModel {
                 tableId,
                 gameKind,
                 fireType,
+                metaData: cont.meta,
                 cWalletAmount,
                 cJPAmount,
 
