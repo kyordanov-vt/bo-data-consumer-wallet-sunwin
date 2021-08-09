@@ -138,7 +138,7 @@ class EventReward {
 
 // betId - fishId - fishStatus
 class WinInfo {
-    betId = UNKNOWN; // string
+    betId = 0; // string
     subTypes = {
         subType1: UNKNOWN,
         subType2: UNKNOWN,
@@ -952,7 +952,7 @@ class FishResultModel {
             const jpWinAmount = _.sumBy(jackpotRewards, 'winAmount');
 
             const winInfo = [new WinInfo({
-                betId: cont.bId,
+                betId: cont.bId || 0,
                 type: specialType,
                 fishId: cont.fKd,
                 fishStatus: cont.status,

@@ -84,6 +84,7 @@
             "betInfo": [],
             "winInfo": [
                 {
+                    "betId": 0,
                     "subTypes": {
                         "subType1": "unknown",
                         "subType2": "unknown",
@@ -128,6 +129,7 @@
             ],
             "isSkipped": false,
             "gameKind": "3",
+            "cWalletAmount": 0,
             "cJPAmount": 20045000
         },
         "transformVersion": "2.0",
