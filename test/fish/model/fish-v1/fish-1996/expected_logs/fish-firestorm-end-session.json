@@ -99,7 +99,8 @@
       ],
       "isSkipped": false,
       "gameKind": "3",
-      "cJPAmount": 0
+      "cJPAmount": 0,
+      "cWalletAmount": 0
     },
     "transformVersion": "2.0",
     "_isValid": true
