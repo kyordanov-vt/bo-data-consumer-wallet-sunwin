@@ -131,7 +131,8 @@ class EventReward {
     static TYPE = {
         EMPTY: undefined,
         BOUNTY: 'bounty',
-        CORONA: 'corona'
+        CORONA: 'corona',
+        SANTA: 'santa-event'
     }
 }
 
@@ -313,6 +314,16 @@ class FishResultModel {
 
         const result = winInfo.some(winData => {
             return (winData.itemRewards || []).find((data) => (data.id === ItemReward.TYPE.MOON_CAKE && data.amount > 0))
+        });
+
+        return result;
+    }
+
+    isSantaEvent() {
+        const winInfo = _.get(this, 'msg.winInfo', []);
+
+        const result = winInfo.some(winData => {
+            return (winData.eventRewards || []).find((data) => (data.id === EventReward.TYPE.SANTA && data.wAmt > 0))
         });
 
         return result;
@@ -761,7 +772,6 @@ class FishResultModel {
             const tableId = gameresult.dId;
             const sessionId = gameresult.psId;
             const formatVersion = [gameresult.ver || 0, FishModel.FORMAT_VERSION].join('-');
-
             return gameresult.conts.map((item) => {
                 const timestamp = item.tiUtc;
                 const fishId = item.fKd;
@@ -773,6 +783,8 @@ class FishResultModel {
                 const roundType = item.rTyp;
                 const roundStartTime = item.srTi;
                 const betAmount = item.bAmt;
+                const metaData = item.meta || {};
+
                 let winAmount = 0;
 
                 const betInfo = [{
@@ -788,7 +800,7 @@ class FishResultModel {
                 let jpWinAmount = 0;
                 const winInfo = [];
                 const winFishDetails = [];
-                if (item.wAmt > 0 || item.status === 'WIN' || !isEmpty(item.items)) {
+                if (item.wAmt > 0 || item.status === 'WIN' || !isEmpty(item.items) || !isEmpty(item.eventItem)) {
                     // TODO hot fix, 1992 Kraken (fKd 60): set wAmt (fish win = 0) due to win amount come from itemRewards.
                     if (gameresult.iId === '1992' && item.fKd == 60){
                         item.wAmt = 0;
@@ -796,7 +808,8 @@ class FishResultModel {
 
                     const itemRewards = !_.isEmpty(item.items) ? item.items.map(transformItemReward) : [];
                     const jackpotRewards = !isEmpty(item.jpInf) ? item.jpInf.map(transformJackpotReward) : [];
-                    const eventRewards = !isEmpty(item.eIn) ? [new EventReward(item.eIn)] : [];
+                    const eventObj = item.eIn || item.eventItem;
+                    const eventRewards = !isEmpty(eventObj) ? [new EventReward(eventObj)] : [];
 
                     jpWinAmount = _.sumBy(jackpotRewards, 'winAmount');
 
@@ -842,6 +855,28 @@ class FishResultModel {
                 if (winloss == 0) sessionStatus = FishModel.SESSION_STATUS.DRAW;
                 if (winloss < 0) sessionStatus = FishModel.SESSION_STATUS.LOSE;
 
+
+                //check if event-santa
+                const eventSantaInfo = _.get(item, 'eventItem', {});
+                const isSantaEvent = !_.isEmpty(eventSantaInfo) && item.eventItem.id === EventReward.TYPE.SANTA;
+                if(isSantaEvent) 
+                {
+                  //metaData
+                  metaData['santaEvent'] = {
+                    // id: eventMidAutumnInfo.id,
+                    status: eventSantaInfo.status,
+                    fishKind: eventSantaInfo.fishKind,
+                    startTime: eventSantaInfo.startTime,
+                    endTime: eventSantaInfo.endTime,
+                    totalTime: eventSantaInfo.totalTime,
+                    wonItemId: eventSantaInfo.wonItemId,
+                    currentItems: eventSantaInfo.itemIds,
+                    amount: eventSantaInfo.wAmt,
+                    betAmt: betAmount
+                  };
+                }
+
+
                 const fishResult = new FishModel({
                     // general fields
                     serviceId,
@@ -863,7 +898,7 @@ class FishResultModel {
                     roundIndex,
                     roundType,
                     roundStartTime,
-                    metaData: item.meta,
+                    metaData: !_.isEmpty(metaData) ? metaData : undefined,
                     cWalletAmount,
                     cJPAmount,
 

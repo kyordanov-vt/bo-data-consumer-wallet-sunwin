@@ -94,6 +94,9 @@ async function runInitES() {
     const fishOpenLixiMapping = {"log":{"properties":{"externalServiceId":{"type":"keyword"},"serviceId":{"type":"keyword"},"timestamp":{"type":"date"},"userId":{"type":"keyword"},"userType":{"type":"keyword"},"displayName":{"type":"keyword"},"userBrand":{"type":"keyword"},"itemId":{"type":"keyword"},"msgCode":{"type":"keyword"},"betAmt":{"type":"double"},"winAmt":{"type":"double"}}}};
     await initEs('fish-open-lixi-template', 'fish-open-lixi*', 'fish-open-lixi-alias', fishOpenLixiMapping, '60s');
 
+    const fishSantaEventMapping = {"log":{"properties":{"serviceId":{"type":"keyword"},"timestamp":{"type":"date"},"userId":{"type":"keyword"},"userType":{"type":"keyword"},"displayName":{"type":"object","enabled":false},"userBrand":{"type":"keyword"},"gameRoundId":{"type":"keyword"},"tableType":{"type":"keyword"},"betAmount":{"type":"double"},"goldReward":{"type":"double"}}}};
+    await initEs('fish-santa-event-template', 'fish-santa-event*', 'fish-santa-event-alias', fishSantaEventMapping, '60s');
+
     const fishMidAutumnMapping = {"log":{"properties":{"serviceId":{"type":"keyword"},"timestamp":{"type":"date"},"userId":{"type":"keyword"},"userType":{"type":"keyword"},"displayName":{"type":"object","enabled":false},"userBrand":{"type":"keyword"},"combination":{"type":"keyword"},"combinationId":{"type":"keyword"},"gameRoundId":{"type":"keyword"},"tableType":{"type":"keyword"},"eventAmt":{"type":"double"},"betAmt":{"type":"double"},"winAmt":{"type":"double"}}}};
     await initEs('fish-mid-autumn-template', 'fish-mid-autumn*', 'fish-mid-autumn-alias', fishMidAutumnMapping, '60s');
     
