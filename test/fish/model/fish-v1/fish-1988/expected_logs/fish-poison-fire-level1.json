@@ -13,64 +13,306 @@
         "dn": "USER 1",
         "uTp": "USER",
         "gKd": "3",
-        "dId": "d1e59e02-ec73-4438-b8eb-7ea64b8e33b6",
-        "psId": "47d38365-d6fc-488d-9d4c-b3d5fea9be4d",
+        "dId": "61200_1",
+        "psId": "978f102a-8be3-42ae-9a22-8dbc3d2b48f1",
         "cont": {
-          "bAmt": 100000,
-          "mulRe": 25,
-          "wAmt": 2500000,
-          "jpAmt": 30126700,
-          "bId": 130,
+          "bAmt": 1000,
+          "mulRe": 790,
+          "wAmt": 790000,
+          "jpAmt": 33134466,
+          "bId": 50,
           "fKd": 47,
-          "fid": 1623050082985,
+          "fid": 2133,
           "fon": 1,
           "dt": [
-            { "wAmt": 200000, "payout": 2, "fKd": 0, "status": "WIN" },
-            { "wAmt": 200000, "payout": 2, "fKd": 0, "status": "WIN" },
-            { "wAmt": 0, "payout": 2, "fKd": 0, "status": "LOSE" },
-            { "wAmt": 200000, "payout": 2, "fKd": 0, "status": "WIN" },
-            { "wAmt": 200000, "payout": 2, "fKd": 0, "status": "WIN" },
-            { "wAmt": 200000, "payout": 2, "fKd": 0, "status": "WIN" },
-            { "wAmt": 300000, "payout": 3, "fKd": 1, "status": "WIN" },
-            { "wAmt": 0, "payout": 3, "fKd": 1, "status": "LOSE" },
-            { "wAmt": 300000, "payout": 3, "fKd": 1, "status": "WIN" },
-            { "wAmt": 300000, "payout": 3, "fKd": 1, "status": "WIN" },
-            { "wAmt": 0, "payout": 3, "fKd": 1, "status": "LOSE" },
-            { "wAmt": 300000, "payout": 3, "fKd": 1, "status": "WIN" },
-            { "wAmt": 300000, "payout": 3, "fKd": 1, "status": "WIN" },
-            { "wAmt": 0, "payout": 4, "fKd": 2, "status": "LOSE" },
-            { "wAmt": 0, "payout": 4, "fKd": 2, "status": "LOSE" }
+            {
+              "wAmt": 2000,
+              "payout": 2,
+              "fKd": 0,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 2000,
+              "payout": 2,
+              "fKd": 0,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 2000,
+              "payout": 2,
+              "fKd": 0,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 2000,
+              "payout": 2,
+              "fKd": 0,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "payout": 3,
+              "fKd": 1,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "payout": 3,
+              "fKd": 1,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "payout": 3,
+              "fKd": 1,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "payout": 3,
+              "fKd": 1,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "payout": 3,
+              "fKd": 1,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "payout": 3,
+              "fKd": 1,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 4000,
+              "payout": 4,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 4000,
+              "payout": 4,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 4000,
+              "payout": 4,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 4000,
+              "payout": 4,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 4000,
+              "payout": 4,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 6000,
+              "payout": 6,
+              "fKd": 4,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 6000,
+              "payout": 6,
+              "fKd": 4,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 8000,
+              "payout": 8,
+              "fKd": 6,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 8000,
+              "payout": 8,
+              "fKd": 6,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 10000,
+              "payout": 10,
+              "fKd": 8,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 10000,
+              "payout": 10,
+              "fKd": 8,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 10000,
+              "payout": 10,
+              "fKd": 8,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 18000,
+              "payout": 18,
+              "fKd": 11,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 18000,
+              "payout": 18,
+              "fKd": 11,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 30000,
+              "payout": 30,
+              "fKd": 14,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 100000,
+              "payout": 100,
+              "fKd": 20,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 120000,
+              "payout": 120,
+              "fKd": 20,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 180000,
+              "payout": 180,
+              "fKd": 22,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 220000,
+              "payout": 220,
+              "fKd": 23,
+              "status": "WIN"
+            }
           ],
           "status": "WIN",
-          "tiUtc": 1623050106244
+          "tiUtc": 1627381967194,
+          "cWallet": 559497518099,
+          "cJPAmt": 33134466
         }
       }
     },
     "msg": {
       "serviceId": "1988",
-      "sessionId": "47d38365-d6fc-488d-9d4c-b3d5fea9be4d",
+      "sessionId": "978f102a-8be3-42ae-9a22-8dbc3d2b48f1",
       "sessionStatus": "win",
       "fishStatus": null,
       "sessionType": "poison",
-      "timestamp": 1623050106244,
+      "timestamp": 1627381967194,
       "totalBullet": 1,
       "userId": "user1",
       "refFishId": 47,
-      "winAmount": 2500000,
+      "winAmount": 790000,
       "betAmount": 0,
-      "winloss": 2500000,
+      "winloss": 790000,
       "tableType": "vip",
-      "tableId": "d1e59e02-ec73-4438-b8eb-7ea64b8e33b6",
+      "tableId": "61200_1",
       "fireType": 0,
       "metaData": {},
       "userType": "user",
       "displayName": "USER 1",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": "poison", "count": 1 }],
-      "fishIds": ["0", "1", "2"],
+      "betIdsAggs": [
+        {
+          "betId": "poison",
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        "0",
+        "1",
+        "2",
+        "4",
+        "6",
+        "8",
+        "11",
+        "14",
+        "20",
+        "22",
+        "23"
+      ],
       "winFishDetails": [
-        { "fishId": "0", "winAmount": 1000000, "betId": 130, "betAmount": 100000 },
-        { "fishId": "1", "winAmount": 1500000, "betId": 130, "betAmount": 100000 }
+        {
+          "fishId": "0",
+          "winAmount": 8000,
+          "betId": 50,
+          "betAmount": 1000
+        },
+        {
+          "fishId": "1",
+          "winAmount": 18000,
+          "betId": 50,
+          "betAmount": 1000
+        },
+        {
+          "fishId": "2",
+          "winAmount": 20000,
+          "betId": 50,
+          "betAmount": 1000
+        },
+        {
+          "fishId": "4",
+          "winAmount": 12000,
+          "betId": 50,
+          "betAmount": 1000
+        },
+        {
+          "fishId": "6",
+          "winAmount": 16000,
+          "betId": 50,
+          "betAmount": 1000
+        },
+        {
+          "fishId": "8",
+          "winAmount": 30000,
+          "betId": 50,
+          "betAmount": 1000
+        },
+        {
+          "fishId": "11",
+          "winAmount": 36000,
+          "betId": 50,
+          "betAmount": 1000
+        },
+        {
+          "fishId": "14",
+          "winAmount": 30000,
+          "betId": 50,
+          "betAmount": 1000
+        },
+        {
+          "fishId": "20",
+          "winAmount": 220000,
+          "betId": 50,
+          "betAmount": 1000
+        },
+        {
+          "fishId": "22",
+          "winAmount": 180000,
+          "betId": 50,
+          "betAmount": 1000
+        },
+        {
+          "fishId": "23",
+          "winAmount": 220000,
+          "betId": 50,
+          "betAmount": 1000
+        }
       ],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
@@ -82,62 +324,194 @@
       },
       "betInfo": [
         {
-          "betId": 130,
-          "subTypes": { "subType1": "poison-level", "subType2": 1 },
+          "betId": 50,
+          "subTypes": {
+            "subType1": "poison-level",
+            "subType2": 1
+          },
           "type": "poison",
-          "unitAmount": 100000,
+          "unitAmount": 1000,
           "amount": 0,
           "fishId": "0",
+          "fishCount": 4
+        },
+        {
+          "betId": 50,
+          "subTypes": {
+            "subType1": "poison-level",
+            "subType2": 1
+          },
+          "type": "poison",
+          "unitAmount": 1000,
+          "amount": 0,
+          "fishId": "1",
           "fishCount": 6
         },
         {
-          "betId": 130,
-          "subTypes": { "subType1": "poison-level", "subType2": 1 },
+          "betId": 50,
+          "subTypes": {
+            "subType1": "poison-level",
+            "subType2": 1
+          },
           "type": "poison",
-          "unitAmount": 100000,
-          "amount": 0,
-          "fishId": "1",
-          "fishCount": 7
-        },
-        {
-          "betId": 130,
-          "subTypes": { "subType1": "poison-level", "subType2": 1 },
-          "type": "poison",
-          "unitAmount": 100000,
+          "unitAmount": 1000,
           "amount": 0,
           "fishId": "2",
+          "fishCount": 5
+        },
+        {
+          "betId": 50,
+          "subTypes": {
+            "subType1": "poison-level",
+            "subType2": 1
+          },
+          "type": "poison",
+          "unitAmount": 1000,
+          "amount": 0,
+          "fishId": "4",
           "fishCount": 2
+        },
+        {
+          "betId": 50,
+          "subTypes": {
+            "subType1": "poison-level",
+            "subType2": 1
+          },
+          "type": "poison",
+          "unitAmount": 1000,
+          "amount": 0,
+          "fishId": "6",
+          "fishCount": 2
+        },
+        {
+          "betId": 50,
+          "subTypes": {
+            "subType1": "poison-level",
+            "subType2": 1
+          },
+          "type": "poison",
+          "unitAmount": 1000,
+          "amount": 0,
+          "fishId": "8",
+          "fishCount": 3
+        },
+        {
+          "betId": 50,
+          "subTypes": {
+            "subType1": "poison-level",
+            "subType2": 1
+          },
+          "type": "poison",
+          "unitAmount": 1000,
+          "amount": 0,
+          "fishId": "11",
+          "fishCount": 2
+        },
+        {
+          "betId": 50,
+          "subTypes": {
+            "subType1": "poison-level",
+            "subType2": 1
+          },
+          "type": "poison",
+          "unitAmount": 1000,
+          "amount": 0,
+          "fishId": "14",
+          "fishCount": 1
+        },
+        {
+          "betId": 50,
+          "subTypes": {
+            "subType1": "poison-level",
+            "subType2": 1
+          },
+          "type": "poison",
+          "unitAmount": 1000,
+          "amount": 0,
+          "fishId": "20",
+          "fishCount": 2
+        },
+        {
+          "betId": 50,
+          "subTypes": {
+            "subType1": "poison-level",
+            "subType2": 1
+          },
+          "type": "poison",
+          "unitAmount": 1000,
+          "amount": 0,
+          "fishId": "22",
+          "fishCount": 1
+        },
+        {
+          "betId": 50,
+          "subTypes": {
+            "subType1": "poison-level",
+            "subType2": 1
+          },
+          "type": "poison",
+          "unitAmount": 1000,
+          "amount": 0,
+          "fishId": "23",
+          "fishCount": 1
         }
       ],
       "winInfo": [
         {
-          "betId": 130,
-          "subTypes": { "subType1": "poison-level", "subType2": 1 },
+          "betId": 50,
+          "subTypes": {
+            "subType1": "poison-level",
+            "subType2": 1
+          },
           "type": "poison",
           "count": 1,
           "fishId": "0",
           "fishStatus": "win",
-          "unitAmount": 200000,
-          "amount": 1000000,
-          "totalAmount": 1000000,
+          "unitAmount": 2000,
+          "amount": 8000,
+          "totalAmount": 8000,
           "totalRewardAmount": 0,
           "itemRewards": [],
           "skillRewards": [],
           "jackpotRewards": [],
           "eventRewards": [],
           "payout": 0,
-          "fishCount": 5
+          "fishCount": 4
         },
         {
-          "betId": 130,
-          "subTypes": { "subType1": "poison-level", "subType2": 1 },
+          "betId": 50,
+          "subTypes": {
+            "subType1": "poison-level",
+            "subType2": 1
+          },
           "type": "poison",
           "count": 1,
           "fishId": "1",
           "fishStatus": "win",
-          "unitAmount": 300000,
-          "amount": 1500000,
-          "totalAmount": 1500000,
+          "unitAmount": 3000,
+          "amount": 18000,
+          "totalAmount": 18000,
+          "totalRewardAmount": 0,
+          "itemRewards": [],
+          "skillRewards": [],
+          "jackpotRewards": [],
+          "eventRewards": [],
+          "payout": 0,
+          "fishCount": 6
+        },
+        {
+          "betId": 50,
+          "subTypes": {
+            "subType1": "poison-level",
+            "subType2": 1
+          },
+          "type": "poison",
+          "count": 1,
+          "fishId": "2",
+          "fishStatus": "win",
+          "unitAmount": 4000,
+          "amount": 20000,
+          "totalAmount": 20000,
           "totalRewardAmount": 0,
           "itemRewards": [],
           "skillRewards": [],
@@ -147,15 +521,186 @@
           "fishCount": 5
         },
         {
-          "betId": 130,
-          "subTypes": { "subType1": "poison-level", "subType2": 1 },
+          "betId": 50,
+          "subTypes": {
+            "subType1": "poison-level",
+            "subType2": 1
+          },
+          "type": "poison",
+          "count": 1,
+          "fishId": "4",
+          "fishStatus": "win",
+          "unitAmount": 6000,
+          "amount": 12000,
+          "totalAmount": 12000,
+          "totalRewardAmount": 0,
+          "itemRewards": [],
+          "skillRewards": [],
+          "jackpotRewards": [],
+          "eventRewards": [],
+          "payout": 0,
+          "fishCount": 2
+        },
+        {
+          "betId": 50,
+          "subTypes": {
+            "subType1": "poison-level",
+            "subType2": 1
+          },
+          "type": "poison",
+          "count": 1,
+          "fishId": "6",
+          "fishStatus": "win",
+          "unitAmount": 8000,
+          "amount": 16000,
+          "totalAmount": 16000,
+          "totalRewardAmount": 0,
+          "itemRewards": [],
+          "skillRewards": [],
+          "jackpotRewards": [],
+          "eventRewards": [],
+          "payout": 0,
+          "fishCount": 2
+        },
+        {
+          "betId": 50,
+          "subTypes": {
+            "subType1": "poison-level",
+            "subType2": 1
+          },
+          "type": "poison",
+          "count": 1,
+          "fishId": "8",
+          "fishStatus": "win",
+          "unitAmount": 10000,
+          "amount": 30000,
+          "totalAmount": 30000,
+          "totalRewardAmount": 0,
+          "itemRewards": [],
+          "skillRewards": [],
+          "jackpotRewards": [],
+          "eventRewards": [],
+          "payout": 0,
+          "fishCount": 3
+        },
+        {
+          "betId": 50,
+          "subTypes": {
+            "subType1": "poison-level",
+            "subType2": 1
+          },
+          "type": "poison",
+          "count": 1,
+          "fishId": "11",
+          "fishStatus": "win",
+          "unitAmount": 18000,
+          "amount": 36000,
+          "totalAmount": 36000,
+          "totalRewardAmount": 0,
+          "itemRewards": [],
+          "skillRewards": [],
+          "jackpotRewards": [],
+          "eventRewards": [],
+          "payout": 0,
+          "fishCount": 2
+        },
+        {
+          "betId": 50,
+          "subTypes": {
+            "subType1": "poison-level",
+            "subType2": 1
+          },
+          "type": "poison",
+          "count": 1,
+          "fishId": "14",
+          "fishStatus": "win",
+          "unitAmount": 30000,
+          "amount": 30000,
+          "totalAmount": 30000,
+          "totalRewardAmount": 0,
+          "itemRewards": [],
+          "skillRewards": [],
+          "jackpotRewards": [],
+          "eventRewards": [],
+          "payout": 0,
+          "fishCount": 1
+        },
+        {
+          "betId": 50,
+          "subTypes": {
+            "subType1": "poison-level",
+            "subType2": 1
+          },
+          "type": "poison",
+          "count": 1,
+          "fishId": "20",
+          "fishStatus": "win",
+          "unitAmount": 100000,
+          "amount": 220000,
+          "totalAmount": 220000,
+          "totalRewardAmount": 0,
+          "itemRewards": [],
+          "skillRewards": [],
+          "jackpotRewards": [],
+          "eventRewards": [],
+          "payout": 0,
+          "fishCount": 2
+        },
+        {
+          "betId": 50,
+          "subTypes": {
+            "subType1": "poison-level",
+            "subType2": 1
+          },
+          "type": "poison",
+          "count": 1,
+          "fishId": "22",
+          "fishStatus": "win",
+          "unitAmount": 180000,
+          "amount": 180000,
+          "totalAmount": 180000,
+          "totalRewardAmount": 0,
+          "itemRewards": [],
+          "skillRewards": [],
+          "jackpotRewards": [],
+          "eventRewards": [],
+          "payout": 0,
+          "fishCount": 1
+        },
+        {
+          "betId": 50,
+          "subTypes": {
+            "subType1": "poison-level",
+            "subType2": 1
+          },
+          "type": "poison",
+          "count": 1,
+          "fishId": "23",
+          "fishStatus": "win",
+          "unitAmount": 220000,
+          "amount": 220000,
+          "totalAmount": 220000,
+          "totalRewardAmount": 0,
+          "itemRewards": [],
+          "skillRewards": [],
+          "jackpotRewards": [],
+          "eventRewards": [],
+          "payout": 0,
+          "fishCount": 1
+        },
+        {
+          "betId": 50,
+          "subTypes": {
+            "subType1": "poison-level",
+            "subType2": 1
+          },
           "type": "bullet",
           "count": 1,
           "fishId": 47,
           "fishStatus": "win",
-          "unitAmount": 2500000,
-          "amount": 2500000,
-          "totalAmount": 2500000,
+          "unitAmount": 790000,
+          "amount": 790000,
+          "totalAmount": 790000,
           "totalRewardAmount": 0,
           "itemRewards": [],
           "skillRewards": [],
@@ -165,9 +710,14 @@
           "fishCount": 1
         }
       ],
-      "meta": { "subType1": "poison-level", "subType2": 1 },
+      "meta": {
+        "subType1": "poison-level",
+        "subType2": 1
+      },
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 559497518099,
+      "cJPAmount": 33134466
     },
     "transformVersion": "2.0",
     "_isValid": true

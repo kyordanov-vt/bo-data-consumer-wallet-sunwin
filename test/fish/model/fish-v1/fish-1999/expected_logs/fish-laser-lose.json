@@ -1,0 +1,96 @@
+[
+    {
+        "rawMsg": {
+            "message": {
+                "ver": "1",
+                "cat": "fish",
+                "sId": "ktf_1999",
+                "iId": "1999",
+                "svId": "6100",
+                "act": "Bet",
+                "uId": "user1",
+                "dn": "Ktek U.1042",
+                "uTp": "user",
+                "gKd": "3",
+                "dId": "db46d90f-a2e9-43be-b9db-60693b78dc6f",
+                "tiUtc": 1624247993005,
+                "psId": "823956e5-9d6b-4dad-a607-909dde9bafa9",
+                "lTp": "Normal",
+                "conts": [
+                    {
+                        "fId": 661,
+                        "fKd": 27,
+                        "fcate": "special-fish",
+                        "drgRou": "",
+                        "mplier": 1,
+                        "payout": 350,
+                        "bId": 130,
+                        "bAmt": 100000,
+                        "wAmt": 0,
+                        "status": "LOSE",
+                        "frTy": 2,
+                        "tiUtc": 1624247993004,
+                        "cWallet": 9868613064,
+                        "cJPAmt": 20000000
+                    }
+                ],
+                "cont": []
+            }
+        },
+        "msg": {
+            "serviceId": "1999",
+            "sessionId": "823956e5-9d6b-4dad-a607-909dde9bafa9",
+            "sessionStatus": "lose",
+            "fishStatus": "lose",
+            "sessionType": "bullet",
+            "timestamp": 1624247993004,
+            "totalBullet": 1,
+            "userId": "user1",
+            "refFishId": 27,
+            "winAmount": 0,
+            "betAmount": 100000,
+            "winloss": -100000,
+            "tableType": "vip",
+            "tableId": "db46d90f-a2e9-43be-b9db-60693b78dc6f",
+            "fireType": 2,
+            "userType": "user",
+            "displayName": "Ktek U.1042",
+            "userBrand": "xxx",
+            "betIdsAggs": [
+                {
+                    "betId": 130,
+                    "count": 1
+                }
+            ],
+            "fishIds": [
+                27
+            ],
+            "winFishDetails": [],
+            "jpWinAmount": 0,
+            "formatVersion": "1-0",
+            "userInfo": {
+                "userId": "user1",
+                "userType": "user",
+                "userBrand": "xxx",
+                "displayName": "Ktek U.1042"
+            },
+            "betInfo": [
+                {
+                    "betId": 130,
+                    "type": "bullet",
+                    "unitAmount": 100000,
+                    "amount": 100000,
+                    "fishId": 27,
+                    "fishCount": 1
+                }
+            ],
+            "winInfo": [],
+            "isSkipped": false,
+            "gameKind": "3",
+            "cWalletAmount": 9868613064,
+            "cJPAmount": 20000000
+        },
+        "transformVersion": "2.0",
+        "_isValid": true
+    }
+]

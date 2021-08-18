@@ -1,0 +1,124 @@
+[
+    {
+        "rawMsg": {
+            "message": {
+                "ver": 1,
+                "cat": "fish",
+                "sId": "ktf_1996",
+                "iId": "1996",
+                "svId": "6420",
+                "act": "Bet",
+                "uId": "user1",
+                "dn": "YunoBigboy",
+                "uTp": "USER",
+                "gKd": "3",
+                "dId": "desk_0",
+                "psId": "34ba3977-5c72-4a7b-83dd-5dd7c944bfd4",
+                "lTp": "Normal",
+                "conts": [
+                    {
+                        "bId": 50,
+                        "bAmt": 1000,
+                        "fId": 330,
+                        "fKd": 49,
+                        "fcate": "normal",
+                        "payout": 500,
+                        "status": "WIN",
+                        "wAmt": 0,
+                        "frTy": 3,
+                        "tiUtc": 1623747555602,
+                        "items": [],
+                        "uid": "6f81089b-dbfa-4a89-82a8-b6aff975af16"
+                    }
+                ],
+                "cont": []
+            }
+        },
+        "msg": {
+            "serviceId": "1996",
+            "sessionId": "34ba3977-5c72-4a7b-83dd-5dd7c944bfd4",
+            "sessionStatus": "lose",
+            "fishStatus": "win",
+            "sessionType": "bullet",
+            "timestamp": 1623747555602,
+            "totalBullet": 1,
+            "userId": "user1",
+            "refFishId": 49,
+            "winAmount": 0,
+            "betAmount": 1000,
+            "winloss": -1000,
+            "tableType": "vip",
+            "tableId": "desk_0",
+            "fireType": 3,
+            "userType": "user",
+            "displayName": "YunoBigboy",
+            "userBrand": "xxx",
+            "betIdsAggs": [
+                {
+                    "betId": 50,
+                    "count": 1
+                }
+            ],
+            "fishIds": [
+                49
+            ],
+            "winFishDetails": [
+                {
+                    "fishId": 49,
+                    "winAmount": 0,
+                    "betId": 50,
+                    "betAmount": 1000
+                }
+            ],
+            "jpWinAmount": 0,
+            "formatVersion": "1-0",
+            "userInfo": {
+                "userId": "user1",
+                "userType": "user",
+                "userBrand": "xxx",
+                "displayName": "YunoBigboy"
+            },
+            "betInfo": [
+                {
+                    "betId": 50,
+                    "type": "bullet",
+                    "unitAmount": 1000,
+                    "amount": 1000,
+                    "fishId": 49,
+                    "fishCount": 1
+                }
+            ],
+            "winInfo": [
+                {
+                    "betId": 50,
+                    "subTypes": {
+                        "subType1": "unknown",
+                        "subType2": "unknown",
+                        "subType3": "unknown",
+                        "subType4": "unknown"
+                    },
+                    "type": "bullet",
+                    "count": 0,
+                    "fishId": 49,
+                    "fishStatus": "lose",
+                    "unitAmount": 0,
+                    "amount": 0,
+                    "totalAmount": 0,
+                    "totalRewardAmount": 0,
+                    "itemRewards": [],
+                    "skillRewards": [],
+                    "jackpotRewards": [],
+                    "eventRewards": [],
+                    "payout": 500,
+                    "fishCount": 1
+                }
+            ],
+            "isSkipped": false,
+            "gameKind": "3",
+            "cWalletAmount": 0,
+            "cJPAmount": 0
+        },
+        "transformVersion": "2.0",
+        "_isValid": true
+    }
+]

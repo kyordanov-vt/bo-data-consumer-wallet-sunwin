@@ -28,68 +28,378 @@
           "time": 0,
           "count": 0,
           "dt": [
-            { "wAmt": 2000, "pay": 2, "fKd": 1, "status": "WIN" },
-            { "wAmt": 2000, "pay": 2, "fKd": 1, "status": "WIN" },
-            { "wAmt": 2000, "pay": 2, "fKd": 1, "status": "WIN" },
-            { "wAmt": 2000, "pay": 2, "fKd": 1, "status": "WIN" },
-            { "wAmt": 2000, "pay": 2, "fKd": 1, "status": "WIN" },
-            { "wAmt": 2000, "pay": 2, "fKd": 1, "status": "WIN" },
-            { "wAmt": 2000, "pay": 2, "fKd": 1, "status": "WIN" },
-            { "wAmt": 2000, "pay": 2, "fKd": 1, "status": "WIN" },
-            { "wAmt": 2000, "pay": 2, "fKd": 1, "status": "WIN" },
-            { "wAmt": 2000, "pay": 2, "fKd": 1, "status": "WIN" },
-            { "wAmt": 2000, "pay": 2, "fKd": 1, "status": "WIN" },
-            { "wAmt": 2000, "pay": 2, "fKd": 1, "status": "WIN" },
-            { "wAmt": 2000, "pay": 2, "fKd": 1, "status": "WIN" },
-            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
-            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
-            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
-            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
-            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
-            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
-            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
-            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
-            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
-            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
-            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
-            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
-            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
-            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
-            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
-            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
-            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
-            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
-            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
-            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
-            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
-            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
-            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
-            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
-            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
-            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
-            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
-            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
-            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
-            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
-            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
-            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
-            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
-            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
-            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
-            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
-            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
-            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
-            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
-            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
-            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
-            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
-            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
-            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
-            { "wAmt": 50000, "pay": 50, "fKd": 25, "status": "WIN" },
-            { "wAmt": 100000, "pay": 100, "fKd": 25, "status": "WIN" },
-            { "wAmt": 150000, "pay": 150, "fKd": 29, "status": "WIN" },
-            { "wAmt": 160000, "pay": 160, "fKd": 35, "status": "WIN" },
-            { "wAmt": 350000, "pay": 350, "fKd": 34, "status": "WIN" }
+            {
+              "wAmt": 2000,
+              "pay": 2,
+              "fKd": 1,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 2000,
+              "pay": 2,
+              "fKd": 1,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 2000,
+              "pay": 2,
+              "fKd": 1,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 2000,
+              "pay": 2,
+              "fKd": 1,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 2000,
+              "pay": 2,
+              "fKd": 1,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 2000,
+              "pay": 2,
+              "fKd": 1,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 2000,
+              "pay": 2,
+              "fKd": 1,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 2000,
+              "pay": 2,
+              "fKd": 1,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 2000,
+              "pay": 2,
+              "fKd": 1,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 2000,
+              "pay": 2,
+              "fKd": 1,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 2000,
+              "pay": 2,
+              "fKd": 1,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 2000,
+              "pay": 2,
+              "fKd": 1,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 2000,
+              "pay": 2,
+              "fKd": 1,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "pay": 3,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "pay": 3,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "pay": 3,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "pay": 3,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "pay": 3,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "pay": 3,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "pay": 3,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "pay": 3,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "pay": 3,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "pay": 3,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "pay": 3,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "pay": 3,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "pay": 3,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "pay": 3,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "pay": 3,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "pay": 3,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "pay": 3,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "pay": 3,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "pay": 3,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "pay": 3,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "pay": 3,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "pay": 3,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "pay": 3,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "pay": 3,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "pay": 3,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "pay": 3,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "pay": 3,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "pay": 3,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "pay": 3,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "pay": 3,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "pay": 3,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "pay": 3,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "pay": 3,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "pay": 3,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "pay": 3,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "pay": 3,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "pay": 3,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "pay": 3,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "pay": 3,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "pay": 3,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "pay": 3,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "pay": 3,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "pay": 3,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 3000,
+              "pay": 3,
+              "fKd": 2,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 50000,
+              "pay": 50,
+              "fKd": 25,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 100000,
+              "pay": 100,
+              "fKd": 25,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 150000,
+              "pay": 150,
+              "fKd": 29,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 160000,
+              "pay": 160,
+              "fKd": 35,
+              "status": "WIN"
+            },
+            {
+              "wAmt": 350000,
+              "pay": 350,
+              "fKd": 34,
+              "status": "WIN"
+            }
           ]
         }
       }
@@ -114,15 +424,57 @@
       "userType": "user",
       "displayName": "YunoBigboy",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": "drill", "count": 1 }],
-      "fishIds": ["1", "2", "25", "29", "34", "35"],
+      "betIdsAggs": [
+        {
+          "betId": "drill",
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        "1",
+        "2",
+        "25",
+        "29",
+        "34",
+        "35"
+      ],
       "winFishDetails": [
-        { "fishId": "1", "winAmount": 26000, "betId": 50, "betAmount": 1000 },
-        { "fishId": "2", "winAmount": 132000, "betId": 50, "betAmount": 1000 },
-        { "fishId": "25", "winAmount": 150000, "betId": 50, "betAmount": 1000 },
-        { "fishId": "29", "winAmount": 150000, "betId": 50, "betAmount": 1000 },
-        { "fishId": "34", "winAmount": 350000, "betId": 50, "betAmount": 1000 },
-        { "fishId": "35", "winAmount": 160000, "betId": 50, "betAmount": 1000 }
+        {
+          "fishId": "1",
+          "winAmount": 26000,
+          "betId": 50,
+          "betAmount": 1000
+        },
+        {
+          "fishId": "2",
+          "winAmount": 132000,
+          "betId": 50,
+          "betAmount": 1000
+        },
+        {
+          "fishId": "25",
+          "winAmount": 150000,
+          "betId": 50,
+          "betAmount": 1000
+        },
+        {
+          "fishId": "29",
+          "winAmount": 150000,
+          "betId": 50,
+          "betAmount": 1000
+        },
+        {
+          "fishId": "34",
+          "winAmount": 350000,
+          "betId": 50,
+          "betAmount": 1000
+        },
+        {
+          "fishId": "35",
+          "winAmount": 160000,
+          "betId": 50,
+          "betAmount": 1000
+        }
       ],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
@@ -287,7 +639,9 @@
         }
       ],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 0,
+      "cJPAmount": 0
     },
     "transformVersion": "2.0",
     "_isValid": true

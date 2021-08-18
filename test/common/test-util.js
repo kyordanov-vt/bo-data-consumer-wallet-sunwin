@@ -33,7 +33,7 @@ function compareFishModel(fishModel) {
         throw new Error('msg is null');
     }
 
-    if (isEmpty(msg.fishIds)) {
+    if (isEmpty(msg.fishIds) && !['poison'].includes(msg.sessionType)) {
         throw new Error('msg.fishIds is empty');
     }
 
@@ -87,13 +87,13 @@ function compareFishModel(fishModel) {
 
     // test winInfo
     winInfo.forEach( (aWinInfo) => {
-        if (aWinInfo.amount !== aWinInfo.fishCount * aWinInfo.unitAmount) {
+        if (!['drill', 'poison'].includes(msg.sessionType) && aWinInfo.amount !== aWinInfo.fishCount * aWinInfo.unitAmount) {
             throw new Error('aWinInfo.amount !== aWinInfo.fishCount * aWinInfo.unitAmount');
         }
 
         if (aWinInfo.fishId === 33) { // ignore test with fishId 33. TODO: try to cover.
         } else {
-            if (aWinInfo.totalAmount !== aWinInfo.amount +  (aWinInfo.totalRewardAmount || 0)) {
+            if (aWinInfo.totalAmount !== aWinInfo.amount + (aWinInfo.totalRewardAmount || 0)) {
                 throw new Error('aWinInfo.totalAmount !== aWinInfo.amount + aWinInfo.totalRewardAmount')
             }
         }
@@ -105,7 +105,7 @@ function compareFishModel(fishModel) {
             return totalWin + aWinInfo.totalAmount;
         }
         return totalWin;
-    }, 0)
+    }, 0);
 
     if (
         msg.sessionType === 'ghost-ship'

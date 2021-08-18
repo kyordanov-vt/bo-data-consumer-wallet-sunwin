@@ -53,9 +53,23 @@
       "userType": "user",
       "displayName": "YunoBigboy",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 50, "count": 1 }],
-      "fishIds": [46],
-      "winFishDetails": [{ "fishId": 46, "winAmount": 0, "betId": 50, "betAmount": 1000 }],
+      "betIdsAggs": [
+        {
+          "betId": 50,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        46
+      ],
+      "winFishDetails": [
+        {
+          "fishId": 46,
+          "winAmount": 0,
+          "betId": 50,
+          "betAmount": 1000
+        }
+      ],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
       "userInfo": {
@@ -100,7 +114,9 @@
         }
       ],
       "isSkipped": false,
-      "gameKind": "3"
+      "gameKind": "3",
+      "cWalletAmount": 0,
+      "cJPAmount": 0
     },
     "transformVersion": "2.0",
     "_isValid": true

@@ -28,7 +28,13 @@
             "wAmt": 30000,
             "frTy": 2,
             "tiUtc": 1622697956481,
-            "skInf": { "skId": 3, "prog": 0.005, "score": 1001.5, "lvl": 1, "per": 8.35 },
+            "skInf": {
+              "skId": 3,
+              "prog": 0.005,
+              "score": 1001.5,
+              "lvl": 1,
+              "per": 8.35
+            },
             "cWallet": 780563562,
             "cJPAmt": 0,
             "eIn": {
@@ -79,9 +85,23 @@
       "userType": "user",
       "displayName": "Ktek U.1035",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 20, "count": 1 }],
-      "fishIds": [19],
-      "winFishDetails": [{ "fishId": 19, "winAmount": 30000, "betId": 20, "betAmount": 300 }],
+      "betIdsAggs": [
+        {
+          "betId": 20,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        19
+      ],
+      "winFishDetails": [
+        {
+          "fishId": 19,
+          "winAmount": 30000,
+          "betId": 20,
+          "betAmount": 300
+        }
+      ],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
       "userInfo": {
@@ -151,7 +171,9 @@
         }
       ],
       "isSkipped": false,
-      "gameKind": 1
+      "gameKind": 1,
+      "cWalletAmount": 780563562,
+      "cJPAmount": 0
     },
     "transformVersion": "2.0",
     "_isValid": true
