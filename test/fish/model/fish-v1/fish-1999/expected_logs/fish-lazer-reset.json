@@ -1,0 +1,65 @@
+[
+  {
+    "rawMsg": {
+      "message": {
+        "ver": 1,
+        "cat": "fish",
+        "sId": "ktf_1999",
+        "iId": "1999",
+        "svId": "",
+        "act": "Bet",
+        "uId": "user1",
+        "dn": "",
+        "uTp": "",
+        "gKd": "3",
+        "dId": "",
+        "tiUtc": 1627472640038,
+        "psId": "340b06ac-32bc-4f3f-bb42-6bb1ff8b6868",
+        "lTp": "Laser",
+        "cont": {
+          "bAmt": 1000,
+          "mulRe": 300,
+          "wAmt": 300000,
+          "frTy": 0,
+          "bId": 50,
+          "skId": 1,
+          "skNa": "Lazer",
+          "fKd": 27,
+          "dt": [],
+          "status": "WIN"
+        }
+      }
+    },
+    "msg": {
+      "serviceId": "1999",
+      "sessionId": "340b06ac-32bc-4f3f-bb42-6bb1ff8b6868",
+      "sessionStatus": "win",
+      "fishStatus": null,
+      "sessionType": "lazer",
+      "totalBullet": 1,
+      "userId": "user1",
+      "refFishId": 27,
+      "winAmount": 300000,
+      "betAmount": 0,
+      "winloss": 300000,
+      "tableType": "vip",
+      "tableId": "",
+      "fireType": 0,
+      "metaData": {},
+      "displayName": "USER 1",
+      "userBrand": "xxx",
+      "betIdsAggs": [{ "betId": "lazer", "count": 1 }],
+      "fishIds": [],
+      "winFishDetails": [],
+      "jpWinAmount": 0,
+      "formatVersion": "1-0",
+      "userInfo": { "userId": "user1", "userBrand": "xxx", "displayName": "USER 1" },
+      "betInfo": [],
+      "winInfo": [],
+      "isSkipped": false,
+      "gameKind": "3"
+    },
+    "transformVersion": "2.0",
+    "_isValid": true
+  }
+]

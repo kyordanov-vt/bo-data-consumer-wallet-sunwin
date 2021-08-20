@@ -1,6 +1,7 @@
 const logger = require('../../../../lib/logger');
 const telegram = require('../../../../lib/telegram');
 const config = require('../../../../config');
+const _ = require('lodash');
 
 class FishEventSantaResultModel {
     constructor(data) {
@@ -11,14 +12,20 @@ class FishEventSantaResultModel {
     static fromFishResult(fishResult) {
       try {
         const fishResultData = fishResult.msg;
+        const eventAmt = _.get(fishResultData , 'metaData.santaEvent.amount', 0) || 0;
+		const goldReward = _.get(fishResultData , 'eventSanta.goldReward', eventAmt) || eventAmt;
         return new FishEventSantaResultModel({
           msg : {
             userId : fishResultData.userId,
             userBrand : fishResultData.userBrand,
+			userType  : fishResultData.userType,
+            displayName : fishResultData.displayName,
             serviceId : fishResultData.serviceId,
             timestamp : fishResultData.timestamp,
             betAmount : fishResultData.betAmount,
-            goldReward : fishResultData.eventSanta.goldReward
+			gameRoundId : fishResultData.sessionId,
+            tableType : fishResultData.tableType,
+            goldReward
           },
           rawMsg : fishResultData.rawMsg
         });

@@ -1,0 +1,635 @@
+[
+  {
+    "rawMsg": {
+      "message": {
+        "ver": 1,
+        "cat": "fish",
+        "sId": "ktf_1999",
+        "iId": "1999",
+        "svId": "6500",
+        "act": "Bet",
+        "uId": "user1",
+        "dn": "Ktek U.1084",
+        "uTp": "user",
+        "gKd": "3",
+        "dId": "3ca62e18-be8d-4e92-a62c-d04da5d8e67f",
+        "tiUtc": 1628854149028,
+        "psId": "e1f011c3-58c4-45e0-b256-6a9ee4cebee4",
+        "lTp": "Normal",
+        "conts": [
+          {
+            "fId": 376,
+            "fKd": 23,
+            "fcate": "normal-fish",
+            "drgRou": "",
+            "mplier": 1,
+            "payout": 220,
+            "bId": 130,
+            "bAmt": 100000,
+            "wAmt": 0,
+            "status": "LOSE",
+            "frTy": 2,
+            "tiUtc": 1628854146417,
+            "cWallet": 159188228,
+            "cJPAmt": 20110122,
+            "eventItem": {
+              "id": "santa-event",
+              "type": "3",
+              "status": "running",
+              "fishKind": 23,
+              "wonItemId": "3",
+              "itemIds": [5, 1, 3, 2],
+              "startTime": "1628561960960",
+              "endTime": "1638266962724",
+              "totalTime": 9705001764,
+              "reward": 0,
+              "wAmt": 0
+            },
+            "items": []
+          },
+          {
+            "fId": 376,
+            "fKd": 23,
+            "fcate": "normal-fish",
+            "drgRou": "",
+            "mplier": 1,
+            "payout": 220,
+            "bId": 130,
+            "bAmt": 100000,
+            "wAmt": 0,
+            "status": "LOSE",
+            "frTy": 2,
+            "tiUtc": 1628854146572,
+            "cWallet": 179088228,
+            "cJPAmt": 20110122,
+            "eventItem": {
+              "id": "santa-event",
+              "type": "4",
+              "status": "running",
+              "fishKind": 23,
+              "wonItemId": "4",
+              "itemIds": [5, 1, 3, 2, 4],
+              "startTime": "1628561960960",
+              "endTime": "1638266962724",
+              "totalTime": 9705001764,
+              "reward": 20000000,
+              "wAmt": 20000000
+            },
+            "items": []
+          },
+          {
+            "fId": 376,
+            "fKd": 23,
+            "fcate": "normal-fish",
+            "drgRou": "",
+            "mplier": 1,
+            "payout": 220,
+            "bId": 130,
+            "bAmt": 100000,
+            "wAmt": 0,
+            "status": "LOSE",
+            "frTy": 2,
+            "tiUtc": 1628854146729,
+            "cWallet": 178988228,
+            "cJPAmt": 20110122,
+            "eventItem": {
+              "id": "santa-event",
+              "type": "",
+              "status": "running",
+              "fishKind": 23,
+              "wonItemId": "",
+              "itemIds": [],
+              "startTime": "1628561960960",
+              "endTime": "1638266962724",
+              "totalTime": 9705001764,
+              "reward": 0,
+              "wAmt": 0
+            },
+            "items": []
+          }
+        ],
+        "cont": []
+      }
+    },
+    "msg": {
+      "serviceId": "1999",
+      "sessionId": "e1f011c3-58c4-45e0-b256-6a9ee4cebee4",
+      "sessionStatus": "lose",
+      "fishStatus": "lose",
+      "sessionType": "bullet",
+      "timestamp": 1628854146417,
+      "totalBullet": 1,
+      "userId": "user1",
+      "refFishId": 23,
+      "winAmount": 0,
+      "betAmount": 100000,
+      "winloss": -100000,
+      "tableType": "vip",
+      "tableId": "3ca62e18-be8d-4e92-a62c-d04da5d8e67f",
+      "fireType": 2,
+      "metaData": {
+        "santaEvent": {
+          "status": "running",
+          "fishKind": 23,
+          "startTime": "1628561960960",
+          "endTime": "1638266962724",
+          "totalTime": 9705001764,
+          "wonItemId": "3",
+          "currentItems": [5, 1, 3, 2],
+          "amount": 0,
+          "betAmt": 100000
+        }
+      },
+      "userType": "user",
+      "displayName": "Ktek U.1084",
+      "userBrand": "xxx",
+      "betIdsAggs": [{ "betId": 130, "count": 1 }],
+      "fishIds": [23],
+      "winFishDetails": [],
+      "jpWinAmount": 0,
+      "formatVersion": "1-0",
+      "userInfo": {
+        "userId": "user1",
+        "userType": "user",
+        "userBrand": "xxx",
+        "displayName": "Ktek U.1084"
+      },
+      "betInfo": [
+        {
+          "betId": 130,
+          "type": "bullet",
+          "unitAmount": 100000,
+          "amount": 100000,
+          "fishId": 23,
+          "fishCount": 1
+        }
+      ],
+      "winInfo": [
+        {
+          "betId": 130,
+          "subTypes": {
+            "subType1": "unknown",
+            "subType2": "unknown",
+            "subType3": "unknown",
+            "subType4": "unknown"
+          },
+          "type": "bullet",
+          "count": 0,
+          "fishId": 23,
+          "fishStatus": "lose",
+          "unitAmount": 0,
+          "amount": 0,
+          "totalAmount": 0,
+          "totalRewardAmount": 0,
+          "itemRewards": [],
+          "skillRewards": [],
+          "jackpotRewards": [],
+          "eventRewards": [
+            {
+              "id": "santa-event",
+              "type": "3",
+              "level": 0,
+              "status": "running",
+              "fishKind": 23,
+              "reward": 0,
+              "wAmt": 0,
+              "startTime": "1628561960960",
+              "endTime": "1638266962724",
+              "totalTime": 9705001764,
+              "wonItemId": "3",
+              "itemIds": [5, 1, 3, 2]
+            }
+          ],
+          "payout": 220,
+          "fishCount": 1
+        }
+      ],
+      "isSkipped": false,
+      "gameKind": "3"
+    },
+    "transformVersion": "2.0",
+    "_isValid": true
+  },
+  {
+    "rawMsg": {
+      "message": {
+        "ver": 1,
+        "cat": "fish",
+        "sId": "ktf_1999",
+        "iId": "1999",
+        "svId": "6500",
+        "act": "Bet",
+        "uId": "user1",
+        "dn": "Ktek U.1084",
+        "uTp": "user",
+        "gKd": "3",
+        "dId": "3ca62e18-be8d-4e92-a62c-d04da5d8e67f",
+        "tiUtc": 1628854149028,
+        "psId": "e1f011c3-58c4-45e0-b256-6a9ee4cebee4",
+        "lTp": "Normal",
+        "conts": [
+          {
+            "fId": 376,
+            "fKd": 23,
+            "fcate": "normal-fish",
+            "drgRou": "",
+            "mplier": 1,
+            "payout": 220,
+            "bId": 130,
+            "bAmt": 100000,
+            "wAmt": 0,
+            "status": "LOSE",
+            "frTy": 2,
+            "tiUtc": 1628854146417,
+            "cWallet": 159188228,
+            "cJPAmt": 20110122,
+            "eventItem": {
+              "id": "santa-event",
+              "type": "3",
+              "status": "running",
+              "fishKind": 23,
+              "wonItemId": "3",
+              "itemIds": [5, 1, 3, 2],
+              "startTime": "1628561960960",
+              "endTime": "1638266962724",
+              "totalTime": 9705001764,
+              "reward": 0,
+              "wAmt": 0
+            },
+            "items": []
+          },
+          {
+            "fId": 376,
+            "fKd": 23,
+            "fcate": "normal-fish",
+            "drgRou": "",
+            "mplier": 1,
+            "payout": 220,
+            "bId": 130,
+            "bAmt": 100000,
+            "wAmt": 0,
+            "status": "LOSE",
+            "frTy": 2,
+            "tiUtc": 1628854146572,
+            "cWallet": 179088228,
+            "cJPAmt": 20110122,
+            "eventItem": {
+              "id": "santa-event",
+              "type": "4",
+              "status": "running",
+              "fishKind": 23,
+              "wonItemId": "4",
+              "itemIds": [5, 1, 3, 2, 4],
+              "startTime": "1628561960960",
+              "endTime": "1638266962724",
+              "totalTime": 9705001764,
+              "reward": 20000000,
+              "wAmt": 20000000
+            },
+            "items": []
+          },
+          {
+            "fId": 376,
+            "fKd": 23,
+            "fcate": "normal-fish",
+            "drgRou": "",
+            "mplier": 1,
+            "payout": 220,
+            "bId": 130,
+            "bAmt": 100000,
+            "wAmt": 0,
+            "status": "LOSE",
+            "frTy": 2,
+            "tiUtc": 1628854146729,
+            "cWallet": 178988228,
+            "cJPAmt": 20110122,
+            "eventItem": {
+              "id": "santa-event",
+              "type": "",
+              "status": "running",
+              "fishKind": 23,
+              "wonItemId": "",
+              "itemIds": [],
+              "startTime": "1628561960960",
+              "endTime": "1638266962724",
+              "totalTime": 9705001764,
+              "reward": 0,
+              "wAmt": 0
+            },
+            "items": []
+          }
+        ],
+        "cont": []
+      }
+    },
+    "msg": {
+      "serviceId": "1999",
+      "sessionId": "e1f011c3-58c4-45e0-b256-6a9ee4cebee4",
+      "sessionStatus": "win",
+      "fishStatus": "lose",
+      "sessionType": "bullet",
+      "timestamp": 1628854146572,
+      "totalBullet": 1,
+      "userId": "user1",
+      "refFishId": 23,
+      "winAmount": 20000000,
+      "betAmount": 100000,
+      "winloss": 19900000,
+      "tableType": "vip",
+      "tableId": "3ca62e18-be8d-4e92-a62c-d04da5d8e67f",
+      "fireType": 2,
+      "metaData": {
+        "santaEvent": {
+          "status": "running",
+          "fishKind": 23,
+          "startTime": "1628561960960",
+          "endTime": "1638266962724",
+          "totalTime": 9705001764,
+          "wonItemId": "4",
+          "currentItems": [5, 1, 3, 2, 4],
+          "amount": 20000000,
+          "betAmt": 100000
+        }
+      },
+      "userType": "user",
+      "displayName": "Ktek U.1084",
+      "userBrand": "xxx",
+      "betIdsAggs": [{ "betId": 130, "count": 1 }],
+      "fishIds": [23],
+      "winFishDetails": [],
+      "jpWinAmount": 0,
+      "formatVersion": "1-0",
+      "userInfo": {
+        "userId": "user1",
+        "userType": "user",
+        "userBrand": "xxx",
+        "displayName": "Ktek U.1084"
+      },
+      "betInfo": [
+        {
+          "betId": 130,
+          "type": "bullet",
+          "unitAmount": 100000,
+          "amount": 100000,
+          "fishId": 23,
+          "fishCount": 1
+        }
+      ],
+      "winInfo": [
+        {
+          "betId": 130,
+          "subTypes": {
+            "subType1": "unknown",
+            "subType2": "unknown",
+            "subType3": "unknown",
+            "subType4": "unknown"
+          },
+          "type": "bullet",
+          "count": 0,
+          "fishId": 23,
+          "fishStatus": "lose",
+          "unitAmount": 0,
+          "amount": 0,
+          "totalAmount": 20000000,
+          "totalRewardAmount": 20000000,
+          "itemRewards": [],
+          "skillRewards": [],
+          "jackpotRewards": [],
+          "eventRewards": [
+            {
+              "id": "santa-event",
+              "type": "4",
+              "level": 0,
+              "status": "running",
+              "fishKind": 23,
+              "reward": 20000000,
+              "wAmt": 20000000,
+              "startTime": "1628561960960",
+              "endTime": "1638266962724",
+              "totalTime": 9705001764,
+              "wonItemId": "4",
+              "itemIds": [5, 1, 3, 2, 4]
+            }
+          ],
+          "payout": 220,
+          "fishCount": 1
+        }
+      ],
+      "isSkipped": false,
+      "gameKind": "3"
+    },
+    "transformVersion": "2.0",
+    "_isValid": true
+  },
+  {
+    "rawMsg": {
+      "message": {
+        "ver": 1,
+        "cat": "fish",
+        "sId": "ktf_1999",
+        "iId": "1999",
+        "svId": "6500",
+        "act": "Bet",
+        "uId": "user1",
+        "dn": "Ktek U.1084",
+        "uTp": "user",
+        "gKd": "3",
+        "dId": "3ca62e18-be8d-4e92-a62c-d04da5d8e67f",
+        "tiUtc": 1628854149028,
+        "psId": "e1f011c3-58c4-45e0-b256-6a9ee4cebee4",
+        "lTp": "Normal",
+        "conts": [
+          {
+            "fId": 376,
+            "fKd": 23,
+            "fcate": "normal-fish",
+            "drgRou": "",
+            "mplier": 1,
+            "payout": 220,
+            "bId": 130,
+            "bAmt": 100000,
+            "wAmt": 0,
+            "status": "LOSE",
+            "frTy": 2,
+            "tiUtc": 1628854146417,
+            "cWallet": 159188228,
+            "cJPAmt": 20110122,
+            "eventItem": {
+              "id": "santa-event",
+              "type": "3",
+              "status": "running",
+              "fishKind": 23,
+              "wonItemId": "3",
+              "itemIds": [5, 1, 3, 2],
+              "startTime": "1628561960960",
+              "endTime": "1638266962724",
+              "totalTime": 9705001764,
+              "reward": 0,
+              "wAmt": 0
+            },
+            "items": []
+          },
+          {
+            "fId": 376,
+            "fKd": 23,
+            "fcate": "normal-fish",
+            "drgRou": "",
+            "mplier": 1,
+            "payout": 220,
+            "bId": 130,
+            "bAmt": 100000,
+            "wAmt": 0,
+            "status": "LOSE",
+            "frTy": 2,
+            "tiUtc": 1628854146572,
+            "cWallet": 179088228,
+            "cJPAmt": 20110122,
+            "eventItem": {
+              "id": "santa-event",
+              "type": "4",
+              "status": "running",
+              "fishKind": 23,
+              "wonItemId": "4",
+              "itemIds": [5, 1, 3, 2, 4],
+              "startTime": "1628561960960",
+              "endTime": "1638266962724",
+              "totalTime": 9705001764,
+              "reward": 20000000,
+              "wAmt": 20000000
+            },
+            "items": []
+          },
+          {
+            "fId": 376,
+            "fKd": 23,
+            "fcate": "normal-fish",
+            "drgRou": "",
+            "mplier": 1,
+            "payout": 220,
+            "bId": 130,
+            "bAmt": 100000,
+            "wAmt": 0,
+            "status": "LOSE",
+            "frTy": 2,
+            "tiUtc": 1628854146729,
+            "cWallet": 178988228,
+            "cJPAmt": 20110122,
+            "eventItem": {
+              "id": "santa-event",
+              "type": "",
+              "status": "running",
+              "fishKind": 23,
+              "wonItemId": "",
+              "itemIds": [],
+              "startTime": "1628561960960",
+              "endTime": "1638266962724",
+              "totalTime": 9705001764,
+              "reward": 0,
+              "wAmt": 0
+            },
+            "items": []
+          }
+        ],
+        "cont": []
+      }
+    },
+    "msg": {
+      "serviceId": "1999",
+      "sessionId": "e1f011c3-58c4-45e0-b256-6a9ee4cebee4",
+      "sessionStatus": "lose",
+      "fishStatus": "lose",
+      "sessionType": "bullet",
+      "timestamp": 1628854146729,
+      "totalBullet": 1,
+      "userId": "user1",
+      "refFishId": 23,
+      "winAmount": 0,
+      "betAmount": 100000,
+      "winloss": -100000,
+      "tableType": "vip",
+      "tableId": "3ca62e18-be8d-4e92-a62c-d04da5d8e67f",
+      "fireType": 2,
+      "metaData": {
+        "santaEvent": {
+          "status": "running",
+          "fishKind": 23,
+          "startTime": "1628561960960",
+          "endTime": "1638266962724",
+          "totalTime": 9705001764,
+          "wonItemId": "",
+          "currentItems": [],
+          "amount": 0,
+          "betAmt": 100000
+        }
+      },
+      "userType": "user",
+      "displayName": "Ktek U.1084",
+      "userBrand": "xxx",
+      "betIdsAggs": [{ "betId": 130, "count": 1 }],
+      "fishIds": [23],
+      "winFishDetails": [],
+      "jpWinAmount": 0,
+      "formatVersion": "1-0",
+      "userInfo": {
+        "userId": "user1",
+        "userType": "user",
+        "userBrand": "xxx",
+        "displayName": "Ktek U.1084"
+      },
+      "betInfo": [
+        {
+          "betId": 130,
+          "type": "bullet",
+          "unitAmount": 100000,
+          "amount": 100000,
+          "fishId": 23,
+          "fishCount": 1
+        }
+      ],
+      "winInfo": [
+        {
+          "betId": 130,
+          "subTypes": {
+            "subType1": "unknown",
+            "subType2": "unknown",
+            "subType3": "unknown",
+            "subType4": "unknown"
+          },
+          "type": "bullet",
+          "count": 0,
+          "fishId": 23,
+          "fishStatus": "lose",
+          "unitAmount": 0,
+          "amount": 0,
+          "totalAmount": 0,
+          "totalRewardAmount": 0,
+          "itemRewards": [],
+          "skillRewards": [],
+          "jackpotRewards": [],
+          "eventRewards": [
+            {
+              "id": "santa-event",
+              "type": "",
+              "level": 0,
+              "status": "running",
+              "fishKind": 23,
+              "reward": 0,
+              "wAmt": 0,
+              "startTime": "1628561960960",
+              "endTime": "1638266962724",
+              "totalTime": 9705001764,
+              "wonItemId": "",
+              "itemIds": []
+            }
+          ],
+          "payout": 220,
+          "fishCount": 1
+        }
+      ],
+      "isSkipped": false,
+      "gameKind": "3"
+    },
+    "transformVersion": "2.0",
+    "_isValid": true
+  }
+]

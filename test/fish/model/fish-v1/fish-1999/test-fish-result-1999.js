@@ -140,6 +140,31 @@ async function testFishLaserSKillEffect() {
     runTestSuccess(SERVICE,funcName)
 }
 
+
+async function testFishLaserReset() {
+    const funcName = `${SERVICE}${arguments.callee.name}`;
+
+    const normal_fish_1_1 = {"ver":1,"cat":"fish","sId":"ktf_1999","iId":"1999","svId":"","act":"Bet","uId":"user1","dn":"","uTp":"","gKd":"3","dId":"","tiUtc":1627472640038,"psId":"340b06ac-32bc-4f3f-bb42-6bb1ff8b6868","lTp":"Laser","cont":{"bAmt":1000,"mulRe":300,"wAmt":300000,"frTy":0,"bId":50,"skId":1,"skNa":"Lazer","fKd":27,"dt":[],"status":"WIN"}};
+    const normal_fish_1_1_raw_message = {message : normal_fish_1_1};
+    const normal_fish_1_1_expected = require('./expected_logs/fish-laser-skill-effect.json');
+    const normal_fish_1_1_output = await FishResultV1.buildV1(normal_fish_1_1, normal_fish_1_1_raw_message);
+    const normal_fish_1_1_output_cloned = JSON.parse(JSON.stringify(normal_fish_1_1_output));
+    
+    normal_fish_1_1_output.forEach( fishResultData => {
+        compareRawMessage(fishResultData, normal_fish_1_1_raw_message);
+        testModelFish(fishResultData, SERVICE, funcName);
+    })
+
+    const differences = diff(normal_fish_1_1_output_cloned, normal_fish_1_1_expected);
+
+    if (differences) {
+        console.log(JSON.stringify(normal_fish_1_1_output_cloned));
+        runTestFail(SERVICE,funcName,differences);
+    }
+
+    runTestSuccess(SERVICE,funcName)
+}
+
 //BOMB
 
 async function testFishBombLose() {
@@ -267,6 +292,31 @@ async function testMiniBoss_Win_WithGem() {
     runTestSuccess(SERVICE,funcName)
 }
 
+
+//SANTA NEW EVENT
+async function testEventSantaWin() {
+    const funcName = `${SERVICE}${arguments.callee.name}`;
+
+    const normal_fish_1_1 = {"ver":1,"cat":"fish","sId":"ktf_1999","iId":"1999","svId":"6500","act":"Bet","uId":"user1","dn":"Ktek U.1084","uTp":"user","gKd":"3","dId":"3ca62e18-be8d-4e92-a62c-d04da5d8e67f","tiUtc":1628854149028,"psId":"e1f011c3-58c4-45e0-b256-6a9ee4cebee4","lTp":"Normal","conts":[{"fId":376,"fKd":23,"fcate":"normal-fish","drgRou":"","mplier":1,"payout":220,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1628854146417,"cWallet":159188228,"cJPAmt":20110122,"eventItem":{"id":"santa-event","type":"3","status":"running","fishKind":23,"wonItemId":"3","itemIds":[5,1,3,2],"startTime":"1628561960960","endTime":"1638266962724","totalTime":9705001764,"reward":0,"wAmt":0},"items":[]},{"fId":376,"fKd":23,"fcate":"normal-fish","drgRou":"","mplier":1,"payout":220,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1628854146572,"cWallet":179088228,"cJPAmt":20110122,"eventItem":{"id":"santa-event","type":"4","status":"running","fishKind":23,"wonItemId":"4","itemIds":[5,1,3,2,4],"startTime":"1628561960960","endTime":"1638266962724","totalTime":9705001764,"reward":20000000,"wAmt":20000000},"items":[]},{"fId":376,"fKd":23,"fcate":"normal-fish","drgRou":"","mplier":1,"payout":220,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1628854146729,"cWallet":178988228,"cJPAmt":20110122,"eventItem":{"id":"santa-event","type":"","status":"running","fishKind":23,"wonItemId":"","itemIds":[],"startTime":"1628561960960","endTime":"1638266962724","totalTime":9705001764,"reward":0,"wAmt":0},"items":[]}]};
+    const normal_fish_1_1_raw_message = {message : normal_fish_1_1};
+    const normal_fish_1_1_expected = require('./expected_logs/event-santa.json');
+    const normal_fish_1_1_output = await FishResultV1.buildV1(normal_fish_1_1, normal_fish_1_1_raw_message);
+    const normal_fish_1_1_output_cloned = JSON.parse(JSON.stringify(normal_fish_1_1_output));
+    
+    normal_fish_1_1_output.forEach( fishResultData => {
+        compareRawMessage(fishResultData, normal_fish_1_1_raw_message);
+        testModelFish(fishResultData, SERVICE, funcName);
+    })
+
+    const differences = diff(normal_fish_1_1_output_cloned, normal_fish_1_1_expected);
+
+    if (differences) {
+        console.log(JSON.stringify(normal_fish_1_1_output_cloned));
+        runTestFail(SERVICE,funcName,differences);
+    }
+
+    runTestSuccess(SERVICE,funcName)
+}
 
 //DRAGON
 async function testDragonLose() {
@@ -425,29 +475,32 @@ async function testTopUserMoonCakeLSH() {
 async function runTest() {
     console.log('\n===== Begin Unit Test Fish 1999 New =====\n');
 
-    await testNormalFishLose();
-    await testNormalFishWin();
+	await testNormalFishLose();
+	await testNormalFishWin();
 
-    await testFishLaserLose();
-    await testFishLaserWin();
-    await testFishLaserSKillEffect();
+	await testFishLaserLose();
+	await testFishLaserWin();
+	await testFishLaserSKillEffect();
 
-    await testFishBombLose();
-    await testFishBombWin();
-    await testFishBombSkillEffect();
+	await testFishBombLose();
+	await testFishBombWin();
+	await testFishBombSkillEffect();
+	//await testFishLaserReset();
 
-    await testMiniBoss_Win_Items();
-    await testMiniBoss_Win_WithGem();
+	await testMiniBoss_Win_Items();
+	await testMiniBoss_Win_WithGem();
 
-    await testDragonLose();
-    await testDragonWinItems();
-    await testDragonWinJackpot();
+	await testEventSantaWin();
 
-    await testWinMoonCake();
-    await tesMoonCakeLSH();
+	await testDragonLose();
+	await testDragonWinItems();
+	await testDragonWinJackpot();
 
-    await testTopUserMoonCake();
-    await testTopUserMoonCakeLSH();
+	await testWinMoonCake();
+	await tesMoonCakeLSH();
+
+	await testTopUserMoonCake();
+	await testTopUserMoonCakeLSH();
 }
 
 // runTest();

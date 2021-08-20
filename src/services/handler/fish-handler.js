@@ -215,6 +215,15 @@ class FishMessageHandler extends MessageHandler{
               this.commandManager.push(fishEventMoonCakeResultCommand);
             }
           }
+
+          if (fishResultData.isSantaEvent()) {
+            const fishSantaEvent = FishEventSantaResultModel.fromFishResult(fishResultData);
+
+            const fishEventSantaCommand = new FishEventSantaCommand({ data: fishSantaEvent });
+            if(fishEventSantaCommand) {
+              this.commandManager.push(fishEventSantaCommand);
+            }
+          }
           
         });
 
