@@ -6,29 +6,33 @@
                 "cat": "fish",
                 "sId": "ktf_1996",
                 "iId": "1996",
-                "svId": "6420",
+                "svId": "6400",
                 "act": "Bet",
                 "uId": "user1",
-                "dn": "YunoBigboy",
+                "dn": "USER 1",
                 "uTp": "USER",
                 "gKd": "3",
                 "dId": "desk_0",
-                "psId": "9c9d6e83-bbfe-40fb-84d7-1820dbc1fadf",
+                "psId": "5aaf8d46-2bb8-43e2-ac48-6d9b30bf7798",
                 "lTp": "Normal",
+                "wTp": "main",
                 "conts": [
                     {
-                        "bId": 50,
-                        "bAmt": 1000,
-                        "fId": 233,
-                        "fKd": 25,
+                        "bId": 130,
+                        "bAmt": 100000,
+                        "fId": 2239,
+                        "fKd": 49,
                         "fcate": "normal",
-                        "payout": 100,
+                        "payout": 500,
                         "status": "LOSE",
                         "wAmt": 0,
-                        "frTy": 0,
-                        "tiUtc": 1623741979608,
+                        "frTy": 3,
+                        "tiUtc": 1629604758430,
                         "items": [],
-                        "uid": 0
+                        "uid": 0,
+                        "cWallet": 137641449,
+                        "pWallet": 10000000,
+                        "cJPAmt": 0
                     }
                 ],
                 "cont": []
@@ -36,31 +40,35 @@
         },
         "msg": {
             "serviceId": "1996",
-            "sessionId": "9c9d6e83-bbfe-40fb-84d7-1820dbc1fadf",
+            "sessionId": "5aaf8d46-2bb8-43e2-ac48-6d9b30bf7798",
             "sessionStatus": "lose",
             "fishStatus": "lose",
             "sessionType": "bullet",
-            "timestamp": 1623741979608,
+            "timestamp": 1629604758430,
             "totalBullet": 1,
             "userId": "user1",
-            "refFishId": 25,
+            "refFishId": 49,
             "winAmount": 0,
-            "betAmount": 1000,
-            "winloss": -1000,
+            "betAmount": 100000,
+            "winloss": -100000,
             "tableType": "vip",
             "tableId": "desk_0",
-            "fireType": 0,
+            "fireType": 3,
+            "cWalletAmount": 137641449,
+            "pWalletAmount": 10000000,
+            "walletType": "main",
+            "cJPAmount": 0,
             "userType": "user",
-            "displayName": "YunoBigboy",
+            "displayName": "USER 1",
             "userBrand": "xxx",
             "betIdsAggs": [
                 {
-                    "betId": 50,
+                    "betId": 130,
                     "count": 1
                 }
             ],
             "fishIds": [
-                25
+                49
             ],
             "winFishDetails": [],
             "jpWinAmount": 0,
@@ -69,23 +77,21 @@
                 "userId": "user1",
                 "userType": "user",
                 "userBrand": "xxx",
-                "displayName": "YunoBigboy"
+                "displayName": "USER 1"
             },
             "betInfo": [
                 {
-                    "betId": 50,
+                    "betId": 130,
                     "type": "bullet",
-                    "unitAmount": 1000,
-                    "amount": 1000,
-                    "fishId": 25,
+                    "unitAmount": 100000,
+                    "amount": 100000,
+                    "fishId": 49,
                     "fishCount": 1
                 }
             ],
             "winInfo": [],
             "isSkipped": false,
-            "gameKind": "3",
-            "cWalletAmount": 0,
-            "cJPAmount": 0
+            "gameKind": "3"
         },
         "transformVersion": "2.0",
         "_isValid": true
