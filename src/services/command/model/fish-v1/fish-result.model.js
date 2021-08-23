@@ -204,6 +204,10 @@ class FishModel {
     roundIndex;     // round Index
     roundType;      // round Type
     roundStartTime; // round Start Time
+    cWalletAmount;
+    pWalletAmount;
+    walletType;
+    cJPAmount;
 
     // v0 fields
     userType;
@@ -272,6 +276,11 @@ class FishModel {
         BORIS: 63,
         POISON: 47,
         MOON_CAKE: 199901,
+    }
+
+    static WALLET_TYPE = {
+        MAIN: 'main',
+        PROMOTION: 'promotion'
     }
 }
 
@@ -389,10 +398,11 @@ class FishResultModel {
             const sessionType = specialType;
             const formatVersion = [gameresult.ver || 0, FishModel.FORMAT_VERSION].join('-');
             const cWalletAmount = gameresult.cont.cWallet || 0;
+            const pWalletAmount = gameresult.cont.pWallet || 0;
+            const walletType = gameresult.wTp || FishModel.WALLET_TYPE.MAIN;
             const cJPAmount = gameresult.cont.cJPAmt || 0;
 
             const cont = gameresult.cont;
-            const conts = gameresult.conts || [];
             const timestamp = cont.tiUtc || gameresult.tiUtc;
             const refFishId = FishModel.SPECIAL_FISH_ID[specialType.toUpperCase()];
             const fireType = 0;
@@ -540,6 +550,8 @@ class FishResultModel {
                     meta,
                     metaData,
                     cWalletAmount,
+                    pWalletAmount,
+                    walletType,
                     cJPAmount,
 
                     // v0 fields
@@ -772,12 +784,14 @@ class FishResultModel {
             const tableId = gameresult.dId;
             const sessionId = gameresult.psId;
             const formatVersion = [gameresult.ver || 0, FishModel.FORMAT_VERSION].join('-');
+            const walletType = gameresult.wTp || FishModel.WALLET_TYPE.MAIN;
             return gameresult.conts.map((item) => {
                 const timestamp = item.tiUtc;
                 const fishId = item.fKd;
                 const refFishId = item.fKd;
                 const fireType = item.frTy;
                 const cWalletAmount = item.cWallet || 0;
+                const pWalletAmount = item.pWallet || 0;
                 const cJPAmount = item.cJPAmt || 0;
                 const roundIndex = item.rIdx;
                 const roundType = item.rTyp;
@@ -900,6 +914,8 @@ class FishResultModel {
                     roundStartTime,
                     metaData: !_.isEmpty(metaData) ? metaData : undefined,
                     cWalletAmount,
+                    pWalletAmount,
+                    walletType,
                     cJPAmount,
 
                     // v0 fields
@@ -956,6 +972,8 @@ class FishResultModel {
             const fireType = 0;
             const formatVersion = [gameresult.ver || 0, FishModel.FORMAT_VERSION].join('-');
             const cWalletAmount = gameresult.cont.cWallet || 0;
+            const pWalletAmount = gameresult.cont.pWallet || 0;
+            const walletType = gameresult.wTp || FishModel.WALLET_TYPE.MAIN;
             const cJPAmount = _.get(gameresult, 'cont.jpInf.0.jpAmt', 0);
 
             const cont = gameresult.cont;
@@ -1027,6 +1045,8 @@ class FishResultModel {
                 fireType,
                 metaData: cont.meta,
                 cWalletAmount,
+                pWalletAmount,
+                walletType,
                 cJPAmount,
 
                 // v0 fields

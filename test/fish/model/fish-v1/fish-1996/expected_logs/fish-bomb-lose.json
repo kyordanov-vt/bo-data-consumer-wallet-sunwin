@@ -302,6 +302,10 @@
       "tableType": "vip",
       "tableId": "desk_0",
       "fireType": 3,
+      "cWalletAmount": 0,
+      "pWalletAmount": 0,
+      "walletType": "main",
+      "cJPAmount": 0,
       "userType": "user",
       "displayName": "YunoBigboy",
       "userBrand": "xxx",
@@ -335,9 +339,7 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3",
-      "cWalletAmount": 0,
-      "cJPAmount": 0
+      "gameKind": "3"
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -645,6 +647,10 @@
       "tableType": "vip",
       "tableId": "desk_0",
       "fireType": 3,
+      "cWalletAmount": 0,
+      "pWalletAmount": 0,
+      "walletType": "main",
+      "cJPAmount": 0,
       "userType": "user",
       "displayName": "YunoBigboy",
       "userBrand": "xxx",
@@ -678,9 +684,7 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3",
-      "cWalletAmount": 0,
-      "cJPAmount": 0
+      "gameKind": "3"
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -988,6 +992,10 @@
       "tableType": "vip",
       "tableId": "desk_0",
       "fireType": 3,
+      "cWalletAmount": 0,
+      "pWalletAmount": 0,
+      "walletType": "main",
+      "cJPAmount": 0,
       "userType": "user",
       "displayName": "YunoBigboy",
       "userBrand": "xxx",
@@ -1021,9 +1029,7 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3",
-      "cWalletAmount": 0,
-      "cJPAmount": 0
+      "gameKind": "3"
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -1331,6 +1337,10 @@
       "tableType": "vip",
       "tableId": "desk_0",
       "fireType": 3,
+      "cWalletAmount": 0,
+      "pWalletAmount": 0,
+      "walletType": "main",
+      "cJPAmount": 0,
       "userType": "user",
       "displayName": "YunoBigboy",
       "userBrand": "xxx",
@@ -1364,9 +1374,7 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3",
-      "cWalletAmount": 0,
-      "cJPAmount": 0
+      "gameKind": "3"
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -1674,6 +1682,10 @@
       "tableType": "vip",
       "tableId": "desk_0",
       "fireType": 3,
+      "cWalletAmount": 0,
+      "pWalletAmount": 0,
+      "walletType": "main",
+      "cJPAmount": 0,
       "userType": "user",
       "displayName": "YunoBigboy",
       "userBrand": "xxx",
@@ -1707,9 +1719,7 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3",
-      "cWalletAmount": 0,
-      "cJPAmount": 0
+      "gameKind": "3"
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -2017,6 +2027,10 @@
       "tableType": "vip",
       "tableId": "desk_0",
       "fireType": 3,
+      "cWalletAmount": 0,
+      "pWalletAmount": 0,
+      "walletType": "main",
+      "cJPAmount": 0,
       "userType": "user",
       "displayName": "YunoBigboy",
       "userBrand": "xxx",
@@ -2050,9 +2064,7 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3",
-      "cWalletAmount": 0,
-      "cJPAmount": 0
+      "gameKind": "3"
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -2360,6 +2372,10 @@
       "tableType": "vip",
       "tableId": "desk_0",
       "fireType": 3,
+      "cWalletAmount": 0,
+      "pWalletAmount": 0,
+      "walletType": "main",
+      "cJPAmount": 0,
       "userType": "user",
       "displayName": "YunoBigboy",
       "userBrand": "xxx",
@@ -2393,9 +2409,7 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3",
-      "cWalletAmount": 0,
-      "cJPAmount": 0
+      "gameKind": "3"
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -2703,6 +2717,10 @@
       "tableType": "vip",
       "tableId": "desk_0",
       "fireType": 3,
+      "cWalletAmount": 0,
+      "pWalletAmount": 0,
+      "walletType": "main",
+      "cJPAmount": 0,
       "userType": "user",
       "displayName": "YunoBigboy",
       "userBrand": "xxx",
@@ -2736,9 +2754,7 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3",
-      "cWalletAmount": 0,
-      "cJPAmount": 0
+      "gameKind": "3"
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -3046,6 +3062,10 @@
       "tableType": "vip",
       "tableId": "desk_0",
       "fireType": 3,
+      "cWalletAmount": 0,
+      "pWalletAmount": 0,
+      "walletType": "main",
+      "cJPAmount": 0,
       "userType": "user",
       "displayName": "YunoBigboy",
       "userBrand": "xxx",
@@ -3079,9 +3099,7 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3",
-      "cWalletAmount": 0,
-      "cJPAmount": 0
+      "gameKind": "3"
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -3389,6 +3407,10 @@
       "tableType": "vip",
       "tableId": "desk_0",
       "fireType": 3,
+      "cWalletAmount": 0,
+      "pWalletAmount": 0,
+      "walletType": "main",
+      "cJPAmount": 0,
       "userType": "user",
       "displayName": "YunoBigboy",
       "userBrand": "xxx",
@@ -3422,9 +3444,7 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3",
-      "cWalletAmount": 0,
-      "cJPAmount": 0
+      "gameKind": "3"
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -3732,6 +3752,10 @@
       "tableType": "vip",
       "tableId": "desk_0",
       "fireType": 3,
+      "cWalletAmount": 0,
+      "pWalletAmount": 0,
+      "walletType": "main",
+      "cJPAmount": 0,
       "userType": "user",
       "displayName": "YunoBigboy",
       "userBrand": "xxx",
@@ -3765,9 +3789,7 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3",
-      "cWalletAmount": 0,
-      "cJPAmount": 0
+      "gameKind": "3"
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -4075,6 +4097,10 @@
       "tableType": "vip",
       "tableId": "desk_0",
       "fireType": 3,
+      "cWalletAmount": 0,
+      "pWalletAmount": 0,
+      "walletType": "main",
+      "cJPAmount": 0,
       "userType": "user",
       "displayName": "YunoBigboy",
       "userBrand": "xxx",
@@ -4108,9 +4134,7 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3",
-      "cWalletAmount": 0,
-      "cJPAmount": 0
+      "gameKind": "3"
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -4418,6 +4442,10 @@
       "tableType": "vip",
       "tableId": "desk_0",
       "fireType": 3,
+      "cWalletAmount": 0,
+      "pWalletAmount": 0,
+      "walletType": "main",
+      "cJPAmount": 0,
       "userType": "user",
       "displayName": "YunoBigboy",
       "userBrand": "xxx",
@@ -4451,9 +4479,7 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3",
-      "cWalletAmount": 0,
-      "cJPAmount": 0
+      "gameKind": "3"
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -4761,6 +4787,10 @@
       "tableType": "vip",
       "tableId": "desk_0",
       "fireType": 3,
+      "cWalletAmount": 0,
+      "pWalletAmount": 0,
+      "walletType": "main",
+      "cJPAmount": 0,
       "userType": "user",
       "displayName": "YunoBigboy",
       "userBrand": "xxx",
@@ -4794,9 +4824,7 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3",
-      "cWalletAmount": 0,
-      "cJPAmount": 0
+      "gameKind": "3"
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -5104,6 +5132,10 @@
       "tableType": "vip",
       "tableId": "desk_0",
       "fireType": 3,
+      "cWalletAmount": 0,
+      "pWalletAmount": 0,
+      "walletType": "main",
+      "cJPAmount": 0,
       "userType": "user",
       "displayName": "YunoBigboy",
       "userBrand": "xxx",
@@ -5137,9 +5169,7 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3",
-      "cWalletAmount": 0,
-      "cJPAmount": 0
+      "gameKind": "3"
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -5447,6 +5477,10 @@
       "tableType": "vip",
       "tableId": "desk_0",
       "fireType": 3,
+      "cWalletAmount": 0,
+      "pWalletAmount": 0,
+      "walletType": "main",
+      "cJPAmount": 0,
       "userType": "user",
       "displayName": "YunoBigboy",
       "userBrand": "xxx",
@@ -5480,9 +5514,7 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3",
-      "cWalletAmount": 0,
-      "cJPAmount": 0
+      "gameKind": "3"
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -5790,6 +5822,10 @@
       "tableType": "vip",
       "tableId": "desk_0",
       "fireType": 3,
+      "cWalletAmount": 0,
+      "pWalletAmount": 0,
+      "walletType": "main",
+      "cJPAmount": 0,
       "userType": "user",
       "displayName": "YunoBigboy",
       "userBrand": "xxx",
@@ -5823,9 +5859,7 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3",
-      "cWalletAmount": 0,
-      "cJPAmount": 0
+      "gameKind": "3"
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -6133,6 +6167,10 @@
       "tableType": "vip",
       "tableId": "desk_0",
       "fireType": 3,
+      "cWalletAmount": 0,
+      "pWalletAmount": 0,
+      "walletType": "main",
+      "cJPAmount": 0,
       "userType": "user",
       "displayName": "YunoBigboy",
       "userBrand": "xxx",
@@ -6166,9 +6204,7 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3",
-      "cWalletAmount": 0,
-      "cJPAmount": 0
+      "gameKind": "3"
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -6476,6 +6512,10 @@
       "tableType": "vip",
       "tableId": "desk_0",
       "fireType": 3,
+      "cWalletAmount": 0,
+      "pWalletAmount": 0,
+      "walletType": "main",
+      "cJPAmount": 0,
       "userType": "user",
       "displayName": "YunoBigboy",
       "userBrand": "xxx",
@@ -6509,9 +6549,7 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3",
-      "cWalletAmount": 0,
-      "cJPAmount": 0
+      "gameKind": "3"
     },
     "transformVersion": "2.0",
     "_isValid": true

@@ -6,48 +6,56 @@
         "cat": "fish",
         "sId": "ktf_1996",
         "iId": "1996",
-        "svId": "6420",
+        "svId": "5400",
         "act": "Bet",
         "uId": "user1",
-        "dn": "YunoBigboy",
+        "dn": "USER 1",
         "uTp": "USER",
-        "gKd": "3",
+        "gKd": "1",
         "dId": "desk_0",
-        "psId": "34ba3977-5c72-4a7b-83dd-5dd7c944bfd4",
+        "psId": "a491f18d-c56d-4395-bafb-100ea2a82ed3",
         "lTp": "FireStormEndSession",
+        "wTp": "main",
         "cont": {
           "bAmt": 1000,
           "mulRe": 500,
-          "wAmt": 1930000,
+          "wAmt": 289000,
           "bId": 50,
           "skId": 8,
           "skNa": "FireStorm",
           "status": "WIN",
-          "tiUtc": 1623747616261,
+          "tiUtc": 1629692540017,
           "mulg": 1,
-          "time": 13000,
-          "count": 19,
+          "time": 14000,
+          "count": 18,
+          "cWallet": 540240003,
+          "pWallet": 234951003,
+          "cJPAmt": 0,
           "fKd": 49
         }
       }
     },
     "msg": {
       "serviceId": "1996",
-      "sessionId": "34ba3977-5c72-4a7b-83dd-5dd7c944bfd4",
+      "sessionId": "a491f18d-c56d-4395-bafb-100ea2a82ed3",
       "sessionStatus": "win",
       "fishStatus": null,
       "sessionType": "fire-storm",
-      "timestamp": 1623747616261,
+      "timestamp": 1629692540017,
       "userId": "user1",
       "refFishId": 49,
-      "winAmount": 1930000,
+      "winAmount": 289000,
       "betAmount": 0,
-      "winloss": 1930000,
-      "tableType": "vip",
+      "winloss": 289000,
+      "tableType": "normal",
       "tableId": "desk_0",
       "fireType": 0,
+      "cWalletAmount": 540240003,
+      "pWalletAmount": 234951003,
+      "walletType": "main",
+      "cJPAmount": 0,
       "userType": "user",
-      "displayName": "YunoBigboy",
+      "displayName": "USER 1",
       "userBrand": "xxx",
       "betIdsAggs": [],
       "fishIds": [
@@ -59,7 +67,7 @@
         "userId": "user1",
         "userType": "user",
         "userBrand": "xxx",
-        "displayName": "YunoBigboy"
+        "displayName": "USER 1"
       },
       "betInfo": [],
       "winInfo": [
@@ -92,15 +100,13 @@
             },
             {
               "id": "time",
-              "value": 13000
+              "value": 14000
             }
           ]
         }
       ],
       "isSkipped": false,
-      "gameKind": "3",
-      "cJPAmount": 0,
-      "cWalletAmount": 0
+      "gameKind": "1"
     },
     "transformVersion": "2.0",
     "_isValid": true
