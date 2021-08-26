@@ -135,6 +135,10 @@
           "cpoint": 9065
         }
       },
+      "cWalletAmount": 1638467000,
+      "pWalletAmount": 0,
+      "walletType": "main",
+      "cJPAmount": 20000000,
       "userType": "user",
       "displayName": "USER 1",
       "userBrand": "xxx",
@@ -244,9 +248,7 @@
         }
       ],
       "isSkipped": false,
-      "gameKind": "3",
-      "cWalletAmount": 1638467000,
-      "cJPAmount": 20000000
+      "gameKind": "3"
     },
     "transformVersion": "2.0",
     "_isValid": true
@@ -380,6 +382,10 @@
       "tableType": "vip",
       "tableId": "803e489c-4546-4968-9580-f5e272bc0461",
       "fireType": 1,
+      "cWalletAmount": 1638466000,
+      "pWalletAmount": 0,
+      "walletType": "main",
+      "cJPAmount": 20000000,
       "userType": "user",
       "displayName": "USER 1",
       "userBrand": "xxx",
@@ -413,9 +419,7 @@
       ],
       "winInfo": [],
       "isSkipped": false,
-      "gameKind": "3",
-      "cWalletAmount": 1638466000,
-      "cJPAmount": 20000000
+      "gameKind": "3"
     },
     "transformVersion": "2.0",
     "_isValid": true
