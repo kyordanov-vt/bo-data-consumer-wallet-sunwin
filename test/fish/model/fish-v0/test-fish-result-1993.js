@@ -81,7 +81,7 @@ async function testEventMidAutumn_Items() {
     const fish_log_expected = 
     {
         "rawMsg": fish_log_raw_message,
-        "msg": {"serviceId":"1993","sessionId":"e1e8b2fe-38a7-4a50-989a-a99f8f072018","sessionStatus":"lose","fishStatus":"lose","sessionType":"bullet","timestamp":1624609098965,"userId":"user1","totalBullet":1,"refFishId":20,"winAmount":0,"betAmount":100,"winloss":-100,"tableType":"normal","tableId":"3494434f-28f2-40bc-8400-07ac3d959921","fireType":0,"metaData":{"midAutumn":{"status":"running","fishKind":20,"startTime":1624416030734,"endTime":1627008046764,"totalTime":2592016030,"combinationId":0,"combinationItems":[],"wonItemId":3,"currentItems":[3],"amount":0,"betAmt":100}},"userType":"user","displayName":"Ktek U.1183","userBrand":"xxx","betIdsAggs":[{"betId":"10","count":1}],"fishIds":[20],"winFishDetails":[],"jpWinAmount":0,"godzillaInfo":null,"gameKind":"1","jpWinIds":[],"dragonRound":"","totalDragonBall":null,"isFinishedDragon":false,"eventSanta":null,"eventNewYearInfo":{"gold":[],"lixi":[],"lixiCount":0},"isAuto":false,"isSkipped":false,"formatVersion":"0-0","userInfo":{"userId":"user1","userType":"user","userBrand":"xxx","displayName":"Ktek U.1183"},"betInfo":[{"betId":10,"type":"bullet","unitAmount":100,"amount":100,"fishId":20,"fishCount":1}],"winInfo":[{"betId":10,"type":"bullet","fishId":20,"fishStatus":"lose","unitAmount":0,"amount":0,"totalAmount":0,"fishCount":1,"itemRewards":[{"id":"mid-autumn-item","type":3,"unitAmount":0,"amount":0,"count":1}],"totalRewardAmount":0}]},
+        "msg": {"serviceId":"1993","sessionId":"e1e8b2fe-38a7-4a50-989a-a99f8f072018","sessionStatus":"lose","fishStatus":"lose","sessionType":"bullet","timestamp":1624609098965,"userId":"user1","totalBullet":1,"refFishId":20,"winAmount":0,"betAmount":100,"winloss":-100,"tableType":"normal","tableId":"3494434f-28f2-40bc-8400-07ac3d959921","fireType":0,"metaData":{"midAutumn":{"status":"running","fishKind":20,"startTime":1624416030734,"endTime":1627008046764,"totalTime":2592016030,"combinationId":0,"combinationItems":[],"wonItemId":3,"currentItems":[3],"amount":0,"betAmt":100}},"userType":"user","displayName":"Ktek U.1183","userBrand":"xxx","betIdsAggs":[{"betId":"10","count":1}],"fishIds":[20],"winFishDetails":[],"jpWinAmount":0,"godzillaInfo":null,"gameKind":"1","jpWinIds":[],"dragonRound":"","totalDragonBall":null,"isFinishedDragon":false,"eventSanta":null,"eventNewYearInfo":{"gold":[],"lixi":[],"lixiCount":0},"isAuto":false,"isSkipped":false,"formatVersion":"0-0","userInfo":{"userId":"user1","userType":"user","userBrand":"xxx","displayName":"Ktek U.1183"},"betInfo":[{"betId":10,"type":"bullet","unitAmount":100,"amount":100,"fishId":20,"fishCount":1}],"winInfo":[{"betId":10,"type":"bullet","fishId":20,"fishStatus":"lose","unitAmount":0,"amount":0,"totalAmount":0,"fishCount":1,"itemRewards":[{"id":"mid-autumn-item","type":3,"unitAmount":0,"amount":0,"count":1},{"id":"2489e749-27f4-4a86-af53-cf8031e3c874","type":"mid-autumn","unitAmount":0,"amount":0,"count":1}],"totalRewardAmount":0}]},
         "transformVersion":"1.0",
         "_isValid":true
     }
@@ -117,7 +117,7 @@ async function testEventMidAutumn_Items_Dragon() {
     const fish_log_expected = 
     {
         "rawMsg": fish_log_raw_message,
-        "msg": {"serviceId":"1993","sessionId":"b8a9b7c1-a7a2-470e-9db6-042ec0db682d","sessionStatus":"draw","fishStatus":"lose","sessionType":"dragon","timestamp":1625246730961,"userId":"user1","totalBullet":0,"refFishId":32,"winAmount":0,"betAmount":0,"winloss":0,"tableType":"vip","tableId":"39437862-ab5d-411f-8e82-5fd2bb7566ce","fireType":3,"metaData":{"midAutumn":{"status":"running","fishKind":32,"startTime":1624416030734,"endTime":1627108046764,"totalTime":2692016030,"combinationId":0,"combinationItems":[],"wonItemId":4,"currentItems":[5,1,5,4],"amount":0,"betAmt":2000}},"userType":"user","displayName":"                   HL","userBrand":"xxx","betIdsAggs":null,"fishIds":[32],"winFishDetails":[],"jpWinAmount":0,"godzillaInfo":null,"gameKind":"3","jpWinIds":[],"dragonRound":"2a43e3c0-06e4-402b-9c96-eaec93c13f7a","totalDragonBall":null,"isFinishedDragon":false,"eventSanta":null,"eventNewYearInfo":{"gold":[],"lixi":[],"lixiCount":0},"isAuto":false,"isSkipped":false,"formatVersion":"0-0","userInfo":{"userId":"user1","userType":"user","userBrand":"xxx","displayName":"                   HL"},"betInfo":[],"winInfo":[{"betId":40,"type":"bullet","fishId":32,"fishStatus":"lose","unitAmount":0,"amount":0,"totalAmount":0,"fishCount":1,"itemRewards":[{"id":"mid-autumn-item","type":4,"unitAmount":0,"amount":0,"count":1}],"totalRewardAmount":0}]},
+        "msg": {"serviceId":"1993","sessionId":"0d4b5726-6361-40a4-b51b-58b1f10077b8","sessionStatus":"win","fishStatus":"lose","sessionType":"bullet","timestamp":1625131516848,"userId":"user1","totalBullet":1,"refFishId":11,"winAmount":2100,"betAmount":100,"winloss":2000,"tableType":"normal","tableId":"7338c34a-558e-4ac6-b29e-b67ef2ad9374","fireType":3,"metaData":{"midAutumn":{"status":"running","fishKind":11,"startTime":1624416030734,"endTime":1627108046764,"totalTime":2692016030,"combinationId":5,"combinationItems":[1,2,3,4,5],"avgBetAmt":100,"multiplier":21,"wonItemId":5,"currentItems":[],"amount":2100,"betAmt":100}},"userType":"user","displayName":"Ktek U.1183","userBrand":"xxx","betIdsAggs":[{"betId":"10","count":1}],"fishIds":[11],"winFishDetails":[],"jpWinAmount":0,"godzillaInfo":null,"gameKind":"1","jpWinIds":[],"dragonRound":"","totalDragonBall":null,"isFinishedDragon":false,"eventSanta":null,"eventNewYearInfo":{"gold":[],"lixi":[],"lixiCount":0},"isAuto":false,"isSkipped":false,"formatVersion":"0-0","userInfo":{"userId":"user1","userType":"user","userBrand":"xxx","displayName":"Ktek U.1183"},"betInfo":[{"betId":10,"type":"bullet","unitAmount":100,"amount":100,"fishId":11,"fishCount":1}],"winInfo":[{"betId":10,"type":"bullet","fishId":11,"fishStatus":"lose","unitAmount":0,"amount":0,"totalAmount":4200,"fishCount":1,"itemRewards":[{"id":"mid-autumn-combination","type":"5_12345","unitAmount":2100,"amount":2100,"count":1},{"id":"mid-autumn-item","type":5,"unitAmount":0,"amount":0,"count":1},{"id":"2c7e6063-37fe-417a-a2d2-0e953fd15031","type":"mid-autumn","unitAmount":2100,"amount":2100,"count":1}],"totalRewardAmount":4200}]},
         "transformVersion":"1.0",
         "_isValid":true
     }
@@ -267,7 +267,7 @@ async function testEventMidAutumn_Combination() {
     const fish_log_expected = 
     {
         "rawMsg": fish_log_raw_message,
-        "msg": {"serviceId":"1993","sessionId":"0d4b5726-6361-40a4-b51b-58b1f10077b8","sessionStatus":"win","fishStatus":"lose","sessionType":"bullet","timestamp":1625131516848,"userId":"user1","totalBullet":1,"refFishId":11,"winAmount":2100,"betAmount":100,"winloss":2000,"tableType":"normal","tableId":"7338c34a-558e-4ac6-b29e-b67ef2ad9374","fireType":3,"metaData":{"midAutumn":{"status":"running","fishKind":11,"startTime":1624416030734,"endTime":1627108046764,"totalTime":2692016030,"combinationId":5,"combinationItems":[1,2,3,4,5],"avgBetAmt":100,"multiplier":21,"wonItemId":5,"currentItems":[],"amount":2100,"betAmt":100}},"userType":"user","displayName":"Ktek U.1183","userBrand":"xxx","betIdsAggs":[{"betId":"10","count":1}],"fishIds":[11],"winFishDetails":[],"jpWinAmount":0,"godzillaInfo":null,"gameKind":"1","jpWinIds":[],"dragonRound":"","totalDragonBall":null,"isFinishedDragon":false,"eventSanta":null,"eventNewYearInfo":{"gold":[],"lixi":[],"lixiCount":0},"isAuto":false,"isSkipped":false,"formatVersion":"0-0","userInfo":{"userId":"user1","userType":"user","userBrand":"xxx","displayName":"Ktek U.1183"},"betInfo":[{"betId":10,"type":"bullet","unitAmount":100,"amount":100,"fishId":11,"fishCount":1}],"winInfo":[{"betId":10,"type":"bullet","fishId":11,"fishStatus":"lose","unitAmount":0,"amount":0,"totalAmount":2100,"fishCount":1,"itemRewards":[{"id":"mid-autumn-combination","type":"5_12345","unitAmount":2100,"amount":2100,"count":1},{"id":"mid-autumn-item","type":5,"unitAmount":0,"amount":0,"count":1}],"totalRewardAmount":2100}]},
+        "msg": {"serviceId":"1993","sessionId":"0d4b5726-6361-40a4-b51b-58b1f10077b8","sessionStatus":"win","fishStatus":"lose","sessionType":"bullet","timestamp":1625131516848,"userId":"user1","totalBullet":1,"refFishId":11,"winAmount":2100,"betAmount":100,"winloss":2000,"tableType":"normal","tableId":"7338c34a-558e-4ac6-b29e-b67ef2ad9374","fireType":3,"metaData":{"midAutumn":{"status":"running","fishKind":11,"startTime":1624416030734,"endTime":1627108046764,"totalTime":2692016030,"combinationId":5,"combinationItems":[1,2,3,4,5],"avgBetAmt":100,"multiplier":21,"wonItemId":5,"currentItems":[],"amount":2100,"betAmt":100}},"userType":"user","displayName":"Ktek U.1183","userBrand":"xxx","betIdsAggs":[{"betId":"10","count":1}],"fishIds":[11],"winFishDetails":[],"jpWinAmount":0,"godzillaInfo":null,"gameKind":"1","jpWinIds":[],"dragonRound":"","totalDragonBall":null,"isFinishedDragon":false,"eventSanta":null,"eventNewYearInfo":{"gold":[],"lixi":[],"lixiCount":0},"isAuto":false,"isSkipped":false,"formatVersion":"0-0","userInfo":{"userId":"user1","userType":"user","userBrand":"xxx","displayName":"Ktek U.1183"},"betInfo":[{"betId":10,"type":"bullet","unitAmount":100,"amount":100,"fishId":11,"fishCount":1}],"winInfo":[{"betId":10,"type":"bullet","fishId":11,"fishStatus":"lose","unitAmount":0,"amount":0,"totalAmount":4200,"fishCount":1,"itemRewards":[{"id":"mid-autumn-combination","type":"5_12345","unitAmount":2100,"amount":2100,"count":1},{"id":"mid-autumn-item","type":5,"unitAmount":0,"amount":0,"count":1},{"id":"2c7e6063-37fe-417a-a2d2-0e953fd15031","type":"mid-autumn","unitAmount":2100,"amount":2100,"count":1}],"totalRewardAmount":4200}]},
         "transformVersion":"1.0",
         "_isValid":true
     }
@@ -295,6 +295,67 @@ async function testEventMidAutumn_Combination() {
     runTestSuccess(SERVICE,funcName);
 }
 
+//EVENT XMAS21
+
+// 
+async function testEventXmas21() {
+    const funcName = `${SERVICE}${arguments.callee.name}`;
+    const fish_log = {"logType":"GameResult","requestType":"Command","category":"fish","service":"ktf_1993","internal":"1993","action":"Bet","logInfo":{"result":{"playSessionId":"9f63ad82-c2c4-4c79-8f4c-650ac6c217de","betAmt":10000,"betId":90,"dragonRound":"","payout":180,"multiplier":1,"fcate":"normal-fish","skillBetAmt":0,"gameServerID":"5730","gameServerKind":"1","desk":"68d25a2e-e1f0-4b4a-9125-d80373178145","winAmount":0,"bullet":10000,"earn":0,"fishKind":22,"fishID":61,"bulletID":0,"ticketId":0,"bulletID2":"f4d886b8-ca8e-45ac-bb7b-4d6ea6044e2f","ticketId2":"f4d886b8-ca8e-45ac-bb7b-4d6ea6044e2f","currentWallet":1271841724,"description":"Bet result - lose","status":"LOSE","isAuto":false,"fireType":0,"eventItem":{"id":"xmas-21-event","type":3,"status":"running","fishKind":22,"wonItemId":0,"node":24,"extraItem":0,"startTime":1629703659826,"endTime":1630806208766,"totalTime":1102548940,"reward":0,"wAmt":0,"isWin":false}},"userId":"user1"},"playSessionId":"9f63ad82-c2c4-4c79-8f4c-650ac6c217de","userId":"user1","userType":"USER","displayName":"Ktek U.1220","timeUTC":1629885439131};
+    const fish_log_raw_message = {message : fish_log};
+    const fish_log_expected = 
+    {
+        "rawMsg": fish_log_raw_message,
+        "msg": {"serviceId":"1993","sessionId":"9f63ad82-c2c4-4c79-8f4c-650ac6c217de","sessionStatus":"lose","fishStatus":"lose","sessionType":"bullet","timestamp":1629885439131,"userId":"user1","totalBullet":1,"refFishId":22,"winAmount":0,"betAmount":10000,"winloss":-10000,"tableType":"normal","tableId":"68d25a2e-e1f0-4b4a-9125-d80373178145","fireType":0,"metaData":{"xmasEvent21":{"type":3,"status":"running","fishKind":22,"startTime":1629703659826,"endTime":1630806208766,"extraItem":0,"totalTime":1102548940,"isWin":false,"node":24,"wonItemId":0,"amount":0,"betAmt":10000}},"userType":"user","displayName":"Ktek U.1220","userBrand":"xxx","betIdsAggs":[{"betId":"90","count":1}],"fishIds":[22],"winFishDetails":[],"jpWinAmount":0,"godzillaInfo":null,"gameKind":"1","jpWinIds":[],"dragonRound":"","totalDragonBall":null,"isFinishedDragon":false,"eventSanta":null,"eventNewYearInfo":{"gold":[],"lixi":[],"lixiCount":0},"isAuto":false,"isSkipped":false,"formatVersion":"0-0","userInfo":{"userId":"user1","userType":"user","userBrand":"xxx","displayName":"Ktek U.1220"},"betInfo":[{"betId":90,"type":"bullet","unitAmount":10000,"amount":10000,"fishId":22,"fishCount":1}],"winInfo":[{"betId":90,"type":"bullet","fishId":22,"fishStatus":"lose","unitAmount":0,"amount":0,"totalAmount":0,"fishCount":1,"itemRewards":[],"totalRewardAmount":0}]},
+        "transformVersion":"1.0",
+        "_isValid":true
+    }
+    
+    const fish_log_output = await FishResultV0.build(fish_log, fish_log_raw_message);
+    const fish_log_output_cloned = JSON.parse(JSON.stringify(fish_log_output));
+    
+    compareRawMessage(fish_log_output, fish_log_raw_message);
+
+    const differences = diff(fish_log_output_cloned, fish_log_expected);
+
+    if (differences) {
+        console.log(JSON.stringify(fish_log_output.msg));
+        runTestFail(SERVICE,funcName,differences);
+    }
+
+    testModelFish(fish_log_output, SERVICE, funcName);
+
+    runTestSuccess(SERVICE,funcName);
+}
+
+async function testEventXmas_Extra() {
+    const funcName = `${SERVICE}${arguments.callee.name}`;
+    const fish_log = {"logType":"GameResult","requestType":"Command","category":"fish","service":"ktf_1993","internal":"1993","action":"Bet","logInfo":{"result":{"playSessionId":"9f63ad82-c2c4-4c79-8f4c-650ac6c217de","betAmt":10000,"betId":90,"dragonRound":"","payout":6,"multiplier":1,"fcate":"normal-fish","skillBetAmt":0,"gameServerID":"5730","gameServerKind":"1","desk":"68d25a2e-e1f0-4b4a-9125-d80373178145","winAmount":0,"bullet":10000,"earn":0,"fishKind":4,"fishID":108,"bulletID":0,"ticketId":0,"bulletID2":"59691c1c-0203-4050-9045-5257d8f84943","ticketId2":"59691c1c-0203-4050-9045-5257d8f84943","currentWallet":1281831724,"description":"Bet result - lose","status":"LOSE","isAuto":false,"fireType":0,"eventItem":{"id":"xmas-21-event","type":5,"status":"running","fishKind":4,"wonItemId":25,"node":25,"extraItem":4,"startTime":1629703659826,"endTime":1630806208766,"totalTime":1102548940,"reward":10000000,"wAmt":10000000,"isWin":true}},"userId":"ktek_user1220"},"playSessionId":"9f63ad82-c2c4-4c79-8f4c-650ac6c217de","userId":"user1","userType":"USER","displayName":"Ktek U.1220","timeUTC":1629885448773};
+    const fish_log_raw_message = {message : fish_log};
+    const fish_log_expected = 
+    {
+        "rawMsg": fish_log_raw_message,
+        "msg": {"serviceId":"1993","sessionId":"9f63ad82-c2c4-4c79-8f4c-650ac6c217de","sessionStatus":"win","fishStatus":"lose","sessionType":"bullet","timestamp":1629885448773,"userId":"user1","totalBullet":1,"refFishId":4,"winAmount":10000000,"betAmount":10000,"winloss":9990000,"tableType":"normal","tableId":"68d25a2e-e1f0-4b4a-9125-d80373178145","fireType":0,"metaData":{"xmasEvent21":{"type":5,"status":"running","fishKind":4,"startTime":1629703659826,"endTime":1630806208766,"extraItem":4,"totalTime":1102548940,"isWin":true,"node":25,"wonItemId":25,"amount":10000000,"betAmt":10000}},"userType":"user","displayName":"Ktek U.1220","userBrand":"xxx","betIdsAggs":[{"betId":"90","count":1}],"fishIds":[4],"winFishDetails":[],"jpWinAmount":0,"godzillaInfo":null,"gameKind":"1","jpWinIds":[],"dragonRound":"","totalDragonBall":null,"isFinishedDragon":false,"eventSanta":null,"eventNewYearInfo":{"gold":[],"lixi":[],"lixiCount":0},"isAuto":false,"isSkipped":false,"formatVersion":"0-0","userInfo":{"userId":"user1","userType":"user","userBrand":"xxx","displayName":"Ktek U.1220"},"betInfo":[{"betId":90,"type":"bullet","unitAmount":10000,"amount":10000,"fishId":4,"fishCount":1}],"winInfo":[{"betId":90,"type":"bullet","fishId":4,"fishStatus":"lose","unitAmount":0,"amount":0,"totalAmount":10000000,"fishCount":1,"itemRewards":[{"id":"xmas-21-event","type":25,"unitAmount":10000000,"amount":10000000,"count":1}],"totalRewardAmount":10000000}]},
+        "transformVersion":"1.0",
+        "_isValid":true
+    }
+    
+    const fish_log_output = await FishResultV0.build(fish_log, fish_log_raw_message);
+    const fish_log_output_cloned = JSON.parse(JSON.stringify(fish_log_output));
+    
+    compareRawMessage(fish_log_output, fish_log_raw_message);
+
+    const differences = diff(fish_log_output_cloned, fish_log_expected);
+
+    if (differences) {
+        console.log(JSON.stringify(fish_log_output.msg));
+        runTestFail(SERVICE,funcName,differences);
+    }
+
+    testModelFish(fish_log_output, SERVICE, funcName);
+
+    runTestSuccess(SERVICE,funcName);
+}
+
 async function runTest() {
     console.log('\n===== Begin Unit Test Fish 1993 =====\n');
 
@@ -303,7 +364,7 @@ async function runTest() {
     await testNormalFishLose();
 
 
-    // event trung thu
+    //// event trung thu
     await testEventMidAutumn_Items();
     await testEventMidAutumn_Combination();
 
@@ -314,7 +375,11 @@ async function runTest() {
     // event midautumn dragon
     await testEventMidAutumn_Combination_Dragon();
     await testEventMidAutumn_Items_Dragon();
+    await testEventXmas21();
+    await testEventXmas_Extra();
 }
+
+
 
 
 // runTest();
