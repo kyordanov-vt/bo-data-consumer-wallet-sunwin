@@ -387,6 +387,10 @@
             "tableType": "vip",
             "tableId": "96b3e517-fe48-417f-85a3-6d35924f9eae",
             "fireType": 2,
+            "cWalletAmount": 10423747664,
+            "pWalletAmount": 0,
+            "walletType": "main",
+            "cJPAmount": 20000000,
             "userType": "user",
             "displayName": "Ktek U.1042",
             "userBrand": "xxx",
@@ -420,9 +424,7 @@
             ],
             "winInfo": [],
             "isSkipped": false,
-            "gameKind": "3",
-            "cWalletAmount": 10423747664,
-            "cJPAmount": 20000000
+            "gameKind": "3"
         },
         "transformVersion": "2.0",
         "_isValid": true
@@ -815,6 +817,10 @@
             "tableType": "vip",
             "tableId": "96b3e517-fe48-417f-85a3-6d35924f9eae",
             "fireType": 2,
+            "cWalletAmount": 10423647664,
+            "pWalletAmount": 0,
+            "walletType": "main",
+            "cJPAmount": 20000000,
             "userType": "user",
             "displayName": "Ktek U.1042",
             "userBrand": "xxx",
@@ -882,9 +888,7 @@
                 }
             ],
             "isSkipped": false,
-            "gameKind": "3",
-            "cWalletAmount": 10423647664,
-            "cJPAmount": 20000000
+            "gameKind": "3"
         },
         "transformVersion": "2.0",
         "_isValid": true
@@ -1277,6 +1281,10 @@
             "tableType": "vip",
             "tableId": "96b3e517-fe48-417f-85a3-6d35924f9eae",
             "fireType": 2,
+            "cWalletAmount": 10423547664,
+            "pWalletAmount": 0,
+            "walletType": "main",
+            "cJPAmount": 20000000,
             "userType": "user",
             "displayName": "Ktek U.1042",
             "userBrand": "xxx",
@@ -1310,9 +1318,7 @@
             ],
             "winInfo": [],
             "isSkipped": false,
-            "gameKind": "3",
-            "cWalletAmount": 10423547664,
-            "cJPAmount": 20000000
+            "gameKind": "3"
         },
         "transformVersion": "2.0",
         "_isValid": true
@@ -1705,6 +1711,10 @@
             "tableType": "vip",
             "tableId": "96b3e517-fe48-417f-85a3-6d35924f9eae",
             "fireType": 2,
+            "cWalletAmount": 10423447664,
+            "pWalletAmount": 0,
+            "walletType": "main",
+            "cJPAmount": 20000000,
             "userType": "user",
             "displayName": "Ktek U.1042",
             "userBrand": "xxx",
@@ -1738,9 +1748,7 @@
             ],
             "winInfo": [],
             "isSkipped": false,
-            "gameKind": "3",
-            "cWalletAmount": 10423447664,
-            "cJPAmount": 20000000
+            "gameKind": "3"
         },
         "transformVersion": "2.0",
         "_isValid": true
@@ -2133,6 +2141,10 @@
             "tableType": "vip",
             "tableId": "96b3e517-fe48-417f-85a3-6d35924f9eae",
             "fireType": 2,
+            "cWalletAmount": 10423347664,
+            "pWalletAmount": 0,
+            "walletType": "main",
+            "cJPAmount": 20000000,
             "userType": "user",
             "displayName": "Ktek U.1042",
             "userBrand": "xxx",
@@ -2166,9 +2178,7 @@
             ],
             "winInfo": [],
             "isSkipped": false,
-            "gameKind": "3",
-            "cWalletAmount": 10423347664,
-            "cJPAmount": 20000000
+            "gameKind": "3"
         },
         "transformVersion": "2.0",
         "_isValid": true
@@ -2561,6 +2571,10 @@
             "tableType": "vip",
             "tableId": "96b3e517-fe48-417f-85a3-6d35924f9eae",
             "fireType": 2,
+            "cWalletAmount": 10423247664,
+            "pWalletAmount": 0,
+            "walletType": "main",
+            "cJPAmount": 20000000,
             "userType": "user",
             "displayName": "Ktek U.1042",
             "userBrand": "xxx",
@@ -2594,9 +2608,7 @@
             ],
             "winInfo": [],
             "isSkipped": false,
-            "gameKind": "3",
-            "cWalletAmount": 10423247664,
-            "cJPAmount": 20000000
+            "gameKind": "3"
         },
         "transformVersion": "2.0",
         "_isValid": true
@@ -2989,6 +3001,10 @@
             "tableType": "vip",
             "tableId": "96b3e517-fe48-417f-85a3-6d35924f9eae",
             "fireType": 2,
+            "cWalletAmount": 10423147664,
+            "pWalletAmount": 0,
+            "walletType": "main",
+            "cJPAmount": 20000000,
             "userType": "user",
             "displayName": "Ktek U.1042",
             "userBrand": "xxx",
@@ -3022,9 +3038,7 @@
             ],
             "winInfo": [],
             "isSkipped": false,
-            "gameKind": "3",
-            "cWalletAmount": 10423147664,
-            "cJPAmount": 20000000
+            "gameKind": "3"
         },
         "transformVersion": "2.0",
         "_isValid": true
@@ -3417,6 +3431,10 @@
             "tableType": "vip",
             "tableId": "96b3e517-fe48-417f-85a3-6d35924f9eae",
             "fireType": 2,
+            "cWalletAmount": 10423047664,
+            "pWalletAmount": 0,
+            "walletType": "main",
+            "cJPAmount": 20000000,
             "userType": "user",
             "displayName": "Ktek U.1042",
             "userBrand": "xxx",
@@ -3450,9 +3468,7 @@
             ],
             "winInfo": [],
             "isSkipped": false,
-            "gameKind": "3",
-            "cWalletAmount": 10423047664,
-            "cJPAmount": 20000000
+            "gameKind": "3"
         },
         "transformVersion": "2.0",
         "_isValid": true
@@ -3845,6 +3861,10 @@
             "tableType": "vip",
             "tableId": "96b3e517-fe48-417f-85a3-6d35924f9eae",
             "fireType": 2,
+            "cWalletAmount": 10422947664,
+            "pWalletAmount": 0,
+            "walletType": "main",
+            "cJPAmount": 20000000,
             "userType": "user",
             "displayName": "Ktek U.1042",
             "userBrand": "xxx",
@@ -3912,9 +3932,7 @@
                 }
             ],
             "isSkipped": false,
-            "gameKind": "3",
-            "cWalletAmount": 10422947664,
-            "cJPAmount": 20000000
+            "gameKind": "3"
         },
         "transformVersion": "2.0",
         "_isValid": true
@@ -4307,6 +4325,10 @@
             "tableType": "vip",
             "tableId": "96b3e517-fe48-417f-85a3-6d35924f9eae",
             "fireType": 2,
+            "cWalletAmount": 10422847664,
+            "pWalletAmount": 0,
+            "walletType": "main",
+            "cJPAmount": 20000000,
             "userType": "user",
             "displayName": "Ktek U.1042",
             "userBrand": "xxx",
@@ -4340,9 +4362,7 @@
             ],
             "winInfo": [],
             "isSkipped": false,
-            "gameKind": "3",
-            "cWalletAmount": 10422847664,
-            "cJPAmount": 20000000
+            "gameKind": "3"
         },
         "transformVersion": "2.0",
         "_isValid": true
@@ -4735,6 +4755,10 @@
             "tableType": "vip",
             "tableId": "96b3e517-fe48-417f-85a3-6d35924f9eae",
             "fireType": 2,
+            "cWalletAmount": 10422747664,
+            "pWalletAmount": 0,
+            "walletType": "main",
+            "cJPAmount": 20000000,
             "userType": "user",
             "displayName": "Ktek U.1042",
             "userBrand": "xxx",
@@ -4768,9 +4792,7 @@
             ],
             "winInfo": [],
             "isSkipped": false,
-            "gameKind": "3",
-            "cWalletAmount": 10422747664,
-            "cJPAmount": 20000000
+            "gameKind": "3"
         },
         "transformVersion": "2.0",
         "_isValid": true
@@ -5163,6 +5185,10 @@
             "tableType": "vip",
             "tableId": "96b3e517-fe48-417f-85a3-6d35924f9eae",
             "fireType": 2,
+            "cWalletAmount": 10422647664,
+            "pWalletAmount": 0,
+            "walletType": "main",
+            "cJPAmount": 20000000,
             "userType": "user",
             "displayName": "Ktek U.1042",
             "userBrand": "xxx",
@@ -5196,9 +5222,7 @@
             ],
             "winInfo": [],
             "isSkipped": false,
-            "gameKind": "3",
-            "cWalletAmount": 10422647664,
-            "cJPAmount": 20000000
+            "gameKind": "3"
         },
         "transformVersion": "2.0",
         "_isValid": true
@@ -5591,6 +5615,10 @@
             "tableType": "vip",
             "tableId": "96b3e517-fe48-417f-85a3-6d35924f9eae",
             "fireType": 2,
+            "cWalletAmount": 10422547664,
+            "pWalletAmount": 0,
+            "walletType": "main",
+            "cJPAmount": 20000000,
             "userType": "user",
             "displayName": "Ktek U.1042",
             "userBrand": "xxx",
@@ -5624,9 +5652,7 @@
             ],
             "winInfo": [],
             "isSkipped": false,
-            "gameKind": "3",
-            "cWalletAmount": 10422547664,
-            "cJPAmount": 20000000
+            "gameKind": "3"
         },
         "transformVersion": "2.0",
         "_isValid": true
@@ -6019,6 +6045,10 @@
             "tableType": "vip",
             "tableId": "96b3e517-fe48-417f-85a3-6d35924f9eae",
             "fireType": 2,
+            "cWalletAmount": 10422447664,
+            "pWalletAmount": 0,
+            "walletType": "main",
+            "cJPAmount": 20000000,
             "userType": "user",
             "displayName": "Ktek U.1042",
             "userBrand": "xxx",
@@ -6052,9 +6082,7 @@
             ],
             "winInfo": [],
             "isSkipped": false,
-            "gameKind": "3",
-            "cWalletAmount": 10422447664,
-            "cJPAmount": 20000000
+            "gameKind": "3"
         },
         "transformVersion": "2.0",
         "_isValid": true
@@ -6447,6 +6475,10 @@
             "tableType": "vip",
             "tableId": "96b3e517-fe48-417f-85a3-6d35924f9eae",
             "fireType": 2,
+            "cWalletAmount": 10422347664,
+            "pWalletAmount": 0,
+            "walletType": "main",
+            "cJPAmount": 20000000,
             "userType": "user",
             "displayName": "Ktek U.1042",
             "userBrand": "xxx",
@@ -6480,9 +6512,7 @@
             ],
             "winInfo": [],
             "isSkipped": false,
-            "gameKind": "3",
-            "cWalletAmount": 10422347664,
-            "cJPAmount": 20000000
+            "gameKind": "3"
         },
         "transformVersion": "2.0",
         "_isValid": true
@@ -6875,6 +6905,10 @@
             "tableType": "vip",
             "tableId": "96b3e517-fe48-417f-85a3-6d35924f9eae",
             "fireType": 2,
+            "cWalletAmount": 10422247664,
+            "pWalletAmount": 0,
+            "walletType": "main",
+            "cJPAmount": 20000000,
             "userType": "user",
             "displayName": "Ktek U.1042",
             "userBrand": "xxx",
@@ -6942,9 +6976,7 @@
                 }
             ],
             "isSkipped": false,
-            "gameKind": "3",
-            "cWalletAmount": 10422247664,
-            "cJPAmount": 20000000
+            "gameKind": "3"
         },
         "transformVersion": "2.0",
         "_isValid": true
@@ -7337,6 +7369,10 @@
             "tableType": "vip",
             "tableId": "96b3e517-fe48-417f-85a3-6d35924f9eae",
             "fireType": 2,
+            "cWalletAmount": 10422147664,
+            "pWalletAmount": 0,
+            "walletType": "main",
+            "cJPAmount": 20000000,
             "userType": "user",
             "displayName": "Ktek U.1042",
             "userBrand": "xxx",
@@ -7370,9 +7406,7 @@
             ],
             "winInfo": [],
             "isSkipped": false,
-            "gameKind": "3",
-            "cWalletAmount": 10422147664,
-            "cJPAmount": 20000000
+            "gameKind": "3"
         },
         "transformVersion": "2.0",
         "_isValid": true
@@ -7765,6 +7799,10 @@
             "tableType": "vip",
             "tableId": "96b3e517-fe48-417f-85a3-6d35924f9eae",
             "fireType": 2,
+            "cWalletAmount": 10422047664,
+            "pWalletAmount": 0,
+            "walletType": "main",
+            "cJPAmount": 20000000,
             "userType": "user",
             "displayName": "Ktek U.1042",
             "userBrand": "xxx",
@@ -7798,9 +7836,7 @@
             ],
             "winInfo": [],
             "isSkipped": false,
-            "gameKind": "3",
-            "cWalletAmount": 10422047664,
-            "cJPAmount": 20000000
+            "gameKind": "3"
         },
         "transformVersion": "2.0",
         "_isValid": true
@@ -8193,6 +8229,10 @@
             "tableType": "vip",
             "tableId": "96b3e517-fe48-417f-85a3-6d35924f9eae",
             "fireType": 2,
+            "cWalletAmount": 10421947664,
+            "pWalletAmount": 0,
+            "walletType": "main",
+            "cJPAmount": 20000000,
             "userType": "user",
             "displayName": "Ktek U.1042",
             "userBrand": "xxx",
@@ -8226,9 +8266,7 @@
             ],
             "winInfo": [],
             "isSkipped": false,
-            "gameKind": "3",
-            "cWalletAmount": 10421947664,
-            "cJPAmount": 20000000
+            "gameKind": "3"
         },
         "transformVersion": "2.0",
         "_isValid": true
@@ -8621,6 +8659,10 @@
             "tableType": "vip",
             "tableId": "96b3e517-fe48-417f-85a3-6d35924f9eae",
             "fireType": 2,
+            "cWalletAmount": 10421847664,
+            "pWalletAmount": 0,
+            "walletType": "main",
+            "cJPAmount": 20000000,
             "userType": "user",
             "displayName": "Ktek U.1042",
             "userBrand": "xxx",
@@ -8654,9 +8696,7 @@
             ],
             "winInfo": [],
             "isSkipped": false,
-            "gameKind": "3",
-            "cWalletAmount": 10421847664,
-            "cJPAmount": 20000000
+            "gameKind": "3"
         },
         "transformVersion": "2.0",
         "_isValid": true

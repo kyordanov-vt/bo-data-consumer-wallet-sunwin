@@ -52,6 +52,10 @@
       "tableType": "vip",
       "tableId": "1187cead-0a79-4a01-9e94-c3a8be848439",
       "fireType": 0,
+      "cWalletAmount": 102041283611,
+      "pWalletAmount": 0,
+      "walletType": "main",
+      "cJPAmount": 100045400,
       "userType": "user",
       "displayName": "USER 1",
       "userBrand": "xxx",
@@ -70,6 +74,7 @@
       "betInfo": [],
       "winInfo": [
         {
+          "betId": 0,
           "subTypes": {
             "subType1": "unknown",
             "subType2": "unknown",
@@ -103,9 +108,7 @@
         }
       ],
       "isSkipped": false,
-      "gameKind": "3",
-      "cWalletAmount": 102041283611,
-      "cJPAmount": 100045400
+      "gameKind": "3"
     },
     "transformVersion": "2.0",
     "_isValid": true

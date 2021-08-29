@@ -38,7 +38,12 @@
               "status": "running",
               "fishKind": 23,
               "wonItemId": "3",
-              "itemIds": [5, 1, 3, 2],
+              "itemIds": [
+                5,
+                1,
+                3,
+                2
+              ],
               "startTime": "1628561960960",
               "endTime": "1638266962724",
               "totalTime": 9705001764,
@@ -68,7 +73,13 @@
               "status": "running",
               "fishKind": 23,
               "wonItemId": "4",
-              "itemIds": [5, 1, 3, 2, 4],
+              "itemIds": [
+                5,
+                1,
+                3,
+                2,
+                4
+              ],
               "startTime": "1628561960960",
               "endTime": "1638266962724",
               "totalTime": 9705001764,
@@ -135,16 +146,32 @@
           "endTime": "1638266962724",
           "totalTime": 9705001764,
           "wonItemId": "3",
-          "currentItems": [5, 1, 3, 2],
+          "currentItems": [
+            5,
+            1,
+            3,
+            2
+          ],
           "amount": 0,
           "betAmt": 100000
         }
       },
+      "cWalletAmount": 159188228,
+      "pWalletAmount": 0,
+      "walletType": "main",
+      "cJPAmount": 20110122,
       "userType": "user",
       "displayName": "Ktek U.1084",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 130, "count": 1 }],
-      "fishIds": [23],
+      "betIdsAggs": [
+        {
+          "betId": 130,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        23
+      ],
       "winFishDetails": [],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
@@ -197,7 +224,12 @@
               "endTime": "1638266962724",
               "totalTime": 9705001764,
               "wonItemId": "3",
-              "itemIds": [5, 1, 3, 2]
+              "itemIds": [
+                5,
+                1,
+                3,
+                2
+              ]
             }
           ],
           "payout": 220,
@@ -249,7 +281,12 @@
               "status": "running",
               "fishKind": 23,
               "wonItemId": "3",
-              "itemIds": [5, 1, 3, 2],
+              "itemIds": [
+                5,
+                1,
+                3,
+                2
+              ],
               "startTime": "1628561960960",
               "endTime": "1638266962724",
               "totalTime": 9705001764,
@@ -279,7 +316,13 @@
               "status": "running",
               "fishKind": 23,
               "wonItemId": "4",
-              "itemIds": [5, 1, 3, 2, 4],
+              "itemIds": [
+                5,
+                1,
+                3,
+                2,
+                4
+              ],
               "startTime": "1628561960960",
               "endTime": "1638266962724",
               "totalTime": 9705001764,
@@ -346,16 +389,33 @@
           "endTime": "1638266962724",
           "totalTime": 9705001764,
           "wonItemId": "4",
-          "currentItems": [5, 1, 3, 2, 4],
+          "currentItems": [
+            5,
+            1,
+            3,
+            2,
+            4
+          ],
           "amount": 20000000,
           "betAmt": 100000
         }
       },
+      "cWalletAmount": 179088228,
+      "pWalletAmount": 0,
+      "walletType": "main",
+      "cJPAmount": 20110122,
       "userType": "user",
       "displayName": "Ktek U.1084",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 130, "count": 1 }],
-      "fishIds": [23],
+      "betIdsAggs": [
+        {
+          "betId": 130,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        23
+      ],
       "winFishDetails": [],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
@@ -408,7 +468,13 @@
               "endTime": "1638266962724",
               "totalTime": 9705001764,
               "wonItemId": "4",
-              "itemIds": [5, 1, 3, 2, 4]
+              "itemIds": [
+                5,
+                1,
+                3,
+                2,
+                4
+              ]
             }
           ],
           "payout": 220,
@@ -460,7 +526,12 @@
               "status": "running",
               "fishKind": 23,
               "wonItemId": "3",
-              "itemIds": [5, 1, 3, 2],
+              "itemIds": [
+                5,
+                1,
+                3,
+                2
+              ],
               "startTime": "1628561960960",
               "endTime": "1638266962724",
               "totalTime": 9705001764,
@@ -490,7 +561,13 @@
               "status": "running",
               "fishKind": 23,
               "wonItemId": "4",
-              "itemIds": [5, 1, 3, 2, 4],
+              "itemIds": [
+                5,
+                1,
+                3,
+                2,
+                4
+              ],
               "startTime": "1628561960960",
               "endTime": "1638266962724",
               "totalTime": 9705001764,
@@ -562,11 +639,22 @@
           "betAmt": 100000
         }
       },
+      "cWalletAmount": 178988228,
+      "pWalletAmount": 0,
+      "walletType": "main",
+      "cJPAmount": 20110122,
       "userType": "user",
       "displayName": "Ktek U.1084",
       "userBrand": "xxx",
-      "betIdsAggs": [{ "betId": 130, "count": 1 }],
-      "fishIds": [23],
+      "betIdsAggs": [
+        {
+          "betId": 130,
+          "count": 1
+        }
+      ],
+      "fishIds": [
+        23
+      ],
       "winFishDetails": [],
       "jpWinAmount": 0,
       "formatVersion": "1-0",

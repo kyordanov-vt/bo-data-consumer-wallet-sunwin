@@ -66,6 +66,10 @@
             "tableType": "vip",
             "tableId": "96b3e517-fe48-417f-85a3-6d35924f9eae",
             "fireType": 0,
+            "cWalletAmount": 0,
+            "pWalletAmount": 0,
+            "walletType": "main",
+            "cJPAmount": 20045000,
             "userType": "user",
             "displayName": "Ktek U.1042",
             "userBrand": "xxx",
@@ -128,9 +132,7 @@
                 }
             ],
             "isSkipped": false,
-            "gameKind": "3",
-            "cWalletAmount": 0,
-            "cJPAmount": 20045000
+            "gameKind": "3"
         },
         "transformVersion": "2.0",
         "_isValid": true

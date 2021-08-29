@@ -436,6 +436,10 @@
             "tableType": "vip",
             "tableId": "6800_1",
             "fireType": 1,
+            "cWalletAmount": 530015557,
+            "pWalletAmount": 0,
+            "walletType": "main",
+            "cJPAmount": 10155375,
             "userType": "user",
             "displayName": "Tờ U Tu Sắc Cá",
             "userBrand": "xxx",
@@ -469,9 +473,7 @@
             ],
             "winInfo": [],
             "isSkipped": false,
-            "gameKind": 2,
-            "cWalletAmount": 530015557,
-            "cJPAmount": 10155375
+            "gameKind": 2
         },
         "transformVersion": "2.0",
         "_isValid": true
@@ -913,6 +915,10 @@
             "tableType": "vip",
             "tableId": "6800_1",
             "fireType": 1,
+            "cWalletAmount": 530030557,
+            "pWalletAmount": 0,
+            "walletType": "main",
+            "cJPAmount": 10155375,
             "userType": "user",
             "displayName": "Tờ U Tu Sắc Cá",
             "userBrand": "xxx",
@@ -946,9 +952,7 @@
             ],
             "winInfo": [],
             "isSkipped": false,
-            "gameKind": 2,
-            "cWalletAmount": 530030557,
-            "cJPAmount": 10155375
+            "gameKind": 2
         },
         "transformVersion": "2.0",
         "_isValid": true
@@ -1390,6 +1394,10 @@
             "tableType": "vip",
             "tableId": "6800_1",
             "fireType": 1,
+            "cWalletAmount": 530025557,
+            "pWalletAmount": 0,
+            "walletType": "main",
+            "cJPAmount": 10155375,
             "userType": "user",
             "displayName": "Tờ U Tu Sắc Cá",
             "userBrand": "xxx",
@@ -1423,9 +1431,7 @@
             ],
             "winInfo": [],
             "isSkipped": false,
-            "gameKind": 2,
-            "cWalletAmount": 530025557,
-            "cJPAmount": 10155375
+            "gameKind": 2
         },
         "transformVersion": "2.0",
         "_isValid": true
@@ -1867,6 +1873,10 @@
             "tableType": "vip",
             "tableId": "6800_1",
             "fireType": 1,
+            "cWalletAmount": 530020557,
+            "pWalletAmount": 0,
+            "walletType": "main",
+            "cJPAmount": 10155375,
             "userType": "user",
             "displayName": "Tờ U Tu Sắc Cá",
             "userBrand": "xxx",
@@ -1900,9 +1910,7 @@
             ],
             "winInfo": [],
             "isSkipped": false,
-            "gameKind": 2,
-            "cWalletAmount": 530020557,
-            "cJPAmount": 10155375
+            "gameKind": 2
         },
         "transformVersion": "2.0",
         "_isValid": true
@@ -2344,6 +2352,10 @@
             "tableType": "vip",
             "tableId": "6800_1",
             "fireType": 1,
+            "cWalletAmount": 530015557,
+            "pWalletAmount": 0,
+            "walletType": "main",
+            "cJPAmount": 10155375,
             "userType": "user",
             "displayName": "Tờ U Tu Sắc Cá",
             "userBrand": "xxx",
@@ -2377,9 +2389,7 @@
             ],
             "winInfo": [],
             "isSkipped": false,
-            "gameKind": 2,
-            "cWalletAmount": 530015557,
-            "cJPAmount": 10155375
+            "gameKind": 2
         },
         "transformVersion": "2.0",
         "_isValid": true
@@ -2821,6 +2831,10 @@
             "tableType": "vip",
             "tableId": "6800_1",
             "fireType": 1,
+            "cWalletAmount": 530010557,
+            "pWalletAmount": 0,
+            "walletType": "main",
+            "cJPAmount": 10155555,
             "userType": "user",
             "displayName": "Tờ U Tu Sắc Cá",
             "userBrand": "xxx",
@@ -2854,9 +2868,7 @@
             ],
             "winInfo": [],
             "isSkipped": false,
-            "gameKind": 2,
-            "cWalletAmount": 530010557,
-            "cJPAmount": 10155555
+            "gameKind": 2
         },
         "transformVersion": "2.0",
         "_isValid": true
@@ -3298,6 +3310,10 @@
             "tableType": "vip",
             "tableId": "6800_1",
             "fireType": 1,
+            "cWalletAmount": 530005557,
+            "pWalletAmount": 0,
+            "walletType": "main",
+            "cJPAmount": 10155555,
             "userType": "user",
             "displayName": "Tờ U Tu Sắc Cá",
             "userBrand": "xxx",
@@ -3331,9 +3347,7 @@
             ],
             "winInfo": [],
             "isSkipped": false,
-            "gameKind": 2,
-            "cWalletAmount": 530005557,
-            "cJPAmount": 10155555
+            "gameKind": 2
         },
         "transformVersion": "2.0",
         "_isValid": true
@@ -3775,6 +3789,10 @@
             "tableType": "vip",
             "tableId": "6800_1",
             "fireType": 1,
+            "cWalletAmount": 530000557,
+            "pWalletAmount": 0,
+            "walletType": "main",
+            "cJPAmount": 10155555,
             "userType": "user",
             "displayName": "Tờ U Tu Sắc Cá",
             "userBrand": "xxx",
@@ -3808,9 +3826,7 @@
             ],
             "winInfo": [],
             "isSkipped": false,
-            "gameKind": 2,
-            "cWalletAmount": 530000557,
-            "cJPAmount": 10155555
+            "gameKind": 2
         },
         "transformVersion": "2.0",
         "_isValid": true
@@ -4252,6 +4268,10 @@
             "tableType": "vip",
             "tableId": "6800_1",
             "fireType": 1,
+            "cWalletAmount": 529995557,
+            "pWalletAmount": 0,
+            "walletType": "main",
+            "cJPAmount": 10155555,
             "userType": "user",
             "displayName": "Tờ U Tu Sắc Cá",
             "userBrand": "xxx",
@@ -4285,9 +4305,7 @@
             ],
             "winInfo": [],
             "isSkipped": false,
-            "gameKind": 2,
-            "cWalletAmount": 529995557,
-            "cJPAmount": 10155555
+            "gameKind": 2
         },
         "transformVersion": "2.0",
         "_isValid": true
@@ -4729,6 +4747,10 @@
             "tableType": "vip",
             "tableId": "6800_1",
             "fireType": 1,
+            "cWalletAmount": 529990557,
+            "pWalletAmount": 0,
+            "walletType": "main",
+            "cJPAmount": 10155555,
             "userType": "user",
             "displayName": "Tờ U Tu Sắc Cá",
             "userBrand": "xxx",
@@ -4762,9 +4784,7 @@
             ],
             "winInfo": [],
             "isSkipped": false,
-            "gameKind": 2,
-            "cWalletAmount": 529990557,
-            "cJPAmount": 10155555
+            "gameKind": 2
         },
         "transformVersion": "2.0",
         "_isValid": true
@@ -5206,6 +5226,10 @@
             "tableType": "vip",
             "tableId": "6800_1",
             "fireType": 1,
+            "cWalletAmount": 529985557,
+            "pWalletAmount": 0,
+            "walletType": "main",
+            "cJPAmount": 10155555,
             "userType": "user",
             "displayName": "Tờ U Tu Sắc Cá",
             "userBrand": "xxx",
@@ -5239,9 +5263,7 @@
             ],
             "winInfo": [],
             "isSkipped": false,
-            "gameKind": 2,
-            "cWalletAmount": 529985557,
-            "cJPAmount": 10155555
+            "gameKind": 2
         },
         "transformVersion": "2.0",
         "_isValid": true
@@ -5683,6 +5705,10 @@
             "tableType": "vip",
             "tableId": "6800_1",
             "fireType": 1,
+            "cWalletAmount": 529980557,
+            "pWalletAmount": 0,
+            "walletType": "main",
+            "cJPAmount": 10155555,
             "userType": "user",
             "displayName": "Tờ U Tu Sắc Cá",
             "userBrand": "xxx",
@@ -5716,9 +5742,7 @@
             ],
             "winInfo": [],
             "isSkipped": false,
-            "gameKind": 2,
-            "cWalletAmount": 529980557,
-            "cJPAmount": 10155555
+            "gameKind": 2
         },
         "transformVersion": "2.0",
         "_isValid": true
@@ -6160,6 +6184,10 @@
             "tableType": "vip",
             "tableId": "6800_1",
             "fireType": 1,
+            "cWalletAmount": 529975557,
+            "pWalletAmount": 0,
+            "walletType": "main",
+            "cJPAmount": 10155555,
             "userType": "user",
             "displayName": "Tờ U Tu Sắc Cá",
             "userBrand": "xxx",
@@ -6193,9 +6221,7 @@
             ],
             "winInfo": [],
             "isSkipped": false,
-            "gameKind": 2,
-            "cWalletAmount": 529975557,
-            "cJPAmount": 10155555
+            "gameKind": 2
         },
         "transformVersion": "2.0",
         "_isValid": true
@@ -6637,6 +6663,10 @@
             "tableType": "vip",
             "tableId": "6800_1",
             "fireType": 1,
+            "cWalletAmount": 529970557,
+            "pWalletAmount": 0,
+            "walletType": "main",
+            "cJPAmount": 10155555,
             "userType": "user",
             "displayName": "Tờ U Tu Sắc Cá",
             "userBrand": "xxx",
@@ -6670,9 +6700,7 @@
             ],
             "winInfo": [],
             "isSkipped": false,
-            "gameKind": 2,
-            "cWalletAmount": 529970557,
-            "cJPAmount": 10155555
+            "gameKind": 2
         },
         "transformVersion": "2.0",
         "_isValid": true
@@ -7114,6 +7142,10 @@
             "tableType": "vip",
             "tableId": "6800_1",
             "fireType": 1,
+            "cWalletAmount": 529980557,
+            "pWalletAmount": 0,
+            "walletType": "main",
+            "cJPAmount": 10155555,
             "userType": "user",
             "displayName": "Tờ U Tu Sắc Cá",
             "userBrand": "xxx",
@@ -7178,9 +7210,7 @@
                 }
             ],
             "isSkipped": false,
-            "gameKind": 2,
-            "cWalletAmount": 529980557,
-            "cJPAmount": 10155555
+            "gameKind": 2
         },
         "transformVersion": "2.0",
         "_isValid": true
@@ -7622,6 +7652,10 @@
             "tableType": "vip",
             "tableId": "6800_1",
             "fireType": 1,
+            "cWalletAmount": 529975557,
+            "pWalletAmount": 0,
+            "walletType": "main",
+            "cJPAmount": 10155555,
             "userType": "user",
             "displayName": "Tờ U Tu Sắc Cá",
             "userBrand": "xxx",
@@ -7655,9 +7689,7 @@
             ],
             "winInfo": [],
             "isSkipped": false,
-            "gameKind": 2,
-            "cWalletAmount": 529975557,
-            "cJPAmount": 10155555
+            "gameKind": 2
         },
         "transformVersion": "2.0",
         "_isValid": true
@@ -8099,6 +8131,10 @@
             "tableType": "vip",
             "tableId": "6800_1",
             "fireType": 1,
+            "cWalletAmount": 529970557,
+            "pWalletAmount": 0,
+            "walletType": "main",
+            "cJPAmount": 10155555,
             "userType": "user",
             "displayName": "Tờ U Tu Sắc Cá",
             "userBrand": "xxx",
@@ -8132,9 +8168,7 @@
             ],
             "winInfo": [],
             "isSkipped": false,
-            "gameKind": 2,
-            "cWalletAmount": 529970557,
-            "cJPAmount": 10155555
+            "gameKind": 2
         },
         "transformVersion": "2.0",
         "_isValid": true
@@ -8576,6 +8610,10 @@
             "tableType": "vip",
             "tableId": "6800_1",
             "fireType": 1,
+            "cWalletAmount": 529965557,
+            "pWalletAmount": 0,
+            "walletType": "main",
+            "cJPAmount": 10155555,
             "userType": "user",
             "displayName": "Tờ U Tu Sắc Cá",
             "userBrand": "xxx",
@@ -8609,9 +8647,7 @@
             ],
             "winInfo": [],
             "isSkipped": false,
-            "gameKind": 2,
-            "cWalletAmount": 529965557,
-            "cJPAmount": 10155555
+            "gameKind": 2
         },
         "transformVersion": "2.0",
         "_isValid": true
@@ -9053,6 +9089,10 @@
             "tableType": "vip",
             "tableId": "6800_1",
             "fireType": 1,
+            "cWalletAmount": 529960557,
+            "pWalletAmount": 0,
+            "walletType": "main",
+            "cJPAmount": 10155555,
             "userType": "user",
             "displayName": "Tờ U Tu Sắc Cá",
             "userBrand": "xxx",
@@ -9086,9 +9126,7 @@
             ],
             "winInfo": [],
             "isSkipped": false,
-            "gameKind": 2,
-            "cWalletAmount": 529960557,
-            "cJPAmount": 10155555
+            "gameKind": 2
         },
         "transformVersion": "2.0",
         "_isValid": true

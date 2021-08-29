@@ -92,6 +92,10 @@
       "tableId": "61200_1",
       "fireType": 0,
       "metaData": {},
+      "cWalletAmount": 560314126099,
+      "pWalletAmount": 0,
+      "walletType": "main",
+      "cJPAmount": 33233406,
       "userType": "user",
       "displayName": "USER 1",
       "userBrand": "xxx",
@@ -343,9 +347,7 @@
         "subType2": 2
       },
       "isSkipped": false,
-      "gameKind": "3",
-      "cWalletAmount": 560314126099,
-      "cJPAmount": 33233406
+      "gameKind": "3"
     },
     "transformVersion": "2.0",
     "_isValid": true
