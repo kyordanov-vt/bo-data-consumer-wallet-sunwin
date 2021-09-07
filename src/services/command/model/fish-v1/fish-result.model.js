@@ -312,11 +312,22 @@ class FishResultModel {
         FIRE_STORM_END_SESSION: 'FireStormEndSession',
         DRAGON_BALL_END_SESSION: 'DragonBallInfo',
         POISON: 'Poison',
-        MOONCAKE_WIN_TOP_USER: 'WinTopUserMoonCake'
+        MOONCAKE_WIN_TOP_USER: 'WinTopUserMoonCake',
+        EVENT_XMAS_21_EXCHANGE: 'EventXmas21Exchange',
     }
 
     isSkipped() {
         return this.msg.isSkipped;
+    }
+
+    isEventXmas21Exchange() {
+        const winInfo = _.get(this, 'msg.winInfo', []);
+
+        const result = winInfo.some(winData => {
+            return (winData.itemRewards || []).find((data) => (data.id === ItemReward.TYPE.MOON_CAKE && data.amount > 0))
+        });
+
+        return result;
     }
 
     isMoonCakeEvent() {
@@ -328,6 +339,7 @@ class FishResultModel {
 
         return result;
     }
+
 
     isSantaEvent() {
         const winInfo = _.get(this, 'msg.winInfo', []);
@@ -375,6 +387,8 @@ class FishResultModel {
                 return FishResultModel.buildEndSessionSpecialBet(BetInfo.TYPE.DRAGON, gameresult, rawMsg);
             case logType === this.LOG_TYPE.MOONCAKE_WIN_TOP_USER:
                 return FishResultModel.buildMoonCakeWinTopUserBet(BetInfo.TYPE.MOONCAKE_WIN_TOP_USER, gameresult, rawMsg);
+            case logType === this.LOG_TYPE.EVENT_XMAS_21_EXCHANGE:
+                return FishResultModel.buildXmas21Exchange(BetInfo.TYPE.EVENT_XMAS_21_EXCHANGE, gameresult, rawMsg);
             default:
                 return [];
         }
@@ -1177,6 +1191,103 @@ class FishResultModel {
                 tableType,
                 tableId,
                 gameKind,
+                fireType,
+    
+                // v0 fields
+                userType: userInfo.userType,
+                displayName: userInfo.displayName,
+                userBrand: userInfo.userBrand,
+                betIdsAggs: [],
+                fishIds: [],
+                // winFishDetails,
+                // jpWinAmount,
+    
+                // v1 fields
+                formatVersion,
+                userInfo,
+                winInfo,
+    
+                isSkipped: FishResultModel._ignoreFishResult(gameresult)
+            })
+    
+            data.push(new FishResultModel({
+                rawMsg,
+                msg: fishResult,
+                transformVersion: '2.0',
+            }))
+        }
+
+
+        return data;
+
+        } catch (err) {
+            logger.logErrorObj('Model Validation Error: %s %j', err, err);
+            logger.logDebug('FishResultModel.build error: %s - rawMsg: %j', err, rawMsg);
+            telegram.sendMessage(config.TELEGRAM_USER_ID, `FishResultModel.build has error: ${err.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
+            return [];
+        }
+    }
+
+    /* 
+        TODO: will remove at the end of event
+    */
+   static async buildXmas21Exchange(specialType, gameresult, rawMsg) {
+    try {
+        gameresult = gameresult || {};
+        gameresult.cont = gameresult.cont || {};
+
+        if (gameresult.cat !== 'fish' || _.isEmpty(gameresult.cont.listExchange)) {
+            return [];
+        }
+        const serviceId = gameresult.iId || '';       
+        const sessionType = specialType;
+        const fireType = 0;
+        const formatVersion = [gameresult.ver || 0, FishModel.FORMAT_VERSION].join('-');
+
+        const cont = gameresult.cont;
+        const listExchange = cont.listExchange || [];
+        const timestamp = gameresult.tiUtc;
+        const betAmount = 0; // cont.bAmt
+        const userId = gameresult.uId;
+        const userInfo = await userService.getUserInfo({ userId, userType: gameresult.uTp.toLowerCase(), displayName: gameresult.dn });
+
+
+        const data = [];
+        for (const exchangeDetail of listExchange) {
+            const metaData = {};
+            let winAmount = exchangeDetail.wAmt || 0;
+
+            metaData.xmas21Exhchange = {
+                combinationId : exchangeDetail.rank,
+                ItemIds: exchangeDetail.listItem || [],
+                winAmt : exchangeDetail.winAmt,
+                point  : exchangeDetail.point
+            }
+  
+
+            if (winAmount < 0) {
+                break;
+            }
+
+            const winInfo = [new WinInfo({
+                type: specialType,
+                fishCount: 0,
+                amount: winAmount
+            })];
+
+            const winloss = winAmount;
+            const fishResult = new FishModel({
+                // general fields
+                serviceId,
+                sessionType,
+                fishStatus: null,
+                timestamp,
+                userId,
+                metaData,
+                // refFishId,
+                winAmount,
+                betAmount,
+                winloss,
                 fireType,
     
                 // v0 fields

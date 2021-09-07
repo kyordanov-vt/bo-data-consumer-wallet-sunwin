@@ -32,6 +32,8 @@ const FishEventMoonCakeResultModel= require('../command/model/fish/fish-event-mo
 const FishEventMoonCakeResultCommand = require('../command/model/fish/fish-event-moon-cake-result.command');
 const FishMoonCakeTopUserCommand = require('../command/model/fish-v1/fish-mooncake-top-user.command');
 const FishMoonCakeTopUserModel = require('../command/model/fish-v1/fish-mooncake-top-user.model');
+const FishEventXmas21ExchangeCommand = require('../command/model/fish-v1/fish-event-xmas21-exchange.command');
+const FishEventXmas21ExchangeModel = require('../command/model/fish-v1/fish-event-xmas21-exchange.model');
 
 const NB_PROCESS_MSG = config.NB_PROCESS_MSG || 50;
 const INTERVAL_PROCESS_TIME = config.INTERVAL_PROCESS_TIME || 2000;
@@ -202,7 +204,8 @@ class FishMessageHandler extends MessageHandler{
       case LOG_TYPE.POISON:
       case LOG_TYPE.BOUNTY_BOOM:
       case LOG_TYPE.DRAGON_BALL_END_SESSION:
-      case LOG_TYPE.MOONCAKE_WIN_TOP_USER: {
+      case LOG_TYPE.MOONCAKE_WIN_TOP_USER:
+      case LOG_TYPE.EVENT_XMAS_21_EXCHANGE:{
         const fishResults = await FishResultV1.buildV1(gameresult, rawMsg);
         fishResults.forEach((fishResultData) => {
           if(fishResultData.isSkipped()) {
@@ -256,6 +259,26 @@ class FishMessageHandler extends MessageHandler{
             }
           });
 
+        }
+        //XMAS 21 EXCHANGe
+        if (logType === LOG_TYPE.EVENT_XMAS_21_EXCHANGE) {
+            const fishEventXmas21ExchangeResults = await FishEventXmas21ExchangeModel.build(
+                gameresult,
+                rawMsg
+            );
+
+            fishEventXmas21ExchangeResults.forEach((fishResultData) => {
+                if (fishResultData.isSkipped()) {
+                    return;
+                }
+                const fishEventXmas21ExchangeCommand = new FishEventXmas21ExchangeCommand({
+                    data: fishResultData,
+                });
+
+                if (fishEventXmas21ExchangeCommand.isValid()) {
+                    this.commandManager.push(fishEventXmas21ExchangeCommand);
+                }
+            });
         }
         break;
       }

@@ -9,6 +9,7 @@ const {
 const FishResultV1 = require('../../../../../src/services/command/model/fish-v1/fish-result.model');
 const FishNoahEndSessionModel = require('../../../../../src/services/command/model/fish-v1/fish-noah-end-session.model');
 const userService = require('../../../../../src/services/user-service');
+const FishEventXmas21ExchangeModel = require('../../../../../src/services/command/model/fish-v1/fish-event-xmas21-\u001Dexchange.model');
 
 userService.setCached({userId: 'user1', userType : 'USER', brandId : 'xxx', displayName : 'USER 1'});
 
@@ -335,30 +336,45 @@ async function testNoahEndSession() {
     runTestSuccess(SERVICE,funcName);
 }
 
-//EVENT XMAS 21 Win Item
-async function testXmas21Event_winItem() {
+//EVENT 21 EXCHANGE
+async function testEventXmas21Exchange() {
     const funcName = `${SERVICE}${arguments.callee.name}`;
 
-    const fish_log = {"ver":1,"cat":"fish","sId":"ktf_1992","iId":"1992","svId":"6800","act":"Bet","uId":"user1","dn":"USER 1","uTp":"USER","gKd":2,"dId":"6800_1","tiUtc":1626073898448,"psId":"2b3d2e3d-f0cf-427c-bc07-024b1fb5e38c","lTp":"Normal","conts":[{"bId":90,"bAmt":10000,"fId":37,"fKd":2,"fcate":"normal-fish","payout":4,"status":"LOSE","wAmt":0,"frTy":0,"tiUtc":1631070405213,"skInf":{"skId":1,"prog":0,"score":1000000,"lvl":4,"per":0},"cWallet":1280671724,"cJPAmt":0,"eventItem":{"id":"xmas-21-event","type":6,"status":"running","fishKind":2,"wonItemId":6,"wonItemCode":"6","startTime":1629703659826,"endTime":1636008112246,"totalTime":6304452420,"reward":0,"wAmt":0}}]};
-    const fish_log_raw_message = {message : fish_log};
-    const fish_log_expected = require('./expected_logs/xmas-event-win-item.json');
-    
-    const fish_log_output = await FishResultV1.buildV1(fish_log, fish_log_raw_message);
-    const fish_log_output_cloned = JSON.parse(JSON.stringify(fish_log_output));
-    
+    const normal_fish_1_1 = {"ver":1,"cat":"fish","sId":"ktf_1992","iId":"1992","svId":"3800","act":"event","uId":"user1","dn":"Lâm Chấn Thương","uTp":"USER","tiUtc":1630985202070,"lTp":"EventXmas21Exchange","cont":{"listExchange":[{"combineId":1,"listItem":[9,9],"wAmt":200000}]}};
+    const normal_fish_1_1_raw_message = {message : normal_fish_1_1};
+    const normal_fish_1_1_expected = require('./expected_logs/event-xmas21-exchange.json');
+    const normal_fish_1_1_output = await FishResultV1.buildV1(normal_fish_1_1, normal_fish_1_1_raw_message);
+    const normal_fish_1_1_output_cloned = JSON.parse(JSON.stringify(normal_fish_1_1_output));
 
-
-    compareRawMessage(fish_log_output[0], fish_log_raw_message);
-
-    const differences = diff(fish_log_output_cloned, fish_log_expected);
+    const differences = diff(normal_fish_1_1_output_cloned, normal_fish_1_1_expected);
 
     if (differences) {
-        console.log(`data: ${JSON.stringify(fish_log_output_cloned)}`);
+        console.log(JSON.stringify(normal_fish_1_1_output_cloned));
         runTestFail(SERVICE,funcName,differences);
     }
 
-    runTestSuccess(SERVICE,funcName);
+    runTestSuccess(SERVICE,funcName)
 }
+
+async function testEventXmas21ExchangeLSH() {
+    const funcName = `${SERVICE}${arguments.callee.name}`;
+
+    const normal_fish_1_1 = {"ver":1,"cat":"fish","sId":"ktf_1992","iId":"1992","svId":"3800","act":"event","uId":"user1","dn":"Lâm Chấn Thương","uTp":"USER","tiUtc":1630985202070,"lTp":"EventXmas21Exchange","cont":{"listExchange":[{"combineId":1,"listItem":[9,9],"wAmt":200000}]}};
+    const normal_fish_1_1_raw_message = {message : normal_fish_1_1};
+    const normal_fish_1_1_expected = require('./expected_logs/history-event-xmas21-exchange.json');
+    const normal_fish_1_1_output = await FishEventXmas21ExchangeModel.build(normal_fish_1_1, normal_fish_1_1_raw_message);
+    const normal_fish_1_1_output_cloned = JSON.parse(JSON.stringify(normal_fish_1_1_output));
+
+    const differences = diff(normal_fish_1_1_output_cloned, normal_fish_1_1_expected);
+
+    if (differences) {
+        console.log(JSON.stringify(normal_fish_1_1_output_cloned));
+        runTestFail(SERVICE,funcName,differences);
+    }
+
+    runTestSuccess(SERVICE,funcName)
+}
+
 
 async function runTest() {
     console.log('\n===== Begin Unit Test Fish 1992 =====\n');
@@ -372,7 +388,8 @@ async function runTest() {
     await testNoahEndSession();
     await testKrakenLose();
     await testKrakenWin();
-    await testXmas21Event_winItem();
+    await testEventXmas21Exchange();
+    await testEventXmas21ExchangeLSH();
 }
 
 // runTest();

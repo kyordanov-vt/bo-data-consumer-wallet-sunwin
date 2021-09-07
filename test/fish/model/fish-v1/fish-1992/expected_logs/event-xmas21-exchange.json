@@ -1,0 +1,71 @@
+[
+  {
+    "rawMsg": {
+      "message": {
+        "ver": 1,
+        "cat": "fish",
+        "sId": "ktf_1992",
+        "iId": "1992",
+        "svId": "3800",
+        "act": "event",
+        "uId": "user1",
+        "dn": "Lâm Chấn Thương",
+        "uTp": "USER",
+        "tiUtc": 1630985202070,
+        "lTp": "EventXmas21Exchange",
+        "cont": { "listExchange": [{ "combineId": 1, "listItem": [9, 9], "wAmt": 200000 }] }
+      }
+    },
+    "msg": {
+      "serviceId": "1992",
+      "fishStatus": null,
+      "timestamp": 1630985202070,
+      "userId": "user1",
+      "winAmount": 200000,
+      "betAmount": 0,
+      "winloss": 200000,
+      "fireType": 0,
+      "metaData": { "xmas21Exhchange": { "ItemIds": [9, 9] } },
+      "userType": "user",
+      "displayName": "Lâm Chấn Thương",
+      "userBrand": "xxx",
+      "betIdsAggs": [],
+      "fishIds": [],
+      "formatVersion": "1-0",
+      "userInfo": {
+        "userId": "user1",
+        "userType": "user",
+        "userBrand": "xxx",
+        "displayName": "Lâm Chấn Thương"
+      },
+      "betInfo": [],
+      "winInfo": [
+        {
+          "betId": 0,
+          "subTypes": {
+            "subType1": "unknown",
+            "subType2": "unknown",
+            "subType3": "unknown",
+            "subType4": "unknown"
+          },
+          "count": 0,
+          "fishId": "unknown",
+          "fishStatus": "lose",
+          "unitAmount": 0,
+          "amount": 200000,
+          "totalAmount": 200000,
+          "totalRewardAmount": 0,
+          "itemRewards": [],
+          "skillRewards": [],
+          "jackpotRewards": [],
+          "eventRewards": [],
+          "payout": 0,
+          "fishCount": 0
+        }
+      ],
+      "isSkipped": false
+    },
+    "transformVersion": "2.0",
+    "_isValid": true
+  }
+]
