@@ -43,6 +43,7 @@ const GODZILLA_TYPE_WIN = {
 }
 
 const EVENT_TYPE = {
+  XMAS_21: 'xmas-21-event',
   MID_AUTUMN: 'mid-autumn',
   MID_AUTUMN_ITEM : 'mid-autumn-item',
   MID_AUTUMN_COMBINATION: 'mid-autumn-combination',
@@ -535,10 +536,17 @@ class FishResultModel {
     }
 
     isMidAutumn() {
-      //only check if has combinations
-      const midAutumnData = _.get(this.msg, 'metaData.midAutumn');
-      const hasCombination =  midAutumnData && midAutumnData.combinationId && !_.isEmpty(midAutumnData.combinationItems);
-      return hasCombination;
+        //only check if has combinations
+        const midAutumnData = _.get(this.msg, 'metaData.midAutumn');
+        const hasCombination =  midAutumnData && midAutumnData.combinationId && !_.isEmpty(midAutumnData.combinationItems);
+        return hasCombination;
+    }
+
+    isXmas21() {
+        //only check if has combinations
+        const xmas21Data = _.get(this.msg, 'metaData.xmasEvent21');
+        const hasWon =  xmas21Data && (xmas21Data.wonItemId || xmas21Data['wAmt'] > 0);
+        return hasWon;
     }
 
     isEuro21() {
@@ -651,11 +659,35 @@ class FishResultModel {
           };     
         }
 
+        //xmas-21
+        const eventXmasInfo = _.get(gameresult, 'logInfo.result.eventItem');
+        const isXmasEvent = eventXmasInfo && eventXmasInfo.id === EVENT_TYPE.XMAS_21;
+        if(isXmasEvent) 
+        {
+            //metaData
+            metaData['xmasEvent21'] = {
+                // id: eventMidAutumnInfo.id,
+                type: eventXmasInfo.type,
+                status: eventXmasInfo.status,
+                fishKind: eventXmasInfo.fishKind,
+                startTime: eventXmasInfo.startTime,
+                endTime: eventXmasInfo.endTime,
+                extraItem: eventXmasInfo.extraItem,
+                totalTime: eventMidAutumnInfo.totalTime,
+                isWin: eventMidAutumnInfo.isWin,
+                node: eventMidAutumnInfo.node,
+                wonItemId: eventMidAutumnInfo.wonItemId,
+                wAmt: eventMidAutumnInfo.wAmt,
+                betAmt:  _.get(gameresult, 'logInfo.result.betAmt', 0),
+            };     
+        }
+
         if(
           winAmountByBet > 0 || 
           _.get(gameresult, 'logInfo.result.eventEuro21Info.itemId') ||
           miniBoss || 
-          isMidAutumnEvent
+          isMidAutumnEvent ||
+          isXmasEvent
         ) {
           const itemRewards = [];
           let totalWinEuro21 = 0;
@@ -714,7 +746,7 @@ class FishResultModel {
           const wonItemId = _.get(eventMidAutumnInfo, 'wonItemId');
           const combinationId= _.get(eventMidAutumnInfo, 'combinationId');
           const combinationItems = _.get(eventMidAutumnInfo, 'combinationItems',[]);
-          if(wonItemId) {
+          if(isMidAutumnEvent && wonItemId) {
             //check has combination
             if(!_.isEmpty(combinationItems)) {
               itemRewards.push({
@@ -735,24 +767,40 @@ class FishResultModel {
               count: 1,
             });
             totalMidAutumnRewardAmount = eventMidAutumnInfo.wAmt;
-          }
-          
-          const totalRewardAmount = _.isEmpty(itemRewards) ? 0 : _.sumBy(itemRewards, 'amount');
-          winInfo.push({
-            betId,
-            type,
-            fishId,
-            fishStatus: _.get(gameresult, 'logInfo.result.status').toLowerCase(),
-            unitAmount: winAmountByBet,
-            amount: winAmountByBet,
-            // totalAmount: winAmountByBet + totalRewardAmount,
-            // winAmountByBet is include miniboss gold reward 
-            totalAmount: winAmountByBet + totalWinEuro21 + totalCoronaRewardAmount + totalMidAutumnRewardAmount,
-            fishCount: 1,
-            itemRewards,
-            totalRewardAmount
-          })
         }
+
+        //Xmas21 itemsReward
+        let totalXmas21RewardAmount = 0;
+        const wonItemIdXmas = _.get(eventXmasInfo, 'wonItemId');
+        const wAmt = wonItemIdXmas && _.get(eventXmasInfo, 'wAmt', 0);
+        if(isXmasEvent && (wonItemIdXmas || wAmt > 0)) {
+          //item
+          itemRewards.push({
+            id: eventXmasInfo.id,
+            type: wonItemIdXmas,
+            unitAmount: eventXmasInfo.reward,
+            amount: eventXmasInfo.wAmt,
+            count: 1,
+          });
+          totalXmas21RewardAmount = eventXmasInfo.wAmt;
+      }
+          
+        const totalRewardAmount = _.isEmpty(itemRewards) ? 0 : _.sumBy(itemRewards, 'amount');
+        winInfo.push({
+        betId,
+        type,
+        fishId,
+        fishStatus: _.get(gameresult, 'logInfo.result.status').toLowerCase(),
+        unitAmount: winAmountByBet,
+        amount: winAmountByBet,
+        // totalAmount: winAmountByBet + totalRewardAmount,
+        // winAmountByBet is include miniboss gold reward 
+        totalAmount: winAmountByBet + totalWinEuro21 + totalCoronaRewardAmount + totalMidAutumnRewardAmount + totalXmas21RewardAmount,
+        fishCount: 1,
+        itemRewards,
+        totalRewardAmount
+        })
+    }
       }
 
       // skill

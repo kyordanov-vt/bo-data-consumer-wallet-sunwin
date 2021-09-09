@@ -99,6 +99,9 @@ async function runInitES() {
 
     const fishMidAutumnMapping = {"log":{"properties":{"serviceId":{"type":"keyword"},"timestamp":{"type":"date"},"userId":{"type":"keyword"},"userType":{"type":"keyword"},"displayName":{"type":"object","enabled":false},"userBrand":{"type":"keyword"},"combination":{"type":"keyword"},"combinationId":{"type":"keyword"},"gameRoundId":{"type":"keyword"},"tableType":{"type":"keyword"},"eventAmt":{"type":"double"},"betAmt":{"type":"double"},"winAmt":{"type":"double"}}}};
     await initEs('fish-mid-autumn-template', 'fish-mid-autumn*', 'fish-mid-autumn-alias', fishMidAutumnMapping, '60s');
+
+    const fishXmasMapping = {"log":{"properties":{"serviceId":{"type":"keyword"},"timestamp":{"type":"date"},"userId":{"type":"keyword"},"userType":{"type":"keyword"},"displayName":{"type":"object","enabled":false},"userBrand":{"type":"keyword"},"gameRoundId":{"type":"keyword"},"tableType":{"type":"keyword"},"betAmt":{"type":"double"},"winAmt":{"type":"double"}}}};
+    await initEs('fish-xmas-template', 'fish-xmas*', 'fish-xmas-alias', fishXmasMapping, '60s');
     
     const fishMoonCakeMapping = {"log":{"properties":{"cakeFillingId":{"type":"keyword"},"displayName":{"type":"object","enabled":false},"eventAmt":{"type":"double"},"gameRoundId":{"type":"keyword"},"listItem":{"type":"keyword"},"point":{"type":"long"},"serviceId":{"type":"keyword"},"tableType":{"type":"keyword"},"timestamp":{"type":"date"},"userId":{"type":"keyword"},"winAmt":{"type":"double"}}}};
     await initEs('fish-moon-cake-template', 'fish-moon-cake*', 'fish-moon-cake-alias', fishMoonCakeMapping, '60s');

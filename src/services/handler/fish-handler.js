@@ -26,6 +26,8 @@ const telegram = require('../../lib/telegram');
 const { LOG_TYPE } = require('../command/model/fish-v1/fish-result.model');
 const FishEventMidAutumnResultModel = require('../command/model/fish/fish-event-mid-autumn-result.model');
 const FishEventMidAutumnCommand = require('../command/model/fish/fish-event-mid-autumn-result.command');
+const FishEventXmasResultModel = require('../command/model/fish/fish-event-xmas-result.model');
+const FishEventXmasCommand = require('../command/model/fish/fish-event-xmas-result.command');
 const FishEventMoonCakeResultModel= require('../command/model/fish/fish-event-moon-cake-result.model');
 const FishEventMoonCakeResultCommand = require('../command/model/fish/fish-event-moon-cake-result.command');
 const FishMoonCakeTopUserCommand = require('../command/model/fish-v1/fish-mooncake-top-user.command');
@@ -133,12 +135,19 @@ class FishMessageHandler extends MessageHandler{
             this.commandManager.push(fishEventSantaCommand);
           }
 
-          // fish event mid autumn
-          if(fishResultData.isMidAutumn()) {
+        // fish event mid autumn
+        if(fishResultData.isMidAutumn()) {
             const fishMidAutumnData = FishEventMidAutumnResultModel.fromFishResult(fishResultData);
             const fishEventMidAutumnCommand = new FishEventMidAutumnCommand({ data: fishMidAutumnData });
             this.commandManager.push(fishEventMidAutumnCommand);
-          }
+        }
+
+        // fish event xmas
+        if(fishResultData.isXmas21()) {
+            const fishXmasData = FishEventXmasResultModel.fromFishResult(fishResultData);
+            const fishEventXmasCommand = new FishEventXmasCommand({ data: fishXmasData });
+            this.commandManager.push(fishEventXmasCommand);
+        }
 
           // fish euro21
           if(fishResultData.isEuro21()) {
