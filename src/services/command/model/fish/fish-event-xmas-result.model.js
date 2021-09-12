@@ -4,28 +4,29 @@ const config = require('../../../../config');
 const _ = require('lodash');
 
 class FishEventXmasResultModel {
-    constructor(data) {
-        Object.assign(this, data);
-        this._isValid = true;
-    }
+  constructor(data) {
+    Object.assign(this, data);
+    this._isValid = true;
+  }
 
     static fromFishResult(fishResult) {
       try {
         const fishResultData = fishResult.msg;
-        const midXmasData = _.get(fishResultData , 'metaData.xmasEvent21');
-		const winAmt = _.get(fishResultData , 'metaData.xmasEvent21.wAmt', 0) || 0;
+        const eventXmasData = _.get(fishResultData , 'metaData.xmasEvent21');
+        const winAmt = _.get(fishResultData , 'metaData.xmasEvent21.wAmt', 0) || 0;
         return new FishEventXmasResultModel({
           msg : {
             userId : fishResultData.userId,
             userBrand : fishResultData.userBrand,
-			userType  : fishResultData.userType,
+            userType  : fishResultData.userType,
             displayName : fishResultData.displayName,
             serviceId : fishResultData.serviceId,
             timestamp : fishResultData.timestamp,
-            betAmt : midXmasData.betAmount,
-			gameRoundId : fishResultData.sessionId,
+            numOfRoll : eventXmasData.numOfRoll,
+            betAmt : eventXmasData.betAmount,
+            gameRoundId : fishResultData.sessionId,
             tableType : fishResultData.tableType,
-            wonItemId : midXmasData.wonItemId,
+            wonItemId : eventXmasData.wonItemId,
             winAmt
           },
           rawMsg : fishResultData.rawMsg
@@ -39,14 +40,15 @@ class FishEventXmasResultModel {
         return fishSanta;
       }
     }
+  }
 
-    setValid(isValid) {
-      this._isValid = isValid;
-    }
+  setValid(isValid) {
+    this._isValid = isValid;
+  }
 
-    isValid() {
-      return this._isValid;
-    }
+  isValid() {
+    return this._isValid;
+  }
 }
 
-module.exports = FishEventXmasResultModel
+module.exports = FishEventXmasResultModel;

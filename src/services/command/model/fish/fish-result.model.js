@@ -545,7 +545,7 @@ class FishResultModel {
     isXmas21() {
         //only check if has combinations
         const xmas21Data = _.get(this.msg, 'metaData.xmasEvent21');
-        const hasWon =  xmas21Data && (xmas21Data.wonItemId || xmas21Data['wAmt'] > 0);
+        const hasWon =  xmas21Data && (xmas21Data.wonItemId || xmas21Data['wAmt'] > 0) && xmas21Data['node'] === 25;
         return hasWon;
     }
 
@@ -580,8 +580,8 @@ class FishResultModel {
     isValid() {
         const isWinEuro21 = !!_.get(this, 'rawMsg.message.logInfo.result.eventEuro21Info.goldReward', 0);
         const isWinMidAutumn = !!_.get(this, 'msg.metaData.midAutumn.amount',0) > 0 || !!_.get(this, 'msg.metaData.midAutumn.wonItemId');
-
-        return this._isValid && ((this.msg.sessionType === FishResultModel.FISH_SESSION_TYPE.DRAGON && this.msg.isFinishedDragon) || this.msg.sessionType !== FishResultModel.FISH_SESSION_TYPE.DRAGON || isWinEuro21 || isWinMidAutumn);
+        const isWinXmas21 = !!_.get(this, 'msg.metaData.xmasEvent21.amount',0) > 0 || !!_.get(this, 'msg.metaData.xmasEvent21.wonItemId');
+        return this._isValid && ((this.msg.sessionType === FishResultModel.FISH_SESSION_TYPE.DRAGON && this.msg.isFinishedDragon) || this.msg.sessionType !== FishResultModel.FISH_SESSION_TYPE.DRAGON || isWinEuro21 || isWinMidAutumn || isWinXmas21);
     }
 
     static getV1fields(gameresult) {
@@ -673,11 +673,12 @@ class FishResultModel {
                 startTime: eventXmasInfo.startTime,
                 endTime: eventXmasInfo.endTime,
                 extraItem: eventXmasInfo.extraItem,
-                totalTime: eventMidAutumnInfo.totalTime,
-                isWin: eventMidAutumnInfo.isWin,
-                node: eventMidAutumnInfo.node,
-                wonItemId: eventMidAutumnInfo.wonItemId,
-                wAmt: eventMidAutumnInfo.wAmt,
+                totalTime: eventXmasInfo.totalTime,
+                numOfRoll: eventXmasInfo.numOfRoll,
+                isWin: eventXmasInfo.isWin,
+                node: eventXmasInfo.node,
+                wonItemId: eventXmasInfo.wonItemId,
+                wAmt: eventXmasInfo.wAmt,
                 betAmt:  _.get(gameresult, 'logInfo.result.betAmt', 0),
             };     
         }
