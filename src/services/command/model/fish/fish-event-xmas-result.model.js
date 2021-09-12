@@ -12,7 +12,7 @@ class FishEventXmasResultModel {
     static fromFishResult(fishResult) {
       try {
         const fishResultData = fishResult.msg;
-        const midXmasData = _.get(fishResultData , 'metaData.xmasEvent21');
+        const eventXmasData = _.get(fishResultData , 'metaData.xmasEvent21');
 		const winAmt = _.get(fishResultData , 'metaData.xmasEvent21.wAmt', 0) || 0;
         return new FishEventXmasResultModel({
           msg : {
@@ -22,10 +22,11 @@ class FishEventXmasResultModel {
             displayName : fishResultData.displayName,
             serviceId : fishResultData.serviceId,
             timestamp : fishResultData.timestamp,
-            betAmt : midXmasData.betAmount,
+            numOfRoll : eventXmasData.numOfRoll,
+            betAmt : eventXmasData.betAmount,
 			gameRoundId : fishResultData.sessionId,
             tableType : fishResultData.tableType,
-            wonItemId : midXmasData.wonItemId,
+            wonItemId : eventXmasData.wonItemId,
             winAmt
           },
           rawMsg : fishResultData.rawMsg
