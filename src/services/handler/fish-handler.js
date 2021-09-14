@@ -228,16 +228,6 @@ class FishMessageHandler extends MessageHandler{
             }
           }
 
-          // xmas exchange
-          if (fishResultData.isEventXmas21Exchange()) {
-            const fishXmasExchange = FishEventXmas21ExchangeModel.fromFishResult(fishResultData);
-
-            const fishEventXmasRessultCommand = new FishEventXmas21ExchangeModel({ data: fishXmasExchange });
-            if(fishEventXmasRessultCommand) {
-              this.commandManager.push(fishEventXmasRessultCommand);
-            }
-          }
-
           if (fishResultData.isSantaEvent()) {
             const fishSantaEvent = FishEventSantaResultModel.fromFishResult(fishResultData);
 
