@@ -27,14 +27,23 @@ class FishEventXmasResultModel {
           gameRoundId: fishResultData.sessionId,
           tableType: fishResultData.tableType,
           wonItemId: eventXmasData.wonItemId,
-          winAmt
+          winAmt,
         },
-        rawMsg: fishResultData.rawMsg
+        rawMsg: fishResultData.rawMsg,
       });
     } catch (err) {
-      logger.logError('FishEventXmasResultModel.build has error: %s - rawMsg: %j', err.message, rawMsg);
+      logger.logError(
+        'FishEventXmasResultModel.build has error: %s - rawMsg: %j',
+        err.message,
+        rawMsg
+      );
       logger.logDebug('error: %s - rawMsg: %j', err, rawMsg);
-      telegram.sendMessage(config.TELEGRAM_USER_ID, `FishEventXmasResultModel.build has error: ${err.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
+      telegram.sendMessage(
+        config.TELEGRAM_USER_ID,
+        `FishEventXmasResultModel.build has error: ${err.message} - rawMsg: ${JSON.stringify(
+          rawMsg
+        )}`
+      );
       const fishSanta = new FishEventXmasResultModel({});
       fishSanta.setValid(false);
       return fishSanta;
