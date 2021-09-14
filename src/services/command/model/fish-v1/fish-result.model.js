@@ -132,7 +132,8 @@ class EventReward {
         EMPTY: undefined,
         BOUNTY: 'bounty',
         CORONA: 'corona',
-        SANTA: 'santa-event'
+        SANTA: 'santa-event',
+        XMAS_21: 'xmas-21-event'
     }
 }
 
@@ -869,25 +870,44 @@ class FishResultModel {
                 if (winloss == 0) sessionStatus = FishModel.SESSION_STATUS.DRAW;
                 if (winloss < 0) sessionStatus = FishModel.SESSION_STATUS.LOSE;
 
+                const eventInfo = _.get(item, 'eventItem', {});
 
                 //check if event-santa
-                const eventSantaInfo = _.get(item, 'eventItem', {});
-                const isSantaEvent = !_.isEmpty(eventSantaInfo) && item.eventItem.id === EventReward.TYPE.SANTA;
+                const isSantaEvent = !_.isEmpty(eventInfo) && item.eventItem.id === EventReward.TYPE.SANTA;
                 if(isSantaEvent) 
                 {
                   //metaData
                   metaData['santaEvent'] = {
                     // id: eventMidAutumnInfo.id,
-                    status: eventSantaInfo.status,
-                    fishKind: eventSantaInfo.fishKind,
-                    startTime: eventSantaInfo.startTime,
-                    endTime: eventSantaInfo.endTime,
-                    totalTime: eventSantaInfo.totalTime,
-                    wonItemId: eventSantaInfo.wonItemId,
-                    currentItems: eventSantaInfo.itemIds,
-                    amount: eventSantaInfo.wAmt,
+                    status: eventInfo.status,
+                    fishKind: eventInfo.fishKind,
+                    startTime: eventInfo.startTime,
+                    endTime: eventInfo.endTime,
+                    totalTime: eventInfo.totalTime,
+                    wonItemId: eventInfo.wonItemId,
+                    currentItems: eventInfo.itemIds,
+                    amount: eventInfo.wAmt,
                     betAmt: betAmount
                   };
+                }
+
+                //check if event-xmas-21-1992
+                const isXmas21Event = !_.isEmpty(eventInfo) && item.eventItem.id === EventReward.TYPE.XMAS_21;
+                if(isXmas21Event) 
+                {
+                    //metaData
+                    metaData['xmas21Event'] = {
+                        status: eventInfo.status,
+                        fishKind: eventInfo.fishKind,
+                        startTime: eventInfo.startTime,
+                        endTime: eventInfo.endTime,
+                        totalTime: eventInfo.totalTime,
+                        wonItemId: eventInfo.wonItemId,
+                        wonItemCode: eventInfo.wonItemCode,
+                        amount: eventInfo.wAmt,
+                        reward: eventInfo.reward,
+                        betAmt: betAmount
+                    };
                 }
 
 

@@ -335,6 +335,30 @@ async function testNoahEndSession() {
     runTestSuccess(SERVICE,funcName);
 }
 
+//EVENT XMAS 21 Win Item
+async function testXmas21Event_winItem() {
+    const funcName = `${SERVICE}${arguments.callee.name}`;
+
+    const fish_log = {"ver":1,"cat":"fish","sId":"ktf_1992","iId":"1992","svId":"6800","act":"Bet","uId":"user1","dn":"USER 1","uTp":"USER","gKd":2,"dId":"6800_1","tiUtc":1626073898448,"psId":"2b3d2e3d-f0cf-427c-bc07-024b1fb5e38c","lTp":"Normal","conts":[{"bId":90,"bAmt":10000,"fId":37,"fKd":2,"fcate":"normal-fish","payout":4,"status":"LOSE","wAmt":0,"frTy":0,"tiUtc":1631070405213,"skInf":{"skId":1,"prog":0,"score":1000000,"lvl":4,"per":0},"cWallet":1280671724,"cJPAmt":0,"eventItem":{"id":"xmas-21-event","type":6,"status":"running","fishKind":2,"wonItemId":6,"wonItemCode":"6","startTime":1629703659826,"endTime":1636008112246,"totalTime":6304452420,"reward":0,"wAmt":0}}]};
+    const fish_log_raw_message = {message : fish_log};
+    const fish_log_expected = require('./expected_logs/xmas-event-win-item.json');
+    
+    const fish_log_output = await FishResultV1.buildV1(fish_log, fish_log_raw_message);
+    const fish_log_output_cloned = JSON.parse(JSON.stringify(fish_log_output));
+    
+
+
+    compareRawMessage(fish_log_output[0], fish_log_raw_message);
+
+    const differences = diff(fish_log_output_cloned, fish_log_expected);
+
+    if (differences) {
+        console.log(`data: ${JSON.stringify(fish_log_output_cloned)}`);
+        runTestFail(SERVICE,funcName,differences);
+    }
+
+    runTestSuccess(SERVICE,funcName);
+}
 
 async function runTest() {
     console.log('\n===== Begin Unit Test Fish 1992 =====\n');
@@ -348,6 +372,7 @@ async function runTest() {
     await testNoahEndSession();
     await testKrakenLose();
     await testKrakenWin();
+    await testXmas21Event_winItem();
 }
 
 // runTest();
