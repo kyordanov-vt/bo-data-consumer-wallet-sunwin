@@ -109,6 +109,9 @@ async function runInitES() {
     const fishMoonCakeTopUserMapping = {"log":{"properties":{"serviceId":{"type":"keyword"},"userId":{"type":"keyword"},"userType":{"type":"keyword"},"displayName":{"enabled":false},"userBrand":{"type":"keyword"},"rank":{"type":"long"},"timestamp":{"type":"date"},"point":{"type":"long"},"numcake":{"type":"keyword"},"betAmt":{"type":"double"},"winAmt":{"type":"double"}}}};
     await initEs('fish-mooncake-top-user-template', 'fish-mooncake-top-user*', 'fish-mooncake-top-user-alias', fishMoonCakeTopUserMapping);
 
+    const fishEventXmas21Mapping = {"log":{"properties":{"serviceId":{"type":"keyword"},"userId":{"type":"keyword"},"userType":{"type":"keyword"},"displayName":{"enabled":false},"userBrand":{"type":"keyword"},"combinationId":{"type":"keyword"},"timestamp":{"type":"date"},"itemIds":{"type":"keyword"},"betAmt":{"type":"double"},"winAmt":{"type":"double"}}}};
+    await initEs('fish-event-xmas-user-exchange-template', 'fish-event-xmas-user-exchange*', 'fish-event-xmas-user-exchange-alias', fishEventXmas21Mapping);
+
     const fishEuro21Mapping = {"log":{"properties":{"sessionId":{"type":"keyword"},"betAmount":{"type":"double"},"betId":{"type":"keyword"},"rewardAmount":{"type":"double"},"serviceId":{"type":"keyword"},"timestamp":{"type":"date"},"userBrand":{"type":"keyword"},"userId":{"type":"keyword"},"displayName":{"type":"object","enabled":false}}}};
     await initEs('fish-euro21-template', 'fish-euro21*', 'fish-euro21-alias', fishEuro21Mapping, '60s');
 
