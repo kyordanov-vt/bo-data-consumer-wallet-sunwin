@@ -19,6 +19,7 @@
     "msg": {
       "serviceId": "1992",
       "fishStatus": null,
+      "sessionType": "EventXmas21Exchange",
       "timestamp": 1630985202070,
       "userId": "user1",
       "winAmount": 200000,
@@ -48,6 +49,7 @@
             "subType3": "unknown",
             "subType4": "unknown"
           },
+          "type": "EventXmas21Exchange",
           "count": 0,
           "fishId": "unknown",
           "fishStatus": "lose",

@@ -45,6 +45,7 @@ class BetInfo {
         POISON: 'poison',
         DRAGON: 'dragon',
         MOONCAKE_WIN_TOP_USER: 'WinTopUser',
+        EVENT_XMAS_21_EXCHANGE: 'EventXmas21Exchange',
     }
 }
 
@@ -70,7 +71,7 @@ class ItemReward {
         TIME: 'time',
         MOON_CAKE: 'moon-cake',
         MOON_CAKE_ITEM: 'moon-cake-item',
-        MOON_CAKE_ITEM_POINT: 'moon-cake-item-point'
+        MOON_CAKE_ITEM_POINT: 'moon-cake-item-point',
     }
 
     constructor(data) {
@@ -322,9 +323,8 @@ class FishResultModel {
 
     isEventXmas21Exchange() {
         const winInfo = _.get(this, 'msg.winInfo', []);
-
         const result = winInfo.some(winData => {
-            return (winData.itemRewards || []).find((data) => (data.id === ItemReward.TYPE.MOON_CAKE && data.amount > 0))
+            winData.type == FishResultModel.LOG_TYPE.EVENT_XMAS_21_EXCHANGE;
         });
 
         return result;

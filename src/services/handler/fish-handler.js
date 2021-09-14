@@ -32,8 +32,8 @@ const FishEventMoonCakeResultModel= require('../command/model/fish/fish-event-mo
 const FishEventMoonCakeResultCommand = require('../command/model/fish/fish-event-moon-cake-result.command');
 const FishMoonCakeTopUserCommand = require('../command/model/fish-v1/fish-mooncake-top-user.command');
 const FishMoonCakeTopUserModel = require('../command/model/fish-v1/fish-mooncake-top-user.model');
-const FishEventXmas21ExchangeCommand = require('../command/model/fish-v1/fish-event-xmas21-exchange.command');
-const FishEventXmas21ExchangeModel = require('../command/model/fish-v1/fish-event-xmas21-exchange.model');
+const FishEventXmas21ExchangeCommand = require('../command/model/fish-v1/fish-event-xmas21-exchange.command');
+const FishEventXmas21ExchangeModel = require('../command/model/fish-v1/fish-event-xmas21-exchange.model');
 
 const NB_PROCESS_MSG = config.NB_PROCESS_MSG || 50;
 const INTERVAL_PROCESS_TIME = config.INTERVAL_PROCESS_TIME || 2000;
@@ -225,6 +225,16 @@ class FishMessageHandler extends MessageHandler{
             const fishEventMoonCakeResultCommand = new FishEventMoonCakeResultCommand({ data: fishMoonCake });
             if(fishEventMoonCakeResultCommand) {
               this.commandManager.push(fishEventMoonCakeResultCommand);
+            }
+          }
+
+          // xmas exchange
+          if (fishResultData.isEventXmas21Exchange()) {
+            const fishXmasExchange = FishEventXmas21ExchangeModel.fromFishResult(fishResultData);
+
+            const fishEventXmasRessultCommand = new FishEventXmas21ExchangeModel({ data: fishXmasExchange });
+            if(fishEventXmasRessultCommand) {
+              this.commandManager.push(fishEventXmasRessultCommand);
             }
           }
 
