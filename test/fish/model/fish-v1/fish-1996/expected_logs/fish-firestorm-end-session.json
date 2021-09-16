@@ -58,9 +58,7 @@
       "displayName": "USER 1",
       "userBrand": "xxx",
       "betIdsAggs": [],
-      "fishIds": [
-        49
-      ],
+      "fishIds": [49],
       "jpWinAmount": 0,
       "formatVersion": "1-0",
       "userInfo": {
@@ -80,28 +78,22 @@
             "subType4": "unknown"
           },
           "type": "fire-storm",
-          "count": 0,
+          "count": 1,
           "fishId": 49,
           "fishStatus": "WIN",
-          "unitAmount": 0,
-          "amount": 0,
-          "totalAmount": 0,
+          "unitAmount": 289000,
+          "amount": 289000,
+          "totalAmount": 289000,
           "totalRewardAmount": 0,
           "itemRewards": [],
           "skillRewards": [],
           "jackpotRewards": [],
           "eventRewards": [],
           "payout": 0,
-          "fishCount": 0,
+          "fishCount": 1,
           "itemRewardSummaries": [
-            {
-              "id": "multiple",
-              "value": 1
-            },
-            {
-              "id": "time",
-              "value": 14000
-            }
+            { "id": "multiple", "value": 1 },
+            { "id": "time", "value": 14000 }
           ]
         }
       ],

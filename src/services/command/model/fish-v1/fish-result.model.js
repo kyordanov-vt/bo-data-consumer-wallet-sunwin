@@ -1016,7 +1016,7 @@ class FishResultModel {
             const fishId = _.get(cont,'fKd');
             const fishIds = fishId ? [fishId] : [];
             const betAmount = 0; // cont.bAmt
-            let winAmount = cont.wAmt;
+            let winAmount = 0;
 
             // tranform item-summaries
             const itemRewardSummaries = [];
@@ -1043,13 +1043,16 @@ class FishResultModel {
                 type: specialType,
                 fishId: cont.fKd,
                 fishStatus: cont.status,
+                unitAmount: cont.wAmt,
+                amount: cont.wAmt,
                 // totalAmount: cont.wAmt,
                 // totalRewardAmount: 0,
                 // item-rewards
                 itemRewards,
                 itemRewardSummaries, // [ItemRewardSummary]
                 jackpotRewards,
-                fishCount: 0,
+                fishCount: 1,
+                count: 1,
                 // walletAmount : cont.walletAmt || 0
             })];
             winAmount += _.sumBy(winInfo, 'totalAmount');
