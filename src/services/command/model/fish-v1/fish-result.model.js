@@ -513,7 +513,7 @@ class FishResultModel {
                  * TODO: analyze and implement more in here
                  * */
                 if (
-                    ['1992', '1988'].includes(gameresult.iId) && 
+                    ['1992', '1988', '1996'].includes(gameresult.iId) && 
                     [BetInfo.TYPE.BOOM, BetInfo.TYPE.LAZER, BetInfo.TYPE.POISON, BetInfo.TYPE.DRILL].includes(specialType)
                 ) {
                     winInfo.push(new WinInfo({

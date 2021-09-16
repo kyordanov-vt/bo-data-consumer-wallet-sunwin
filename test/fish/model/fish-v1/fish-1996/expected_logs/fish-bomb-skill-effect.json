@@ -1,698 +1,366 @@
 [
-    {
-        "rawMsg": {
-            "message": {
-                "ver": 1,
-                "cat": "fish",
-                "sId": "ktf_1996",
-                "iId": "1996",
-                "svId": "6400",
-                "act": "Bet",
-                "uId": "user1",
-                "dn": "USER 1",
-                "uTp": "USER",
-                "gKd": "3",
-                "dId": "desk_0",
-                "psId": "2b19278c-12dd-49ac-ae6a-4d569de71fce",
-                "lTp": "Bomb",
-                "wTp": "main",
-                "cont": {
-                    "bAmt": 1000,
-                    "mulRe": 0,
-                    "wAmt": 171000,
-                    "bId": 50,
-                    "skId": 5,
-                    "skNa": "Bomb",
-                    "status": "WIN",
-                    "tiUtc": 1629606230216,
-                    "mulg": 1,
-                    "time": 0,
-                    "count": 0,
-                    "cWallet": 91257201,
-                    "pWallet": 99701150,
-                    "cJPAmt": 0,
-                    "dt": [
-                        {
-                            "wAmt": 2000,
-                            "pay": 2,
-                            "fKd": 1,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 2000,
-                            "pay": 2,
-                            "fKd": 1,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 2000,
-                            "pay": 2,
-                            "fKd": 1,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 2000,
-                            "pay": 2,
-                            "fKd": 1,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 2000,
-                            "pay": 2,
-                            "fKd": 1,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 2000,
-                            "pay": 2,
-                            "fKd": 1,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 2000,
-                            "pay": 2,
-                            "fKd": 1,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 2000,
-                            "pay": 2,
-                            "fKd": 1,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 2000,
-                            "pay": 2,
-                            "fKd": 1,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 2000,
-                            "pay": 2,
-                            "fKd": 1,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 2000,
-                            "pay": 2,
-                            "fKd": 1,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 2000,
-                            "pay": 2,
-                            "fKd": 1,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 2000,
-                            "pay": 2,
-                            "fKd": 1,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 3000,
-                            "pay": 3,
-                            "fKd": 2,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 3000,
-                            "pay": 3,
-                            "fKd": 2,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 3000,
-                            "pay": 3,
-                            "fKd": 2,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 3000,
-                            "pay": 3,
-                            "fKd": 2,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 3000,
-                            "pay": 3,
-                            "fKd": 2,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 3000,
-                            "pay": 3,
-                            "fKd": 2,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 3000,
-                            "pay": 3,
-                            "fKd": 2,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 3000,
-                            "pay": 3,
-                            "fKd": 2,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 3000,
-                            "pay": 3,
-                            "fKd": 2,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 3000,
-                            "pay": 3,
-                            "fKd": 2,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 3000,
-                            "pay": 3,
-                            "fKd": 2,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 3000,
-                            "pay": 3,
-                            "fKd": 2,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 3000,
-                            "pay": 3,
-                            "fKd": 2,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 3000,
-                            "pay": 3,
-                            "fKd": 2,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 3000,
-                            "pay": 3,
-                            "fKd": 2,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 3000,
-                            "pay": 3,
-                            "fKd": 2,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 3000,
-                            "pay": 3,
-                            "fKd": 2,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 3000,
-                            "pay": 3,
-                            "fKd": 2,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 3000,
-                            "pay": 3,
-                            "fKd": 2,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 3000,
-                            "pay": 3,
-                            "fKd": 2,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 3000,
-                            "pay": 3,
-                            "fKd": 2,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 3000,
-                            "pay": 3,
-                            "fKd": 2,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 3000,
-                            "pay": 3,
-                            "fKd": 2,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 3000,
-                            "pay": 3,
-                            "fKd": 2,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 3000,
-                            "pay": 3,
-                            "fKd": 2,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 3000,
-                            "pay": 3,
-                            "fKd": 2,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 3000,
-                            "pay": 3,
-                            "fKd": 2,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 3000,
-                            "pay": 3,
-                            "fKd": 2,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 3000,
-                            "pay": 3,
-                            "fKd": 2,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 3000,
-                            "pay": 3,
-                            "fKd": 2,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 3000,
-                            "pay": 3,
-                            "fKd": 2,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 0,
-                            "pay": 8,
-                            "fKd": 7,
-                            "status": "LOSE"
-                        },
-                        {
-                            "wAmt": 0,
-                            "pay": 10,
-                            "fKd": 9,
-                            "status": "LOSE"
-                        },
-                        {
-                            "wAmt": 10000,
-                            "pay": 10,
-                            "fKd": 9,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 0,
-                            "pay": 10,
-                            "fKd": 11,
-                            "status": "LOSE"
-                        },
-                        {
-                            "wAmt": 0,
-                            "pay": 10,
-                            "fKd": 9,
-                            "status": "LOSE"
-                        },
-                        {
-                            "wAmt": 12000,
-                            "pay": 12,
-                            "fKd": 13,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 0,
-                            "pay": 12,
-                            "fKd": 13,
-                            "status": "LOSE"
-                        },
-                        {
-                            "wAmt": 0,
-                            "pay": 20,
-                            "fKd": 11,
-                            "status": "LOSE"
-                        },
-                        {
-                            "wAmt": 0,
-                            "pay": 22,
-                            "fKd": 19,
-                            "status": "LOSE"
-                        },
-                        {
-                            "wAmt": 0,
-                            "pay": 22,
-                            "fKd": 19,
-                            "status": "LOSE"
-                        },
-                        {
-                            "wAmt": 0,
-                            "pay": 30,
-                            "fKd": 20,
-                            "status": "LOSE"
-                        },
-                        {
-                            "wAmt": 0,
-                            "pay": 30,
-                            "fKd": 21,
-                            "status": "LOSE"
-                        },
-                        {
-                            "wAmt": 30000,
-                            "pay": 30,
-                            "fKd": 21,
-                            "status": "WIN"
-                        },
-                        {
-                            "wAmt": 0,
-                            "pay": 45,
-                            "fKd": 20,
-                            "status": "LOSE"
-                        },
-                        {
-                            "wAmt": 0,
-                            "pay": 45,
-                            "fKd": 22,
-                            "status": "LOSE"
-                        },
-                        {
-                            "wAmt": 0,
-                            "pay": 45,
-                            "fKd": 21,
-                            "status": "LOSE"
-                        },
-                        {
-                            "wAmt": 0,
-                            "pay": 60,
-                            "fKd": 22,
-                            "status": "LOSE"
-                        },
-                        {
-                            "wAmt": 0,
-                            "pay": 80,
-                            "fKd": 22,
-                            "status": "LOSE"
-                        },
-                        {
-                            "wAmt": 0,
-                            "pay": 100,
-                            "fKd": 23,
-                            "status": "LOSE"
-                        },
-                        {
-                            "wAmt": 0,
-                            "pay": 300,
-                            "fKd": 30,
-                            "status": "LOSE"
-                        }
-                    ]
-                }
-            }
+  {
+    "rawMsg": {
+      "message": {
+        "ver": 1,
+        "cat": "fish",
+        "sId": "ktf_1996",
+        "iId": "1996",
+        "svId": "6400",
+        "act": "Bet",
+        "uId": "user1",
+        "dn": "USER 1",
+        "uTp": "USER",
+        "gKd": "3",
+        "dId": "desk_0",
+        "psId": "2b19278c-12dd-49ac-ae6a-4d569de71fce",
+        "lTp": "Bomb",
+        "wTp": "main",
+        "cont": {
+          "fKd": 43,
+          "bAmt": 1000,
+          "mulRe": 0,
+          "wAmt": 171000,
+          "bId": 50,
+          "skId": 5,
+          "skNa": "Bomb",
+          "status": "WIN",
+          "tiUtc": 1629606230216,
+          "mulg": 1,
+          "time": 0,
+          "count": 0,
+          "cWallet": 91257201,
+          "pWallet": 99701150,
+          "cJPAmt": 0,
+          "dt": [
+            { "wAmt": 2000, "pay": 2, "fKd": 1, "status": "WIN" },
+            { "wAmt": 2000, "pay": 2, "fKd": 1, "status": "WIN" },
+            { "wAmt": 2000, "pay": 2, "fKd": 1, "status": "WIN" },
+            { "wAmt": 2000, "pay": 2, "fKd": 1, "status": "WIN" },
+            { "wAmt": 2000, "pay": 2, "fKd": 1, "status": "WIN" },
+            { "wAmt": 2000, "pay": 2, "fKd": 1, "status": "WIN" },
+            { "wAmt": 2000, "pay": 2, "fKd": 1, "status": "WIN" },
+            { "wAmt": 2000, "pay": 2, "fKd": 1, "status": "WIN" },
+            { "wAmt": 2000, "pay": 2, "fKd": 1, "status": "WIN" },
+            { "wAmt": 2000, "pay": 2, "fKd": 1, "status": "WIN" },
+            { "wAmt": 2000, "pay": 2, "fKd": 1, "status": "WIN" },
+            { "wAmt": 2000, "pay": 2, "fKd": 1, "status": "WIN" },
+            { "wAmt": 2000, "pay": 2, "fKd": 1, "status": "WIN" },
+            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
+            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
+            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
+            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
+            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
+            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
+            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
+            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
+            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
+            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
+            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
+            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
+            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
+            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
+            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
+            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
+            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
+            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
+            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
+            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
+            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
+            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
+            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
+            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
+            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
+            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
+            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
+            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
+            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
+            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
+            { "wAmt": 3000, "pay": 3, "fKd": 2, "status": "WIN" },
+            { "wAmt": 0, "pay": 8, "fKd": 7, "status": "LOSE" },
+            { "wAmt": 0, "pay": 10, "fKd": 9, "status": "LOSE" },
+            { "wAmt": 10000, "pay": 10, "fKd": 9, "status": "WIN" },
+            { "wAmt": 0, "pay": 10, "fKd": 11, "status": "LOSE" },
+            { "wAmt": 0, "pay": 10, "fKd": 9, "status": "LOSE" },
+            { "wAmt": 12000, "pay": 12, "fKd": 13, "status": "WIN" },
+            { "wAmt": 0, "pay": 12, "fKd": 13, "status": "LOSE" },
+            { "wAmt": 0, "pay": 20, "fKd": 11, "status": "LOSE" },
+            { "wAmt": 0, "pay": 22, "fKd": 19, "status": "LOSE" },
+            { "wAmt": 0, "pay": 22, "fKd": 19, "status": "LOSE" },
+            { "wAmt": 0, "pay": 30, "fKd": 20, "status": "LOSE" },
+            { "wAmt": 0, "pay": 30, "fKd": 21, "status": "LOSE" },
+            { "wAmt": 30000, "pay": 30, "fKd": 21, "status": "WIN" },
+            { "wAmt": 0, "pay": 45, "fKd": 20, "status": "LOSE" },
+            { "wAmt": 0, "pay": 45, "fKd": 22, "status": "LOSE" },
+            { "wAmt": 0, "pay": 45, "fKd": 21, "status": "LOSE" },
+            { "wAmt": 0, "pay": 60, "fKd": 22, "status": "LOSE" },
+            { "wAmt": 0, "pay": 80, "fKd": 22, "status": "LOSE" },
+            { "wAmt": 0, "pay": 100, "fKd": 23, "status": "LOSE" },
+            { "wAmt": 0, "pay": 300, "fKd": 30, "status": "LOSE" }
+          ]
+        }
+      }
+    },
+    "msg": {
+      "serviceId": "1996",
+      "sessionId": "2b19278c-12dd-49ac-ae6a-4d569de71fce",
+      "sessionStatus": "win",
+      "fishStatus": null,
+      "sessionType": "boom",
+      "timestamp": 1629606230216,
+      "totalBullet": 1,
+      "userId": "user1",
+      "refFishId": 43,
+      "winAmount": 171000,
+      "betAmount": 0,
+      "winloss": 171000,
+      "tableType": "vip",
+      "tableId": "desk_0",
+      "fireType": 0,
+      "metaData": {},
+      "cWalletAmount": 91257201,
+      "pWalletAmount": 99701150,
+      "walletType": "main",
+      "cJPAmount": 0,
+      "userType": "user",
+      "displayName": "USER 1",
+      "userBrand": "xxx",
+      "betIdsAggs": [{ "betId": "boom", "count": 1 }],
+      "fishIds": [
+        "1",
+        "2",
+        "7",
+        "9",
+        "11",
+        "13",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "30"
+      ],
+      "winFishDetails": [
+        { "fishId": "1", "winAmount": 26000, "betId": 50, "betAmount": 1000 },
+        { "fishId": "2", "winAmount": 93000, "betId": 50, "betAmount": 1000 },
+        { "fishId": "9", "winAmount": 10000, "betId": 50, "betAmount": 1000 },
+        { "fishId": "13", "winAmount": 12000, "betId": 50, "betAmount": 1000 },
+        { "fishId": "21", "winAmount": 30000, "betId": 50, "betAmount": 1000 }
+      ],
+      "jpWinAmount": 0,
+      "formatVersion": "1-0",
+      "userInfo": {
+        "userId": "user1",
+        "userType": "user",
+        "userBrand": "xxx",
+        "displayName": "USER 1"
+      },
+      "betInfo": [
+        {
+          "betId": 50,
+          "type": "boom",
+          "unitAmount": 1000,
+          "amount": 0,
+          "fishId": "1",
+          "fishCount": 13
         },
-        "msg": {
-            "serviceId": "1996",
-            "sessionId": "2b19278c-12dd-49ac-ae6a-4d569de71fce",
-            "sessionStatus": "win",
-            "fishStatus": null,
-            "sessionType": "boom",
-            "timestamp": 1629606230216,
-            "totalBullet": 1,
-            "userId": "user1",
-            "refFishId": 43,
-            "winAmount": 171000,
-            "betAmount": 0,
-            "winloss": 171000,
-            "tableType": "vip",
-            "tableId": "desk_0",
-            "fireType": 0,
-            "metaData": {},
-            "userType": "user",
-            "displayName": "USER 1",
-            "userBrand": "xxx",
-            "betIdsAggs": [
-                {
-                    "betId": "boom",
-                    "count": 1
-                }
-            ],
-            "fishIds": [
-                "1",
-                "2",
-                "7",
-                "9",
-                "11",
-                "13",
-                "19",
-                "20",
-                "21",
-                "22",
-                "23",
-                "30"
-            ],
-            "winFishDetails": [
-                {
-                    "fishId": "1",
-                    "winAmount": 26000,
-                    "betId": 50,
-                    "betAmount": 1000
-                },
-                {
-                    "fishId": "2",
-                    "winAmount": 93000,
-                    "betId": 50,
-                    "betAmount": 1000
-                },
-                {
-                    "fishId": "9",
-                    "winAmount": 10000,
-                    "betId": 50,
-                    "betAmount": 1000
-                },
-                {
-                    "fishId": "13",
-                    "winAmount": 12000,
-                    "betId": 50,
-                    "betAmount": 1000
-                },
-                {
-                    "fishId": "21",
-                    "winAmount": 30000,
-                    "betId": 50,
-                    "betAmount": 1000
-                }
-            ],
-            "jpWinAmount": 0,
-            "formatVersion": "1-0",
-            "userInfo": {
-                "userId": "user1",
-                "userType": "user",
-                "userBrand": "xxx",
-                "displayName": "USER 1"
-            },
-            "betInfo": [
-                {
-                    "betId": 50,
-                    "type": "boom",
-                    "unitAmount": 1000,
-                    "amount": 0,
-                    "fishId": "1",
-                    "fishCount": 13
-                },
-                {
-                    "betId": 50,
-                    "type": "boom",
-                    "unitAmount": 1000,
-                    "amount": 0,
-                    "fishId": "2",
-                    "fishCount": 31
-                },
-                {
-                    "betId": 50,
-                    "type": "boom",
-                    "unitAmount": 1000,
-                    "amount": 0,
-                    "fishId": "7",
-                    "fishCount": 1
-                },
-                {
-                    "betId": 50,
-                    "type": "boom",
-                    "unitAmount": 1000,
-                    "amount": 0,
-                    "fishId": "9",
-                    "fishCount": 3
-                },
-                {
-                    "betId": 50,
-                    "type": "boom",
-                    "unitAmount": 1000,
-                    "amount": 0,
-                    "fishId": "11",
-                    "fishCount": 2
-                },
-                {
-                    "betId": 50,
-                    "type": "boom",
-                    "unitAmount": 1000,
-                    "amount": 0,
-                    "fishId": "13",
-                    "fishCount": 2
-                },
-                {
-                    "betId": 50,
-                    "type": "boom",
-                    "unitAmount": 1000,
-                    "amount": 0,
-                    "fishId": "19",
-                    "fishCount": 2
-                },
-                {
-                    "betId": 50,
-                    "type": "boom",
-                    "unitAmount": 1000,
-                    "amount": 0,
-                    "fishId": "20",
-                    "fishCount": 2
-                },
-                {
-                    "betId": 50,
-                    "type": "boom",
-                    "unitAmount": 1000,
-                    "amount": 0,
-                    "fishId": "21",
-                    "fishCount": 3
-                },
-                {
-                    "betId": 50,
-                    "type": "boom",
-                    "unitAmount": 1000,
-                    "amount": 0,
-                    "fishId": "22",
-                    "fishCount": 3
-                },
-                {
-                    "betId": 50,
-                    "type": "boom",
-                    "unitAmount": 1000,
-                    "amount": 0,
-                    "fishId": "23",
-                    "fishCount": 1
-                },
-                {
-                    "betId": 50,
-                    "type": "boom",
-                    "unitAmount": 1000,
-                    "amount": 0,
-                    "fishId": "30",
-                    "fishCount": 1
-                }
-            ],
-            "winInfo": [
-                {
-                    "betId": 50,
-                    "type": "boom",
-                    "count": 1,
-                    "fishId": "1",
-                    "fishStatus": "win",
-                    "unitAmount": 2000,
-                    "amount": 26000,
-                    "totalAmount": 26000,
-                    "totalRewardAmount": 0,
-                    "itemRewards": [],
-                    "skillRewards": [],
-                    "jackpotRewards": [],
-                    "eventRewards": [],
-                    "payout": 0,
-                    "fishCount": 13
-                },
-                {
-                    "betId": 50,
-                    "type": "boom",
-                    "count": 1,
-                    "fishId": "2",
-                    "fishStatus": "win",
-                    "unitAmount": 3000,
-                    "amount": 93000,
-                    "totalAmount": 93000,
-                    "totalRewardAmount": 0,
-                    "itemRewards": [],
-                    "skillRewards": [],
-                    "jackpotRewards": [],
-                    "eventRewards": [],
-                    "payout": 0,
-                    "fishCount": 31
-                },
-                {
-                    "betId": 50,
-                    "type": "boom",
-                    "count": 1,
-                    "fishId": "9",
-                    "fishStatus": "win",
-                    "unitAmount": 10000,
-                    "amount": 10000,
-                    "totalAmount": 10000,
-                    "totalRewardAmount": 0,
-                    "itemRewards": [],
-                    "skillRewards": [],
-                    "jackpotRewards": [],
-                    "eventRewards": [],
-                    "payout": 0,
-                    "fishCount": 1
-                },
-                {
-                    "betId": 50,
-                    "type": "boom",
-                    "count": 1,
-                    "fishId": "13",
-                    "fishStatus": "win",
-                    "unitAmount": 12000,
-                    "amount": 12000,
-                    "totalAmount": 12000,
-                    "totalRewardAmount": 0,
-                    "itemRewards": [],
-                    "skillRewards": [],
-                    "jackpotRewards": [],
-                    "eventRewards": [],
-                    "payout": 0,
-                    "fishCount": 1
-                },
-                {
-                    "betId": 50,
-                    "type": "boom",
-                    "count": 1,
-                    "fishId": "21",
-                    "fishStatus": "win",
-                    "unitAmount": 30000,
-                    "amount": 30000,
-                    "totalAmount": 30000,
-                    "totalRewardAmount": 0,
-                    "itemRewards": [],
-                    "skillRewards": [],
-                    "jackpotRewards": [],
-                    "eventRewards": [],
-                    "payout": 0,
-                    "fishCount": 1
-                }
-            ],
-            "isSkipped": false,
-            "gameKind": "3",
-            "cWalletAmount": 91257201,
-            "pWalletAmount": 99701150,
-            "walletType": "main",
-            "cJPAmount": 0
+        {
+          "betId": 50,
+          "type": "boom",
+          "unitAmount": 1000,
+          "amount": 0,
+          "fishId": "2",
+          "fishCount": 31
         },
-        "transformVersion": "2.0",
-        "_isValid": true
-    }
+        {
+          "betId": 50,
+          "type": "boom",
+          "unitAmount": 1000,
+          "amount": 0,
+          "fishId": "7",
+          "fishCount": 1
+        },
+        {
+          "betId": 50,
+          "type": "boom",
+          "unitAmount": 1000,
+          "amount": 0,
+          "fishId": "9",
+          "fishCount": 3
+        },
+        {
+          "betId": 50,
+          "type": "boom",
+          "unitAmount": 1000,
+          "amount": 0,
+          "fishId": "11",
+          "fishCount": 2
+        },
+        {
+          "betId": 50,
+          "type": "boom",
+          "unitAmount": 1000,
+          "amount": 0,
+          "fishId": "13",
+          "fishCount": 2
+        },
+        {
+          "betId": 50,
+          "type": "boom",
+          "unitAmount": 1000,
+          "amount": 0,
+          "fishId": "19",
+          "fishCount": 2
+        },
+        {
+          "betId": 50,
+          "type": "boom",
+          "unitAmount": 1000,
+          "amount": 0,
+          "fishId": "20",
+          "fishCount": 2
+        },
+        {
+          "betId": 50,
+          "type": "boom",
+          "unitAmount": 1000,
+          "amount": 0,
+          "fishId": "21",
+          "fishCount": 3
+        },
+        {
+          "betId": 50,
+          "type": "boom",
+          "unitAmount": 1000,
+          "amount": 0,
+          "fishId": "22",
+          "fishCount": 3
+        },
+        {
+          "betId": 50,
+          "type": "boom",
+          "unitAmount": 1000,
+          "amount": 0,
+          "fishId": "23",
+          "fishCount": 1
+        },
+        {
+          "betId": 50,
+          "type": "boom",
+          "unitAmount": 1000,
+          "amount": 0,
+          "fishId": "30",
+          "fishCount": 1
+        }
+      ],
+      "winInfo": [
+        {
+          "betId": 50,
+          "type": "boom",
+          "count": 1,
+          "fishId": "1",
+          "fishStatus": "win",
+          "unitAmount": 2000,
+          "amount": 26000,
+          "totalAmount": 26000,
+          "totalRewardAmount": 0,
+          "itemRewards": [],
+          "skillRewards": [],
+          "jackpotRewards": [],
+          "eventRewards": [],
+          "payout": 0,
+          "fishCount": 13
+        },
+        {
+          "betId": 50,
+          "type": "boom",
+          "count": 1,
+          "fishId": "2",
+          "fishStatus": "win",
+          "unitAmount": 3000,
+          "amount": 93000,
+          "totalAmount": 93000,
+          "totalRewardAmount": 0,
+          "itemRewards": [],
+          "skillRewards": [],
+          "jackpotRewards": [],
+          "eventRewards": [],
+          "payout": 0,
+          "fishCount": 31
+        },
+        {
+          "betId": 50,
+          "type": "boom",
+          "count": 1,
+          "fishId": "9",
+          "fishStatus": "win",
+          "unitAmount": 10000,
+          "amount": 10000,
+          "totalAmount": 10000,
+          "totalRewardAmount": 0,
+          "itemRewards": [],
+          "skillRewards": [],
+          "jackpotRewards": [],
+          "eventRewards": [],
+          "payout": 0,
+          "fishCount": 1
+        },
+        {
+          "betId": 50,
+          "type": "boom",
+          "count": 1,
+          "fishId": "13",
+          "fishStatus": "win",
+          "unitAmount": 12000,
+          "amount": 12000,
+          "totalAmount": 12000,
+          "totalRewardAmount": 0,
+          "itemRewards": [],
+          "skillRewards": [],
+          "jackpotRewards": [],
+          "eventRewards": [],
+          "payout": 0,
+          "fishCount": 1
+        },
+        {
+          "betId": 50,
+          "type": "boom",
+          "count": 1,
+          "fishId": "21",
+          "fishStatus": "win",
+          "unitAmount": 30000,
+          "amount": 30000,
+          "totalAmount": 30000,
+          "totalRewardAmount": 0,
+          "itemRewards": [],
+          "skillRewards": [],
+          "jackpotRewards": [],
+          "eventRewards": [],
+          "payout": 0,
+          "fishCount": 1
+        },
+        {
+          "betId": 50,
+          "type": "bullet",
+          "count": 1,
+          "fishId": 43,
+          "fishStatus": "win",
+          "unitAmount": 171000,
+          "amount": 171000,
+          "totalAmount": 171000,
+          "totalRewardAmount": 0,
+          "itemRewards": [],
+          "skillRewards": [],
+          "jackpotRewards": [],
+          "eventRewards": [],
+          "payout": 0,
+          "fishCount": 1
+        }
+      ],
+      "isSkipped": false,
+      "gameKind": "3"
+    },
+    "transformVersion": "2.0",
+    "_isValid": true
+  }
 ]
