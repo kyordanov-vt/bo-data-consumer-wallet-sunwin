@@ -773,17 +773,29 @@ class FishResultModel {
         //Xmas21 itemsReward
         let totalXmas21RewardAmount = 0;
         const wonItemIdXmas = _.get(eventXmasInfo, 'wonItemId');
+        const dicePointXmas = _.get(eventXmasInfo, 'type');
         const wAmt = wonItemIdXmas && _.get(eventXmasInfo, 'wAmt', 0);
         if(isXmasEvent && (wonItemIdXmas || wAmt > 0)) {
           //item
-          itemRewards.push({
-            id: eventXmasInfo.id,
-            type: wonItemIdXmas,
-            unitAmount: eventXmasInfo.reward,
-            amount: eventXmasInfo.wAmt,
-            count: 1,
-          });
-          totalXmas21RewardAmount = eventXmasInfo.wAmt;
+          const items = [
+            {
+                id: eventXmasInfo.id,
+                type: wonItemIdXmas,
+                unitAmount: eventXmasInfo.reward,
+                amount: eventXmasInfo.wAmt,
+                count: 1,
+            }, 
+            {
+                id: eventXmasInfo.id + '-dice-point',
+                type: dicePointXmas,
+                unitAmount: 0,
+                amount: 0,
+                count: 1,
+            }
+        ];
+        //item
+        itemRewards.push(...items);
+        totalXmas21RewardAmount = eventXmasInfo.wAmt;
       }
           
         const totalRewardAmount = _.isEmpty(itemRewards) ? 0 : _.sumBy(itemRewards, 'amount');
