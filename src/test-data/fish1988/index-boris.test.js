@@ -23,9 +23,75 @@ const serverReload = require('../../lib/server')(config.FISH_SERVER_PORT);
 // new Rule Boris
 // Ticket BO-617
 // boris - command
-const msg = {"lTp":"Normal","ver":1,"cat":"fish","sId":"ktf_1988","iId":"1988","svId":"61210","act":"Bet","conts":[{"bId":130,"bAmt":100000,"jpAmt":30002100,"fKd":0,"fcate":"normal-fish","payout":2,"status":"LOSE","wAmt":0,"frTy":0,"rTyp":1,"rIdx":0,"brTi":3951187,"srTi":1622015878308,"tiUtc":1622019829495,"skInf":{"skId":0,"prog":0,"score":0,"lvl":0,"per":0},"items":[]},{"bId":130,"bAmt":100000,"jpAmt":30002500,"fKd":63,"fcate":"boss-boris","payout":0,"status":"LOSE","wAmt":0,"frTy":2,"rTyp":1,"rIdx":0,"brTi":3954296,"srTi":1622015878308,"tiUtc":1622019832605,"skInf":{"skId":0,"prog":0,"score":0,"lvl":0,"per":0},"items":[{"id":"boris-item","type":1,"count":1,"refType":"bullet","unitAmount":50000,"amount":50000}]},{"bId":130,"bAmt":100000,"jpAmt":30002500,"fKd":63,"fcate":"boss-boris","payout":0,"status":"LOSE","wAmt":0,"frTy":2,"rTyp":1,"rIdx":0,"brTi":3954477,"srTi":1622015878308,"tiUtc":1622019832785,"skInf":{"skId":0,"prog":0,"score":0,"lvl":0,"per":0},"items":[{"id":"boris-item","type":2,"count":1,"refType":"bullet","unitAmount":125000,"amount":125000}]}],"uId":"ktek_user1188","dn":" HL","uTp":"USER","gKd":"3","dId":"8d7b8252-b953-4aa1-8302-dbcb513687cc","psId":"22f834ee-949d-4ff7-b8b7-506f0517c595","kafkaInfo":{"key":"default","offset":1142556,"partition":0,"timestamp":1622019835965,"topic":"staging-fish-v2"}};
 
-// boris - BorisEndSession
-// const msg = { "ver": 1,"cat": "fish","sId": "ktf_1988","iId": "1988","svId": "61210","act": "Bet","uId": "ktek_user1188","dn": " HL","uTp": "USER","gKd": "3","dId": "8d7b8252-b953-4aa1-8302-dbcb513687cc","psId": "ac4255f5-c9ed-41fd-b9e7-7f7b02006b37","lTp": "BorisEndSession","cont": { "walletAmt": 560836971,"wAmt": 53284900,"jpAmt": 30009899.999999996,"xAmt": 30009899.999999996,"xPer": 0.9999999999999999,"fKd": 63,"status": "WIN","tiUtc": 1622024991965,"items": [ ],"jpInf": [ { "jpId": "TPDD1988_JP_GRAND","jpAmt": 30009899.999999996,"wti": 1622024991000,"jpPer": 0.9999999999999999,"wAmt": 30009899.999999996}]},"kafkaInfo": { "key": "default","offset": 1147727,"partition": 0,"timestamp": 1622024991965,"topic": "staging-fish-v2"}};
+// win boris
+const mes = {
+  message: {
+    ver: 1,
+    cat: "fish",
+    sId: "ktf_1988",
+    iId: "1988",
+    svId: "61220",
+    act: "Bet",
+    uId: "ktek_user1000",
+    dn: "DDarkness",
+    uTp: "USER",
+    gKd: "3",
+    dId: "61220_1",
+    psId: "47d64ad4-ed9e-4b32-9ea4-22723d322142",
+    lTp: "BorisEndSession",
+    cont: {
+      meta: { boris: { listCurrentItems: [1, 2, 3, 4, 5, 6, 7] } },
+      walletAmt: 9902589900,
+      wAmt: 0,
+      jpAmt: 30302000,
+      fKd: 63,
+      status: "WIN",
+      tiUtc: 1632309882472,
+      items: [],
+      jpInf: [
+        { jpId: "TPDD1988_JP_GRAND", jpAmt: 30302000, wti: 1632309882000 },
+      ],
+      cWallet: 9902589900,
+      cJPAmt: 30302000,
+    },
+    kafkaInfo: { topic: "staging-fish-v2", partition: 0, offset: "21161608" },
+  },
+};
 
-new FishMessageHandler().processData(msg, {msg});
+// not win boris
+const mes2 = {
+  message: {
+    ver: 1,
+    cat: "fish",
+    sId: "ktf_1988",
+    iId: "1988",
+    svId: "61200",
+    act: "Bet",
+    uId: "ktek_user1111",
+    dn: "Ktek U.1111",
+    uTp: "USER",
+    gKd: "3",
+    dId: "61200_1",
+    psId: "20a0cfb3-3103-4a46-b5b7-38a80ea1eb38",
+    lTp: "BorisEndSession",
+    cont: {
+      meta: { boris: { listCurrentItems: [1, 2, 3, 4, 5, 7] } },
+      walletAmt: 951381200,
+      wAmt: 0,
+      jpAmt: 0,
+      fKd: 63,
+      status: "WIN",
+      tiUtc: 1632304925075,
+      items: [],
+      jpInf: [],
+      cWallet: 951381200,
+      cJPAmt: 45243160,
+    },
+    kafkaInfo: { topic: "staging-fish-v2", partition: 0, offset: "21161064" },
+  },
+};
+  
+new FishMessageHandler().processData(mes.message, mes)
+
+

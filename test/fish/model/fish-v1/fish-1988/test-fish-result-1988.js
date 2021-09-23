@@ -328,12 +328,12 @@ async function testNormalFishBorisWinItems() {
 async function testNormalFishBorisWinJackpot() {
     const funcName = `${SERVICE}${arguments.callee.name}`;
 
-    const normal_fish_1_1 = {"ver":1,"cat":"fish","sId":"ktf_1988","iId":"1988","svId":"61210","act":"Bet","uId":"user1","dn":"USER 1","uTp":"USER","gKd":"3","dId":"1187cead-0a79-4a01-9e94-c3a8be848439","psId":"1be07d90-26f8-40ea-bd19-6993c0d86585","lTp":"BorisEndSession","cont":{"cWallet":102041283611,"wAmt":0,"jpAmt":100045400,"xAmt":100045400,"xPer":1,"fKd":63,"status":"WIN","tiUtc":1623121165558,"items":[],"jpInf":[{"jpId":"TPDD1988_JP_GRAND","jpAmt":100045400,"wti":1623121165000,"jpPer":1,"wAmt":100045400}]}};
+    const normal_fish_1_1 = {"ver":1,"cat":"fish","sId":"ktf_1988","iId":"1988","svId":"61220","act":"Bet","uId":"ktek_user1000","dn":"DDarkness","uTp":"USER","gKd":"3","dId":"61220_1","psId":"47d64ad4-ed9e-4b32-9ea4-22723d322142","lTp":"BorisEndSession","cont":{"meta":{"boris":{"listCurrentItems":[1,2,3,4,5,6,7]}},"walletAmt":9902589900,"wAmt":0,"jpAmt":30302000,"fKd":63,"status":"WIN","tiUtc":1632309882472,"items":[],"jpInf":[{"jpId":"TPDD1988_JP_GRAND","jpAmt":30302000,"wti":1632309882000}],"cWallet":9902589900,"cJPAmt":30302000},"kafkaInfo":{"topic":"staging-fish-v2","partition":0,"offset":"21161608"}};
     const normal_fish_1_1_raw_message = {message : normal_fish_1_1};
     const normal_fish_1_1_expected = require('./expected_logs/normal-fish-boris-win-jackpot.json');
     const fish_log_output = await FishResultV1.buildV1(normal_fish_1_1, normal_fish_1_1_raw_message);
     const normal_fish_1_1_output_cloned = JSON.parse(JSON.stringify(fish_log_output));
-    
+  
     fish_log_output.forEach( fishResultData => {
         compareRawMessage(fishResultData, normal_fish_1_1_raw_message);
         testModelFish(fishResultData, SERVICE, funcName);

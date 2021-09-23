@@ -1038,6 +1038,13 @@ class FishResultModel {
             const jackpotRewards = !_.isEmpty(cont.jpInf) ? cont.jpInf.map(transformJackpotReward): [];
             const jpWinAmount = _.sumBy(jackpotRewards, 'winAmount');
 
+            let fishCount = 1, count = 1;
+            const { DRAGON, BORIS} = BetInfo.TYPE; 
+            if ([DRAGON, BORIS].includes(specialType) && jpWinAmount === 0) {
+              fishCount = 0;
+              count = 0;
+            }
+
             const winInfo = [new WinInfo({
                 betId: cont.bId || 0,
                 type: specialType,
@@ -1050,9 +1057,9 @@ class FishResultModel {
                 // item-rewards
                 itemRewards,
                 itemRewardSummaries, // [ItemRewardSummary]
-                jackpotRewards,
-                fishCount: 1,
-                count: 1,
+                jackpotRewards, 
+                fishCount,
+                count,
                 // walletAmount : cont.walletAmt || 0
             })];
             winAmount += _.sumBy(winInfo, 'totalAmount');
@@ -1383,7 +1390,7 @@ function transformJackpotReward(data) {
         id: data.jpId,
         bulletMultiple : data.bmul || 0,
         type :data.type || UNKNOWN, // 1 2 3 4 5 6 7
-        winAmount: data.wAmt || 0,
+        winAmount: data.wAmt || data.jpAmt || 0, 
         amount: data.jpAmt || 0,
         winTime: data.wti || 0
     }
