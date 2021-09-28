@@ -677,6 +677,7 @@ class FishResultModel {
                 numOfRoll: eventXmasInfo.numOfRoll,
                 isWin: eventXmasInfo.isWin,
                 node: eventXmasInfo.node,
+                currentNode: eventXmasInfo.curNode,
                 wonItemId: eventXmasInfo.wonItemId,
                 wAmt: eventXmasInfo.wAmt,
                 betAmt:  _.get(gameresult, 'logInfo.result.betAmt', 0),
