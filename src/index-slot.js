@@ -17,5 +17,5 @@ const slotSubscribeLog = new SubscribeLog(
     ['kts_6999', 'kts_6998'],
     'bo-forward-retry'
 );
-serverReload.addHandler(slotSubscribeLog);
+serverReload.addHandler(slotSubscribeLog); 
 slotSubscribeLog.start();

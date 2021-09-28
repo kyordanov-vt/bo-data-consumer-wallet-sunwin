@@ -184,6 +184,9 @@ async function runInitES() {
     const activityLogMapping = {"log":{"properties":{"description":{"enabled":false},"resultDesc":{"enabled":false},"metaData":{"enabled":false},"actorId":{"type":"keyword"},"system":{"type":"keyword"},"feature":{"type":"keyword"},"newObject":{"enabled":false},"action":{"type":"keyword"},"objectName":{"type":"keyword"},"oldObject":{"enabled":false},"time":{"type":"date"},"actionDesc":{"enabled":false},"objectId":{"type":"keyword"}}}};
     await initEs('activity-log-template', 'activity-log-*', 'activity-log', activityLogMapping, '1s', true, TIME_FRAME_FORMAT.WEEK);
 
+    const slotEventsMappings = { log: { properties: { betId: { type: "keyword" }, sessionId: { type: "keyword" }, serviceId: { type: "keyword" }, userId: { type: "keyword" }, userType: { type: "keyword" }, userBrand: { type: "keyword" }, displayName: { "enabled":false }, time: { type: "date" }, totalBet: { type: "double" }, totalWin: { type: "double" }}}};
+    await initEs('slot-events-template', 'slot-events', 'slot-events-alias', slotEventsMappings, '60s', true, TIME_FRAME_FORMAT.NONE);
+
     redisClient.quit();
 
     console.log('Done......');

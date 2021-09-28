@@ -346,9 +346,12 @@ class SlotResultModel {
     return (userId && userId.includes('botslot')) || (userType === 'bot');
   }
 
-   // 
   checkGambleMode() {
     return _.get(this, 'msg.mode', '') === SLOT_MODE_MAPPING.GambleGame && _.get(this, 'msg.level', '') > 0;
+  }
+
+  isSlotEvent() {
+    return this.msg && this.msg.isFinished && this.msg.extraData && this.msg.extraData.subState === 21;
   }
 
   setValid(isValid) {
