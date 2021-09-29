@@ -129,7 +129,8 @@ class SlotResultModel {
 
           const metaData = {
             prevPlaySessionId: gameresult.logInfo.result.prevPlaySessionId,
-            gambleUserBet: gameresult.logInfo.result.gambleUserBet
+            gambleUserBet: gameresult.logInfo.result.gambleUserBet,
+            lastestMegaSymbolFormat: gameresult.logInfo.result.extraData ? gameresult.logInfo.result.extraData.lastestMegaSymbolFormat : null,
           };
           
           if (gameresult.internal === '9969') {
