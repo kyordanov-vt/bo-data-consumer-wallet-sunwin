@@ -117,7 +117,7 @@ class FishResultModel {
               LAZER & BOOM -> 0
           */
           if (sessionType === FishResultModel.FISH_SESSION_TYPE.DRAGON) {
-            betAmount = gameresult.logInfo.result.totalGoldUserFire || gameresult.logInfo.result.betAmt;
+            betAmount = 0; // end session dragon -> bet 0.
           } else if (sessionType === FishResultModel.FISH_SESSION_TYPE.GHOST_SHIP) {
             betAmount = gameresult.logInfo.result.totalBetAmount;
           }else if (sessionType === FishResultModel.FISH_SESSION_TYPE.BULLET) {
@@ -133,10 +133,6 @@ class FishResultModel {
             winAmount = gameresult.logInfo.result.totalGoldWin || 0;
           } else {
             winAmount = gameresult.logInfo.result.winAmount || 0;
-          }
-
-          if(gameresult.requestType === 'Command' && sessionType === FishResultModel.FISH_SESSION_TYPE.DRAGON) {
-            betAmount = 0;
           }
 
           // euro21
@@ -509,7 +505,7 @@ class FishResultModel {
       }
 
       // dragon
-      if (gameresult.requestType === 'DragonBallInfo' || gameresult.logInfo.result.fishKind === FishResultModel.SPECIAL_FISH.DRAGON) {
+      if (gameresult.requestType === 'DragonBallInfo') {
         return FishResultModel.FISH_SESSION_TYPE.DRAGON;
       }
       
@@ -662,7 +658,7 @@ class FishResultModel {
         //xmas-21
         const eventXmasInfo = _.get(gameresult, 'logInfo.result.eventItem');
         const isXmasEvent = eventXmasInfo && eventXmasInfo.id === EVENT_TYPE.XMAS_21;
-        const isXmasEventWin = isXmasEvent && (eventXmasInfo.wonItemId || eventXmasInfo['wAmt'] > 0);
+        const isXmasEventWin = isXmasEvent && (eventXmasInfo.wonItemId || eventXmasInfo.type || eventXmasInfo['wAmt'] > 0);
         if(isXmasEvent)
         {
             //metaData
@@ -777,28 +773,32 @@ class FishResultModel {
         const wonItemIdXmas = _.get(eventXmasInfo, 'wonItemId');
         const dicePointXmas = _.get(eventXmasInfo, 'type');
         const wAmt = wonItemIdXmas && _.get(eventXmasInfo, 'wAmt', 0);
-        if(isXmasEvent && (wonItemIdXmas || wAmt > 0)) {
-          //item
-          const items = [
-            {
-                id: eventXmasInfo.id,
-                type: wonItemIdXmas,
-                unitAmount: eventXmasInfo.reward,
-                amount: eventXmasInfo.wAmt,
-                count: 1,
-            }, 
-            {
-                id: eventXmasInfo.id + '-dice-point',
-                type: dicePointXmas,
-                unitAmount: 0,
-                amount: 0,
-                count: 1,
+        if(isXmasEvent) {
+            if(wonItemIdXmas || wAmt > 0) {
+                //item
+                itemRewards.push({
+                    id: eventXmasInfo.id,
+                    type: wonItemIdXmas,
+                    unitAmount: eventXmasInfo.reward,
+                    amount: eventXmasInfo.wAmt,
+                    count: 1,
+                });
             }
-        ];
-        //item
-        itemRewards.push(...items);
-        totalXmas21RewardAmount = eventXmasInfo.wAmt;
-      }
+            if(dicePointXmas) {
+                //dice
+                itemRewards.push({
+                    id: eventXmasInfo.id + '-dice-point',
+                    type: dicePointXmas,
+                    unitAmount: 0,
+                    amount: 0,
+                    count: 1,
+                })
+            }
+            totalXmas21RewardAmount = eventXmasInfo.wAmt;
+
+        }
+
+      
           
         const totalRewardAmount = _.isEmpty(itemRewards) ? 0 : _.sumBy(itemRewards, 'amount');
         winInfo.push({
