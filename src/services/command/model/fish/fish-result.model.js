@@ -662,7 +662,8 @@ class FishResultModel {
         //xmas-21
         const eventXmasInfo = _.get(gameresult, 'logInfo.result.eventItem');
         const isXmasEvent = eventXmasInfo && eventXmasInfo.id === EVENT_TYPE.XMAS_21;
-        if(isXmasEvent) 
+        const isXmasEventWin = isXmasEvent && (eventXmasInfo.wonItemId || eventXmasInfo['wAmt'] > 0);
+        if(isXmasEvent)
         {
             //metaData
             metaData['xmasEvent21'] = {
@@ -689,7 +690,7 @@ class FishResultModel {
           _.get(gameresult, 'logInfo.result.eventEuro21Info.itemId') ||
           miniBoss || 
           isMidAutumnEvent ||
-          isXmasEvent
+          isXmasEventWin
         ) {
           const itemRewards = [];
           let totalWinEuro21 = 0;
@@ -801,20 +802,20 @@ class FishResultModel {
           
         const totalRewardAmount = _.isEmpty(itemRewards) ? 0 : _.sumBy(itemRewards, 'amount');
         winInfo.push({
-        betId,
-        type,
-        fishId,
-        fishStatus: _.get(gameresult, 'logInfo.result.status').toLowerCase(),
-        unitAmount: winAmountByBet,
-        amount: winAmountByBet,
-        // totalAmount: winAmountByBet + totalRewardAmount,
-        // winAmountByBet is include miniboss gold reward 
-        totalAmount: winAmountByBet + totalWinEuro21 + totalCoronaRewardAmount + totalMidAutumnRewardAmount + totalXmas21RewardAmount,
-        fishCount: 1,
-        itemRewards,
-        totalRewardAmount
-        })
-    }
+            betId,
+            type,
+            fishId,
+            fishStatus: _.get(gameresult, 'logInfo.result.status').toLowerCase(),
+            unitAmount: winAmountByBet,
+            amount: winAmountByBet,
+            // totalAmount: winAmountByBet + totalRewardAmount,
+            // winAmountByBet is include miniboss gold reward 
+            totalAmount: winAmountByBet + totalWinEuro21 + totalCoronaRewardAmount + totalMidAutumnRewardAmount + totalXmas21RewardAmount,
+            fishCount: 1,
+            itemRewards,
+            totalRewardAmount
+            })
+        }
       }
 
       // skill
