@@ -603,18 +603,16 @@ class FishResultModel {
           metaData['corona'] = eventInfo;
         }
         
+        betInfo.push({
+          betId,
+          type,
+          unitAmount: _.get(gameresult, 'logInfo.result.betAmt'),
+          amount: _.get(gameresult, 'logInfo.result.betAmt'),
+          fishId,
+          fishCount: 1,
+        })
+        
         // euro21
-        if(fishId != 32) {
-          betInfo.push({
-            betId,
-            type,
-            unitAmount: _.get(gameresult, 'logInfo.result.betAmt'),
-            amount: _.get(gameresult, 'logInfo.result.betAmt'),
-            fishId,
-            fishCount: 1,
-          })
-        }
-
         const eventEuro21Info = _.get(gameresult, 'logInfo.result.eventEuro21Info');
         if(eventEuro21Info) {
           metaData['euro21'] = {
