@@ -53,6 +53,7 @@ class SlotResultCommand extends Command {
             metaData: slotResult.metaData,
             winType: slotResult.winType,
             quest: slotResult.quest,
+            isSkipped: slotResult.isSkipped,
           };
           
           return [

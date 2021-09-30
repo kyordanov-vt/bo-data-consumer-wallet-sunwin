@@ -37,11 +37,11 @@ class SlotMessageHandler extends MessageHandler{
     logger.logDebug(`Slot hanlder received new message %j`, gameresult);
   
     const slotResultData = await SlotResultModel.build(gameresult, rawMsg);
-    if (!slotResultData.isValid() || slotResultData.isSkipped()) {
+    if (!slotResultData.isValid()) {
       return;
     }
 
-    if (slotResultData.isSlotEvent()) {
+    if (slotResultData.isWinSlotEvent()) {
       const slotEventsCommand = new SlotEventsCommand({ data: slotResultData });
       this.commandManager.push(slotEventsCommand);
     }
@@ -106,18 +106,16 @@ class SlotMessageHandler extends MessageHandler{
                       },
                       {
                         "match": {
-                          "userType":"bot"
+                          "userType": "bot"
+                        }
+                      },
+                      {
+                        "term": {
+                          "isSkipped": "true"
                         }
                       }
                   ],
                   "must_not": [
-                    {
-                      "range": {
-                        "totalJpWinAmount": {
-                          "gt": 0
-                        }
-                      }
-                    },
                     {
                       "match": {
                         "sessionStatus": "running"

@@ -38,6 +38,7 @@ class SlotResultModel {
     constructor(data) {
       Object.assign(this, data);
       this._isValid = true;
+      this.msg.isSkipped = this.ignoreSlotResult(gameresult);
     }
 
     static async build(gameresult, rawMsg) {
@@ -194,7 +195,7 @@ class SlotResultModel {
               metaData,
               winType              : gameresult.logInfo.result.winType,
               quest,
-              isSkipped            : SlotResultModel.ignoreSlotResult(gameresult),
+              isSkipped            : false,
             },
             transformVersion  : '1.0',
           });
@@ -341,18 +342,32 @@ class SlotResultModel {
   *
   * @param gameresult
   */
-  static ignoreSlotResult(gameresult) {
-    const userId = gameresult.userId ? gameresult.userId.toLowerCase() : '';
-    const userType = gameresult.userType ? gameresult.userType.toLowerCase() : '';
-    return (userId && userId.includes('botslot')) || (userType === 'bot');
+  ignoreSlotResult() {
+    const userId = this.msg.userId;
+    const userType = this.msg.userType;
+    const isBot = (userId && userId.includes('botslot')) || (userType === 'bot');
+
+    if (isBot) {
+      if (this.isWinJackpot() || this.isWinSlotEvent()) {
+        return false; // not ignore due to keep to show history.
+      } else {
+        return true;
+      }
+    } else {
+      return false; // user history
+    }
   }
 
   checkGambleMode() {
     return _.get(this, 'msg.mode', '') === SLOT_MODE_MAPPING.GambleGame && _.get(this, 'msg.level', '') > 0;
   }
 
-  isSlotEvent() {
+  isWinSlotEvent() {
     return this.msg && this.msg.isFinished && this.msg.extraData && this.msg.extraData.subState === 21;
+  }
+
+  isWinJackpot() {
+    return this.msg && this.msg.totalJpWinAmount > 0;
   }
 
   setValid(isValid) {
