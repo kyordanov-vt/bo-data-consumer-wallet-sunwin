@@ -38,7 +38,7 @@ class SlotResultModel {
     constructor(data) {
       Object.assign(this, data);
       this._isValid = true;
-      this.msg.isSkipped = this.ignoreSlotResult(gameresult);
+      this.msg.isSkipped = this.ignoreSlotResult();
     }
 
     static async build(gameresult, rawMsg) {
