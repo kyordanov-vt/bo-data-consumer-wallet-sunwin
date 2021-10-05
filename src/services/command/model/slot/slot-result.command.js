@@ -66,7 +66,7 @@ class SlotResultCommand extends Command {
             },
             {
               script: {
-                source: `if (ctx._source.timestamp < params.data.timestamp) { ctx._source = params.data }`,
+                source: `if (ctx._source.timestamp <= params.data.timestamp) { ctx._source = params.data }`,
                 lang: "painless",
                 params: { data },
               },
