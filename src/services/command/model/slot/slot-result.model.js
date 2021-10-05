@@ -39,6 +39,7 @@ class SlotResultModel {
       Object.assign(this, data);
       this._isValid = true;
       this.msg.isSkipped = this.ignoreSlotResult();
+      this.msg.isWinEvent = this.isWinSlotEvent();
     }
 
     static async build(gameresult, rawMsg) {
@@ -196,6 +197,7 @@ class SlotResultModel {
               winType              : gameresult.logInfo.result.winType,
               quest,
               isSkipped            : false,
+              isWinEvent           : false,
             },
             transformVersion  : '1.0',
           });
@@ -363,6 +365,7 @@ class SlotResultModel {
   }
 
   isWinSlotEvent() {
+    // 9971
     return this.msg && this.msg.isFinished && this.msg.extraData && this.msg.extraData.subState === 21;
   }
 
