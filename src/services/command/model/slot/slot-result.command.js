@@ -54,6 +54,7 @@ class SlotResultCommand extends Command {
             winType: slotResult.winType,
             quest: slotResult.quest,
             isSkipped: slotResult.isSkipped,
+            isWinEvent: slotResult.isWinEvent,
           };
           
           return [
