@@ -9,6 +9,7 @@ const config = require('../../../../config');
 const SLOT_ACTION = {
     NORMAL      : 'NormalGame',
     FREE        : 'FreeGame',
+    RESPIN      : 'RespinGame',
     FREE_OPTION : 'FreeGameOption',
     BONUS       : 'BonusGame',
     GAMBLE      : 'GambleGame',
@@ -18,6 +19,7 @@ const SLOT_ACTION = {
 const SLOT_MODE_MAPPING = {
     'NormalGame'      : 'normal',
     'FreeGame'        : 'free',
+    'RespinGame'      : 'respin',
     'FreeGameOption'  : 'free_option',
     'BonusGame'       : 'bonus',
     'GambleGame'      : 'gamble',
