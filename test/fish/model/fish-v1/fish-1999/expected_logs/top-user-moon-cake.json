@@ -74,7 +74,7 @@
             "betInfo": [],
             "winInfo": [
                 {
-                    "betId": "unknown",
+                    "betId": 0,
                     "subTypes": {
                         "subType1": "unknown",
                         "subType2": "unknown",
@@ -178,7 +178,7 @@
             "betInfo": [],
             "winInfo": [
                 {
-                    "betId": "unknown",
+                    "betId": 0,
                     "subTypes": {
                         "subType1": "unknown",
                         "subType2": "unknown",

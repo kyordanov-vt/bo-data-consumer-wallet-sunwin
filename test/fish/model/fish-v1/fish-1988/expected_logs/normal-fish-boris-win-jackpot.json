@@ -6,70 +6,102 @@
         "cat": "fish",
         "sId": "ktf_1988",
         "iId": "1988",
-        "svId": "61210",
+        "svId": "61220",
         "act": "Bet",
-        "uId": "user1",
-        "dn": "USER 1",
+        "uId": "ktek_user1000",
+        "dn": "DDarkness",
         "uTp": "USER",
         "gKd": "3",
-        "dId": "1187cead-0a79-4a01-9e94-c3a8be848439",
-        "psId": "1be07d90-26f8-40ea-bd19-6993c0d86585",
+        "dId": "61220_1",
+        "psId": "47d64ad4-ed9e-4b32-9ea4-22723d322142",
         "lTp": "BorisEndSession",
         "cont": {
-          "cWallet": 102041283611,
+          "meta": {
+            "boris": {
+              "listCurrentItems": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ]
+            }
+          },
+          "walletAmt": 9902589900,
           "wAmt": 0,
-          "jpAmt": 100045400,
-          "xAmt": 100045400,
-          "xPer": 1,
+          "jpAmt": 30302000,
           "fKd": 63,
           "status": "WIN",
-          "tiUtc": 1623121165558,
+          "tiUtc": 1632309882472,
           "items": [],
           "jpInf": [
             {
               "jpId": "TPDD1988_JP_GRAND",
-              "jpAmt": 100045400,
-              "wti": 1623121165000,
-              "jpPer": 1,
-              "wAmt": 100045400
+              "jpAmt": 30302000,
+              "wti": 1632309882000
             }
-          ]
+          ],
+          "cWallet": 9902589900,
+          "cJPAmt": 30302000
+        },
+        "kafkaInfo": {
+          "topic": "staging-fish-v2",
+          "partition": 0,
+          "offset": "21161608"
         }
       }
     },
     "msg": {
       "serviceId": "1988",
-      "sessionId": "1be07d90-26f8-40ea-bd19-6993c0d86585",
+      "sessionId": "47d64ad4-ed9e-4b32-9ea4-22723d322142",
       "sessionStatus": "win",
       "fishStatus": null,
       "sessionType": "boris",
-      "timestamp": 1623121165558,
-      "userId": "user1",
+      "timestamp": 1632309882472,
+      "userId": "ktek_user1000",
       "refFishId": 63,
-      "winAmount": 100045400,
+      "winAmount": 30302000,
       "betAmount": 0,
-      "winloss": 100045400,
+      "winloss": 30302000,
       "tableType": "vip",
-      "tableId": "1187cead-0a79-4a01-9e94-c3a8be848439",
+      "tableId": "61220_1",
       "fireType": 0,
+      "metaData": {
+        "boris": {
+          "listCurrentItems": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "cWalletAmount": 9902589900,
+      "pWalletAmount": 0,
+      "walletType": "main",
+      "cJPAmount": 30302000,
       "userType": "user",
-      "displayName": "USER 1",
-      "userBrand": "xxx",
+      "displayName": "DDarkness",
       "betIdsAggs": [],
       "fishIds": [
         63
       ],
-      "jpWinAmount": 100045400,
+      "jpWinAmount": 30302000,
       "formatVersion": "1-0",
       "userInfo": {
-        "userId": "user1",
+        "userId": "ktek_user1000",
         "userType": "user",
-        "userBrand": "xxx",
-        "displayName": "USER 1"
+        "displayName": "DDarkness"
       },
       "betInfo": [],
       "winInfo": [
         {
+          "betId": 0,
           "subTypes": {
             "subType1": "unknown",
             "subType2": "unknown",
@@ -77,13 +109,13 @@
             "subType4": "unknown"
           },
           "type": "boris",
-          "count": 0,
+          "count": 1,
           "fishId": 63,
           "fishStatus": "WIN",
           "unitAmount": 0,
           "amount": 0,
-          "totalAmount": 100045400,
-          "totalRewardAmount": 100045400,
+          "totalAmount": 30302000,
+          "totalRewardAmount": 30302000,
           "itemRewards": [],
           "skillRewards": [],
           "jackpotRewards": [
@@ -91,21 +123,19 @@
               "id": "TPDD1988_JP_GRAND",
               "bulletMultiple": 0,
               "type": "unknown",
-              "winAmount": 100045400,
-              "amount": 100045400,
-              "winTime": 1623121165000
+              "winAmount": 30302000,
+              "amount": 30302000,
+              "winTime": 1632309882000
             }
           ],
           "eventRewards": [],
           "payout": 0,
-          "fishCount": 0,
+          "fishCount": 1,
           "itemRewardSummaries": []
         }
       ],
       "isSkipped": false,
-      "gameKind": "3",
-      "cWalletAmount": 102041283611,
-      "cJPAmount": 100045400
+      "gameKind": "3"
     },
     "transformVersion": "2.0",
     "_isValid": true

@@ -82,6 +82,10 @@
       "tableType": "normal",
       "tableId": "5830_1",
       "fireType": 2,
+      "cWalletAmount": 780563562,
+      "pWalletAmount": 0,
+      "walletType": "main",
+      "cJPAmount": 0,
       "userType": "user",
       "displayName": "Ktek U.1035",
       "userBrand": "xxx",
@@ -171,9 +175,7 @@
         }
       ],
       "isSkipped": false,
-      "gameKind": 1,
-      "cWalletAmount": 780563562,
-      "cJPAmount": 0
+      "gameKind": 1
     },
     "transformVersion": "2.0",
     "_isValid": true

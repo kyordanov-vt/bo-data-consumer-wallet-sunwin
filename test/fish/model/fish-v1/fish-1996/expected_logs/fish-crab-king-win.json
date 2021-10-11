@@ -61,6 +61,10 @@
       "tableType": "vip",
       "tableId": "desk_0",
       "fireType": 3,
+      "cWalletAmount": 2990768000,
+      "pWalletAmount": 0,
+      "walletType": "main",
+      "cJPAmount": 0,
       "userType": "user",
       "displayName": "USER 1",
       "userBrand": "xxx",
@@ -135,9 +139,7 @@
         }
       ],
       "isSkipped": false,
-      "gameKind": "3",
-      "cWalletAmount": 2990768000,
-      "cJPAmount": 0
+      "gameKind": "3"
     },
     "transformVersion": "2.0",
     "_isValid": true

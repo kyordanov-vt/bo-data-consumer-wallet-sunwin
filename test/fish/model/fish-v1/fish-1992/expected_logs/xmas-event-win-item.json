@@ -1,0 +1,156 @@
+[
+  {
+    "rawMsg": {
+      "message": {
+        "ver": 1,
+        "cat": "fish",
+        "sId": "ktf_1992",
+        "iId": "1992",
+        "svId": "6800",
+        "act": "Bet",
+        "uId": "user1",
+        "dn": "USER 1",
+        "uTp": "USER",
+        "gKd": 2,
+        "dId": "6800_1",
+        "tiUtc": 1626073898448,
+        "psId": "2b3d2e3d-f0cf-427c-bc07-024b1fb5e38c",
+        "lTp": "Normal",
+        "conts": [
+          {
+            "bId": 90,
+            "bAmt": 10000,
+            "fId": 37,
+            "fKd": 2,
+            "fcate": "normal-fish",
+            "payout": 4,
+            "status": "LOSE",
+            "wAmt": 0,
+            "frTy": 0,
+            "tiUtc": 1631070405213,
+            "skInf": { "skId": 1, "prog": 0, "score": 1000000, "lvl": 4, "per": 0 },
+            "cWallet": 1280671724,
+            "cJPAmt": 0,
+            "eventItem": {
+              "id": "xmas-21-event",
+              "type": 6,
+              "status": "running",
+              "fishKind": 2,
+              "wonItemId": 6,
+              "wonItemCode": "6",
+              "startTime": 1629703659826,
+              "endTime": 1636008112246,
+              "totalTime": 6304452420,
+              "reward": 0,
+              "wAmt": 0
+            }
+          }
+        ],
+        "cont": []
+      }
+    },
+    "msg": {
+      "serviceId": "1992",
+      "sessionId": "2b3d2e3d-f0cf-427c-bc07-024b1fb5e38c",
+      "sessionStatus": "lose",
+      "fishStatus": "lose",
+      "sessionType": "bullet",
+      "timestamp": 1631070405213,
+      "totalBullet": 1,
+      "userId": "user1",
+      "refFishId": 2,
+      "winAmount": 0,
+      "betAmount": 10000,
+      "winloss": -10000,
+      "tableType": "vip",
+      "tableId": "6800_1",
+      "fireType": 0,
+      "metaData": {
+        "xmas21Event": {
+          "status": "running",
+          "fishKind": 2,
+          "startTime": 1629703659826,
+          "endTime": 1636008112246,
+          "totalTime": 6304452420,
+          "wonItemId": 6,
+          "wonItemCode": "6",
+          "amount": 0,
+          "reward": 0,
+          "betAmt": 10000
+        }
+      },
+      "cWalletAmount": 1280671724,
+      "pWalletAmount": 0,
+      "walletType": "main",
+      "cJPAmount": 0,
+      "userType": "user",
+      "displayName": "USER 1",
+      "userBrand": "xxx",
+      "betIdsAggs": [{ "betId": 90, "count": 1 }],
+      "fishIds": [2],
+      "winFishDetails": [],
+      "jpWinAmount": 0,
+      "formatVersion": "1-0",
+      "userInfo": {
+        "userId": "user1",
+        "userType": "user",
+        "userBrand": "xxx",
+        "displayName": "USER 1"
+      },
+      "betInfo": [
+        {
+          "betId": 90,
+          "type": "bullet",
+          "unitAmount": 10000,
+          "amount": 10000,
+          "fishId": 2,
+          "fishCount": 1
+        }
+      ],
+      "winInfo": [
+        {
+          "betId": 90,
+          "subTypes": {
+            "subType1": "unknown",
+            "subType2": "unknown",
+            "subType3": "unknown",
+            "subType4": "unknown"
+          },
+          "type": "bullet",
+          "count": 0,
+          "fishId": 2,
+          "fishStatus": "lose",
+          "unitAmount": 0,
+          "amount": 0,
+          "totalAmount": 0,
+          "totalRewardAmount": 0,
+          "itemRewards": [],
+          "skillRewards": [],
+          "jackpotRewards": [],
+          "eventRewards": [
+            {
+              "id": "xmas-21-event",
+              "type": 6,
+              "level": 0,
+              "status": "running",
+              "fishKind": 2,
+              "reward": 0,
+              "wAmt": 0,
+              "startTime": 1629703659826,
+              "endTime": 1636008112246,
+              "totalTime": 6304452420,
+              "wonItemId": 6,
+              "wonItemCode": "6"
+            }
+          ],
+          "payout": 4,
+          "fishCount": 1
+        }
+      ],
+      "isSkipped": false,
+      "gameKind": 2
+    },
+    "transformVersion": "2.0",
+    "_isValid": true
+  }
+]

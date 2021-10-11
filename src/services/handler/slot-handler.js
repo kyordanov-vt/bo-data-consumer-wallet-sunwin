@@ -13,6 +13,7 @@ const SlotResultDeleteOldIndexCommand = require('../command/model/slot/slot-resu
 const logger = require('../../lib/logger');
 const config = require('../../config');
 const telegram = require('../../lib/telegram');
+const SlotEventsCommand = require('../command/model/slot/slot-events.command');
 
 const NB_PROCESS_MSG = config.NB_PROCESS_MSG || 50;
 const INTERVAL_PROCESS_TIME = config.INTERVAL_PROCESS_TIME || 2000;
@@ -36,8 +37,14 @@ class SlotMessageHandler extends MessageHandler{
     logger.logDebug(`Slot hanlder received new message %j`, gameresult);
   
     const slotResultData = await SlotResultModel.build(gameresult, rawMsg);
-    if(!slotResultData.isValid() || slotResultData.isSkipped()) 
+    if (!slotResultData.isValid()) {
       return;
+    }
+
+    if (slotResultData.isWinSlotEvent()) {
+      const slotEventsCommand = new SlotEventsCommand({ data: slotResultData });
+      this.commandManager.push(slotEventsCommand);
+    }
     
     // insert or update slot result
     const slotResultCommand = new SlotResultCommand({data: slotResultData});
@@ -99,18 +106,16 @@ class SlotMessageHandler extends MessageHandler{
                       },
                       {
                         "match": {
-                          "userType":"bot"
+                          "userType": "bot"
+                        }
+                      },
+                      {
+                        "term": {
+                          "isSkipped": "true"
                         }
                       }
                   ],
                   "must_not": [
-                    {
-                      "range": {
-                        "totalJpWinAmount": {
-                          "gt": 0
-                        }
-                      }
-                    },
                     {
                       "match": {
                         "sessionStatus": "running"

@@ -140,6 +140,31 @@ async function testFishLaserSKillEffect() {
     runTestSuccess(SERVICE,funcName)
 }
 
+
+async function testFishLaserReset() {
+    const funcName = `${SERVICE}${arguments.callee.name}`;
+
+    const normal_fish_1_1 = {"ver":1,"cat":"fish","sId":"ktf_1999","iId":"1999","svId":"","act":"Bet","uId":"user1","dn":"","uTp":"","gKd":"3","dId":"","tiUtc":1627472640038,"psId":"340b06ac-32bc-4f3f-bb42-6bb1ff8b6868","lTp":"Laser","cont":{"bAmt":1000,"mulRe":300,"wAmt":300000,"frTy":0,"bId":50,"skId":1,"skNa":"Lazer","fKd":27,"dt":[],"status":"WIN"}};
+    const normal_fish_1_1_raw_message = {message : normal_fish_1_1};
+    const normal_fish_1_1_expected = require('./expected_logs/fish-laser-skill-effect.json');
+    const normal_fish_1_1_output = await FishResultV1.buildV1(normal_fish_1_1, normal_fish_1_1_raw_message);
+    const normal_fish_1_1_output_cloned = JSON.parse(JSON.stringify(normal_fish_1_1_output));
+    
+    normal_fish_1_1_output.forEach( fishResultData => {
+        compareRawMessage(fishResultData, normal_fish_1_1_raw_message);
+        testModelFish(fishResultData, SERVICE, funcName);
+    })
+
+    const differences = diff(normal_fish_1_1_output_cloned, normal_fish_1_1_expected);
+
+    if (differences) {
+        console.log(JSON.stringify(normal_fish_1_1_output_cloned));
+        runTestFail(SERVICE,funcName,differences);
+    }
+
+    runTestSuccess(SERVICE,funcName)
+}
+
 //BOMB
 
 async function testFishBombLose() {
@@ -221,7 +246,7 @@ async function testFishBombSkillEffect() {
 async function testMiniBoss_Win_Items() {
     const funcName = `${SERVICE}${arguments.callee.name}`;
 
-    const normal_fish_1_1 = {"ver":"1","cat":"fish","sId":"ktf_1999","iId":"1999","svId":"5100","act":"Bet","uId":"user1","dn":"Ktek U.1084","uTp":"user","gKd":"1","dId":"968304ab-7cab-4ddd-abc5-f57eeb6267d3","tiUtc":1624413616386,"psId":"dbbde865-4a5c-46bd-a44f-35c9d03c8bd8","lTp":"Normal","conts":[{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413613353,"cWallet":264873520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":2,"iskill":false,"amount":2000,"unitAmount":2000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413613516,"cWallet":264876520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":4,"iskill":false,"amount":4000,"unitAmount":4000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413613684,"cWallet":264881520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":6,"iskill":false,"amount":6000,"unitAmount":6000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413613837,"cWallet":264882520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":2,"iskill":false,"amount":2000,"unitAmount":2000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413613983,"cWallet":264885520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":4,"iskill":false,"amount":4000,"unitAmount":4000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413614150,"cWallet":264886520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":2,"iskill":false,"amount":2000,"unitAmount":2000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413614317,"cWallet":264889520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":4,"iskill":false,"amount":4000,"unitAmount":4000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413614467,"cWallet":265008520,"cJPAmt":0,"items":[{"type":5,"id":"SHIELD","imul":120,"iskill":false,"amount":120000,"unitAmount":120000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413614636,"cWallet":265009520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":2,"iskill":false,"amount":2000,"unitAmount":2000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413614771,"cWallet":265011520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":3,"iskill":false,"amount":3000,"unitAmount":3000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413614954,"cWallet":265100520,"cJPAmt":0,"items":[{"type":4,"id":"TRIDENT","imul":90,"iskill":false,"amount":90000,"unitAmount":90000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413615099,"cWallet":265101520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":2,"iskill":false,"amount":2000,"unitAmount":2000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413615266,"cWallet":265103520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":3,"iskill":false,"amount":3000,"unitAmount":3000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413615454,"cWallet":265104520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":2,"iskill":false,"amount":2000,"unitAmount":2000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413615588,"cWallet":265113520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":10,"iskill":false,"amount":10000,"unitAmount":10000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413615752,"cWallet":265116520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":4,"iskill":false,"amount":4000,"unitAmount":4000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413615918,"cWallet":265117520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":2,"iskill":false,"amount":2000,"unitAmount":2000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413616082,"cWallet":265176520,"cJPAmt":0,"items":[{"type":2,"id":"HAND","imul":60,"iskill":false,"amount":60000,"unitAmount":60000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413616234,"cWallet":265177520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":2,"iskill":false,"amount":2000,"unitAmount":2000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413616385,"cWallet":265178520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":2,"iskill":false,"amount":2000,"unitAmount":2000,"count":1,"refItem":"bullet"}]}]};
+    const normal_fish_1_1 = {"ver":"1","cat":"fish","sId":"ktf_1999","iId":"1999","svId":"5100","act":"Bet","uId":"user1","dn":"Ktek U.1084","uTp":"user","gKd":"1","dId":"968304ab-7cab-4ddd-abc5-f57eeb6267d3","tiUtc":1624413616386,"psId":"dbbde865-4a5c-46bd-a44f-35c9d03c8bd8","lTp":"Normal","conts":[{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413614467,"cWallet":265008520,"cJPAmt":0,"items":[{"type":5,"id":"SHIELD","imul":120,"iskill":false,"amount":120000,"unitAmount":120000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413614954,"cWallet":265100520,"cJPAmt":0,"items":[{"type":4,"id":"TRIDENT","imul":90,"iskill":false,"amount":90000,"unitAmount":90000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413615752,"cWallet":265116520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":4,"iskill":false,"amount":4000,"unitAmount":4000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413616082,"cWallet":265176520,"cJPAmt":0,"items":[{"type":2,"id":"HAND","imul":60,"iskill":false,"amount":60000,"unitAmount":60000,"count":1,"refItem":"bullet"}]}]};
     const normal_fish_1_1_raw_message = {message : normal_fish_1_1};
     const normal_fish_1_1_expected = require('./expected_logs/miniboss-win-items.json');
     const normal_fish_1_1_output = await FishResultV1.buildV1(normal_fish_1_1, normal_fish_1_1_raw_message);
@@ -246,7 +271,7 @@ async function testMiniBoss_Win_Items() {
 async function testMiniBoss_Win_WithGem() {
     const funcName = `${SERVICE}${arguments.callee.name}`;
 
-    const normal_fish_1_1 = {"ver":"1","cat":"fish","sId":"ktf_1999","iId":"1999","svId":"5100","act":"Bet","uId":"user1","dn":"Ktek U.1084","uTp":"user","gKd":"1","dId":"968304ab-7cab-4ddd-abc5-f57eeb6267d3","tiUtc":1624413688028,"psId":"dbbde865-4a5c-46bd-a44f-35c9d03c8bd8","lTp":"Normal","conts":[{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413616551,"cWallet":265179520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":2,"iskill":false,"amount":2000,"unitAmount":2000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413616717,"cWallet":265180520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":2,"iskill":false,"amount":2000,"unitAmount":2000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413616883,"cWallet":265185520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":6,"iskill":false,"amount":6000,"unitAmount":6000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413617053,"cWallet":265186520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":2,"iskill":false,"amount":2000,"unitAmount":2000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413617202,"cWallet":265187520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":2,"iskill":false,"amount":2000,"unitAmount":2000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413617355,"cWallet":265188520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":2,"iskill":false,"amount":2000,"unitAmount":2000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413617519,"cWallet":265189520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":2,"iskill":false,"amount":2000,"unitAmount":2000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413617684,"cWallet":265191520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":3,"iskill":false,"amount":3000,"unitAmount":3000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413617850,"cWallet":265193520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":3,"iskill":false,"amount":3000,"unitAmount":3000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413618015,"cWallet":265195520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":3,"iskill":false,"amount":3000,"unitAmount":3000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413618182,"cWallet":265198520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":4,"iskill":false,"amount":4000,"unitAmount":4000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413618332,"cWallet":265199520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":2,"iskill":false,"amount":2000,"unitAmount":2000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413618499,"cWallet":265200520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":2,"iskill":false,"amount":2000,"unitAmount":2000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413618667,"cWallet":265201520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":2,"iskill":false,"amount":2000,"unitAmount":2000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413618832,"cWallet":265203520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":3,"iskill":false,"amount":3000,"unitAmount":3000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413618999,"cWallet":265212520,"cJPAmt":0,"items":[{"type":1,"id":"ARMOR","imul":10,"iskill":false,"amount":10000,"unitAmount":10000,"count":1,"refItem":"bullet"}]},{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413619166,"cWallet":265631520,"cJPAmt":0,"items":[{"type":6,"id":"GEM","imul":150,"iskill":true,"amount":150000,"unitAmount":150000,"count":1,"refItem":"bullet"},{"id":"HEAD-BONUS","type":3,"mul":30,"amount":30000,"unitAmount":30000,"refItem":"GEM","count":1},{"id":"FISH-BONUS","type":37,"mul":40,"amount":40000,"refItem":"GEM","unitAmount":40000,"count":1},{"id":"FISH-BONUS","type":35,"mul":20,"amount":20000,"refItem":"GEM","unitAmount":20000,"count":1},{"id":"FISH-BONUS","type":35,"mul":20,"amount":20000,"refItem":"GEM","unitAmount":20000,"count":1},{"id":"FISH-BONUS","type":35,"mul":20,"amount":20000,"refItem":"GEM","unitAmount":20000,"count":1},{"id":"FISH-BONUS","type":34,"mul":80,"amount":80000,"refItem":"GEM","unitAmount":80000,"count":1},{"id":"FISH-BONUS","type":36,"mul":5,"amount":5000,"refItem":"GEM","unitAmount":5000,"count":1},{"id":"FISH-BONUS","type":36,"mul":5,"amount":5000,"refItem":"GEM","unitAmount":5000,"count":1},{"id":"FISH-BONUS","type":36,"mul":5,"amount":5000,"refItem":"GEM","unitAmount":5000,"count":1},{"id":"FISH-BONUS","type":36,"mul":5,"amount":5000,"refItem":"GEM","unitAmount":5000,"count":1},{"id":"FISH-BONUS","type":36,"mul":5,"amount":5000,"refItem":"GEM","unitAmount":5000,"count":1},{"id":"FISH-BONUS","type":36,"mul":5,"amount":5000,"refItem":"GEM","unitAmount":5000,"count":1},{"id":"FISH-BONUS","type":36,"mul":5,"amount":5000,"refItem":"GEM","unitAmount":5000,"count":1},{"id":"FISH-BONUS","type":36,"mul":5,"amount":5000,"refItem":"GEM","unitAmount":5000,"count":1},{"id":"FISH-BONUS","type":36,"mul":5,"amount":5000,"refItem":"GEM","unitAmount":5000,"count":1},{"id":"FISH-BONUS","type":36,"mul":5,"amount":5000,"refItem":"GEM","unitAmount":5000,"count":1},{"id":"FISH-BONUS","type":36,"mul":5,"amount":5000,"refItem":"GEM","unitAmount":5000,"count":1},{"id":"FISH-BONUS","type":36,"mul":5,"amount":5000,"refItem":"GEM","unitAmount":5000,"count":1}]},{"fId":740,"fKd":1,"fcate":"normal-fish","drgRou":"","mplier":1,"payout":3,"bId":50,"bAmt":1000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1624413619584,"cWallet":265630520,"cJPAmt":0,"items":[]}]};
+    const normal_fish_1_1 = {"ver":"1","cat":"fish","sId":"ktf_1999","iId":"1999","svId":"5100","act":"Bet","uId":"user1","dn":"Ktek U.1084","uTp":"user","gKd":"1","dId":"968304ab-7cab-4ddd-abc5-f57eeb6267d3","tiUtc":1624413688028,"psId":"dbbde865-4a5c-46bd-a44f-35c9d03c8bd8","lTp":"Normal","conts":[{"fId":784,"fKd":33,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":150,"bId":50,"bAmt":1000,"wAmt":0,"status":"WIN","frTy":2,"tiUtc":1624413619166,"cWallet":265631520,"cJPAmt":0,"items":[{"type":6,"id":"GEM","imul":150,"iskill":true,"amount":150000,"unitAmount":150000,"count":1,"refItem":"bullet"},{"id":"HEAD-BONUS","type":3,"mul":30,"amount":30000,"unitAmount":30000,"refItem":"GEM","count":1},{"id":"FISH-BONUS","type":37,"mul":40,"amount":40000,"refItem":"GEM","unitAmount":40000,"count":1},{"id":"FISH-BONUS","type":35,"mul":20,"amount":20000,"refItem":"GEM","unitAmount":20000,"count":1},{"id":"FISH-BONUS","type":35,"mul":20,"amount":20000,"refItem":"GEM","unitAmount":20000,"count":1},{"id":"FISH-BONUS","type":35,"mul":20,"amount":20000,"refItem":"GEM","unitAmount":20000,"count":1},{"id":"FISH-BONUS","type":34,"mul":80,"amount":80000,"refItem":"GEM","unitAmount":80000,"count":1},{"id":"FISH-BONUS","type":36,"mul":5,"amount":5000,"refItem":"GEM","unitAmount":5000,"count":1},{"id":"FISH-BONUS","type":36,"mul":5,"amount":5000,"refItem":"GEM","unitAmount":5000,"count":1},{"id":"FISH-BONUS","type":36,"mul":5,"amount":5000,"refItem":"GEM","unitAmount":5000,"count":1},{"id":"FISH-BONUS","type":36,"mul":5,"amount":5000,"refItem":"GEM","unitAmount":5000,"count":1},{"id":"FISH-BONUS","type":36,"mul":5,"amount":5000,"refItem":"GEM","unitAmount":5000,"count":1},{"id":"FISH-BONUS","type":36,"mul":5,"amount":5000,"refItem":"GEM","unitAmount":5000,"count":1},{"id":"FISH-BONUS","type":36,"mul":5,"amount":5000,"refItem":"GEM","unitAmount":5000,"count":1},{"id":"FISH-BONUS","type":36,"mul":5,"amount":5000,"refItem":"GEM","unitAmount":5000,"count":1},{"id":"FISH-BONUS","type":36,"mul":5,"amount":5000,"refItem":"GEM","unitAmount":5000,"count":1},{"id":"FISH-BONUS","type":36,"mul":5,"amount":5000,"refItem":"GEM","unitAmount":5000,"count":1},{"id":"FISH-BONUS","type":36,"mul":5,"amount":5000,"refItem":"GEM","unitAmount":5000,"count":1},{"id":"FISH-BONUS","type":36,"mul":5,"amount":5000,"refItem":"GEM","unitAmount":5000,"count":1}]}]};
     const normal_fish_1_1_raw_message = {message : normal_fish_1_1};
     const normal_fish_1_1_expected = require('./expected_logs/miniboss-win-gem.json')
     const normal_fish_1_1_output = await FishResultV1.buildV1(normal_fish_1_1, normal_fish_1_1_raw_message);
@@ -267,6 +292,31 @@ async function testMiniBoss_Win_WithGem() {
     runTestSuccess(SERVICE,funcName)
 }
 
+
+//SANTA NEW EVENT
+async function testEventSantaWin() {
+    const funcName = `${SERVICE}${arguments.callee.name}`;
+
+    const normal_fish_1_1 = {"ver":1,"cat":"fish","sId":"ktf_1999","iId":"1999","svId":"6500","act":"Bet","uId":"user1","dn":"Ktek U.1084","uTp":"user","gKd":"3","dId":"3ca62e18-be8d-4e92-a62c-d04da5d8e67f","tiUtc":1628854149028,"psId":"e1f011c3-58c4-45e0-b256-6a9ee4cebee4","lTp":"Normal","conts":[{"fId":376,"fKd":23,"fcate":"normal-fish","drgRou":"","mplier":1,"payout":220,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1628854146417,"cWallet":159188228,"cJPAmt":20110122,"eventItem":{"id":"santa-event","type":"3","status":"running","fishKind":23,"wonItemId":"3","itemIds":[5,1,3,2],"startTime":"1628561960960","endTime":"1638266962724","totalTime":9705001764,"reward":0,"wAmt":0},"items":[]},{"fId":376,"fKd":23,"fcate":"normal-fish","drgRou":"","mplier":1,"payout":220,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1628854146572,"cWallet":179088228,"cJPAmt":20110122,"eventItem":{"id":"santa-event","type":"4","status":"running","fishKind":23,"wonItemId":"4","itemIds":[5,1,3,2,4],"startTime":"1628561960960","endTime":"1638266962724","totalTime":9705001764,"reward":20000000,"wAmt":20000000},"items":[]},{"fId":376,"fKd":23,"fcate":"normal-fish","drgRou":"","mplier":1,"payout":220,"bId":130,"bAmt":100000,"wAmt":0,"status":"LOSE","frTy":2,"tiUtc":1628854146729,"cWallet":178988228,"cJPAmt":20110122,"eventItem":{"id":"santa-event","type":"","status":"running","fishKind":23,"wonItemId":"","itemIds":[],"startTime":"1628561960960","endTime":"1638266962724","totalTime":9705001764,"reward":0,"wAmt":0},"items":[]}]};
+    const normal_fish_1_1_raw_message = {message : normal_fish_1_1};
+    const normal_fish_1_1_expected = require('./expected_logs/event-santa.json');
+    const normal_fish_1_1_output = await FishResultV1.buildV1(normal_fish_1_1, normal_fish_1_1_raw_message);
+    const normal_fish_1_1_output_cloned = JSON.parse(JSON.stringify(normal_fish_1_1_output));
+    
+    normal_fish_1_1_output.forEach( fishResultData => {
+        compareRawMessage(fishResultData, normal_fish_1_1_raw_message);
+        testModelFish(fishResultData, SERVICE, funcName);
+    })
+
+    const differences = diff(normal_fish_1_1_output_cloned, normal_fish_1_1_expected);
+
+    if (differences) {
+        console.log(JSON.stringify(normal_fish_1_1_output_cloned));
+        runTestFail(SERVICE,funcName,differences);
+    }
+
+    runTestSuccess(SERVICE,funcName)
+}
 
 //DRAGON
 async function testDragonLose() {
@@ -425,29 +475,32 @@ async function testTopUserMoonCakeLSH() {
 async function runTest() {
     console.log('\n===== Begin Unit Test Fish 1999 New =====\n');
 
-    await testNormalFishLose();
-    await testNormalFishWin();
+	await testNormalFishLose();
+	await testNormalFishWin();
 
-    await testFishLaserLose();
-    await testFishLaserWin();
-    await testFishLaserSKillEffect();
+	await testFishLaserLose();
+	await testFishLaserWin();
+	await testFishLaserSKillEffect();
 
-    await testFishBombLose();
-    await testFishBombWin();
-    await testFishBombSkillEffect();
+	await testFishBombLose();
+	await testFishBombWin();
+	await testFishBombSkillEffect();
+	// await testFishLaserReset();
 
-    await testMiniBoss_Win_Items();
-    await testMiniBoss_Win_WithGem();
+	await testMiniBoss_Win_Items();
+	await testMiniBoss_Win_WithGem();
 
-    await testDragonLose();
-    await testDragonWinItems();
-    await testDragonWinJackpot();
+	await testEventSantaWin();
 
-    await testWinMoonCake();
-    await tesMoonCakeLSH();
+	await testDragonLose();
+	await testDragonWinItems();
+	await testDragonWinJackpot();
 
-    await testTopUserMoonCake();
-    await testTopUserMoonCakeLSH();
+	await testWinMoonCake();
+	await tesMoonCakeLSH();
+
+	await testTopUserMoonCake();
+	await testTopUserMoonCakeLSH();
 }
 
 // runTest();

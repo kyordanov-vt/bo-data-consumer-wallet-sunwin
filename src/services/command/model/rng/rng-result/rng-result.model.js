@@ -83,6 +83,11 @@ class RngResultModel {
               bonus.amount = bi.moneyWinEvent;
               bonus.type = playerLog.eventRate;
             }
+            let extraData = {};
+            if (bi.exDa) {
+              extraData = bi.exDa;
+            }
+
             betInfo.betGates.push({
               gateId    : bi.gate,
               groupId : bi.groupId,
@@ -96,7 +101,8 @@ class RngResultModel {
               multiple: bi.multiple || 1,
               bonusRate: bi.bonusRate || bi.rate,
               bonus,
-              winDetails: bi.winDetails
+              winDetails: bi.winDetails,
+              extraData
             });
           }
         }

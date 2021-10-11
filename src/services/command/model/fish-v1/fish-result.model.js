@@ -45,6 +45,7 @@ class BetInfo {
         POISON: 'poison',
         DRAGON: 'dragon',
         MOONCAKE_WIN_TOP_USER: 'WinTopUser',
+        EVENT_XMAS_21_EXCHANGE: 'EventXmas21Exchange',
     }
 }
 
@@ -70,7 +71,7 @@ class ItemReward {
         TIME: 'time',
         MOON_CAKE: 'moon-cake',
         MOON_CAKE_ITEM: 'moon-cake-item',
-        MOON_CAKE_ITEM_POINT: 'moon-cake-item-point'
+        MOON_CAKE_ITEM_POINT: 'moon-cake-item-point',
     }
 
     constructor(data) {
@@ -131,7 +132,9 @@ class EventReward {
     static TYPE = {
         EMPTY: undefined,
         BOUNTY: 'bounty',
-        CORONA: 'corona'
+        CORONA: 'corona',
+        SANTA: 'santa-event',
+        XMAS_21: 'xmas-21-event'
     }
 }
 
@@ -203,6 +206,10 @@ class FishModel {
     roundIndex;     // round Index
     roundType;      // round Type
     roundStartTime; // round Start Time
+    cWalletAmount;
+    pWalletAmount;
+    walletType;
+    cJPAmount;
 
     // v0 fields
     userType;
@@ -272,6 +279,11 @@ class FishModel {
         POISON: 47,
         MOON_CAKE: 199901,
     }
+
+    static WALLET_TYPE = {
+        MAIN: 'main',
+        PROMOTION: 'promotion'
+    }
 }
 
 
@@ -301,11 +313,21 @@ class FishResultModel {
         FIRE_STORM_END_SESSION: 'FireStormEndSession',
         DRAGON_BALL_END_SESSION: 'DragonBallInfo',
         POISON: 'Poison',
-        MOONCAKE_WIN_TOP_USER: 'WinTopUserMoonCake'
+        MOONCAKE_WIN_TOP_USER: 'WinTopUserMoonCake',
+        EVENT_XMAS_21_EXCHANGE: 'EventXmas21Exchange',
     }
 
     isSkipped() {
         return this.msg.isSkipped;
+    }
+
+    isEventXmas21Exchange() {
+        const winInfo = _.get(this, 'msg.winInfo', []);
+        const result = winInfo.some(winData => {
+            winData.type == FishResultModel.LOG_TYPE.EVENT_XMAS_21_EXCHANGE;
+        });
+
+        return result;
     }
 
     isMoonCakeEvent() {
@@ -313,6 +335,17 @@ class FishResultModel {
 
         const result = winInfo.some(winData => {
             return (winData.itemRewards || []).find((data) => (data.id === ItemReward.TYPE.MOON_CAKE && data.amount > 0))
+        });
+
+        return result;
+    }
+
+
+    isSantaEvent() {
+        const winInfo = _.get(this, 'msg.winInfo', []);
+
+        const result = winInfo.some(winData => {
+            return (winData.eventRewards || []).find((data) => (data.id === EventReward.TYPE.SANTA && data.wAmt > 0))
         });
 
         return result;
@@ -354,6 +387,8 @@ class FishResultModel {
                 return FishResultModel.buildEndSessionSpecialBet(BetInfo.TYPE.DRAGON, gameresult, rawMsg);
             case logType === this.LOG_TYPE.MOONCAKE_WIN_TOP_USER:
                 return FishResultModel.buildMoonCakeWinTopUserBet(BetInfo.TYPE.MOONCAKE_WIN_TOP_USER, gameresult, rawMsg);
+            case logType === this.LOG_TYPE.EVENT_XMAS_21_EXCHANGE:
+                return FishResultModel.buildXmas21Exchange(BetInfo.TYPE.EVENT_XMAS_21_EXCHANGE, gameresult, rawMsg);
             default:
                 return [];
         }
@@ -378,10 +413,11 @@ class FishResultModel {
             const sessionType = specialType;
             const formatVersion = [gameresult.ver || 0, FishModel.FORMAT_VERSION].join('-');
             const cWalletAmount = gameresult.cont.cWallet || 0;
+            const pWalletAmount = gameresult.cont.pWallet || 0;
+            const walletType = gameresult.wTp || FishModel.WALLET_TYPE.MAIN;
             const cJPAmount = gameresult.cont.cJPAmt || 0;
 
             const cont = gameresult.cont;
-            const conts = gameresult.conts || [];
             const timestamp = cont.tiUtc || gameresult.tiUtc;
             const refFishId = FishModel.SPECIAL_FISH_ID[specialType.toUpperCase()];
             const fireType = 0;
@@ -477,7 +513,7 @@ class FishResultModel {
                  * TODO: analyze and implement more in here
                  * */
                 if (
-                    ['1992', '1988'].includes(gameresult.iId) && 
+                    ['1992', '1988', '1996'].includes(gameresult.iId) && 
                     [BetInfo.TYPE.BOOM, BetInfo.TYPE.LAZER, BetInfo.TYPE.POISON, BetInfo.TYPE.DRILL].includes(specialType)
                 ) {
                     winInfo.push(new WinInfo({
@@ -529,6 +565,8 @@ class FishResultModel {
                     meta,
                     metaData,
                     cWalletAmount,
+                    pWalletAmount,
+                    walletType,
                     cJPAmount,
 
                     // v0 fields
@@ -761,18 +799,21 @@ class FishResultModel {
             const tableId = gameresult.dId;
             const sessionId = gameresult.psId;
             const formatVersion = [gameresult.ver || 0, FishModel.FORMAT_VERSION].join('-');
-
+            const walletType = gameresult.wTp || FishModel.WALLET_TYPE.MAIN;
             return gameresult.conts.map((item) => {
                 const timestamp = item.tiUtc;
                 const fishId = item.fKd;
                 const refFishId = item.fKd;
                 const fireType = item.frTy;
                 const cWalletAmount = item.cWallet || 0;
+                const pWalletAmount = item.pWallet || 0;
                 const cJPAmount = item.cJPAmt || 0;
                 const roundIndex = item.rIdx;
                 const roundType = item.rTyp;
                 const roundStartTime = item.srTi;
                 const betAmount = item.bAmt;
+                const metaData = item.meta || {};
+
                 let winAmount = 0;
 
                 const betInfo = [{
@@ -788,7 +829,7 @@ class FishResultModel {
                 let jpWinAmount = 0;
                 const winInfo = [];
                 const winFishDetails = [];
-                if (item.wAmt > 0 || item.status === 'WIN' || !isEmpty(item.items)) {
+                if (item.wAmt > 0 || item.status === 'WIN' || !isEmpty(item.items) || !isEmpty(item.eventItem)) {
                     // TODO hot fix, 1992 Kraken (fKd 60): set wAmt (fish win = 0) due to win amount come from itemRewards.
                     if (gameresult.iId === '1992' && item.fKd == 60){
                         item.wAmt = 0;
@@ -796,7 +837,8 @@ class FishResultModel {
 
                     const itemRewards = !_.isEmpty(item.items) ? item.items.map(transformItemReward) : [];
                     const jackpotRewards = !isEmpty(item.jpInf) ? item.jpInf.map(transformJackpotReward) : [];
-                    const eventRewards = !isEmpty(item.eIn) ? [new EventReward(item.eIn)] : [];
+                    const eventObj = item.eIn || item.eventItem;
+                    const eventRewards = !isEmpty(eventObj) ? [new EventReward(eventObj)] : [];
 
                     jpWinAmount = _.sumBy(jackpotRewards, 'winAmount');
 
@@ -842,6 +884,47 @@ class FishResultModel {
                 if (winloss == 0) sessionStatus = FishModel.SESSION_STATUS.DRAW;
                 if (winloss < 0) sessionStatus = FishModel.SESSION_STATUS.LOSE;
 
+                const eventInfo = _.get(item, 'eventItem', {});
+
+                //check if event-santa
+                const isSantaEvent = !_.isEmpty(eventInfo) && item.eventItem.id === EventReward.TYPE.SANTA;
+                if(isSantaEvent) 
+                {
+                  //metaData
+                  metaData['santaEvent'] = {
+                    // id: eventMidAutumnInfo.id,
+                    status: eventInfo.status,
+                    fishKind: eventInfo.fishKind,
+                    startTime: eventInfo.startTime,
+                    endTime: eventInfo.endTime,
+                    totalTime: eventInfo.totalTime,
+                    wonItemId: eventInfo.wonItemId,
+                    currentItems: eventInfo.itemIds,
+                    amount: eventInfo.wAmt,
+                    betAmt: betAmount
+                  };
+                }
+
+                //check if event-xmas-21-1992
+                const isXmas21Event = !_.isEmpty(eventInfo) && item.eventItem.id === EventReward.TYPE.XMAS_21;
+                if(isXmas21Event) 
+                {
+                    //metaData
+                    metaData['xmas21Event'] = {
+                        status: eventInfo.status,
+                        fishKind: eventInfo.fishKind,
+                        startTime: eventInfo.startTime,
+                        endTime: eventInfo.endTime,
+                        totalTime: eventInfo.totalTime,
+                        wonItemId: eventInfo.wonItemId,
+                        wonItemCode: eventInfo.wonItemCode,
+                        amount: eventInfo.wAmt,
+                        reward: eventInfo.reward,
+                        betAmt: betAmount
+                    };
+                }
+
+
                 const fishResult = new FishModel({
                     // general fields
                     serviceId,
@@ -863,8 +946,10 @@ class FishResultModel {
                     roundIndex,
                     roundType,
                     roundStartTime,
-                    metaData: item.meta,
+                    metaData: !_.isEmpty(metaData) ? metaData : undefined,
                     cWalletAmount,
+                    pWalletAmount,
+                    walletType,
                     cJPAmount,
 
                     // v0 fields
@@ -921,6 +1006,8 @@ class FishResultModel {
             const fireType = 0;
             const formatVersion = [gameresult.ver || 0, FishModel.FORMAT_VERSION].join('-');
             const cWalletAmount = gameresult.cont.cWallet || 0;
+            const pWalletAmount = gameresult.cont.pWallet || 0;
+            const walletType = gameresult.wTp || FishModel.WALLET_TYPE.MAIN;
             const cJPAmount = _.get(gameresult, 'cont.jpInf.0.jpAmt', 0);
 
             const cont = gameresult.cont;
@@ -929,7 +1016,7 @@ class FishResultModel {
             const fishId = _.get(cont,'fKd');
             const fishIds = fishId ? [fishId] : [];
             const betAmount = 0; // cont.bAmt
-            let winAmount = cont.wAmt;
+            let winAmount = 0;
 
             // tranform item-summaries
             const itemRewardSummaries = [];
@@ -951,18 +1038,28 @@ class FishResultModel {
             const jackpotRewards = !_.isEmpty(cont.jpInf) ? cont.jpInf.map(transformJackpotReward): [];
             const jpWinAmount = _.sumBy(jackpotRewards, 'winAmount');
 
+            let fishCount = 1, count = 1;
+            const { DRAGON, BORIS} = BetInfo.TYPE; 
+            if ([DRAGON, BORIS].includes(specialType) && jpWinAmount === 0) {
+              fishCount = 0;
+              count = 0;
+            }
+
             const winInfo = [new WinInfo({
                 betId: cont.bId || 0,
                 type: specialType,
                 fishId: cont.fKd,
                 fishStatus: cont.status,
+                unitAmount: cont.wAmt,
+                amount: cont.wAmt,
                 // totalAmount: cont.wAmt,
                 // totalRewardAmount: 0,
                 // item-rewards
                 itemRewards,
                 itemRewardSummaries, // [ItemRewardSummary]
-                jackpotRewards,
-                fishCount: 0,
+                jackpotRewards, 
+                fishCount,
+                count,
                 // walletAmount : cont.walletAmt || 0
             })];
             winAmount += _.sumBy(winInfo, 'totalAmount');
@@ -992,6 +1089,8 @@ class FishResultModel {
                 fireType,
                 metaData: cont.meta,
                 cWalletAmount,
+                pWalletAmount,
+                walletType,
                 cJPAmount,
 
                 // v0 fields
@@ -1139,6 +1238,103 @@ class FishResultModel {
         }
     }
 
+    /* 
+        TODO: will remove at the end of event
+    */
+   static async buildXmas21Exchange(specialType, gameresult, rawMsg) {
+    try {
+        gameresult = gameresult || {};
+        gameresult.cont = gameresult.cont || {};
+
+        if (gameresult.cat !== 'fish' || _.isEmpty(gameresult.cont.listExchange)) {
+            return [];
+        }
+        const serviceId = gameresult.iId || '';       
+        const sessionType = specialType;
+        const fireType = 0;
+        const formatVersion = [gameresult.ver || 0, FishModel.FORMAT_VERSION].join('-');
+
+        const cont = gameresult.cont;
+        const listExchange = cont.listExchange || [];
+        const timestamp = gameresult.tiUtc;
+        const betAmount = 0; // cont.bAmt
+        const userId = gameresult.uId;
+        const userInfo = await userService.getUserInfo({ userId, userType: gameresult.uTp.toLowerCase(), displayName: gameresult.dn });
+
+
+        const data = [];
+        for (const exchangeDetail of listExchange) {
+            const metaData = {};
+            let winAmount = exchangeDetail.wAmt || 0;
+
+            metaData.xmas21Exhchange = {
+                combinationId : exchangeDetail.rank,
+                ItemIds: exchangeDetail.listItem || [],
+                winAmt : exchangeDetail.winAmt,
+                point  : exchangeDetail.point
+            }
+  
+
+            if (winAmount < 0) {
+                break;
+            }
+
+            const winInfo = [new WinInfo({
+                type: specialType,
+                fishCount: 0,
+                amount: winAmount
+            })];
+
+            const winloss = winAmount;
+            const fishResult = new FishModel({
+                // general fields
+                serviceId,
+                sessionType,
+                fishStatus: null,
+                timestamp,
+                userId,
+                metaData,
+                // refFishId,
+                winAmount,
+                betAmount,
+                winloss,
+                fireType,
+    
+                // v0 fields
+                userType: userInfo.userType,
+                displayName: userInfo.displayName,
+                userBrand: userInfo.userBrand,
+                betIdsAggs: [],
+                fishIds: [],
+                // winFishDetails,
+                // jpWinAmount,
+    
+                // v1 fields
+                formatVersion,
+                userInfo,
+                winInfo,
+    
+                isSkipped: FishResultModel._ignoreFishResult(gameresult)
+            })
+    
+            data.push(new FishResultModel({
+                rawMsg,
+                msg: fishResult,
+                transformVersion: '2.0',
+            }))
+        }
+
+
+        return data;
+
+        } catch (err) {
+            logger.logErrorObj('Model Validation Error: %s %j', err, err);
+            logger.logDebug('FishResultModel.build error: %s - rawMsg: %j', err, rawMsg);
+            telegram.sendMessage(config.TELEGRAM_USER_ID, `FishResultModel.build has error: ${err.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
+            return [];
+        }
+    }
+
    
     
     static getRefFishId(specialType) {
@@ -1194,7 +1390,7 @@ function transformJackpotReward(data) {
         id: data.jpId,
         bulletMultiple : data.bmul || 0,
         type :data.type || UNKNOWN, // 1 2 3 4 5 6 7
-        winAmount: data.wAmt || 0,
+        winAmount: data.wAmt || data.jpAmt || 0, 
         amount: data.jpAmt || 0,
         winTime: data.wti || 0
     }

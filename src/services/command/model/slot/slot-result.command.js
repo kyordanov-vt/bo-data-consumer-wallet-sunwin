@@ -53,6 +53,8 @@ class SlotResultCommand extends Command {
             metaData: slotResult.metaData,
             winType: slotResult.winType,
             quest: slotResult.quest,
+            isSkipped: slotResult.isSkipped,
+            isWinEvent: slotResult.isWinEvent,
           };
           
           return [
@@ -64,7 +66,7 @@ class SlotResultCommand extends Command {
             },
             {
               script: {
-                source: `if (ctx._source.timestamp < params.data.timestamp) { ctx._source = params.data }`,
+                source: `if (ctx._source.timestamp <= params.data.timestamp) { ctx._source = params.data }`,
                 lang: "painless",
                 params: { data },
               },

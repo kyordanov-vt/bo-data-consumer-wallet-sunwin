@@ -78,7 +78,7 @@ class WalletResultModel {
         tax: gameData.game_tax,
         action: request.action,
         action_option: request.option,
-        wallet_type: 0,
+        wallet_type: request.wallet_type || 0,
         response: gameResult.logInfo && gameResult.logInfo.response,
         game_reserve: gameData.game_reserve,
         game_detail: gameData.game_detail,

@@ -1,0 +1,32 @@
+[
+  {
+    "msg": {
+      "userId": "user1",
+      "displayName": "Lâm Chấn Thương",
+      "userBrand": "xxx",
+      "serviceId": "1992",
+      "timestamp": 1630985202070,
+      "combinationId": 1,
+      "itemIds": [9, 9],
+      "betAmt": 0,
+      "winAmt": 200000
+    },
+    "rawMsg": {
+      "message": {
+        "ver": 1,
+        "cat": "fish",
+        "sId": "ktf_1992",
+        "iId": "1992",
+        "svId": "3800",
+        "act": "event",
+        "uId": "user1",
+        "dn": "Lâm Chấn Thương",
+        "uTp": "USER",
+        "tiUtc": 1630985202070,
+        "lTp": "EventXmas21Exchange",
+        "cont": { "listExchange": [{ "combineId": 1, "listItem": [9, 9], "wAmt": 200000 }] }
+      }
+    },
+    "_isValid": true
+  }
+]

@@ -82,6 +82,10 @@
       "roundIndex": 0,
       "roundType": 1,
       "roundStartTime": 1627039274535,
+      "cWalletAmount": 554374814699,
+      "pWalletAmount": 0,
+      "walletType": "main",
+      "cJPAmount": 30429447,
       "userType": "user",
       "displayName": "USER 1",
       "userBrand": "xxx",
@@ -159,9 +163,7 @@
         }
       ],
       "isSkipped": false,
-      "gameKind": "3",
-      "cWalletAmount": 554374814699,
-      "cJPAmount": 30429447
+      "gameKind": "3"
     },
     "transformVersion": "2.0",
     "_isValid": true

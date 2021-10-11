@@ -9,6 +9,7 @@ const {
 const FishResultV1 = require('../../../../../src/services/command/model/fish-v1/fish-result.model');
 const FishNoahEndSessionModel = require('../../../../../src/services/command/model/fish-v1/fish-noah-end-session.model');
 const userService = require('../../../../../src/services/user-service');
+const FishEventXmas21ExchangeModel = require('../../../../../src/services/command/model/fish-v1/fish-event-xmas21-\u001Dexchange.model');
 
 userService.setCached({userId: 'user1', userType : 'USER', brandId : 'xxx', displayName : 'USER 1'});
 
@@ -335,6 +336,45 @@ async function testNoahEndSession() {
     runTestSuccess(SERVICE,funcName);
 }
 
+//EVENT 21 EXCHANGE
+async function testEventXmas21Exchange() {
+    const funcName = `${SERVICE}${arguments.callee.name}`;
+
+    const normal_fish_1_1 = {"ver":1,"cat":"fish","sId":"ktf_1992","iId":"1992","svId":"3800","act":"event","uId":"user1","dn":"Lâm Chấn Thương","uTp":"USER","tiUtc":1630985202070,"lTp":"EventXmas21Exchange","cont":{"listExchange":[{"combineId":1,"listItem":[9,9],"wAmt":200000}]}};
+    const normal_fish_1_1_raw_message = {message : normal_fish_1_1};
+    const normal_fish_1_1_expected = require('./expected_logs/event-xmas21-exchange.json');
+    const normal_fish_1_1_output = await FishResultV1.buildV1(normal_fish_1_1, normal_fish_1_1_raw_message);
+    const normal_fish_1_1_output_cloned = JSON.parse(JSON.stringify(normal_fish_1_1_output));
+
+    const differences = diff(normal_fish_1_1_output_cloned, normal_fish_1_1_expected);
+
+    if (differences) {
+        console.log(JSON.stringify(normal_fish_1_1_output_cloned));
+        runTestFail(SERVICE,funcName,differences);
+    }
+
+    runTestSuccess(SERVICE,funcName)
+}
+
+async function testEventXmas21ExchangeLSH() {
+    const funcName = `${SERVICE}${arguments.callee.name}`;
+
+    const normal_fish_1_1 = {"ver":1,"cat":"fish","sId":"ktf_1992","iId":"1992","svId":"3800","act":"event","uId":"user1","dn":"Lâm Chấn Thương","uTp":"USER","tiUtc":1630985202070,"lTp":"EventXmas21Exchange","cont":{"listExchange":[{"combineId":1,"listItem":[9,9],"wAmt":200000}]}};
+    const normal_fish_1_1_raw_message = {message : normal_fish_1_1};
+    const normal_fish_1_1_expected = require('./expected_logs/history-event-xmas21-exchange.json');
+    const normal_fish_1_1_output = await FishEventXmas21ExchangeModel.build(normal_fish_1_1, normal_fish_1_1_raw_message);
+    const normal_fish_1_1_output_cloned = JSON.parse(JSON.stringify(normal_fish_1_1_output));
+
+    const differences = diff(normal_fish_1_1_output_cloned, normal_fish_1_1_expected);
+
+    if (differences) {
+        console.log(JSON.stringify(normal_fish_1_1_output_cloned));
+        runTestFail(SERVICE,funcName,differences);
+    }
+
+    runTestSuccess(SERVICE,funcName)
+}
+
 
 async function runTest() {
     console.log('\n===== Begin Unit Test Fish 1992 =====\n');
@@ -348,6 +388,8 @@ async function runTest() {
     await testNoahEndSession();
     await testKrakenLose();
     await testKrakenWin();
+    await testEventXmas21Exchange();
+    await testEventXmas21ExchangeLSH();
 }
 
 // runTest();
