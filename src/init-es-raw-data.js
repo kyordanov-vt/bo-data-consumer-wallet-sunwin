@@ -79,7 +79,7 @@ async function initEs(templateName, indexTemplatePattern, searchAlias, mappings 
  */
 
 async function runInitES() {
-    const gameResultFishNormal1996Mappings = {"conts":{"type":"nested","properties":{"bAmt":{"type":"double"},"bId":{"type":"double"},"fId":{"type":"keyword"},"fKd":{"type":"keyword"},"wAmt":{"type":"double"}}}};
+    const gameResultFishNormal1996Mappings = {"log":{"properties":{"conts":{"type":"nested","properties":{"bAmt":{"type":"double"},"bId":{"type":"double"},"fId":{"type":"keyword"},"fKd":{"type":"keyword"},"wAmt":{"type":"double"}}}}}};
     await initEs('gameresult-fish-normal-1996-template', 'gameresult-fish-normal-1996', 'gameresult-fish-normal-1996-alias', gameResultFishNormal1996Mappings, '60s');
 
     redisClient.quit();
