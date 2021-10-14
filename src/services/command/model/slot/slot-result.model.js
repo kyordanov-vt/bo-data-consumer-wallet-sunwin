@@ -31,6 +31,7 @@ const SLOT_MODE_MATRIX_FORMAT_FIELD_MAPPING = { // the format of result
     'NormalGame'      : ['normalGameTableFormat'],
     'FreeGame'        : ['freeGameTableFormat'],
     'BonusGame'       : ['bonusGameTableFormat'],
+    'RespinGame'      : ['respinGameTableFormat'],
     'LightningGame'   : ['extraData', 'lightningMatrixFormat'],
     // 'GambleGame'   // not exists in this action
     // 'PowerUpGame'  // not exists in this action
@@ -243,6 +244,10 @@ class SlotResultModel {
             matrixNameResult = [gameresult.logInfo.result.extraData.userSelected, gameresult.logInfo.result.extraData.sysSelected];
             break;
           }
+          case SLOT_ACTION.RESPIN: {
+            matrixNameResult = gameresult.logInfo.result.respinMatrixName;
+            break;
+          }
           case SLOT_ACTION.POWER_UP: {
             // not exists in this action
             break;
@@ -283,6 +288,10 @@ class SlotResultModel {
           }
           case SLOT_ACTION.GAMBLE: {
             matrixCodeResult = [gameresult.logInfo.result.extraData.userSelected, gameresult.logInfo.result.extraData.sysSelected]
+            break;
+          }
+          case SLOT_ACTION.RESPIN: {
+            matrixNameResult = gameresult.logInfo.result.respinMatrixCode;
             break;
           }
           case SLOT_ACTION.POWER_UP: {
