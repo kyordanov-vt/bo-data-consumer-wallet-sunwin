@@ -291,7 +291,7 @@ class SlotResultModel {
             break;
           }
           case SLOT_ACTION.RESPIN: {
-            matrixNameResult = gameresult.logInfo.result.respinMatrixCode;
+            matrixCodeResult = gameresult.logInfo.result.respinMatrixCode;
             break;
           }
           case SLOT_ACTION.POWER_UP: {
