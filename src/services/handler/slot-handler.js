@@ -31,7 +31,7 @@ class SlotMessageHandler extends MessageHandler{
       delayProcessTime: DELAY_PROCESS_TIME,
       name: 'Slot Command Manager'
     }));
-    // this.startCronJob();
+    this.startCronJob();
   }
   async processData(gameresult, rawMsg){
     logger.logDebug(`Slot hanlder received new message %j`, gameresult);
