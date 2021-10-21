@@ -89,7 +89,7 @@ class SlotMessageHandler extends MessageHandler{
     logger.logInfo('SLOT_BOT_RECORDS_INTERVAL_REMOVE in %s hours at %s', SLOT_BOT_RECORDS_INTERVAL_REMOVE, now);
 
     const endTime = now.getTime() - SLOT_BOT_RECORDS_INTERVAL_REMOVE * 60 * 60 * 1000;
-    const startTime = new Date(endTime - (7 * 60 * 60 * 1000)).getTime();
+    const startTime = new Date(endTime - (7 * 24 * 60 * 60 * 1000)).getTime(); // minus 7 days.
 
     logger.logInfo("SLOT_BOT_RECORDS_INTERVAL_REMOVE: Slot Bot records will remove from %s to %s", new Date(startTime), new Date(endTime));
 
