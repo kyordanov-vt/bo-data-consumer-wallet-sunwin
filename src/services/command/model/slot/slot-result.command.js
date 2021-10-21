@@ -55,6 +55,8 @@ class SlotResultCommand extends Command {
             quest: slotResult.quest,
             isSkipped: slotResult.isSkipped,
             isWinEvent: slotResult.isWinEvent,
+            env: slotResult.env,
+            ssid: slotResult.ssid,
           };
           
           return [

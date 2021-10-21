@@ -200,6 +200,8 @@ class SlotResultModel {
               metaData,
               winType              : gameresult.logInfo.result.winType,
               quest,
+              env                  : gameresult.env || 'unknown',
+              ssid                 : gameresult.ssid || 'unknown',
               isSkipped            : false,
               isWinEvent           : false,
             },
