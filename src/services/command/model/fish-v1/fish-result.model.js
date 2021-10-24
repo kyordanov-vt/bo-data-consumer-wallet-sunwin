@@ -261,6 +261,7 @@ class FishModel {
         LAZER: 'lazer',
         BOOM: 'boom',
         FIRE_STORM: 'fire-storm',
+        FIRE_STORM_BULLET: 'fire-storm-bullet',
         DRAGON: 'dragon',
         BULLET: 'bullet',
         GHOST_SHIP: 'ghost-ship',
@@ -355,6 +356,9 @@ class FishResultModel {
         const logType = gameresult.lTp;
         switch (true) {
             case logType === this.LOG_TYPE.NORMAL:
+                // array of FishResultModel
+                return FishResultModel.buildNormalBet(gameresult, rawMsg);
+            case logType === this.LOG_TYPE.FIRE_STORM:
                 // array of FishResultModel
                 return FishResultModel.buildNormalBet(gameresult, rawMsg);
             case logType === this.LOG_TYPE.SKILL:
@@ -789,11 +793,11 @@ class FishResultModel {
             if (gameresult.cat !== 'fish') {
                 return []
             }
-
+            const isFireStorm = gameresult.lTp === this.LOG_TYPE.FIRE_STORM;
             const serviceId = gameresult.iId || '';
             const userId = gameresult.uId;
             const userInfo = await userService.getUserInfo({ userId, userType: gameresult.uTp.toLowerCase(), displayName: gameresult.dn });
-            const sessionType = FishModel.FISH_SESSION_TYPE.BULLET;
+            const sessionType = isFireStorm ? FishModel.FISH_SESSION_TYPE.FIRE_STORM_BULLET : FishModel.FISH_SESSION_TYPE.BULLET;
             const gameKind = gameresult.gKd || UNKNOWN;
             const tableType = FishModel.FISH_TABLE_TYPE_MAPPING[gameresult.gKd] || UNKNOWN;
             const tableId = gameresult.dId;
@@ -844,7 +848,7 @@ class FishResultModel {
 
                     winInfo.push(new WinInfo({
                         betId: item.bId,
-                        type: BetInfo.TYPE.BULLET,
+                        type: isFireStorm ? BetInfo.TYPE.FIRE_STORM : BetInfo.TYPE.BULLET,
                         fishId: fishId,
                         fishStatus: item.wAmt > 0 ? FishModel.FISH_STATUS.WIN : FishModel.FISH_STATUS.LOSE,
                         // win per fish
@@ -932,7 +936,7 @@ class FishResultModel {
                     sessionStatus,
                     fishStatus,
                     sessionType,
-                    timestamp,
+                    timestamp: isFireStorm ? getLastTimeStamp(gameresult.conts) : timestamp,
                     totalBullet: 1,
                     userId,
                     refFishId,
@@ -1394,6 +1398,12 @@ function transformJackpotReward(data) {
         amount: data.jpAmt || 0,
         winTime: data.wti || 0
     }
+}
+
+function getLastTimeStamp( conts) {
+    const listTime = conts.map((cont) => cont.tiUtc);
+    const lastTimestamp = Math.max(...listTime);
+    return lastTimestamp || cont.tiUtc;
 }
 
 module.exports = FishResultModel
