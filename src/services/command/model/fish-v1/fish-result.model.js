@@ -358,9 +358,23 @@ class FishResultModel {
             case logType === this.LOG_TYPE.NORMAL:
                 // array of FishResultModel
                 return FishResultModel.buildNormalBet(gameresult, rawMsg);
-            case logType === this.LOG_TYPE.FIRE_STORM:
+            case logType === this.LOG_TYPE.FIRE_STORM: {
                 // array of FishResultModel
-                return FishResultModel.buildNormalBet(gameresult, rawMsg);
+                const fishResultModels = await FishResultModel.buildNormalBet(gameresult, rawMsg);
+                for (const model of fishResultModels) {
+                    model.msg.sessionType = FishModel.FISH_SESSION_TYPE.FIRE_STORM_BULLET;
+                    if(!_.isEmpty(gameresult.conts)) {
+                        model.msg.timestamp = getLastTimeStamp(gameresult.conts);
+                    }
+                    if(!_.isEmpty(model.msg.winInfo)) {
+                        for (const win of model.msg.winInfo) {
+                            win.type = BetInfo.TYPE.FIRE_STORM;
+                        }
+                    }
+                }
+                
+                return fishResultModels;
+            }
             case logType === this.LOG_TYPE.SKILL:
                 // array of FishResultModel
                 return FishResultModel.buildSkillBet(BetInfo.TYPE.CHARACTER_SKILL, gameresult, rawMsg);
@@ -793,11 +807,10 @@ class FishResultModel {
             if (gameresult.cat !== 'fish') {
                 return []
             }
-            const isFireStorm = gameresult.lTp === this.LOG_TYPE.FIRE_STORM;
             const serviceId = gameresult.iId || '';
             const userId = gameresult.uId;
             const userInfo = await userService.getUserInfo({ userId, userType: gameresult.uTp.toLowerCase(), displayName: gameresult.dn });
-            const sessionType = isFireStorm ? FishModel.FISH_SESSION_TYPE.FIRE_STORM_BULLET : FishModel.FISH_SESSION_TYPE.BULLET;
+            const sessionType = FishModel.FISH_SESSION_TYPE.BULLET;
             const gameKind = gameresult.gKd || UNKNOWN;
             const tableType = FishModel.FISH_TABLE_TYPE_MAPPING[gameresult.gKd] || UNKNOWN;
             const tableId = gameresult.dId;
@@ -848,7 +861,7 @@ class FishResultModel {
 
                     winInfo.push(new WinInfo({
                         betId: item.bId,
-                        type: isFireStorm ? BetInfo.TYPE.FIRE_STORM : BetInfo.TYPE.BULLET,
+                        type: BetInfo.TYPE.BULLET,
                         fishId: fishId,
                         fishStatus: item.wAmt > 0 ? FishModel.FISH_STATUS.WIN : FishModel.FISH_STATUS.LOSE,
                         // win per fish
@@ -936,7 +949,7 @@ class FishResultModel {
                     sessionStatus,
                     fishStatus,
                     sessionType,
-                    timestamp: isFireStorm ? getLastTimeStamp(gameresult.conts) : timestamp,
+                    timestamp,
                     totalBullet: 1,
                     userId,
                     refFishId,
