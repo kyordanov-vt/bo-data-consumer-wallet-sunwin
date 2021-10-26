@@ -196,6 +196,30 @@ async function testFish_FireStorm_49_Win() {
     runTestSuccess(SERVICE,funcName);
 }
 
+async function testFish_FireStorm_49_Skill_Effect() {
+    const funcName = arguments.callee.name;
+
+    const fish_log = {"ver":1,"cat":"fish","sId":"ktf_1996","iId":"1996","svId":"6420","act":"Bet","uId":"user1","dn":"User 1","uTp":"USER","gKd":"3","dId":"desk_0","psId":"34ba3977-5c72-4a7b-83dd-5dd7c944bfd4","lTp":"FireStorm","conts":[{"bId":50,"bAmt":1000,"fId":505,"fKd":9,"fcate":"normal","payout":10,"status":"WIN","wAmt":10000,"frTy":100008,"tiUtc":1623747609267,"items":[],"uid":"6f81089b-dbfa-4a89-82a8-b6aff975af16"},{"bId":50,"bAmt":1000,"fId":496,"fKd":35,"fcate":"normal","payout":120,"status":"WIN","wAmt":120000,"frTy":100008,"tiUtc":1623747609606,"items":[{"id":"firestorm-extra-time","refItem":"FireStorm","type":1000,"count":1,"unitAmount":0,"amount":0}],"uid":"6f81089b-dbfa-4a89-82a8-b6aff975af16"}],"cont":{}};
+    const fish_log_raw_message = {message : fish_log};
+    const fish_log_expected = require('./expected_logs/fish-firestorm-skill-effect.json')
+    const fish_log_output = await FishResultV1.buildV1(fish_log, fish_log_raw_message);
+    const fish_log_output_cloned = JSON.parse(JSON.stringify(fish_log_output));
+    
+    fish_log_output.forEach( fishResultData => {
+        compareRawMessage(fishResultData, fish_log_raw_message);
+        //testModelFish(fishResultData, SERVICE, funcName);
+    })
+
+    const differences = diff(fish_log_output_cloned, fish_log_expected);
+
+    if (differences) {
+        console.log(`data: ${JSON.stringify(fish_log_output_cloned)}`);
+        runTestFail(SERVICE,funcName,differences);
+    }
+
+    runTestSuccess(SERVICE,funcName);
+}
+
 async function testFish_FireStorm_49_EndSession() {
     const funcName = arguments.callee.name;
     const fish_log = {"ver":1,"cat":"fish","sId":"ktf_1996","iId":"1996","svId":"5400","act":"Bet","uId":"user1","dn":"USER 1","uTp":"USER","gKd":"1","dId":"desk_0","psId":"a491f18d-c56d-4395-bafb-100ea2a82ed3","lTp":"FireStormEndSession","wTp":"main","cont":{"bAmt":1000,"mulRe":500,"wAmt":289000,"bId":50,"skId":8,"skNa":"FireStorm","status":"WIN","tiUtc":1629692540017,"mulg":1,"time":14000,"count":18,"cWallet":540240003,"pWallet":234951003,"cJPAmt":0,"fKd":49}};
@@ -339,6 +363,7 @@ async function runTest() {
     await testFish_Bomb_43_Skill_Effect();
     await testFish_FireStorm_49_Lose();
     await testFish_FireStorm_49_Win();
+    await testFish_FireStorm_49_Skill_Effect();
     await testFish_FireStorm_49_EndSession();
     await testFish_Drill_46_Win();
     await testFish_Drill_46_Skill_Effect();

@@ -261,6 +261,7 @@ class FishModel {
         LAZER: 'lazer',
         BOOM: 'boom',
         FIRE_STORM: 'fire-storm',
+        FIRE_STORM_BULLET: 'fire-storm-bullet',
         DRAGON: 'dragon',
         BULLET: 'bullet',
         GHOST_SHIP: 'ghost-ship',
@@ -357,6 +358,23 @@ class FishResultModel {
             case logType === this.LOG_TYPE.NORMAL:
                 // array of FishResultModel
                 return FishResultModel.buildNormalBet(gameresult, rawMsg);
+            case logType === this.LOG_TYPE.FIRE_STORM: {
+                // array of FishResultModel
+                const fishResultModels = await FishResultModel.buildNormalBet(gameresult, rawMsg);
+                for (const model of fishResultModels) {
+                    model.msg.sessionType = FishModel.FISH_SESSION_TYPE.FIRE_STORM_BULLET;
+                    if(!_.isEmpty(gameresult.conts)) {
+                        model.msg.timestamp = getLastTimeStamp(gameresult.conts);
+                    }
+                    if(!_.isEmpty(model.msg.winInfo)) {
+                        for (const win of model.msg.winInfo) {
+                            win.type = BetInfo.TYPE.FIRE_STORM;
+                        }
+                    }
+                }
+                
+                return fishResultModels;
+            }
             case logType === this.LOG_TYPE.SKILL:
                 // array of FishResultModel
                 return FishResultModel.buildSkillBet(BetInfo.TYPE.CHARACTER_SKILL, gameresult, rawMsg);
@@ -789,7 +807,6 @@ class FishResultModel {
             if (gameresult.cat !== 'fish') {
                 return []
             }
-
             const serviceId = gameresult.iId || '';
             const userId = gameresult.uId;
             const userInfo = await userService.getUserInfo({ userId, userType: gameresult.uTp.toLowerCase(), displayName: gameresult.dn });
@@ -1394,6 +1411,12 @@ function transformJackpotReward(data) {
         amount: data.jpAmt || 0,
         winTime: data.wti || 0
     }
+}
+
+function getLastTimeStamp( conts) {
+    const listTime = conts.map((cont) => cont.tiUtc);
+    const lastTimestamp = Math.max(...listTime);
+    return lastTimestamp || cont.tiUtc;
 }
 
 module.exports = FishResultModel
