@@ -74,12 +74,13 @@ class SlotResultModel {
   
           let latestWinJackpotInfo = null;
           const paylines = gameresult.logInfo.result.latestPaylines;
-          const jpInfoArr = gameresult.logInfo.result.jpInfoAmt.split(',') || [];
+
+          const jpInfoArr = gameresult.logInfo.result.jpInfoAmt ? gameresult.logInfo.result.jpInfoAmt.split(',') : [];
           const jpInfoAmt = jpInfoArr.map((item) => {
             const arr = item.split(";");
             return {
                 jpId: arr[0] || '',
-                amount: arr[1] || 0
+                amount: parseFloat(arr[1]) || 0
             }
           });
 
