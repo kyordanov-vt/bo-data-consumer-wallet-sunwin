@@ -49,6 +49,7 @@ class SlotResultCommand extends Command {
             level : slotResult.level,
             selectedOption: slotResult.selectedOption,
             jackpotInfo: slotResult.jackpotInfo,
+            jpInfoAmt: slotResult.jpInfoAmt,
             scatterAmount: slotResult.scatterAmount,
             metaData: slotResult.metaData,
             winType: slotResult.winType,
