@@ -123,6 +123,14 @@ class SlotResultModel {
                 level: latestJackpotInfo.level
               }
           }
+
+          let isExternalRandom = false;
+          if (!_.isEmpty(gameresult.logInfo.result.random)) {
+            const random = gameresult.logInfo.result.random;
+            if(random.internal === false) 
+                isExternalRandom = !random.internal;
+          }
+
   
           /* last win amount */
           let winAmount = gameresult.logInfo.result.lastWinAmount;
@@ -214,6 +222,7 @@ class SlotResultModel {
               ssid                 : gameresult.ssid || 'unknown',
               isSkipped            : false,
               isWinEvent           : false,
+              isExternalRandom,
             },
             transformVersion  : '1.0',
           });
