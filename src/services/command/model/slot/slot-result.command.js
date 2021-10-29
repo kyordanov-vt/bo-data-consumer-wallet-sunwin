@@ -56,6 +56,7 @@ class SlotResultCommand extends Command {
             quest: slotResult.quest,
             isSkipped: slotResult.isSkipped,
             isWinEvent: slotResult.isWinEvent,
+            isExternalRandom: slotResult.isExternalRandom,
             env: slotResult.env,
             ssid: slotResult.ssid,
           };
@@ -69,7 +70,13 @@ class SlotResultCommand extends Command {
             },
             {
               script: {
-                source: `if (ctx._source.timestamp <= params.data.timestamp) { ctx._source = params.data }`,
+                source: `if (ctx._source.timestamp <= params.data.timestamp) { 
+                    def source =  ctx._source;
+                    ctx._source = params.data;
+                    if(source.isExternalRandom == false) { 
+                        ctx._source.isExternalRandom = false
+                    }
+                }`,
                 lang: "painless",
                 params: { data },
               },
