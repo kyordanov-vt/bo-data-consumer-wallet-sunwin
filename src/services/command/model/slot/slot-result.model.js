@@ -80,7 +80,7 @@ class SlotResultModel {
             const arr = item.split(";");
             return {
                 jpId: arr[0] || '',
-                amount: parseInt(arr[1]) || 0
+                amount: parseFloat(arr[1]) || 0
             }
           });
 
