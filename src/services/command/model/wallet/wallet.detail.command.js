@@ -2,6 +2,7 @@ const moment = require('moment');
 const _ = require('lodash');
 const Command = require('../command');
 const indicesNameService = require('../../../indices-name-service');
+const redisClient = require('../../../../lib/redis-client');
 const config = require('../../../../config');
 const { TIME_FRAME_FORMAT } = require('../../../../source/subscribe-constants');
 
@@ -9,12 +10,24 @@ indicesNameService.setMaxSizeCache(5000);
 const WALLET_DETAIL_INDEX_PREFIX = config.ES_PREFIX + 'wallet-detail-';
 const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.WEEK;
 
+const TRANSACTION_FAIL_REDIS_KEY = 'TransactionFail';
+
 class WalletDetailCommand extends Command {
     constructor({ data }) {
         super({ data, type: 'wallet-detail-count' });
     }
 
     async execute() {
+        // walletResult Bet: {"service_id":"3974","service_category":"ktrng","ticket_id":"01b3dfe5-ed74-4f71-952f-c5277e5efbc5","game_round_id":"4e436ee558f04127b091685b53a972e6","transaction_id":"cb47d65e-b0e3-4f1c-ac3a-d22630f6c4c1","ref_id":"","session_timestamp":1634490302735,"timestamp":1634490302735,"user_id":"xxxxx_ktekbot1125","user_type":"user","user_brand":"xxxxx","game_your_bet":"Choi Baccarat 88; Phien #005290; Cuoc PLAYER_PAIR 50000, BANKER 100000","amount":100000,"game_stake":150000,"winloss":0,"game_gain":0,"tax":0,"action":"BET","action_option":"","wallet_type":0,"response":{"amount":88854601521,"transactionId":"cb47d65e-b0e3-4f1c-ac3a-d22630f6c4c1","agencyTransactionId":"504522d5-ceaf-4cea-a76c-98300817af8e","status":"OK","errorCodes":200,"message":"Successfully","time":1634490302770},"game_reserve":0,"net_turnover":0,"current_result":"","game_ticket_status":"Running","is_add_on_game":false,"responseStatus":"success","isSkipped":false}
+        // walletResult Commit credit: {"service_id":"1992","service_category":"ktf","ticket_id":"d1580604-f058-4eca-be00-9fd2190e86d4","game_round_id":"eb44c1dd-2898-47fa-8136-b63edf6db37e","transaction_id":"da5753c0-7b3b-4600-b1ce-2bc7a9c1d602","ref_id":"c00787b7-3214-4694-abb7-37770d075580","session_timestamp":1634525237581,"timestamp":1634525237581,"user_id":"gemi_user1034","user_type":"user","user_brand":"gemi","game_your_bet":"Bat dau choi game Fish OP.","amount":0,"game_stake":0,"winloss":0,"game_gain":0,"tax":0,"action":"COMMIT","action_option":"CREDIT","wallet_type":0,"response":{"amount":817145316,"transactionId":"da5753c0-7b3b-4600-b1ce-2bc7a9c1d602","agencyTransactionId":1,"status":"OK","errorCodes":200,"message":"Successfully","time":1634525237582,"dues_amount":0},"game_reserve":0,"game_detail":"","net_turnover":0,"current_result":"","game_ticket_status":"Running","is_add_on_game":false,"responseStatus":"success","isSkipped":false}
+        const walletResult = _.get(this, 'data.msg', {});
+        if (!this._isSuccessWalletResult(walletResult)) {
+            const action = walletResult.action ? walletResult.action.toLowerCase() : '';
+            const actionOption = walletResult.action_option ? walletResult.action_option.toLowerCase() : '';
+            if (action === 'bet' || (action === 'commit' && actionOption === 'actionOption')) {
+                await redisClient.hsetAsync(TRANSACTION_FAIL_REDIS_KEY, walletResult.transaction_id, JSON.stringify(walletResult));
+            }
+        }
         return this._buildEsQuery();
     }
 

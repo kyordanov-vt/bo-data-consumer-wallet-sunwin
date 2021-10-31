@@ -31,6 +31,7 @@ const SLOT_MODE_MATRIX_FORMAT_FIELD_MAPPING = { // the format of result
     'NormalGame'      : ['normalGameTableFormat'],
     'FreeGame'        : ['freeGameTableFormat'],
     'BonusGame'       : ['bonusGameTableFormat'],
+    'RespinGame'      : ['respinGameTableFormat'],
     'LightningGame'   : ['extraData', 'lightningMatrixFormat'],
     // 'GambleGame'   // not exists in this action
     // 'PowerUpGame'  // not exists in this action
@@ -74,6 +75,15 @@ class SlotResultModel {
           let latestWinJackpotInfo = null;
           const paylines = gameresult.logInfo.result.latestPaylines;
 
+          const jpInfoArr = gameresult.logInfo.result.jpInfoAmt ? gameresult.logInfo.result.jpInfoAmt.split(',') : [];
+          const jpInfoAmt = jpInfoArr.map((item) => {
+            const arr = item.split(";");
+            return {
+                jpId: arr[0] || '',
+                amount: parseFloat(arr[1]) || 0
+            }
+          });
+
           const {
             amtA = 0,
             amtA1 = 0,
@@ -113,6 +123,14 @@ class SlotResultModel {
                 level: latestJackpotInfo.level
               }
           }
+
+          let isExternalRandom = false;
+          if (!_.isEmpty(gameresult.logInfo.result.random)) {
+            const random = gameresult.logInfo.result.random;
+            if(random.internal === false) 
+                isExternalRandom = !random.internal;
+          }
+
   
           /* last win amount */
           let winAmount = gameresult.logInfo.result.lastWinAmount;
@@ -192,6 +210,7 @@ class SlotResultModel {
               paylines,
               promotion,
               scatterAmount,
+              jpInfoAmt,
               jackpotInfo,
               psRefId              : gameresult.logInfo.result.extraData.psRefId,
               level                : gameresult.logInfo.result.extraData.level,
@@ -199,8 +218,11 @@ class SlotResultModel {
               metaData,
               winType              : gameresult.logInfo.result.winType,
               quest,
+              env                  : gameresult.env || 'unknown',
+              ssid                 : gameresult.ssid || 'unknown',
               isSkipped            : false,
               isWinEvent           : false,
+              isExternalRandom,
             },
             transformVersion  : '1.0',
           });
@@ -243,6 +265,10 @@ class SlotResultModel {
             matrixNameResult = [gameresult.logInfo.result.extraData.userSelected, gameresult.logInfo.result.extraData.sysSelected];
             break;
           }
+          case SLOT_ACTION.RESPIN: {
+            matrixNameResult = gameresult.logInfo.result.respinMatrixName;
+            break;
+          }
           case SLOT_ACTION.POWER_UP: {
             // not exists in this action
             break;
@@ -283,6 +309,10 @@ class SlotResultModel {
           }
           case SLOT_ACTION.GAMBLE: {
             matrixCodeResult = [gameresult.logInfo.result.extraData.userSelected, gameresult.logInfo.result.extraData.sysSelected]
+            break;
+          }
+          case SLOT_ACTION.RESPIN: {
+            matrixCodeResult = gameresult.logInfo.result.respinMatrixCode;
             break;
           }
           case SLOT_ACTION.POWER_UP: {

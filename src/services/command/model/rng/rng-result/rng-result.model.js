@@ -26,6 +26,8 @@ class RngResultModel {
     
       for (const playerLog of gameresult.logInfo.result.playerLogs) {
         const userId = playerLog.playerId;
+        const env = playerLog.env || 'unknown';
+        const ssid = playerLog.ssid || 'unknown';
         const totalBetAmount = playerLog.totalBet;
         const totalWinAmount = playerLog.totalWin;
         const totalJpWinAmount = playerLog.jackpotWinAmount || 0;
@@ -168,6 +170,8 @@ class RngResultModel {
           userType          : userInfo.userType,
           userBrand         : userInfo.userBrand,
           sessionStatus,
+          env,
+          ssid,
           betInfo,
           totalBetAmount,
           totalWinAmount,

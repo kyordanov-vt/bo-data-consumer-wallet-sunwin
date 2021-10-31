@@ -31,13 +31,20 @@ class SlotMessageHandler extends MessageHandler{
       delayProcessTime: DELAY_PROCESS_TIME,
       name: 'Slot Command Manager'
     }));
-    // this.startCronJob();
+
+    this.isRunningDeleteBotData = false;
+    this.startCronJob();
   }
   async processData(gameresult, rawMsg){
     logger.logDebug(`Slot hanlder received new message %j`, gameresult);
   
     const slotResultData = await SlotResultModel.build(gameresult, rawMsg);
     if (!slotResultData.isValid()) {
+      return;
+    }
+
+    // Skip BOT's log.
+    if (slotResultData.msg && slotResultData.msg.userType === 'bot') {
       return;
     }
 
@@ -71,125 +78,136 @@ class SlotMessageHandler extends MessageHandler{
     };
   };
 
-  async startCronJob() {
+  startCronJob() {
+    this.executeDeleteBotData();
     cron.schedule(`0 0 */${SLOT_BOT_RECORDS_INTERVAL_REMOVE} * * *`, async () => {
-      const now = new Date();
-      logger.logInfo('SLOT_BOT_RECORDS_INTERVAL_REMOVE in %s hours at %s', SLOT_BOT_RECORDS_INTERVAL_REMOVE, now);
+      this.executeDeleteBotData();
+    })
+  }
 
-      const endTime = now.getTime() - SLOT_BOT_RECORDS_INTERVAL_REMOVE * 60 * 60 * 1000;
-      const startTime = new Date(endTime - (SLOT_BOT_RECORDS_INTERVAL_REMOVE * 60 * 60 * 1000)).getTime();
+  async executeDeleteBotData () {
+    if (this.isRunningDeleteBotData) {
+      return;
+    }
+    this.isRunningDeleteBotData = true;
+    const now = new Date();
+    logger.logInfo('SLOT_BOT_RECORDS_INTERVAL_REMOVE in %s hours at %s', SLOT_BOT_RECORDS_INTERVAL_REMOVE, now);
 
-      logger.logInfo("SLOT_BOT_RECORDS_INTERVAL_REMOVE: Slot Bot records will remove from %s to %s", new Date(startTime), new Date(endTime));
+    const endTime = now.getTime() - SLOT_BOT_RECORDS_INTERVAL_REMOVE * 60 * 60 * 1000;
+    const startTime = new Date(endTime - (7 * 24 * 60 * 60 * 1000)).getTime(); // minus 7 days.
 
-      try {
-          const indices = getIndices(startTime, endTime, UNIT_OF_TIME.WEEK, 'slot-result-');
-          const indicesString = indices.join(',');
+    logger.logInfo("SLOT_BOT_RECORDS_INTERVAL_REMOVE: Slot Bot records will remove from %s to %s", new Date(startTime), new Date(endTime));
 
-          const from = 0;
-          const size = 1000;
-          let total = size;
-          let totalDeletedSlot = 0;
-          let totalDeletedSlotDetail = 0;
+    try {
+        const indices = getIndices(startTime, endTime, UNIT_OF_TIME.WEEK, 'slot-result-');
+        const indicesString = indices.join(',');
 
-          while(total > 0) {
-            const response = await axios.post(`${config.ES_HOST}/${indicesString}/log/_search`, {
+        const from = 0;
+        const size = 1000;
+        let total = size;
+        let totalDeletedSlot = 0;
+        let totalDeletedSlotDetail = 0;
+
+        while(total > 0) {
+          const response = await axios.post(`${config.ES_HOST}/${indicesString}/log/_search`, {
+            "query": {
+              "bool": {
+                "must": [
+                    {
+                        "range": {
+                          "timestamp": {
+                            "gte": startTime,
+                            "lte": endTime
+                          }
+                        }
+                    },
+                    {
+                      "match": {
+                        "userType": "bot"
+                      }
+                    },
+                    {
+                      "term": {
+                        "isSkipped": "true"
+                      }
+                    }
+                ],
+                "must_not": [
+                  {
+                    "match": {
+                      "sessionStatus": "running"
+                    }
+                  }
+                ],
+              }
+            },
+            "from": from,
+            "size": size,
+          });
+          if(response.status === 200) {
+            const sessionIds = (_.get(response, "data.hits.hits") || []).map((hit) => {
+              return hit._source.sessionId
+            })
+
+            // detele slot
+            const responseDeleteSlot = await axios.post(`${config.ES_HOST}/${indicesString}/log/_delete_by_query?conflicts=proceed`, {
               "query": {
                 "bool": {
                   "must": [
-                      {
-                          "range": {
-                            "timestamp": {
-                              // "gte": startTime, // mabe remove
-                              "lte": endTime
-                            }
-                          }
-                      },
-                      {
-                        "match": {
-                          "userType": "bot"
-                        }
-                      },
-                      {
-                        "term": {
-                          "isSkipped": "true"
-                        }
-                      }
-                  ],
-                  "must_not": [
                     {
-                      "match": {
-                        "sessionStatus": "running"
+                      "terms": {
+                        "sessionId": sessionIds
                       }
                     }
-                  ],
+                  ]
                 }
-              },
-              "from": from,
-              "size": size,
+              }
             });
-            if(response.status === 200) {
-              const sessionIds = (_.get(response, "data.hits.hits") || []).map((hit) => {
-                return hit._source.sessionId
-              })
-  
-              // detele slot
-              const responseDeleteSlot = await axios.post(`${config.ES_HOST}/${indicesString}/log/_delete_by_query?conflicts=proceed`, {
-                "query": {
-                  "bool": {
-                    "must": [
-                      {
-                        "terms": {
-                          "sessionId": sessionIds
-                        }
-                      }
-                    ]
-                  }
-                }
-              });
-              if(responseDeleteSlot.status !== 200) {
-                const errMsg = _.get(error, "response.data.error.reason");
-                logger.logError("SLOT_BOT_RECORDS_INTERVAL_REMOVE Error: %s", errMsg)
-                telegram.sendMessage(config.TELEGRAM_USER_ID, `SLOT_BOT_RECORDS_INTERVAL_REMOVE slot detail Error: ${errMsg}`);
-              }
-              // delete slot detail
-              const detailIndices = getIndices(startTime, endTime, UNIT_OF_TIME.WEEK, 'slot-detail-result-');
-              const detailIndicesString = detailIndices.join(',');
-              const responseDeleteDetailSlot = await axios.post(`${config.ES_HOST}/${detailIndicesString}/log/_delete_by_query?conflicts=proceed`, {
-                "query": {
-                  "bool": {
-                    "must": [
-                      {
-                        "terms": {
-                          "sessionId": sessionIds
-                        }
-                      }
-                    ]
-                  }
-                }
-              });
-              if(responseDeleteDetailSlot.status !== 200) {
-                const errMsg = _.get(error, "response.data.error.reason");
-                logger.logError("SLOT_BOT_RECORDS_INTERVAL_REMOVE Error: %s", errMsg)
-                telegram.sendMessage(config.TELEGRAM_USER_ID, `SLOT_BOT_RECORDS_INTERVAL_REMOVE slot detail Error: ${errMsg}`);
-              }
-              //
-              totalDeletedSlot += _.get(responseDeleteSlot, "data.deleted", 0);
-              totalDeletedSlotDetail += _.get(responseDeleteDetailSlot, "data.deleted", 0);
-              total = _.get(response, "data.hits.total", 0)
-              logger.logInfo("SLOT_BOT_RECORDS_INTERVAL_REMOVE: Slot Bot removed %s slot result and %s slot detail records", totalDeletedSlot, totalDeletedSlotDetail);
-            } else {
+            if(responseDeleteSlot.status !== 200) {
               const errMsg = _.get(error, "response.data.error.reason");
               logger.logError("SLOT_BOT_RECORDS_INTERVAL_REMOVE Error: %s", errMsg)
-              telegram.sendMessage(config.TELEGRAM_USER_ID, `SLOT_BOT_RECORDS_INTERVAL_REMOVE Error: ${errMsg}`);
+              telegram.sendMessage(config.TELEGRAM_USER_ID, `SLOT_BOT_RECORDS_INTERVAL_REMOVE slot detail Error: ${errMsg}`);
             }
+            // delete slot detail
+            const detailIndices = getIndices(startTime, endTime, UNIT_OF_TIME.WEEK, 'slot-detail-result-');
+            const detailIndicesString = detailIndices.join(',');
+            const responseDeleteDetailSlot = await axios.post(`${config.ES_HOST}/${detailIndicesString}/log/_delete_by_query?conflicts=proceed`, {
+              "query": {
+                "bool": {
+                  "must": [
+                    {
+                      "terms": {
+                        "sessionId": sessionIds
+                      }
+                    }
+                  ]
+                }
+              }
+            });
+            if(responseDeleteDetailSlot.status !== 200) {
+              const errMsg = _.get(error, "response.data.error.reason");
+              logger.logError("SLOT_BOT_RECORDS_INTERVAL_REMOVE Error: %s", errMsg)
+              telegram.sendMessage(config.TELEGRAM_USER_ID, `SLOT_BOT_RECORDS_INTERVAL_REMOVE slot detail Error: ${errMsg}`);
+            }
+            //
+            totalDeletedSlot += _.get(responseDeleteSlot, "data.deleted", 0);
+            totalDeletedSlotDetail += _.get(responseDeleteDetailSlot, "data.deleted", 0);
+            total = _.get(response, "data.hits.total", 0)
+            logger.logInfo("SLOT_BOT_RECORDS_INTERVAL_REMOVE: Slot Bot removed %s slot result and %s slot detail records", totalDeletedSlot, totalDeletedSlotDetail);
+          } else {
+            const errMsg = _.get(error, "response.data.error.reason");
+            logger.logError("SLOT_BOT_RECORDS_INTERVAL_REMOVE Error: %s", errMsg)
+            telegram.sendMessage(config.TELEGRAM_USER_ID, `SLOT_BOT_RECORDS_INTERVAL_REMOVE Error: ${errMsg}`);
           }
-          logger.logInfo("Removing Complete SLOT_BOT_RECORDS_INTERVAL_REMOVE (%s - %s): removed %s slot result and %s slot detail records", new Date(startTime), new Date(endTime), totalDeletedSlot, totalDeletedSlotDetail);
-      } catch (error) {
-        const errMsg = _.get(error, "response.data.error.reason") || error.message;
-        logger.logError("SLOT_BOT_RECORDS_INTERVAL_REMOVE Error: %s", errMsg);
-        telegram.sendMessage(config.TELEGRAM_USER_ID, `SLOT_BOT_RECORDS_INTERVAL_REMOVE Error: ${errMsg}`);
-      }
-    })
+        }
+        logger.logInfo("Removing Complete SLOT_BOT_RECORDS_INTERVAL_REMOVE (%s - %s): removed %s slot result and %s slot detail records", new Date(startTime), new Date(endTime), totalDeletedSlot, totalDeletedSlotDetail);
+    } catch (error) {
+      const errMsg = _.get(error, "response.data.error.reason") || error.message;
+      logger.logError("SLOT_BOT_RECORDS_INTERVAL_REMOVE Error: %s", errMsg);
+      telegram.sendMessage(config.TELEGRAM_USER_ID, `SLOT_BOT_RECORDS_INTERVAL_REMOVE Error: ${errMsg}`);
+    } finally {
+      this.isRunningDeleteBotData = false;
+    }
   }
 }
 

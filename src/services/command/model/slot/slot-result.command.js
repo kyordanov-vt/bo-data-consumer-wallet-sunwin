@@ -49,12 +49,16 @@ class SlotResultCommand extends Command {
             level : slotResult.level,
             selectedOption: slotResult.selectedOption,
             jackpotInfo: slotResult.jackpotInfo,
+            jpInfoAmt: slotResult.jpInfoAmt,
             scatterAmount: slotResult.scatterAmount,
             metaData: slotResult.metaData,
             winType: slotResult.winType,
             quest: slotResult.quest,
             isSkipped: slotResult.isSkipped,
             isWinEvent: slotResult.isWinEvent,
+            isExternalRandom: slotResult.isExternalRandom,
+            env: slotResult.env,
+            ssid: slotResult.ssid,
           };
           
           return [
@@ -66,7 +70,13 @@ class SlotResultCommand extends Command {
             },
             {
               script: {
-                source: `if (ctx._source.timestamp <= params.data.timestamp) { ctx._source = params.data }`,
+                source: `if (ctx._source.timestamp <= params.data.timestamp) { 
+                    def source =  ctx._source;
+                    ctx._source = params.data;
+                    if(source.isExternalRandom == false) { 
+                        ctx._source.isExternalRandom = false
+                    }
+                }`,
                 lang: "painless",
                 params: { data },
               },
