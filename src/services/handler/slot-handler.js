@@ -43,8 +43,8 @@ class SlotMessageHandler extends MessageHandler{
       return;
     }
 
-    // if not Vampire event: 9971 => skip
-    if (slotResultData.msg.userType === 'bot' && slotResultData.msg.serviceId !== '9971') {
+    // Skip BOT's log.
+    if (slotResultData.msg && slotResultData.msg.userType === 'bot') {
       return;
     }
 
