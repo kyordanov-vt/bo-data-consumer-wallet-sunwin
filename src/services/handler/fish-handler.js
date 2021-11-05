@@ -6,6 +6,7 @@ const FishEventSantaResultModel = require('../command/model/fish/fish-event-sant
 const FishEuro21ResultModel = require('../command/model/fish/euro21/fish-euro21-result.model');
 const FishCoronaResultModel = require('../command/model/fish/corona/fish-corona-result.model');
 const FishOpenLixiResultModel = require('../command/model/fish/fish-open-lixi-result.model');
+const FishOpenLixiResultModelV1 = require('../command/model/fish-v1/fish-open-lixi-result.model');
 const FishGhostShipSessionModel = require('../command/model/fish/fish-ghost-ship-session.model');
 const FishNoahEndSessionModel = require('../command/model/fish-v1/fish-noah-end-session.model');
 const FishResultCommand = require('../command/model/fish/fish-result.command');
@@ -13,6 +14,7 @@ const FishEventSantaCommand = require('../command/model/fish/fish-event-santa-re
 const FishEuro21Command = require('../command/model/fish/euro21/fish-euro21-result.command');
 const FishCoronaCommand = require('../command/model/fish/corona/fish-corona-result.command');
 const FishOpenLixiCommand = require('../command/model/fish/fish-open-lixi-result.command');
+const FishOpenLixiCommandV1 = require('../command/model/fish-v1/fish-open-lixi-result.command');
 const FishGhostShipSessionCommand = require('../command/model/fish/fish-ghost-ship-session.command');
 const FishGhostShipFundingSessionModel = require('../command/model/fish/fish-ghost-ship-funding-session.model');
 const FishGhostShipFundingSessionCommand = require('../command/model/fish/fish-ghost-ship-funding-session.command');
@@ -236,7 +238,7 @@ class FishMessageHandler extends MessageHandler{
               this.commandManager.push(fishEventSantaCommand);
             }
           }
-          
+
         });
 
         //MOON CAKE WIN TOP USER
@@ -297,6 +299,16 @@ class FishMessageHandler extends MessageHandler{
         }
         break;
       }
+
+      case LOG_TYPE.OPEN_LIXI:
+        const fishOpenLixi = await FishOpenLixiResultModelV1.build(gameresult, rawMsg);
+          if(fishOpenLixi.isValid() && !fishOpenLixi.isSkipped()) {
+            const fishOpenLixiCommand = new FishOpenLixiCommandV1({data: fishOpenLixi});
+            // just process open lixi log
+            return this.commandManager.push(fishOpenLixiCommand);
+          }
+        break;
+
       default:
         break;
     }

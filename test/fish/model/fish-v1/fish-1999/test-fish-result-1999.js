@@ -10,6 +10,8 @@ const FishResultV1 = require('../../../../../src/services/command/model/fish-v1/
 const FishEventMoonCakeResultModel = require('../../../../../src/services/command/model/fish/fish-event-moon-cake-result.model');
 const FishMoonCakeTopUserModel = require('../../../../../src/services/command/model/fish-v1/fish-mooncake-top-user.model');
 
+const FishOpenLixiResultModelV1 = require('../../../../../src/services/command/model/fish-v1/fish-open-lixi-result.model');
+
 const userService = require('../../../../../src/services/user-service');
 
 userService.setCached({userId: 'user1', userType : 'USER', brandId : 'xxx', displayName : 'USER 1'});
@@ -472,6 +474,97 @@ async function testTopUserMoonCakeLSH() {
     runTestSuccess(SERVICE,funcName)
 }
 
+//NEW YEAR EVENT
+async function testEventNewYearLixi() {
+    const funcName = `${SERVICE}${arguments.callee.name}`;
+
+    const normal_fish_1_1 = {"act":"Bet","cat":"fish","conts":[{"fId":67,"fKd":38,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":200,"bId":90,"bAmt":10000,"wAmt":0,"status":"LOSE","frTy":3,"tiUtc":1636082450906,"cWallet":100072156149,"cJPAmt":0,"env":2,"eventItem":{"type":"bfa5841b-a7f4-48c1-afc2-1c1789e6684c","id":"new-year-22","status":"running","fishKind":38,"startTime":1635842486275,"endTime":1791362516123,"totalTime":155520029848,"reward":0,"wAmt":0,"itemInfo":{"itemId":50,"winAmount":500000,"messageCode":0,"messageText":0},"currentItemCount":81},"items":[]}],"dId":"12a4762d-1b7c-4b21-9acb-4dc722882a15","dn":"Game user 180","gKd":"1","iId":"1999","lTp":"Normal","psId":"b6bd6796-55e9-4bae-9f5d-8a75a043c965","sId":"ktf_1999","svId":"5170","tiUtc":1636082451055,"uId":"user1","uTp":"user","ver":1};
+    const normal_fish_1_1_raw_message = {message : normal_fish_1_1};
+    const normal_fish_1_1_expected = require('./expected_logs/event-new-year-lixi.json');
+    const normal_fish_1_1_output = await FishResultV1.buildV1(normal_fish_1_1, normal_fish_1_1_raw_message);
+    const normal_fish_1_1_output_cloned = JSON.parse(JSON.stringify(normal_fish_1_1_output));
+    
+    normal_fish_1_1_output.forEach( fishResultData => {
+        compareRawMessage(fishResultData, normal_fish_1_1_raw_message);
+        testModelFish(fishResultData, SERVICE, funcName);
+    })
+
+    const differences = diff(normal_fish_1_1_output_cloned, normal_fish_1_1_expected);
+
+    if (differences) {
+        console.log(JSON.stringify(normal_fish_1_1_output_cloned));
+        runTestFail(SERVICE,funcName,differences);
+    }
+
+    runTestSuccess(SERVICE,funcName)
+}
+
+async function testEventNewYearWishesLixi() {
+    const funcName = `${SERVICE}${arguments.callee.name}`;
+
+    const normal_fish_1_1 = {"act":"Bet","cat":"fish","conts":[{"fId":67,"fKd":38,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":200,"bId":90,"bAmt":10000,"wAmt":0,"status":"LOSE","frTy":3,"tiUtc":1636082450906,"cWallet":100072156149,"cJPAmt":0,"env":2,"eventItem":{"type":"bfa5841b-a7f4-48c1-afc2-1c1789e6684c","id":"new-year-22","status":"running","fishKind":38,"startTime":1635842486275,"endTime":1791362516123,"totalTime":155520029848,"reward":0,"wAmt":0,"itemInfo":{"itemId":0,"winAmount":0,"messageCode":10,"messageText":0},"currentItemCount":81},"items":[]}],"dId":"12a4762d-1b7c-4b21-9acb-4dc722882a15","dn":"Game user 180","gKd":"1","iId":"1999","lTp":"Normal","psId":"b6bd6796-55e9-4bae-9f5d-8a75a043c965","sId":"ktf_1999","svId":"5170","tiUtc":1636082451055,"uId":"user1","uTp":"user","ver":1};
+    const normal_fish_1_1_raw_message = {message : normal_fish_1_1};
+    const normal_fish_1_1_expected = require('./expected_logs/event-new-year-wishes-lixi.json');
+    const normal_fish_1_1_output = await FishResultV1.buildV1(normal_fish_1_1, normal_fish_1_1_raw_message);
+    const normal_fish_1_1_output_cloned = JSON.parse(JSON.stringify(normal_fish_1_1_output));
+    
+    normal_fish_1_1_output.forEach( fishResultData => {
+        compareRawMessage(fishResultData, normal_fish_1_1_raw_message);
+        testModelFish(fishResultData, SERVICE, funcName);
+    })
+
+    const differences = diff(normal_fish_1_1_output_cloned, normal_fish_1_1_expected);
+
+    if (differences) {
+        console.log(JSON.stringify(normal_fish_1_1_output_cloned));
+        runTestFail(SERVICE,funcName,differences);
+    }
+
+    runTestSuccess(SERVICE,funcName)
+}
+
+async function testEventNewYearWinLixi() {
+    const funcName = `${SERVICE}${arguments.callee.name}`;
+
+    const normal_fish_1_1 = {"act":"Bet","cat":"fish","conts":[{"fId":67,"fKd":38,"fcate":"mini-boss","drgRou":"","mplier":1,"payout":200,"bId":90,"bAmt":10000,"wAmt":1000000,"status":"LOSE","frTy":0,"tiUtc":1636082441039,"cWallet":100067296149,"cJPAmt":0,"env":2,"eventItem":{"type":"bfa5841b-a7f4-48c1-afc2-1c1789e6684c","id":"new-year-22","status":"running","fishKind":38,"startTime":1635842486275,"endTime":1791362516123,"totalTime":155520029848,"reward":1000000,"wAmt":1000000,"currentItemCount":80},"items":[]}],"dId":"12a4762d-1b7c-4b21-9acb-4dc722882a15","dn":"Game user 180","gKd":"1","iId":"1999","lTp":"Normal","psId":"b6bd6796-55e9-4bae-9f5d-8a75a043c965","sId":"ktf_1999","svId":"5170","tiUtc":1636082451055,"uId":"user1","uTp":"user","ver":1};
+    const normal_fish_1_1_raw_message = {message : normal_fish_1_1};
+    const normal_fish_1_1_expected = require('./expected_logs/event-new-year-win-lixi.json');
+    const normal_fish_1_1_output = await FishResultV1.buildV1(normal_fish_1_1, normal_fish_1_1_raw_message);
+    const normal_fish_1_1_output_cloned = JSON.parse(JSON.stringify(normal_fish_1_1_output));
+    
+    normal_fish_1_1_output.forEach( fishResultData => {
+        compareRawMessage(fishResultData, normal_fish_1_1_raw_message);
+        testModelFish(fishResultData, SERVICE, funcName);
+    })
+
+    const differences = diff(normal_fish_1_1_output_cloned, normal_fish_1_1_expected);
+
+    if (differences) {
+        console.log(JSON.stringify(normal_fish_1_1_output_cloned));
+        runTestFail(SERVICE,funcName,differences);
+    }
+
+    runTestSuccess(SERVICE,funcName)
+}
+
+async function testEventNewYearOpenLixi() {
+    const funcName = `${SERVICE}${arguments.callee.name}`;
+
+    const normal_fish_1_1 = {"lTp":"OpenLixi","cat":"fish","sId":"ktf_1999","iId":"1999","act":"OpenLixi","eventItem":{"itemId":1000,"winAmount":10000000,"messageCode":0,"messageText":0,"date":1636082985715,"betAmt":10000,"userId":"game_user180"},"userId":"user1","timeUTC":1636083588533};
+    const normal_fish_1_1_raw_message = {message : normal_fish_1_1};
+    const normal_fish_1_1_expected = require('./expected_logs/event-new-year-open-lixi.json');
+    const normal_fish_1_1_output = await FishOpenLixiResultModelV1.build(normal_fish_1_1, normal_fish_1_1_raw_message);
+    const normal_fish_1_1_output_cloned = JSON.parse(JSON.stringify(normal_fish_1_1_output));
+    
+    compareRawMessage(normal_fish_1_1_output, normal_fish_1_1_raw_message);
+    const differences = diff(normal_fish_1_1_output_cloned, normal_fish_1_1_expected);
+    if (differences) {
+        console.log(JSON.stringify(normal_fish_1_1_output_cloned));
+        runTestFail(SERVICE,funcName,differences);
+    }
+    runTestSuccess(SERVICE,funcName)
+}
+
 async function runTest() {
     console.log('\n===== Begin Unit Test Fish 1999 New =====\n');
 
@@ -501,6 +594,11 @@ async function runTest() {
 
 	await testTopUserMoonCake();
 	await testTopUserMoonCakeLSH();
+
+	await testEventNewYearLixi();
+	await testEventNewYearWishesLixi();
+	await testEventNewYearOpenLixi();
+	await testEventNewYearWinLixi();
 }
 
 // runTest();
