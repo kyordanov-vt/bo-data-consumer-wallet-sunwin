@@ -911,68 +911,61 @@ class FishResultModel {
 
                 const eventInfo = _.get(item, 'eventItem', {});
 
-                //check if event-santa
-                const isSantaEvent = !_.isEmpty(eventInfo) && item.eventItem.id === EventReward.TYPE.SANTA;
-                if(isSantaEvent) 
-                {
-                  //metaData
-                  metaData['santaEvent'] = {
-                    // id: eventMidAutumnInfo.id,
-                    status: eventInfo.status,
-                    fishKind: eventInfo.fishKind,
-                    startTime: eventInfo.startTime,
-                    endTime: eventInfo.endTime,
-                    totalTime: eventInfo.totalTime,
-                    wonItemId: eventInfo.wonItemId,
-                    currentItems: eventInfo.itemIds,
-                    amount: eventInfo.wAmt,
-                    betAmt: betAmount
-                  };
-                }
+                if(!_.isEmpty(eventInfo)) {
+                    switch (eventInfo.id) {
+                        case EventReward.TYPE.SANTA: // event-santa
+                            metaData['santaEvent'] = {
+                                // id: eventMidAutumnInfo.id,
+                                status: eventInfo.status,
+                                fishKind: eventInfo.fishKind,
+                                startTime: eventInfo.startTime,
+                                endTime: eventInfo.endTime,
+                                totalTime: eventInfo.totalTime,
+                                wonItemId: eventInfo.wonItemId,
+                                currentItems: eventInfo.itemIds,
+                                amount: eventInfo.wAmt,
+                                betAmt: betAmount
+                            };
+                            break;
 
-                //check if event new year - lixi
-                const isNewYearEvent = !_.isEmpty(eventInfo) && eventInfo.id === EventReward.TYPE.NEW_YEAR;
-                if(isNewYearEvent) 
-                {
-                  //metaData
-                  metaData['newYearEvent'] = {
-                    eventId: eventInfo.type,
-                    status: eventInfo.status,
-                    fishKind: eventInfo.fishKind,
-                    startTime: eventInfo.startTime,
-                    endTime: eventInfo.endTime,
-                    totalTime: eventInfo.totalTime,
-                    amount: eventInfo.wAmt,
-                    reward: eventInfo.reward,
-                    betAmt: betAmount
-                  };
-                  if(eventInfo.itemInfo){
-                    metaData['newYearEvent'].wonItemId = eventInfo.itemInfo.itemId;
-                    metaData['newYearEvent'].winAmountExpected = eventInfo.itemInfo.winAmount;
-                    metaData['newYearEvent'].messageCode = eventInfo.itemInfo.messageCode;
-                    metaData['newYearEvent'].messageText = eventInfo.itemInfo.messageText;
-                  }
-                }
+                        case EventReward.TYPE.NEW_YEAR: // event new year - lixi
+                            metaData['newYearEvent'] = {
+                                eventId: eventInfo.type,
+                                status: eventInfo.status,
+                                fishKind: eventInfo.fishKind,
+                                startTime: eventInfo.startTime,
+                                endTime: eventInfo.endTime,
+                                totalTime: eventInfo.totalTime,
+                                amount: eventInfo.wAmt,
+                                reward: eventInfo.reward,
+                                betAmt: betAmount
+                            };
+                            if(eventInfo.itemInfo){
+                                metaData['newYearEvent'].wonItemId = eventInfo.itemInfo.itemId;
+                                metaData['newYearEvent'].winAmountExpected = eventInfo.itemInfo.winAmount;
+                                metaData['newYearEvent'].messageCode = eventInfo.itemInfo.messageCode;
+                                metaData['newYearEvent'].messageText = eventInfo.itemInfo.messageText;
+                            }
+                            break;
 
-                //check if event-xmas-21-1992
-                const isXmas21Event = !_.isEmpty(eventInfo) && item.eventItem.id === EventReward.TYPE.XMAS_21;
-                if(isXmas21Event) 
-                {
-                    //metaData
-                    metaData['xmas21Event'] = {
-                        status: eventInfo.status,
-                        fishKind: eventInfo.fishKind,
-                        startTime: eventInfo.startTime,
-                        endTime: eventInfo.endTime,
-                        totalTime: eventInfo.totalTime,
-                        wonItemId: eventInfo.wonItemId,
-                        wonItemCode: eventInfo.wonItemCode,
-                        amount: eventInfo.wAmt,
-                        reward: eventInfo.reward,
-                        betAmt: betAmount
-                    };
+                        case EventReward.TYPE.XMAS_21: // event-xmas-21-1992
+                            metaData['xmas21Event'] = {
+                                status: eventInfo.status,
+                                fishKind: eventInfo.fishKind,
+                                startTime: eventInfo.startTime,
+                                endTime: eventInfo.endTime,
+                                totalTime: eventInfo.totalTime,
+                                wonItemId: eventInfo.wonItemId,
+                                wonItemCode: eventInfo.wonItemCode,
+                                amount: eventInfo.wAmt,
+                                reward: eventInfo.reward,
+                                betAmt: betAmount
+                            };
+                            break;
+                        default:
+                            break;
+                    }
                 }
-
 
                 const fishResult = new FishModel({
                     // general fields
