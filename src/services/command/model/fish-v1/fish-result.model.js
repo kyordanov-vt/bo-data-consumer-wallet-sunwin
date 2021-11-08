@@ -135,7 +135,7 @@ class EventReward {
         CORONA: 'corona',
         SANTA: 'santa-event',
         XMAS_21: 'xmas-21-event',
-        NEW_YEAR: 'new-year-22',
+        NEW_YEAR_1999_22: '1999-new-year-22',
     }
 }
 
@@ -320,7 +320,7 @@ class FishResultModel {
         OPEN_LIXI: 'OpenLixi',
     }
 
-    static NEW_YEAR_EVENT_REWARD = {
+    static NEW_YEAR_1999_22_REWARD = {
         DIRECT_MONEY: 'direct-money',
         LUCKY_MONEY: 'lucky-money',
         WISHES: 'wishes',
@@ -928,7 +928,7 @@ class FishResultModel {
                             };
                             break;
 
-                        case EventReward.TYPE.NEW_YEAR: // event new year - lixi
+                        case EventReward.TYPE.NEW_YEAR_1999_22: // event new year - lixi
                             metaData['newYearEvent'] = {
                                 eventId: eventInfo.type,
                                 status: eventInfo.status,
@@ -1446,18 +1446,18 @@ function getLastTimeStamp( conts) {
 
 function getTypeNewYearEvent(itemInfo){
     if(isEmpty(itemInfo)){
-        return FishResultModel.NEW_YEAR_EVENT_REWARD.DIRECT_MONEY;
+        return FishResultModel.NEW_YEAR_1999_22_REWARD.DIRECT_MONEY;
     }
     if(itemInfo.messageCode > 0 && itemInfo.winAmount === 0){
-        return FishResultModel.NEW_YEAR_EVENT_REWARD.WISHES;
+        return FishResultModel.NEW_YEAR_1999_22_REWARD.WISHES;
     }
-    return FishResultModel.NEW_YEAR_EVENT_REWARD.LUCKY_MONEY;
+    return FishResultModel.NEW_YEAR_1999_22_REWARD.LUCKY_MONEY;
 }
 
 function buildEventReward(event) {
     if(isEmpty(event)) return [];
     const eventObj = _.cloneDeep(event);
-    if(eventObj.id === EventReward.TYPE.NEW_YEAR){
+    if(eventObj.id === EventReward.TYPE.NEW_YEAR_1999_22){
         eventObj.type = getTypeNewYearEvent(eventObj.itemInfo);
     }
     return [new EventReward(eventObj)]
