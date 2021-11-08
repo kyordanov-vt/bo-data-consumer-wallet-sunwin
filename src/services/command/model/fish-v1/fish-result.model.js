@@ -321,7 +321,7 @@ class FishResultModel {
     }
 
     static NEW_YEAR_1999_22_REWARD = {
-        DIRECT_MONEY: 'direct-money',
+        DIRECT_COIN: 'direct-coin',
         LUCKY_MONEY: 'lucky-money',
         WISHES: 'wishes',
     }
@@ -1446,7 +1446,7 @@ function getLastTimeStamp( conts) {
 
 function getTypeNewYearEvent(itemInfo){
     if(isEmpty(itemInfo)){
-        return FishResultModel.NEW_YEAR_1999_22_REWARD.DIRECT_MONEY;
+        return FishResultModel.NEW_YEAR_1999_22_REWARD.DIRECT_COIN;
     }
     if(itemInfo.messageCode > 0 && itemInfo.winAmount === 0){
         return FishResultModel.NEW_YEAR_1999_22_REWARD.WISHES;
