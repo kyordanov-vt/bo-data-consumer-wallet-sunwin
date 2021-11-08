@@ -23,7 +23,7 @@
             "env": 2,
             "eventItem": {
               "type": "bfa5841b-a7f4-48c1-afc2-1c1789e6684c",
-              "id": "new-year-22",
+              "id": "1999-new-year-22",
               "status": "running",
               "fishKind": 38,
               "startTime": 1635842486275,
@@ -140,7 +140,7 @@
           "jackpotRewards": [],
           "eventRewards": [
             {
-              "id": "new-year-22",
+              "id": "1999-new-year-22",
               "type": "lucky-money",
               "level": 0,
               "status": "running",

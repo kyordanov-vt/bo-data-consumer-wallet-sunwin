@@ -12,7 +12,6 @@ class FishOpenLixiResultModelV1 {
     try {
       gameresult = gameresult || {};
       const eventItem = gameresult.eventItem || {};
-      await userService.populateBasicUser(gameresult);
 
       const serviceId = gameresult.iId || "";
       const externalServiceId = gameresult.sId || "";
@@ -20,8 +19,8 @@ class FishOpenLixiResultModelV1 {
       const userInfo = await userService.getUserInfo({
         userId,
       });
-      const userType = (userInfo.userType || "USER").toLowerCase();
-      const displayName = userInfo.displayName || "unknown";
+      const userType = gameresult.uTp ? gameresult.uTp.toLowerCase() : (userInfo.userType || "USER").toLowerCase();
+      const displayName = gameresult.dn ? gameresult.dn : (userInfo.displayName || "unknown");
       const userBrand = userInfo.userBrand;
       const timestamp = gameresult.timeUTC;
       const itemId = eventItem.itemId || "";

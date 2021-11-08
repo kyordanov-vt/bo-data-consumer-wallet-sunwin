@@ -1,10 +1,8 @@
 const moment = require('moment');
 const _ = require('lodash');
 const Command = require('../command');
-const indicesNameService = require('../../../indices-name-service');
 const config = require('../../../../config');
 
-indicesNameService.setMaxSizeCache(5000);
 const FISH_OPEN_LIXI_INDEX = config.ES_PREFIX + 'fish-open-lixi';
 
 class FishOpenLixiCommandV1 extends Command {
