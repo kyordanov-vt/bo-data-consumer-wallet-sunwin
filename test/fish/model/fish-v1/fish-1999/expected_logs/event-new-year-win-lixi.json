@@ -133,7 +133,7 @@
           "eventRewards": [
             {
               "id": "1999-new-year-22",
-              "type": "direct-money",
+              "type": "direct-coin",
               "level": 0,
               "status": "running",
               "fishKind": 38,
