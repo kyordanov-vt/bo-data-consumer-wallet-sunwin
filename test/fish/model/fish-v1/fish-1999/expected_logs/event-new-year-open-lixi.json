@@ -1,0 +1,38 @@
+{
+  "rawMsg": {
+    "message": {
+      "lTp": "OpenLixi",
+      "cat": "fish",
+      "sId": "ktf_1999",
+      "iId": "1999",
+      "act": "OpenLixi",
+      "eventItem": {
+        "itemId": 1000,
+        "winAmount": 10000000,
+        "messageCode": 0,
+        "messageText": 0,
+        "date": 1636082985715,
+        "betAmt": 10000,
+        "userId": "game_user180"
+      },
+      "userId": "user1",
+      "timeUTC": 1636083588533
+    }
+  },
+  "msg": {
+    "serviceId": "1999",
+    "externalServiceId": "ktf_1999",
+    "userId": "user1",
+    "userType": "user",
+    "displayName": "USER 1",
+    "userBrand": "xxx",
+    "betAmt": 10000,
+    "winAmt": 10000000,
+    "itemId": 1000,
+    "timestamp": 1636083588533,
+    "msgCode": 0,
+    "isSkipped": true
+  },
+  "transformVersion": "1.0",
+  "_isValid": true
+}
