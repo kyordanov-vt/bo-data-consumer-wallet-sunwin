@@ -1,3 +1,5 @@
+
+require('dotenv').config({path: `${__dirname}/../../../.env`}); 
 const MessageHandler = require('./message-handler');
 const CommandManager = require('../command/manager/buffer-commands-manager');
 const IteratorCommandManager = require('../command/manager/iterator-commands-manager');
@@ -28,6 +30,10 @@ const telegram = require('../../lib/telegram');
 const { LOG_TYPE } = require('../command/model/fish-v1/fish-result.model');
 const FishEventMidAutumnResultModel = require('../command/model/fish/fish-event-mid-autumn-result.model');
 const FishEventMidAutumnCommand = require('../command/model/fish/fish-event-mid-autumn-result.command');
+
+const FishEventFiveFruitsResultModel = require('../command/model/fish/fish-event-five-fruits-result.model');
+const FishEventFiveFruitsCommand = require('../command/model/fish/fish-event-five-fruits-result.command');
+
 const FishEventXmasResultModel = require('../command/model/fish/fish-event-xmas-result.model');
 const FishEventXmasCommand = require('../command/model/fish/fish-event-xmas-result.command');
 const FishEventMoonCakeResultModel= require('../command/model/fish/fish-event-moon-cake-result.model');
@@ -131,7 +137,7 @@ class FishMessageHandler extends MessageHandler{
         // default : Command - SKillResult - DragonBallInfo
         default:
           const fishResultData = await FishResultModel.build(gameresult, rawMsg);
-      
+
           // fish event santa
           if(fishResultData.isSanta()) {
             const fishSantaData = FishEventSantaResultModel.fromFishResult(fishResultData);
@@ -139,19 +145,26 @@ class FishMessageHandler extends MessageHandler{
             this.commandManager.push(fishEventSantaCommand);
           }
 
-        // fish event mid autumn
-        if(fishResultData.isMidAutumn()) {
+          // fish event mid autumn
+          if(fishResultData.isMidAutumn()) {
             const fishMidAutumnData = FishEventMidAutumnResultModel.fromFishResult(fishResultData);
             const fishEventMidAutumnCommand = new FishEventMidAutumnCommand({ data: fishMidAutumnData });
             this.commandManager.push(fishEventMidAutumnCommand);
-        }
+          }
 
-        // fish event xmas
-        if(fishResultData.isXmas21()) {
-            const fishXmasData = FishEventXmasResultModel.fromFishResult(fishResultData);
-            const fishEventXmasCommand = new FishEventXmasCommand({ data: fishXmasData });
-            this.commandManager.push(fishEventXmasCommand);
-        }
+          // fish event five fruits
+          if(fishResultData.isFiveFruits()) {
+              const fishFiveFruitsData = FishEventFiveFruitsResultModel.fromFishResult(fishResultData);
+              const fishEventFiveFruitsCommand = new FishEventFiveFruitsCommand({ data: fishFiveFruitsData });
+              this.commandManager.push(fishEventFiveFruitsCommand);
+          }
+
+          // fish event xmas
+          if(fishResultData.isXmas21()) {
+              const fishXmasData = FishEventXmasResultModel.fromFishResult(fishResultData);
+              const fishEventXmasCommand = new FishEventXmasCommand({ data: fishXmasData });
+              this.commandManager.push(fishEventXmasCommand);
+          }
 
           // fish euro21
           if(fishResultData.isEuro21()) {
@@ -317,3 +330,4 @@ class FishMessageHandler extends MessageHandler{
 }
 
 module.exports = FishMessageHandler;
+
