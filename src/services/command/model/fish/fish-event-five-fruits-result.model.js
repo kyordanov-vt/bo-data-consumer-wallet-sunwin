@@ -12,16 +12,24 @@ class FishEventFiveFruitsResultModel {
     static fromFishResult(fishResult) {
       try {
         const fishResultData = fishResult.msg;
-        // const fiveFruitsData = _.get(fishResultData , 'metaData.fiveFruits');
         return new FishEventFiveFruitsResultModel({
           msg : {
-            userId      : fishResultData.userId,
-            sessionId   : fishResultData.sessionId,
-            userType    : fishResultData.userType,
-            displayName : fishResultData.displayName,
-            tableType   : fishResultData.tableType,
-            winAmt      : fishResultData.itemRewards.reduce((total, o) => total + o.amount, 0),
+            eventId     : '1993-new-year-event',
             timestamp   : fishResultData.timestamp,
+            serviceId   : '1993',
+            userId      : fishResultData.userId,
+            tableType   : fishResultData.tableType,
+            betAmt      : 0,
+            winAmt      : fishResultData.metaData.fiveFruits.wAmt,
+            type        : {
+              subType1: null,
+              subType2: null,
+            },
+            metaData: {
+              displayName : fishResultData.displayName,
+              userType    : fishResultData.userType,
+              sessionId   : fishResultData.sessionId,
+            }
           },
           rawMsg : fishResult.rawMsg
         });

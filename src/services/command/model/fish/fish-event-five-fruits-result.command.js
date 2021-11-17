@@ -5,11 +5,11 @@ const indicesNameService = require('../../../indices-name-service');
 const config = require('../../../../config');
 
 indicesNameService.setMaxSizeCache(5000);
-const FISH_EVENT_FIVE_FRUITS_INDEX = config.ES_PREFIX + 'fish-five-fruits';
+const FISH_EVENT_FIVE_FRUITS_INDEX = config.ES_PREFIX + 'fish-event-history';
 
 class FishEventFiveFruitsCommand extends Command {
     constructor({ data }) {
-        super({ data, type: 'fish-five-fruits-result' });
+        super({ data, type: 'fish-event-history-five-fruits' });
     }
 
     async execute() {
