@@ -35,7 +35,7 @@ class FishEventFiveFruitsCommand extends Command {
         return FISH_EVENT_FIVE_FRUITS_INDEX;
     }
     _getDocumentId(fishGameResult) {
-        return `${fishGameResult.userId}-${fishGameResult.serviceId}-${fishGameResult.timestamp}`;
+        return `${fishGameResult.eventId}-${fishGameResult.userId}-${fishGameResult.serviceId}-${fishGameResult.timestamp}`;
     }
 }
 

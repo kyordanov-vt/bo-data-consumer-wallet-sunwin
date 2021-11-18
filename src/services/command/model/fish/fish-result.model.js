@@ -795,12 +795,14 @@ class FishResultModel {
 
           let totalFiveFruitsRewardAmount = 0
           if(isFiveFruitsEvent && !_.isEmpty(eventFiveFruits.wonItemIds)) { 
+            const unitAmount = eventFiveFruits.wAmt || 0;
+            const count = 1;
             itemRewards.push({
               id: EVENT_TYPE.FIVE_FRUITS + (eventFiveFruits.type ? '-' + eventFiveFruits.type : ''),
               type: eventFiveFruits.wonItemIds[0],
-              unitAmount: 0,
-              amount: eventFiveFruits.wAmt || 0,
-              count: 1,
+              unitAmount,
+              amount: unitAmount * count,
+              count,
             });
             totalFiveFruitsRewardAmount = eventFiveFruits.wAmt || 0
           }

@@ -188,7 +188,7 @@ async function runInitES() {
     await initEs('slot-events-template', 'slot-events', 'slot-events-alias', slotEventsMappings, '60s', true, TIME_FRAME_FORMAT.NONE);
 
     const fishEventHistoryMappings = {"log":{"properties":{"eventId":{"type":"keyword"},"timestamp":{"type":"date"},"serviceId":{"type":"keyword"},"userId":{"type":"keyword"},"tableType":{"type":"keyword"},"type":{"properties":{"subType1":{"type":"keyword"},"subType2":{"type":"keyword"}}},"betAmt":{"type":"double"},"winAmt":{"type":"double"},"metaData":{"enabled":false}}}};
-    await initEs('fish-event-history-template', 'fish-event-history*', 'fish-event-history-alias', fishEventHistoryMappings, '60s');
+    await initEs('fish-event-history-template', 'fish-event-history', 'fish-event-history-alias', fishEventHistoryMappings, '60s');
 
     redisClient.quit();
 
