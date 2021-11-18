@@ -14,7 +14,7 @@ class FishEventFiveFruitsResultModel {
         const fishResultData = fishResult.msg;
         return new FishEventFiveFruitsResultModel({
           msg : {
-            eventId     : '1993-new-year-event',
+            eventId     : '1993-new-year-22',
             timestamp   : fishResultData.timestamp,
             serviceId   : '1993',
             userId      : fishResultData.userId,

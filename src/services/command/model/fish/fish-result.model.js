@@ -47,7 +47,7 @@ const EVENT_TYPE = {
   MID_AUTUMN: 'mid-autumn',
   MID_AUTUMN_ITEM : 'mid-autumn-item',
   MID_AUTUMN_COMBINATION: 'mid-autumn-combination',
-  FIVE_FRUITS: '1993-new-year-event'
+  FIVE_FRUITS: '1993-new-year-22'
 }
 
 class FishResultModel {
