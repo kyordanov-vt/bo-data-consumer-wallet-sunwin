@@ -47,6 +47,7 @@ const EVENT_TYPE = {
   MID_AUTUMN: 'mid-autumn',
   MID_AUTUMN_ITEM : 'mid-autumn-item',
   MID_AUTUMN_COMBINATION: 'mid-autumn-combination',
+  FIVE_FRUITS: '1993-new-year-event'
 }
 
 class FishResultModel {
@@ -468,7 +469,7 @@ class FishResultModel {
             winInfo: v1fields.winInfo,
             meta: v1fields.meta,
           };
-        
+
           return new FishResultModel({
             rawMsg,
             msg               : validFishResult,
@@ -529,6 +530,11 @@ class FishResultModel {
 
     isSanta() {
         return this.msg && this.msg.eventSanta && this.msg.eventSanta.goldReward > 0;
+    }
+
+    isFiveFruits() {
+      const fiveFruitsData = _.get(this.msg, 'metaData.fiveFruits');
+        return fiveFruitsData && fiveFruitsData.type === 'combo';
     }
 
     isMidAutumn() {
@@ -653,6 +659,26 @@ class FishResultModel {
           };     
         }
 
+        //five-fruits
+        const eventFiveFruits = _.get(gameresult, 'logInfo.result.eventItem');
+        const isFiveFruitsEvent = eventFiveFruits && eventFiveFruits.id === EVENT_TYPE.FIVE_FRUITS;
+        if(isFiveFruitsEvent) 
+        {
+          //metaData
+          metaData['fiveFruits'] = {
+            id: eventFiveFruits.id,
+            type: eventFiveFruits.type,
+            fishKind: eventFiveFruits.fishKind,
+            wonItemIds: eventFiveFruits.wonItemIds,
+            itemIds: eventFiveFruits.itemIds,
+            startTime: eventFiveFruits.startTime,
+            endTime: eventFiveFruits.endTime,
+            totalTime: eventFiveFruits.totalTime,
+            wAmt: eventFiveFruits.wAmt,
+          };     
+        }
+
+
         //xmas-21
         const eventXmasInfo = _.get(gameresult, 'logInfo.result.eventItem');
         const isXmasEvent = eventXmasInfo && eventXmasInfo.id === EVENT_TYPE.XMAS_21;
@@ -684,7 +710,8 @@ class FishResultModel {
           _.get(gameresult, 'logInfo.result.eventEuro21Info.itemId') ||
           miniBoss || 
           isMidAutumnEvent ||
-          isXmasEventWin
+          isXmasEventWin ||
+          isFiveFruitsEvent
         ) {
           const itemRewards = [];
           let totalWinEuro21 = 0;
@@ -764,7 +791,21 @@ class FishResultModel {
               count: 1,
             });
             totalMidAutumnRewardAmount = eventMidAutumnInfo.wAmt;
-        }
+          }
+
+          let totalFiveFruitsRewardAmount = 0
+          if(isFiveFruitsEvent && !_.isEmpty(eventFiveFruits.wonItemIds)) { 
+            const unitAmount = eventFiveFruits.wAmt || 0;
+            const count = 1;
+            itemRewards.push({
+              id: EVENT_TYPE.FIVE_FRUITS + (eventFiveFruits.type ? '-' + eventFiveFruits.type : ''),
+              type: eventFiveFruits.wonItemIds[0],
+              unitAmount,
+              amount: unitAmount * count,
+              count,
+            });
+            totalFiveFruitsRewardAmount = eventFiveFruits.wAmt || 0
+          }
 
         //Xmas21 itemsReward
         let totalXmas21RewardAmount = 0;
@@ -808,7 +849,7 @@ class FishResultModel {
             amount: winAmountByBet,
             // totalAmount: winAmountByBet + totalRewardAmount,
             // winAmountByBet is include miniboss gold reward 
-            totalAmount: winAmountByBet + totalWinEuro21 + totalCoronaRewardAmount + totalMidAutumnRewardAmount + totalXmas21RewardAmount,
+            totalAmount: winAmountByBet + totalWinEuro21 + totalCoronaRewardAmount + totalMidAutumnRewardAmount + totalXmas21RewardAmount + totalFiveFruitsRewardAmount,
             fishCount: 1,
             itemRewards,
             totalRewardAmount
