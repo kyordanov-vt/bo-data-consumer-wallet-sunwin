@@ -798,7 +798,7 @@ class FishResultModel {
             const unitAmount = eventFiveFruits.wAmt || 0;
             const count = 1;
             itemRewards.push({
-              id: EVENT_TYPE.FIVE_FRUITS + (eventFiveFruits.type ? '-' + eventFiveFruits.type : ''),
+              id: EVENT_TYPE.FIVE_FRUITS + '-' + (eventFiveFruits.type || 'single'),
               type: eventFiveFruits.wonItemIds[0],
               unitAmount,
               amount: unitAmount * count,

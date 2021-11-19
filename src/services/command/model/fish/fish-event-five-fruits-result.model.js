@@ -25,10 +25,10 @@ class FishEventFiveFruitsResultModel {
               subType1: null,
               subType2: null,
             },
+            sessionId   : fishResultData.sessionId,
             metaData: {
               displayName : fishResultData.displayName,
               userType    : fishResultData.userType,
-              sessionId   : fishResultData.sessionId,
             }
           },
           rawMsg : fishResult.rawMsg
