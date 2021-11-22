@@ -27,12 +27,12 @@ const FishResultV1 = require('../command/model/fish-v1/fish-result.model')
 const logger = require('../../lib/logger');
 const config = require('../../config');
 const telegram = require('../../lib/telegram');
-const { LOG_TYPE } = require('../command/model/fish-v1/fish-result.model');
 const FishEventMidAutumnResultModel = require('../command/model/fish/fish-event-mid-autumn-result.model');
 const FishEventMidAutumnCommand = require('../command/model/fish/fish-event-mid-autumn-result.command');
 
 const FishEventFiveFruitsResultModel = require('../command/model/fish/fish-event-five-fruits-result.model');
-const FishEventFiveFruitsCommand = require('../command/model/fish/fish-event-five-fruits-result.command');
+const FishEventDapNieuResultModel = require('../command/model/fish/fish-event-dap-nieu-result.model');
+const FishEventHistoryCommand = require('../command/model/fish/fish-event-history-result.command');
 
 const FishEventXmasResultModel = require('../command/model/fish/fish-event-xmas-result.model');
 const FishEventXmasCommand = require('../command/model/fish/fish-event-xmas-result.command');
@@ -59,7 +59,11 @@ const REQUEST_TYPE = {
   GHOST_SHIP_UPDATE_AMOUNT: 'GhostShipAmountUpdated',
   GHOST_SHIP_FUND_UPDATE: 'GhostShipFundAmountUpdated',
   GHOST_SHIP_FUND_DEPOSIT: 'GhostShipFundAmountDeposit',
-  GHOST_SHIP_FUND_WITHDRAW: 'GhostShipFundAmountWithdrawal'
+  GHOST_SHIP_FUND_WITHDRAW: 'GhostShipFundAmountWithdrawal',
+  '1998_MINI_EVENT_NEW_YEAR': '1998_MiniGameEvent_NewYear'
+}
+
+const LOG_TYPE = {
 }
 
 class FishMessageHandler extends MessageHandler{
@@ -133,6 +137,16 @@ class FishMessageHandler extends MessageHandler{
             return this.commandManager.push(fishGhostShipFundSessionCommand);
           }
           break;
+
+        // fish event dap nieu
+        case REQUEST_TYPE['1998_MINI_EVENT_NEW_YEAR']: {
+            const fishDapNieuData = FishEventDapNieuResultModel.build(gameresult);
+            if(fishDapNieuData.isValid() && !fishDapNieuData.isSkipped()) {
+                const fishEventHistoryCommand = new FishEventHistoryCommand({ data: fishDapNieuData });
+                return this.commandManager.push(fishEventHistoryCommand);
+            }
+            break;
+        }
           
         // default : Command - SKillResult - DragonBallInfo
         default:
@@ -155,8 +169,8 @@ class FishMessageHandler extends MessageHandler{
           // fish event five fruits
           if(fishResultData.isFiveFruits()) {
               const fishFiveFruitsData = FishEventFiveFruitsResultModel.fromFishResult(fishResultData);
-              const fishEventFiveFruitsCommand = new FishEventFiveFruitsCommand({ data: fishFiveFruitsData });
-              this.commandManager.push(fishEventFiveFruitsCommand);
+              const fishEventHistoryCommand = new FishEventHistoryCommand({ data: fishFiveFruitsData });
+              this.commandManager.push(fishEventHistoryCommand);
           }
 
           // fish event xmas

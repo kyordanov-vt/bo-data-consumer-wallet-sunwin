@@ -7,9 +7,9 @@ const config = require('../../../../config');
 indicesNameService.setMaxSizeCache(5000);
 const FISH_EVENT_FIVE_FRUITS_INDEX = config.ES_PREFIX + 'fish-event-history';
 
-class FishEventFiveFruitsCommand extends Command {
+class FishEventHistoryCommand extends Command {
     constructor({ data }) {
-        super({ data, type: 'fish-event-history-five-fruits' });
+        super({ data, type: 'fish-event-history' });
     }
 
     async execute() {
@@ -39,4 +39,4 @@ class FishEventFiveFruitsCommand extends Command {
     }
 }
 
-module.exports = FishEventFiveFruitsCommand;
+module.exports = FishEventHistoryCommand;
