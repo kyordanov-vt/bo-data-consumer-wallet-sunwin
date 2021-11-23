@@ -7,6 +7,7 @@ const {
 } = require('../../../common/test-util');
 
 const FishResultV0 = require('../../../../src/services/command/model/fish/fish-result.model');
+const FishResultEventDapNieu = require('../../../../src/services/command/model/fish/fish-event-dap-nieu-result.model');
 const userService = require('../../../../src/services/user-service');
 
 userService.setCached({userId: 'user1', userType : 'USER', brandId : 'xxx', displayName : 'USER 1'});
@@ -361,6 +362,64 @@ async function testNormalFish_Dragon_with_jp() {
     runTestSuccess(SERVICE,funcName);
 }
 
+// event Tet - dap nieu
+async function testNormalFish_EventDapNieu() {
+    const funcName = `${SERVICE}${arguments.callee.name}`;
+    const fish_log  = {"logType":"GameResult","requestType":"1998_MiniGameEvent_NewYear","category":"fish","service":"ktf_1998","internal":"1998","action":"Bet","isGoldHammer":false,"logInfo":{"result":{"goldReward":1760000,"listDapNieu":[{"id":"money","value":10000,"multiple":1,"time":1637652688545},{"id":"money","value":20000,"multiple":1,"time":1637652690799},{"id":"money","value":800000,"multiple":1,"time":1637652692976},{"id":"money","value":20000,"multiple":1,"time":1637652695807},{"id":"money","value":20000,"multiple":1,"time":1637652697935},{"id":"multiple","value":2,"multiple":2,"time":1637652700017},{"id":"money","value":20000,"multiple":2,"time":1637652842076},{"id":"empty","value":0,"multiple":1,"time":1637652844606}],"value":0,"cellId":14,"playSessionId":"d589ffc9-fad6-4a4e-a8d4-b4e88b7ccb20","gameServerID":"5200","gameServerKind":"1","desk":"e5d6b80d-0606-4036-8168-caca93f15aaf","currentWallet":108749100,"env":2},"userId":"game_user174"},"playSessionId":"d589ffc9-fad6-4a4e-a8d4-b4e88b7ccb20","userId":"game_user174","userType":"USER","displayName":"Game user 174","timeUTC":1637652844608};
+    const fish_log_raw_message = {message : fish_log};
+    const fish_log_expected = 
+    {
+        "rawMsg": fish_log,
+        "msg": {"eventId":"1998-new-year-event-22","timestamp":1637652844608,"serviceId":"1998","userId":"game_user174","tableType":"normal","betAmt":0,"winAmt":1760000,"type":{"subType1":7,"subType2":null},"sessionId":"d589ffc9-fad6-4a4e-a8d4-b4e88b7ccb20","metaData":{"displayName":"Game user 174","userType":"USER","listDapNieu":[{"id":"money","value":10000,"multiple":1,"time":1637652688545},{"id":"money","value":20000,"multiple":1,"time":1637652690799},{"id":"money","value":800000,"multiple":1,"time":1637652692976},{"id":"money","value":20000,"multiple":1,"time":1637652695807},{"id":"money","value":20000,"multiple":1,"time":1637652697935},{"id":"multiple","value":2,"multiple":2,"time":1637652700017},{"id":"money","value":20000,"multiple":2,"time":1637652842076},{"id":"empty","value":0,"multiple":1,"time":1637652844606}],"isGoldHammer":false}},
+        "transformVersion":"1.0",
+        "_isValid":true,
+        "_isSkipped":false,
+    }
+    
+    const fish_log_output = await FishResultEventDapNieu.build(fish_log, fish_log_raw_message);
+    const fish_log_output_cloned = JSON.parse(JSON.stringify(fish_log_output));
+    
+    //compareRawMessage(fish_log_output, fish_log_raw_message);
+
+    const differences = diff(fish_log_output_cloned, fish_log_expected);
+
+    if (differences) {
+        console.log(JSON.stringify(fish_log_output.msg));
+        runTestFail(SERVICE,funcName,differences);
+    }
+
+    //testModelFish(fish_log_output, SERVICE, funcName);
+
+    runTestSuccess(SERVICE,funcName);
+}
+
+async function testNormalFish_EventDapNieu_winHammer() {
+    const funcName = `${SERVICE}${arguments.callee.name}`;
+    const fish_log  = {"logType":"GameResult","requestType":"Command","category":"fish","service":"ktf_1998","internal":"1998","action":"Bet","logInfo":{"result":{"playSessionId":"0427f223-2d3e-4368-8a34-4bba9cc927ca","betAmt":10000,"betId":90,"dragonRound":"","payout":180,"multiplier":1,"fcate":"normal-fish","skillBetAmt":0,"gameServerID":"5200","gameServerKind":"1","desk":"e5d6b80d-0606-4036-8168-caca93f15aaf","winAmount":0,"bullet":10000,"earn":0,"fishKind":22,"fishID":977,"bulletID":0,"ticketId":0,"bulletID2":"d1177a5b-663c-46aa-addd-71cd38b6ed29","ticketId2":"d1177a5b-663c-46aa-addd-71cd38b6ed29","currentWallet":110639100,"description":"Bet result - lose","status":"LOSE","frTy":3,"cWallet":110639100,"cJPAmt":0,"env":2,"eventItem":{"id":"2af50752-6b55-4330-80d6-790f1197cfc3","type":"1998-new-year-event-22","status":"running","fishKind":22,"startTime":1637050190262,"endTime":1638080390262,"totalTime":1030200000,"itemCount":5,"numberOfPlays":8,"isWinItem":true,"isWinHammer":true,"isGoldHammer":false}},"userId":"game_user174"},"playSessionId":"0427f223-2d3e-4368-8a34-4bba9cc927ca","userId":"game_user174","userType":"USER","displayName":"Game user 174","timeUTC":1637653335741};
+    const fish_log_raw_message = {message : fish_log};
+    const fish_log_expected = 
+    {
+        "rawMsg": fish_log_raw_message,
+        "msg": {"serviceId":"1998","sessionId":"0427f223-2d3e-4368-8a34-4bba9cc927ca","sessionStatus":"lose","fishStatus":"lose","sessionType":"bullet","timestamp":1637653335741,"userId":"game_user174","totalBullet":1,"refFishId":22,"winAmount":0,"betAmount":10000,"winloss":-10000,"tableType":"normal","tableId":"e5d6b80d-0606-4036-8168-caca93f15aaf","fireType":3,"metaData":{"dapNieuEvent":{"type":"1998-new-year-event-22","status":"running","fishKind":22,"startTime":1637050190262,"endTime":1638080390262,"totalTime":1030200000,"currentItemCount":5,"numberOfPlays":8,"isWinItem":true,"isWinHammer":true,"wAmt":0,"betAmt":10000}},"userType":"user","displayName":"Game user 174","userBrand":"unknown","betIdsAggs":[{"betId":"90","count":1}],"fishIds":[22],"winFishDetails":[],"jpWinAmount":0,"godzillaInfo":null,"gameKind":"1","jpWinIds":[],"dragonRound":"","totalDragonBall":null,"isFinishedDragon":false,"eventSanta":null,"eventNewYearInfo":{"gold":[],"lixi":[],"lixiCount":0},"isAuto":false,"isSkipped":false,"formatVersion":"0-0","userInfo":{"userId":"game_user174","userType":"user","userBrand":"unknown","displayName":"Game user 174"},"betInfo":[{"betId":90,"type":"bullet","unitAmount":10000,"amount":10000,"fishId":22,"fishCount":1}],"winInfo":[{"betId":90,"type":"bullet","fishId":22,"fishStatus":"lose","unitAmount":0,"amount":0,"totalAmount":0,"fishCount":1,"itemRewards":[{"id":"1998-new-year-event-22-collect-hammer","type":"item-hammer-normal","unitAmount":0,"amount":0,"count":1},{"id":"1998-new-year-event-22-collect-hammer","type":"hammer-normal","unitAmount":0,"amount":0,"count":1}],"totalRewardAmount":0}]},
+        "transformVersion":"1.0",
+        "_isValid":true
+    }
+    
+    const fish_log_output = await FishResultV0.build(fish_log, fish_log_raw_message);
+    const fish_log_output_cloned = JSON.parse(JSON.stringify(fish_log_output));
+    
+
+    const differences = diff(fish_log_output_cloned, fish_log_expected);
+
+    if (differences) {
+        console.log(JSON.stringify(fish_log_output.msg));
+        runTestFail(SERVICE,funcName,differences);
+    }
+
+
+    runTestSuccess(SERVICE,funcName);
+}
+
 async function runTest() {
     console.log('\n===== Begin Unit Test Fish 1998 =====\n');
 
@@ -383,6 +442,10 @@ async function runTest() {
     await testNormalFish_Dragon();
     await testNormalFish_Dragon_with_ball();
     await testNormalFish_Dragon_with_jp();
+
+    // event dap nieu 22
+    await testNormalFish_EventDapNieu_winHammer();
+    await testNormalFish_EventDapNieu();
 }
 // runTest();
 
