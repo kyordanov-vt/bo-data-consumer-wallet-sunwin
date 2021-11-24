@@ -42,6 +42,7 @@ const FishMoonCakeTopUserCommand = require('../command/model/fish-v1/fish-moonca
 const FishMoonCakeTopUserModel = require('../command/model/fish-v1/fish-mooncake-top-user.model');
 const FishEventXmas21ExchangeCommand = require('../command/model/fish-v1/fish-event-xmas21-exchange.command');
 const FishEventXmas21ExchangeModel = require('../command/model/fish-v1/fish-event-xmas21-exchange.model');
+const { LOG_TYPE } = require('../command/model/fish-v1/fish-result.model');
 
 const NB_PROCESS_MSG = config.NB_PROCESS_MSG || 50;
 const INTERVAL_PROCESS_TIME = config.INTERVAL_PROCESS_TIME || 2000;
@@ -61,9 +62,6 @@ const REQUEST_TYPE = {
   GHOST_SHIP_FUND_DEPOSIT: 'GhostShipFundAmountDeposit',
   GHOST_SHIP_FUND_WITHDRAW: 'GhostShipFundAmountWithdrawal',
   '1998_MINI_EVENT_NEW_YEAR': '1998_MiniGameEvent_NewYear'
-}
-
-const LOG_TYPE = {
 }
 
 class FishMessageHandler extends MessageHandler{
