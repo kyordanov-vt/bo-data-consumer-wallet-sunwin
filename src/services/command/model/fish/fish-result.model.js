@@ -732,6 +732,7 @@ class FishResultModel {
                 numberOfPlays: eventCollectHammerInfo.numberOfPlays,
                 isWinItem: eventCollectHammerInfo.isWinItem,
                 isWinHammer: eventCollectHammerInfo.isWinHammer,
+                isGoldHammer: eventCollectHammerInfo.isGoldHammer,
                 wAmt: 0,
                 betAmt:  _.get(gameresult, 'logInfo.result.betAmt', 0),
             };     
