@@ -25,7 +25,7 @@ class FishEventDapNieuResultModel {
           timestamp: gameResult.timeUTC,
           serviceId: '1998',
           userId: logInfo.userId,
-          tableType: FISH_TABLE_TYPE_MAPPING[logResult.gameServerKind] || 'unknown',
+          tableType: gameResult.isGoldHammer ? 'vip' : 'normal',
           betAmt: 0,
           winAmt: logResult.goldReward,
           type: {
