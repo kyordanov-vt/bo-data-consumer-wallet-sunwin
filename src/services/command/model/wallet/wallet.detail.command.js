@@ -51,6 +51,9 @@ class WalletDetailCommand extends Command {
                 userType: walletResult.user_type,
                 action : walletResult.action,
                 status : walletResult.responseStatus,
+                cId: walletResult.cId,
+                timeExe: gameResult.logInfo.timeExe || 0,
+                timeRequest: gameResult.logInfo.timeRequest || 0,
                 detail : gameResult
             }
         ];
