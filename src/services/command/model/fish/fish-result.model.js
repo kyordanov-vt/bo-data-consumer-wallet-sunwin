@@ -48,7 +48,8 @@ const EVENT_TYPE = {
   MID_AUTUMN_ITEM : 'mid-autumn-item',
   MID_AUTUMN_COMBINATION: 'mid-autumn-combination',
   FIVE_FRUITS: '1993-new-year-22',
-  DAP_NIEU: '1998-new-year-event-22'
+  DAP_NIEU: '1998-new-year-event-22',
+  DOT_PHAO: '1990-new-year-event-22'
 }
 
 const TYPE_DAP_NIEU_EVENT = {
@@ -738,6 +739,26 @@ class FishResultModel {
             };     
         }
 
+        // 1990: event dot phao
+        // DotPhaoEvent -> collect phao
+        const eventCollectFireCrackerInfo = _.get(gameresult, 'logInfo.result.eventItem', {}) || {};
+        const isCollectFireCrackerEvent = eventCollectFireCrackerInfo 
+                                && eventCollectFireCrackerInfo.type === EVENT_TYPE.DOT_PHAO;
+        if(isCollectFireCrackerEvent) {
+            // metaData
+            metaData['dotphaoEvent'] = {
+                type: EVENT_TYPE.DOT_PHAO,
+                status: eventCollectFireCrackerInfo.status,
+                fishKind: eventCollectFireCrackerInfo.fishKind,
+                startTime: eventCollectFireCrackerInfo.startTime,
+                endTime: eventCollectFireCrackerInfo.endTime,
+                totalTime: eventCollectFireCrackerInfo.totalTime,
+                wonItemId: eventCollectFireCrackerInfo.wonItemId,
+                itemIds: eventCollectFireCrackerInfo.itemIds,
+                itemCount: eventCollectFireCrackerInfo.itemCount
+            }
+        }
+
         // BUILD Item/EventRewards
         if(
           winAmountByBet > 0 || 
@@ -746,7 +767,8 @@ class FishResultModel {
           isMidAutumnEvent ||
           isXmasEventWin ||
           isFiveFruitsEvent ||
-          isCollectHammerEvent
+          isCollectHammerEvent ||
+          isCollectFireCrackerEvent
         ) {
             const itemRewards = [];
             let totalWinEuro21 = 0;
@@ -874,46 +896,60 @@ class FishResultModel {
 
             }
 
-        // Dapnieu Event -> collect hammer
-        if(isCollectHammerEvent) {
-            const roomType = eventCollectHammerInfo.isGoldHammer ? 'vip' : 'normal';
-            const itemRewardsEvent = (typeItem) => ({
-                id: `${EVENT_TYPE.DAP_NIEU}-collect-hammer`,
-                type: `${typeItem}-${roomType}`,
-                unitAmount: 0,
-                amount: 0,
-                count: 1,
-            });
+            // Dapnieu Event -> collect hammer
+            if(isCollectHammerEvent) {
+                const roomType = eventCollectHammerInfo.isGoldHammer ? 'vip' : 'normal';
+                const itemRewardsEvent = (typeItem) => ({
+                    id: `${EVENT_TYPE.DAP_NIEU}-collect-hammer`,
+                    type: `${typeItem}-${roomType}`,
+                    unitAmount: 0,
+                    amount: 0,
+                    count: 1,
+                });
 
-            // default push winitem if has collect hammer event
-            itemRewards.push(itemRewardsEvent(TYPE_DAP_NIEU_EVENT.ITEM));
-            // If win hammer
-            if(eventCollectHammerInfo.isWinHammer) 
-                itemRewards.push(itemRewardsEvent(TYPE_DAP_NIEU_EVENT.HAMMER));
-        }
+                // default push winitem if has collect hammer event
+                itemRewards.push(itemRewardsEvent(TYPE_DAP_NIEU_EVENT.ITEM));
+                // If win hammer
+                if(eventCollectHammerInfo.isWinHammer) 
+                    itemRewards.push(itemRewardsEvent(TYPE_DAP_NIEU_EVENT.HAMMER));
+            }
+
+            // Dotphao Event -> Collect phao
+            if(isCollectFireCrackerEvent && eventCollectFireCrackerInfo['wonItemId']) {
+                //item
+                itemRewards.push({
+                    id: `${EVENT_TYPE.DOT_PHAO}-collect-phao`,
+                    type: eventCollectFireCrackerInfo['wonItemId'],
+                    unitAmount: 0,
+                    amount: 0,
+                    count: 1,
+                });
+            }
+
+
       
           
-        const totalRewardAmount = _.isEmpty(itemRewards) ? 0 : _.sumBy(itemRewards, 'amount');
-        const totalEventWin = totalWinEuro21 + 
-                            totalCoronaRewardAmount + 
-                            totalMidAutumnRewardAmount + 
-                            totalXmas21RewardAmount + 
-                            totalFiveFruitsRewardAmount;
-        winInfo.push({
-                betId,
-                type,
-                fishId,
-                fishStatus: _.get(gameresult, 'logInfo.result.status').toLowerCase(),
-                unitAmount: winAmountByBet,
-                amount: winAmountByBet,
-                // totalAmount: winAmountByBet + totalRewardAmount,
-                // winAmountByBet is include miniboss gold reward 
-                totalAmount: winAmountByBet + totalEventWin,
-                fishCount: 1,
-                itemRewards,
-                totalRewardAmount
-            })
-        }
+            const totalRewardAmount = _.isEmpty(itemRewards) ? 0 : _.sumBy(itemRewards, 'amount');
+            const totalEventWin = totalWinEuro21 + 
+                                totalCoronaRewardAmount + 
+                                totalMidAutumnRewardAmount + 
+                                totalXmas21RewardAmount + 
+                                totalFiveFruitsRewardAmount;
+            winInfo.push({
+                    betId,
+                    type,
+                    fishId,
+                    fishStatus: _.get(gameresult, 'logInfo.result.status').toLowerCase(),
+                    unitAmount: winAmountByBet,
+                    amount: winAmountByBet,
+                    // totalAmount: winAmountByBet + totalRewardAmount,
+                    // winAmountByBet is include miniboss gold reward 
+                    totalAmount: winAmountByBet + totalEventWin,
+                    fishCount: 1,
+                    itemRewards,
+                    totalRewardAmount
+                })
+            }
       }
 
       // skill
