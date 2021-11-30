@@ -6,6 +6,7 @@ const {
     testModelFish
 } = require('../../../common/test-util');
 
+const FishResultEventDotPhao = require('../../../../src/services/command/model/fish/fish-event-dot-phao-result.model');
 const FishResultV0 = require('../../../../src/services/command/model/fish/fish-result.model');
 const userService = require('../../../../src/services/user-service');
 
@@ -582,6 +583,36 @@ async function testNewYearEvent_CollectPhao() {
     runTestSuccess(SERVICE,funcName);
 }
 
+async function testNewYearEvent_DotPhao() {
+    const funcName = `${SERVICE}${arguments.callee.name}`;
+    const fish_log = {"logType":"MiniGameEvent","requestType":"1990_MiniGameEvent_NewYear","category":"fish","service":"ktf_1990","internal":"1990","action":"Bet","logInfo":{"result":{"goldReward":50000000,"goldBase":2500000,"bonusMultiple":2,"bonusItemInfo":{"value":2,"time":1637565839788},"listRewards":[{"id":"1","value":10000,"multiple":1,"time":1637565831675},{"id":"1","value":10000,"multiple":1,"time":1637565831675},{"id":"1","value":40000,"multiple":4,"time":1637565833790},{"id":"1","value":20000,"multiple":2,"time":1637565835762},{"id":"1","value":10000,"multiple":1,"time":1637565831675},{"id":"1","value":10000,"multiple":1,"time":1637565833790},{"id":"1","value":30000,"multiple":3,"time":1637565835762},{"id":"1","value":10000,"multiple":1,"time":1637565831675},{"id":"1","value":10000,"multiple":1,"time":1637565833790},{"id":"1","value":20000,"multiple":2,"time":1637565835762},{"id":"2","value":20000,"multiple":7,"time":1637565837783},{"id":"2","value":30000,"multiple":9,"time":1637565837785},{"id":"2","value":20000,"multiple":7,"time":1637565837783},{"id":"2","value":30000,"multiple":9,"time":1637565837785},{"id":"2","value":20000,"multiple":7,"time":1637565837783},{"id":"2","value":30000,"multiple":9,"time":1637565837785},{"id":"3","value":90000,"multiple":7,"time":1637565837789},{"id":"3","value":120000,"multiple":10,"time":1637565839788},{"id":"3","value":90000,"multiple":7,"time":1637565837789},{"id":"3","value":120000,"multiple":10,"time":1637565839788},{"id":"3","value":90000,"multiple":7,"time":1637565837789},{"id":"3","value":120000,"multiple":10,"time":1637565839788}],"value":0,"cellId":3,"playSessionId":0,"gameServerID":"3200","gameServerKind":0,"desk":0,"currentWallet":100769500,"env":2},"userId":"game_user174"},"playSessionId":0,"userId":"game_user174","userType":"USER","displayName":"Game user 174","timeUTC":1637565839789};
+    const fish_log_raw_message = fish_log;
+    const fish_log_expected = 
+    {
+        "rawMsg": fish_log_raw_message,
+        "msg": {"eventId":"1990-new-year-event-22","timestamp":1637565839789,"serviceId":"1990","userId":"game_user174","tableType":"vip","betAmt":0,"winAmt":50000000,"type":{"subType1":2,"subType2":22},"sessionId":0,"metaData":{"displayName":"Game user 174","userType":"USER","listPhao":[{"id":"1","value":10000,"multiple":1,"time":1637565831675},{"id":"1","value":10000,"multiple":1,"time":1637565831675},{"id":"1","value":40000,"multiple":4,"time":1637565833790},{"id":"1","value":20000,"multiple":2,"time":1637565835762},{"id":"1","value":10000,"multiple":1,"time":1637565831675},{"id":"1","value":10000,"multiple":1,"time":1637565833790},{"id":"1","value":30000,"multiple":3,"time":1637565835762},{"id":"1","value":10000,"multiple":1,"time":1637565831675},{"id":"1","value":10000,"multiple":1,"time":1637565833790},{"id":"1","value":20000,"multiple":2,"time":1637565835762},{"id":"2","value":20000,"multiple":7,"time":1637565837783},{"id":"2","value":30000,"multiple":9,"time":1637565837785},{"id":"2","value":20000,"multiple":7,"time":1637565837783},{"id":"2","value":30000,"multiple":9,"time":1637565837785},{"id":"2","value":20000,"multiple":7,"time":1637565837783},{"id":"2","value":30000,"multiple":9,"time":1637565837785},{"id":"3","value":90000,"multiple":7,"time":1637565837789},{"id":"3","value":120000,"multiple":10,"time":1637565839788},{"id":"3","value":90000,"multiple":7,"time":1637565837789},{"id":"3","value":120000,"multiple":10,"time":1637565839788},{"id":"3","value":90000,"multiple":7,"time":1637565837789},{"id":"3","value":120000,"multiple":10,"time":1637565839788}],"goldBase":2500000,"bonusItemInfo":{"value":2,"time":1637565839788}}},
+        "transformVersion":"1.0",
+        "_isValid":true,
+        "_isSkipped": false
+    }
+    
+    const fish_log_output = await FishResultEventDotPhao.build(fish_log, fish_log_raw_message);
+    const fish_log_output_cloned = JSON.parse(JSON.stringify(fish_log_output));
+    
+    //compareRawMessage(fish_log_output, fish_log_raw_message);
+
+    const differences = diff(fish_log_output_cloned, fish_log_expected);
+
+    if (differences) {
+        console.log(JSON.stringify(fish_log_output.msg));
+        runTestFail(SERVICE,funcName,differences);
+    }
+
+    //testModelFish(fish_log_output, SERVICE, funcName);
+
+    runTestSuccess(SERVICE,funcName);
+}
+
 async function runTest() {
     console.log('\n===== Begin Unit Test Fish 1990 =====\n');
 
@@ -616,6 +647,7 @@ async function runTest() {
 
     // event new year
     await testNewYearEvent_CollectPhao();
+    await testNewYearEvent_DotPhao();
 }
 
 

@@ -32,6 +32,7 @@ const FishEventMidAutumnCommand = require('../command/model/fish/fish-event-mid-
 
 const FishEventFiveFruitsResultModel = require('../command/model/fish/fish-event-five-fruits-result.model');
 const FishEventDapNieuResultModel = require('../command/model/fish/fish-event-dap-nieu-result.model');
+const FishEventDotPhaoResultModel = require('../command/model/fish/fish-event-dot-phao-result.model');
 const FishEventHistoryCommand = require('../command/model/fish/fish-event-history-result.command');
 
 const FishEventXmasResultModel = require('../command/model/fish/fish-event-xmas-result.model');
@@ -61,7 +62,8 @@ const REQUEST_TYPE = {
   GHOST_SHIP_FUND_UPDATE: 'GhostShipFundAmountUpdated',
   GHOST_SHIP_FUND_DEPOSIT: 'GhostShipFundAmountDeposit',
   GHOST_SHIP_FUND_WITHDRAW: 'GhostShipFundAmountWithdrawal',
-  '1998_MINI_EVENT_NEW_YEAR': '1998_MiniGameEvent_NewYear'
+  '1998_MINI_EVENT_NEW_YEAR': '1998_MiniGameEvent_NewYear',
+  '1990_MINI_EVENT_NEW_YEAR': '1990_MiniGameEvent_NewYear'
 }
 
 class FishMessageHandler extends MessageHandler{
@@ -141,6 +143,16 @@ class FishMessageHandler extends MessageHandler{
             const fishDapNieuData = FishEventDapNieuResultModel.build(gameresult);
             if(fishDapNieuData.isValid() && !fishDapNieuData.isSkipped()) {
                 const fishEventHistoryCommand = new FishEventHistoryCommand({ data: fishDapNieuData });
+                return this.commandManager.push(fishEventHistoryCommand);
+            }
+            break;
+        }
+
+        // fish event dot phao
+        case REQUEST_TYPE['1990_MINI_EVENT_NEW_YEAR']: {
+            const fishDotPhaoData = FishEventDotPhaoResultModel.build(gameresult);
+            if(fishDotPhaoData.isValid() && !fishDotPhaoData.isSkipped()) {
+                const fishEventHistoryCommand = new FishEventHistoryCommand({ data: fishDotPhaoData });
                 return this.commandManager.push(fishEventHistoryCommand);
             }
             break;
@@ -287,7 +299,7 @@ class FishMessageHandler extends MessageHandler{
           });
 
         }
-        //XMAS 21 EXCHANGe
+        //XMAS 21 EXCHANGE
         if (logType === LOG_TYPE.EVENT_XMAS_21_EXCHANGE) {
             const fishEventXmas21ExchangeResults = await FishEventXmas21ExchangeModel.build(
                 gameresult,
