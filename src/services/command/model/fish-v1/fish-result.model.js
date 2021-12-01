@@ -972,6 +972,8 @@ class FishResultModel {
                 if(!_.isEmpty(eventItem)) {
                     //metaData
                     metaData[eventItem.type || 'eIn'] = {...eventItem};
+                    // build subType in betInfo
+                    betInfo[0].subTypes = { subType1: 'bounty' };
                 }
 
                 const fishResult = new FishModel({
