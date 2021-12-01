@@ -967,6 +967,13 @@ class FishResultModel {
                     }
                 }
 
+                // Hotfix: check event for bounty 1992
+                const eventItem = _.get(item, 'eIn', {});
+                if(!_.isEmpty(eventItem)) {
+                    //metaData
+                    metaData[eventItem.type || 'eIn'] = {...eventItem};
+                }
+
                 const fishResult = new FishModel({
                     // general fields
                     serviceId,
