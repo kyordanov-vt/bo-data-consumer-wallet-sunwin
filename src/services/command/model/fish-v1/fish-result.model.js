@@ -942,6 +942,16 @@ class FishResultModel {
                 }
 
 
+
+                // Hotfix: check event for bounty 1992
+                const eventItem = _.get(item, 'eIn', {});
+                if(!_.isEmpty(eventItem) && serviceId === '1992') {
+                    //metaData
+                    metaData[eventItem.type || 'eIn'] = {...eventItem};
+                    // build subType in betInfo
+                    betInfo[0].subTypes = { subType1: 'bounty' };
+                }
+
                 const fishResult = new FishModel({
                     // general fields
                     serviceId,
