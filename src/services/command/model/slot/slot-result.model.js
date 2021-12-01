@@ -296,11 +296,6 @@ class SlotResultModel {
           }
           case SLOT_ACTION.BONUS: {
             matrixCodeResult = gameresult.logInfo.result.bonusMatrixCode || gameresult.logInfo.result.bonusMatrix;
-      
-            /* specific TXBX */
-            if (gameresult.internal === '9994') {
-              matrixCodeResult = gameresult.logInfo.result.extraData.bonusMatrixCode;
-            }
             break;
           }
           case SLOT_ACTION.LIGHTNING: {
