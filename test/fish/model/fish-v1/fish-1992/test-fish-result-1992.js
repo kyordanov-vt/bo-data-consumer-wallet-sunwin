@@ -9,7 +9,7 @@ const {
 const FishResultV1 = require('../../../../../src/services/command/model/fish-v1/fish-result.model');
 const FishNoahEndSessionModel = require('../../../../../src/services/command/model/fish-v1/fish-noah-end-session.model');
 const userService = require('../../../../../src/services/user-service');
-const FishEventXmas21ExchangeModel = require('../../../../../src/services/command/model/fish-v1/fish-event-xmas21-\u001Dexchange.model');
+const FishEventXmas21ExchangeModel = require('../../../../../src/services/command/model/fish-v1/fish-event-xmas21-exchange.model');
 
 userService.setCached({userId: 'user1', userType : 'USER', brandId : 'xxx', displayName : 'USER 1'});
 

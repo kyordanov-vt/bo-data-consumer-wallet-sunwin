@@ -6,7 +6,7 @@ const {
     testModelFish
 } = require('../../../common/test-util');
 
-const FishResultEventDotPhao = require('../../../../src/services/command/model/fish/fish-event-dot-phao-result.model');
+const FishResultEventDotPhao = require('../../../../src/services/command/model/fish/fish-event-dot-phao-result.model');
 const FishResultV0 = require('../../../../src/services/command/model/fish/fish-result.model');
 const userService = require('../../../../src/services/user-service');
 
