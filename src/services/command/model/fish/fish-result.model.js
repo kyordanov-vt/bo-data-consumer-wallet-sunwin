@@ -754,8 +754,8 @@ class FishResultModel {
                 endTime: eventCollectFireCrackerInfo.endTime,
                 totalTime: eventCollectFireCrackerInfo.totalTime,
                 wonItemId: eventCollectFireCrackerInfo.wonItemId,
-                itemIds: eventCollectFireCrackerInfo.itemIds,
-                itemCount: eventCollectFireCrackerInfo.itemCount
+                listItems: eventCollectFireCrackerInfo.listItems || [],
+                itemInfo: eventCollectFireCrackerInfo.itemInfo
             }
         }
 
