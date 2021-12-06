@@ -223,6 +223,7 @@ class SlotResultModel {
               isSkipped            : false,
               isWinEvent           : false,
               isExternalRandom,
+              logVersion           : gameresult.logInfo.result.extraData.logVersion || 0,
             },
             transformVersion  : '1.0',
           });
