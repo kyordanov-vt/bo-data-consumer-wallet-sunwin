@@ -32,7 +32,7 @@ const FishEventMidAutumnCommand = require('../command/model/fish/fish-event-mid-
 
 const FishEventFiveFruitsResultModel = require('../command/model/fish/fish-event-five-fruits-result.model');
 const FishEventDapNieuResultModel = require('../command/model/fish/fish-event-dap-nieu-result.model');
-const FishEventDotPhaoResultModel = require('../command/model/fish/fish-event-dot-phao-result.model');
+const FishEventDotPhaoResultModel = require('../command/model/fish/fish-event-dot-phao-result.model');
 const FishEventHistoryCommand = require('../command/model/fish/fish-event-history-result.command');
 
 const FishEventXmasResultModel = require('../command/model/fish/fish-event-xmas-result.model');
