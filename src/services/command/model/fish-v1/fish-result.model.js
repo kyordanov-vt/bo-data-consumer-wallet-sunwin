@@ -134,7 +134,8 @@ class EventReward {
         BOUNTY: 'bounty',
         CORONA: 'corona',
         SANTA: 'santa-event',
-        XMAS_21: 'xmas-21-event'
+        XMAS_21: 'xmas-21-event',
+        NEW_YEAR_1999_22: '1999-new-year-22',
     }
 }
 
@@ -316,6 +317,13 @@ class FishResultModel {
         POISON: 'Poison',
         MOONCAKE_WIN_TOP_USER: 'WinTopUserMoonCake',
         EVENT_XMAS_21_EXCHANGE: 'EventXmas21Exchange',
+        OPEN_LIXI: 'OpenLixi',
+    }
+
+    static NEW_YEAR_1999_22_REWARD = {
+        DIRECT_COIN: 'direct-coin',
+        LUCKY_MONEY: 'lucky-money',
+        WISHES: 'wishes',
     }
 
     isSkipped() {
@@ -855,7 +863,7 @@ class FishResultModel {
                     const itemRewards = !_.isEmpty(item.items) ? item.items.map(transformItemReward) : [];
                     const jackpotRewards = !isEmpty(item.jpInf) ? item.jpInf.map(transformJackpotReward) : [];
                     const eventObj = item.eIn || item.eventItem;
-                    const eventRewards = !isEmpty(eventObj) ? [new EventReward(eventObj)] : [];
+                    const eventRewards = buildEventReward(eventObj);
 
                     jpWinAmount = _.sumBy(jackpotRewards, 'winAmount');
 
@@ -903,49 +911,65 @@ class FishResultModel {
 
                 const eventInfo = _.get(item, 'eventItem', {});
 
-                //check if event-santa
-                const isSantaEvent = !_.isEmpty(eventInfo) && item.eventItem.id === EventReward.TYPE.SANTA;
-                if(isSantaEvent) 
-                {
-                  //metaData
-                  metaData['santaEvent'] = {
-                    // id: eventMidAutumnInfo.id,
-                    status: eventInfo.status,
-                    fishKind: eventInfo.fishKind,
-                    startTime: eventInfo.startTime,
-                    endTime: eventInfo.endTime,
-                    totalTime: eventInfo.totalTime,
-                    wonItemId: eventInfo.wonItemId,
-                    currentItems: eventInfo.itemIds,
-                    amount: eventInfo.wAmt,
-                    betAmt: betAmount
-                  };
+                if(!_.isEmpty(eventInfo)) {
+                    switch (eventInfo.id) {
+                        case EventReward.TYPE.SANTA: // event-santa
+                            metaData['santaEvent'] = {
+                                // id: eventMidAutumnInfo.id,
+                                status: eventInfo.status,
+                                fishKind: eventInfo.fishKind,
+                                startTime: eventInfo.startTime,
+                                endTime: eventInfo.endTime,
+                                totalTime: eventInfo.totalTime,
+                                wonItemId: eventInfo.wonItemId,
+                                currentItems: eventInfo.itemIds,
+                                amount: eventInfo.wAmt,
+                                betAmt: betAmount
+                            };
+                            break;
+
+                        case EventReward.TYPE.NEW_YEAR_1999_22: // event new year - lixi
+                            metaData['newYearEvent'] = {
+                                eventId: eventInfo.type,
+                                status: eventInfo.status,
+                                fishKind: eventInfo.fishKind,
+                                startTime: eventInfo.startTime,
+                                endTime: eventInfo.endTime,
+                                totalTime: eventInfo.totalTime,
+                                amount: eventInfo.wAmt,
+                                reward: eventInfo.reward,
+                                betAmt: betAmount
+                            };
+                            if(eventInfo.itemInfo){
+                                metaData['newYearEvent'].wonItemId = eventInfo.itemInfo.itemId;
+                                metaData['newYearEvent'].winAmountExpected = eventInfo.itemInfo.winAmount;
+                                metaData['newYearEvent'].messageCode = eventInfo.itemInfo.messageCode;
+                                metaData['newYearEvent'].messageText = eventInfo.itemInfo.messageText;
+                            }
+                            break;
+
+                        case EventReward.TYPE.XMAS_21: // event-xmas-21-1992
+                            metaData['xmas21Event'] = {
+                                status: eventInfo.status,
+                                fishKind: eventInfo.fishKind,
+                                startTime: eventInfo.startTime,
+                                endTime: eventInfo.endTime,
+                                totalTime: eventInfo.totalTime,
+                                wonItemId: eventInfo.wonItemId,
+                                wonItemCode: eventInfo.wonItemCode,
+                                amount: eventInfo.wAmt,
+                                reward: eventInfo.reward,
+                                betAmt: betAmount
+                            };
+                            break;
+                        default:
+                            break;
+                    }
                 }
-
-                //check if event-xmas-21-1992
-                const isXmas21Event = !_.isEmpty(eventInfo) && item.eventItem.id === EventReward.TYPE.XMAS_21;
-                if(isXmas21Event) 
-                {
-                    //metaData
-                    metaData['xmas21Event'] = {
-                        status: eventInfo.status,
-                        fishKind: eventInfo.fishKind,
-                        startTime: eventInfo.startTime,
-                        endTime: eventInfo.endTime,
-                        totalTime: eventInfo.totalTime,
-                        wonItemId: eventInfo.wonItemId,
-                        wonItemCode: eventInfo.wonItemCode,
-                        amount: eventInfo.wAmt,
-                        reward: eventInfo.reward,
-                        betAmt: betAmount
-                    };
-                }
-
-
 
                 // Hotfix: check event for bounty 1992
                 const eventItem = _.get(item, 'eIn', {});
-                if(!_.isEmpty(eventItem) && serviceId === '1992') {
+                if(!_.isEmpty(eventItem)) {
                     //metaData
                     metaData[eventItem.type || 'eIn'] = {...eventItem};
                     // build subType in betInfo
@@ -1427,6 +1451,25 @@ function getLastTimeStamp( conts) {
     const listTime = conts.map((cont) => cont.tiUtc);
     const lastTimestamp = Math.max(...listTime);
     return lastTimestamp || cont.tiUtc;
+}
+
+function getTypeNewYearEvent(itemInfo){
+    if(isEmpty(itemInfo)){
+        return FishResultModel.NEW_YEAR_1999_22_REWARD.DIRECT_COIN;
+    }
+    if(itemInfo.messageCode > 0 && itemInfo.winAmount === 0){
+        return FishResultModel.NEW_YEAR_1999_22_REWARD.WISHES;
+    }
+    return FishResultModel.NEW_YEAR_1999_22_REWARD.LUCKY_MONEY;
+}
+
+function buildEventReward(event) {
+    if(isEmpty(event)) return [];
+    const eventObj = _.cloneDeep(event);
+    if(eventObj.id === EventReward.TYPE.NEW_YEAR_1999_22){
+        eventObj.type = getTypeNewYearEvent(eventObj.itemInfo);
+    }
+    return [new EventReward(eventObj)]
 }
 
 module.exports = FishResultModel

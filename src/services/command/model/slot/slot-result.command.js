@@ -57,6 +57,7 @@ class SlotResultCommand extends Command {
             isSkipped: slotResult.isSkipped,
             isWinEvent: slotResult.isWinEvent,
             isExternalRandom: slotResult.isExternalRandom,
+            logVersion: slotResult.logVersion,
             env: slotResult.env,
             ssid: slotResult.ssid,
           };

@@ -193,6 +193,7 @@ class WalletResultModel {
         responseStatus: gameResult.logInfo && gameResult.logInfo.status,
         dues_amount: gameData.dues_amount,
         bet_type_id: gameData.bet_type_id,
+        cId: gameResult.logInfo.cId,
         isSkipped: WalletResultModel.ignoreWalletResult(gameResult),
       };
 

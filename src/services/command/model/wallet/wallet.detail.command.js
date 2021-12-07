@@ -25,7 +25,8 @@ class WalletDetailCommand extends Command {
             const action = walletResult.action ? walletResult.action.toLowerCase() : '';
             const actionOption = walletResult.action_option ? walletResult.action_option.toLowerCase() : '';
             if (action === 'bet' || (action === 'commit' && actionOption === 'actionOption')) {
-                await redisClient.hsetAsync(TRANSACTION_FAIL_REDIS_KEY, walletResult.transaction_id, JSON.stringify(walletResult));
+                // Skip store data at that time.
+                // await redisClient.hsetAsync(TRANSACTION_FAIL_REDIS_KEY, walletResult.transaction_id, JSON.stringify(walletResult));
             }
         }
         return this._buildEsQuery();
@@ -50,6 +51,9 @@ class WalletDetailCommand extends Command {
                 userType: walletResult.user_type,
                 action : walletResult.action,
                 status : walletResult.responseStatus,
+                cId: walletResult.cId,
+                timeExe: gameResult.logInfo.timeExe || 0,
+                timeRequest: gameResult.logInfo.timeRequest || 0,
                 detail : gameResult
             }
         ];
