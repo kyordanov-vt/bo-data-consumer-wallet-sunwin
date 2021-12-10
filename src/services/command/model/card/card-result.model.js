@@ -194,14 +194,16 @@ class CardResultModel {
           userDisplayName: displayName,
           startTime: result.startTime,
           endTime: result.endTime,
-          result: [{
+          result: [{ // enable false field.
             playerResult: pairResults[0] ? pairResults[0].currentResult : {},
             competitorResult: pairResults[0] ? pairResults[0].playerResult : {},
+            status: pairResults[0].status,
             result: sessionStatus,
             competitorInfo: {
               userId: "dealer",
               userDisplayName: "DEALER"
-            }
+            },
+            pairResultsRaw : pairResults[0], // raw log
           }],
           betInfo,
           crossBetInfo,
