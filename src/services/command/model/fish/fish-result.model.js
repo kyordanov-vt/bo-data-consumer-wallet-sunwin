@@ -87,14 +87,8 @@ class FishResultModel {
           }
           
           let serviceId = gameresult.internal || '';
-          let externalServiceId = gameresult.service || '';
           const userInfo = {userId : gameresult.userId};
-          if (serviceId == '1998' || externalServiceId == 'ktf_1998') { // special case for fish 2.
-            // populate userInfo to game state => do nothing now.
-            serviceId = '1998'; //Support prod fish 2. TODO: remove later.
-          } else {
-            await userService.populateBasicUser(userInfo);
-          }
+          await userService.populateBasicUser(userInfo);
         
           let sessionStatus = 'unknown';
           let fishStatus = 'unknown';
