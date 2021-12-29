@@ -26,6 +26,7 @@ class SlotResultDetailCommand extends Command {
         { "index" : {"_index" : this._getIndexName(slotResult.timestamp), "_id" : slotResult.commandId}},
         {
           result : slotResult.result,
+          resultMeta : slotResult.resultMeta,
           sessionId : slotResult.sessionId,
           serviceId : slotResult.serviceId,
           commandId : slotResult.commandId,

@@ -170,6 +170,7 @@ class SlotResultModel {
             rawMsg,
             msg               : {
               result               : gameresult.logInfo.result,
+              resultMeta           : _.omit(gameresult, 'logInfo'),
               serviceId            : gameresult.internal,
               sessionId            : gameresult.playSessionId,
               sessionStatus        : sessionStatus,
@@ -220,6 +221,7 @@ class SlotResultModel {
               quest,
               env                  : gameresult.env || 'unknown',
               ssid                 : gameresult.ssid || 'unknown',
+              userLevel            : gameresult.level || 'unknown',
               isSkipped            : false,
               isWinEvent           : false,
               isExternalRandom,
