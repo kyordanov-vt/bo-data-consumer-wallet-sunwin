@@ -60,6 +60,7 @@ class SlotResultCommand extends Command {
             logVersion: slotResult.logVersion,
             env: slotResult.env,
             ssid: slotResult.ssid,
+            userLevel: slotResult.userLevel,
           };
           
           return [

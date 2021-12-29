@@ -19,15 +19,9 @@ class WalletResultModel {
           gameResult.logInfo.request[0]) ||
         {};
       const gameData = request.data || {};
-      gameResult.userId = gameResult.userId || request.uid;
+      gameResult.userId = gameResult.userId || request.uid
 
-      if (gameData.game_id == 'ktf_1998') {
-        // Support Prod fish 2.
-        gameResult.userType = 'user';
-        gameResult.userBrand = config.DEFAULT_USER_BRAND;
-      } else {
-        await userService.populateBasicUser(gameResult);
-      }
+      await userService.populateBasicUser(gameResult);
 
       /*
             Special rule for wallet.
@@ -123,14 +117,7 @@ class WalletResultModel {
       const requestInf = (gameResult.logInfo && gameResult.logInfo.request) || {};
       const requestInfData = requestInf.data || {};
 
-
-      if (gameData.game_id == 'ktf_1998') {
-        // Support Prod fish 2.
-        gameResult.userType = 'user';
-        gameResult.userBrand = config.DEFAULT_USER_BRAND;
-      } else {
-        await userService.populateBasicUser(gameResult);
-      }
+      await userService.populateBasicUser(gameResult);
 
       /*
             Special rule for wallet.

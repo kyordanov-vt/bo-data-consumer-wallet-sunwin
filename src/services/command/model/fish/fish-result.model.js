@@ -49,7 +49,7 @@ const EVENT_TYPE = {
   MID_AUTUMN_COMBINATION: 'mid-autumn-combination',
   FIVE_FRUITS: '1993-new-year-22',
   DAP_NIEU: '1998-new-year-event-22',
-  DOT_PHAO: '1990-new-year-event-22'
+  DOT_PHAO: '1990-new-year-22'
 }
 
 const TYPE_DAP_NIEU_EVENT = {
@@ -87,14 +87,8 @@ class FishResultModel {
           }
           
           let serviceId = gameresult.internal || '';
-          let externalServiceId = gameresult.service || '';
           const userInfo = {userId : gameresult.userId};
-          if (serviceId == '1998' || externalServiceId == 'ktf_1998') { // special case for fish 2.
-            // populate userInfo to game state => do nothing now.
-            serviceId = '1998'; //Support prod fish 2. TODO: remove later.
-          } else {
-            await userService.populateBasicUser(userInfo);
-          }
+          await userService.populateBasicUser(userInfo);
         
           let sessionStatus = 'unknown';
           let fishStatus = 'unknown';
@@ -743,7 +737,7 @@ class FishResultModel {
         // DotPhaoEvent -> collect phao
         const eventCollectFireCrackerInfo = _.get(gameresult, 'logInfo.result.eventItem', {}) || {};
         const isCollectFireCrackerEvent = eventCollectFireCrackerInfo 
-                                && eventCollectFireCrackerInfo.type === EVENT_TYPE.DOT_PHAO;
+                                && eventCollectFireCrackerInfo.id === EVENT_TYPE.DOT_PHAO;
         if(isCollectFireCrackerEvent) {
             // metaData
             metaData['dotphaoEvent'] = {
@@ -754,8 +748,8 @@ class FishResultModel {
                 endTime: eventCollectFireCrackerInfo.endTime,
                 totalTime: eventCollectFireCrackerInfo.totalTime,
                 wonItemId: eventCollectFireCrackerInfo.wonItemId,
-                itemIds: eventCollectFireCrackerInfo.itemIds,
-                itemCount: eventCollectFireCrackerInfo.itemCount
+                listItems: eventCollectFireCrackerInfo.listItems || [],
+                itemInfo: eventCollectFireCrackerInfo.itemInfo
             }
         }
 
