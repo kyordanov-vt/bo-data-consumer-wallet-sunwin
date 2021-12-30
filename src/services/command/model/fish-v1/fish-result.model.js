@@ -372,7 +372,11 @@ class FishResultModel {
                 for (const model of fishResultModels) {
                     model.msg.sessionType = FishModel.FISH_SESSION_TYPE.FIRE_STORM_BULLET;
                     if(!_.isEmpty(gameresult.conts)) {
-                        model.msg.timestamp = getLastTimeStamp(gameresult.conts);
+                        let lastTimestamp = Math.max(...gameresult.conts.map((cont) => cont.tiUtc));
+                        gameresult.conts.forEach((cont) => {
+                            cont.timestamp = lastTimestamp;
+                            lastTimestamp -= 1;
+                        });
                     }
                     if(!_.isEmpty(model.msg.winInfo)) {
                         for (const win of model.msg.winInfo) {
