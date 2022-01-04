@@ -783,7 +783,7 @@ class FishResultModel {
                 userBrand: userInfo.userBrand,
                 betIdsAggs: [{
                     betId: BetInfo.TYPE.CHARACTER_SKILL,
-                    counnt: 1
+                    count: 1
                 }],
                 fishIds: fishIds,
                 winFishDetails,
