@@ -167,7 +167,7 @@ class RngResultModel {
     
         users.push({
           userId,
-          userType          : userInfo.userType,
+          userType          : (playerLog.playerType || userInfo.userType || 'USER').toLowerCase(),
           userBrand         : userInfo.userBrand,
           sessionStatus,
           env,
