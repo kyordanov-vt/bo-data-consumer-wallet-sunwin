@@ -29,9 +29,15 @@ class RngResultModel {
         const env = playerLog.env || 'unknown';
         const ssid = playerLog.ssid || 'unknown';
         const totalBetAmount = playerLog.totalBet;
-        const totalWinAmount = playerLog.totalWin;
         const totalJpWinAmount = playerLog.jackpotWinAmount || 0;
         const totalRefundAmount = playerLog.totalBack || 0;
+        let totalWinAmount = playerLog.totalWin;
+
+        // #totalWinAmount
+        if (serviceId === '3974') { // Baccarat 88 missing plus jackpotWinAmount in totalWin
+          totalWinAmount += totalJpWinAmount;
+        }
+
         const totalWinloss = totalWinAmount - totalBetAmount + totalRefundAmount;
         const totalNormalWinAmount = totalWinAmount - totalJpWinAmount;
         let sessionStatus = 'unknown';
