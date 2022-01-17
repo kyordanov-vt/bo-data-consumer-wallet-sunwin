@@ -22,7 +22,7 @@ class CardResultCommand extends Command {
         const cardResult = _.get(this, 'data.msg', {});
         
         return [
-            { "index": { "_index": this._getIndexName(cardResult.sessionEndTime), "_id": this._getDocumentId(cardResult) } },
+            { "index": { "_index": this._getIndexName(cardResult.endTime), "_id": this._getDocumentId(cardResult) } },
             cardResult
         ];
     }
