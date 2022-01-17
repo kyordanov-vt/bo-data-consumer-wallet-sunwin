@@ -1,5 +1,5 @@
 
-require('dotenv').config({path: `${__dirname}/../../../.env`}); 
+require('dotenv').config({ path: `${__dirname}/../../../.env` });
 const MessageHandler = require('./message-handler');
 const CommandManager = require('../command/manager/buffer-commands-manager');
 const IteratorCommandManager = require('../command/manager/iterator-commands-manager');
@@ -37,7 +37,7 @@ const FishEventHistoryCommand = require('../command/model/fish/fish-event-histor
 
 const FishEventXmasResultModel = require('../command/model/fish/fish-event-xmas-result.model');
 const FishEventXmasCommand = require('../command/model/fish/fish-event-xmas-result.command');
-const FishEventMoonCakeResultModel= require('../command/model/fish/fish-event-moon-cake-result.model');
+const FishEventMoonCakeResultModel = require('../command/model/fish/fish-event-moon-cake-result.model');
 const FishEventMoonCakeResultCommand = require('../command/model/fish/fish-event-moon-cake-result.command');
 const FishMoonCakeTopUserCommand = require('../command/model/fish-v1/fish-mooncake-top-user.command');
 const FishMoonCakeTopUserModel = require('../command/model/fish-v1/fish-mooncake-top-user.model');
@@ -66,32 +66,32 @@ const REQUEST_TYPE = {
   '1990_MINI_EVENT_NEW_YEAR': '1990_MiniGameEvent_NewYear'
 }
 
-class FishMessageHandler extends MessageHandler{
+class FishMessageHandler extends MessageHandler {
   constructor() {
     super(new CommandManager({
-      numberProcessMessages: NB_PROCESS_MSG, 
-      intervalProcessTime: INTERVAL_PROCESS_TIME, 
-      maxNumberProcessBatch: MAX_NUMBER_PROCESS_BATCH, 
+      numberProcessMessages: NB_PROCESS_MSG,
+      intervalProcessTime: INTERVAL_PROCESS_TIME,
+      maxNumberProcessBatch: MAX_NUMBER_PROCESS_BATCH,
       delayProcessTime: DELAY_PROCESS_TIME,
       name: 'fish-command-manager'
     }));
 
     this.iteratorCommandManager = new IteratorCommandManager({
-      numberProcessMessages: 1, 
-      intervalProcessTime: INTERVAL_PROCESS_TIME, 
-      maxNumberProcessBatch: MAX_NUMBER_PROCESS_BATCH, 
+      numberProcessMessages: 1,
+      intervalProcessTime: INTERVAL_PROCESS_TIME,
+      maxNumberProcessBatch: MAX_NUMBER_PROCESS_BATCH,
       delayProcessTime: DELAY_PROCESS_TIME,
       name: 'fish-iterator-command-manager'
     })
   }
-  async processData(gameresult, rawMsg){
+  async processData(gameresult, rawMsg) {
     switch (gameresult.ver) {
       case 1:
       case '1':
         return this._processDataV1(gameresult, rawMsg);
       default:
         return this._processDataV0(gameresult, rawMsg);
-    } 
+    }
   };
 
   async _processDataV0(gameresult, rawMsg) {
@@ -108,8 +108,8 @@ class FishMessageHandler extends MessageHandler{
         // open lixi
         case REQUEST_TYPE.OPEN_LIXI:
           const fishOpenLixi = await FishOpenLixiResultModel.build(gameresult, rawMsg);
-          if(fishOpenLixi.isValid() && !fishOpenLixi.isSkipped()) {
-            const fishOpenLixiCommand = new FishOpenLixiCommand({data: fishOpenLixi});
+          if (fishOpenLixi.isValid() && !fishOpenLixi.isSkipped()) {
+            const fishOpenLixiCommand = new FishOpenLixiCommand({ data: fishOpenLixi });
             // just process open lixi log
             return this.commandManager.push(fishOpenLixiCommand);
           }
@@ -123,7 +123,7 @@ class FishMessageHandler extends MessageHandler{
         case REQUEST_TYPE.GHOST_SHIP_ACTIVE:
         case REQUEST_TYPE.GHOST_SHIP_UPDATE_AMOUNT:
           const fishGhostShipSession = await FishGhostShipSessionModel.build(gameresult, rawMsg);
-          if(fishGhostShipSession.isValid() && !fishGhostShipSession.isSkipped()) {
+          if (fishGhostShipSession.isValid() && !fishGhostShipSession.isSkipped()) {
             const fishGhostShipSessionCommand = new FishGhostShipSessionCommand({ data: fishGhostShipSession })
             return this.iteratorCommandManager.push(fishGhostShipSessionCommand);
           }
@@ -132,7 +132,7 @@ class FishMessageHandler extends MessageHandler{
         case REQUEST_TYPE.GHOST_SHIP_FUND_DEPOSIT:
         case REQUEST_TYPE.GHOST_SHIP_FUND_WITHDRAW:
           const fishGhostShipFundSession = await FishGhostShipFundingSessionModel.build(gameresult, rawMsg);
-          if(fishGhostShipFundSession.isValid() && !fishGhostShipFundSession.isSkipped()) {
+          if (fishGhostShipFundSession.isValid() && !fishGhostShipFundSession.isSkipped()) {
             const fishGhostShipFundSessionCommand = new FishGhostShipFundingSessionCommand({ data: fishGhostShipFundSession })
             return this.commandManager.push(fishGhostShipFundSessionCommand);
           }
@@ -140,77 +140,76 @@ class FishMessageHandler extends MessageHandler{
 
         // fish event dap nieu
         case REQUEST_TYPE['1998_MINI_EVENT_NEW_YEAR']: {
-            const fishDapNieuData = FishEventDapNieuResultModel.build(gameresult);
-            if(fishDapNieuData.isValid() && !fishDapNieuData.isSkipped()) {
-                const fishEventHistoryCommand = new FishEventHistoryCommand({ data: fishDapNieuData });
-                return this.commandManager.push(fishEventHistoryCommand);
-            }
-            break;
+          const fishDapNieuData = FishEventDapNieuResultModel.build(gameresult);
+          if (fishDapNieuData.isValid() && !fishDapNieuData.isSkipped()) {
+            const fishEventHistoryCommand = new FishEventHistoryCommand({ data: fishDapNieuData });
+            return this.commandManager.push(fishEventHistoryCommand);
+          }
+          break;
         }
 
         // fish event dot phao
         case REQUEST_TYPE['1990_MINI_EVENT_NEW_YEAR']: {
-            const fishDotPhaoData = FishEventDotPhaoResultModel.build(gameresult);
-            if(fishDotPhaoData.isValid() && !fishDotPhaoData.isSkipped()) {
-                const fishEventHistoryCommand = new FishEventHistoryCommand({ data: fishDotPhaoData });
-                return this.commandManager.push(fishEventHistoryCommand);
-            }
-            break;
+          const fishDotPhaoData = FishEventDotPhaoResultModel.build(gameresult);
+          if (fishDotPhaoData.isValid() && !fishDotPhaoData.isSkipped()) {
+            const fishEventHistoryCommand = new FishEventHistoryCommand({ data: fishDotPhaoData });
+            return this.commandManager.push(fishEventHistoryCommand);
+          }
+          break;
         }
-          
+
         // default : Command - SKillResult - DragonBallInfo
         default:
           const fishResultData = await FishResultModel.build(gameresult, rawMsg);
-
           // fish event santa
-          if(fishResultData.isSanta()) {
+          if (fishResultData.isSanta()) {
             const fishSantaData = FishEventSantaResultModel.fromFishResult(fishResultData);
             const fishEventSantaCommand = new FishEventSantaCommand({ data: fishSantaData });
             this.commandManager.push(fishEventSantaCommand);
           }
 
           // fish event mid autumn
-          if(fishResultData.isMidAutumn()) {
+          if (fishResultData.isMidAutumn()) {
             const fishMidAutumnData = FishEventMidAutumnResultModel.fromFishResult(fishResultData);
             const fishEventMidAutumnCommand = new FishEventMidAutumnCommand({ data: fishMidAutumnData });
             this.commandManager.push(fishEventMidAutumnCommand);
           }
 
           // fish event five fruits
-          if(fishResultData.isFiveFruits()) {
-              const fishFiveFruitsData = FishEventFiveFruitsResultModel.fromFishResult(fishResultData);
-              const fishEventHistoryCommand = new FishEventHistoryCommand({ data: fishFiveFruitsData });
-              this.commandManager.push(fishEventHistoryCommand);
+          if (fishResultData.isFiveFruits()) {
+            const fishFiveFruitsData = FishEventFiveFruitsResultModel.fromFishResult(fishResultData);
+            const fishEventHistoryCommand = new FishEventHistoryCommand({ data: fishFiveFruitsData });
+            this.commandManager.push(fishEventHistoryCommand);
           }
 
           // fish event xmas
-          if(fishResultData.isXmas21()) {
-              const fishXmasData = FishEventXmasResultModel.fromFishResult(fishResultData);
-              const fishEventXmasCommand = new FishEventXmasCommand({ data: fishXmasData });
-              this.commandManager.push(fishEventXmasCommand);
+          if (fishResultData.isXmas21()) {
+            const fishXmasData = FishEventXmasResultModel.fromFishResult(fishResultData);
+            const fishEventXmasCommand = new FishEventXmasCommand({ data: fishXmasData });
+            this.commandManager.push(fishEventXmasCommand);
           }
 
           // fish euro21
-          if(fishResultData.isEuro21()) {
+          if (fishResultData.isEuro21()) {
             const fishEuro21Data = FishEuro21ResultModel.fromFishResult(fishResultData, rawMsg);
             const fishEuro21Command = new FishEuro21Command({ data: fishEuro21Data });
             this.commandManager.push(fishEuro21Command);
           }
 
           // fish corona
-          if(fishResultData.isCorona()) {
+          if (fishResultData.isCorona()) {
             const fishCoronaData = FishCoronaResultModel.fromFishResult(fishResultData, rawMsg);
             const fishCoronaCommand = new FishCoronaCommand({ data: fishCoronaData });
             this.commandManager.push(fishCoronaCommand);
           }
 
-          if(!fishResultData.isValid() || fishResultData.isSkipped()) {
+          if (!fishResultData.isValid() || fishResultData.isSkipped()) {
             return;
           }
-          
+
           // fish result
           const fishResultCommand = new FishResultCommand({ data: fishResultData });
-          if(fishResultCommand.isValid()) {
+          if (fishResultCommand.isValid()) {
             this.commandManager.push(fishResultCommand);
           };
           break;
@@ -244,10 +243,10 @@ class FishMessageHandler extends MessageHandler{
       case LOG_TYPE.BOUNTY_BOOM:
       case LOG_TYPE.DRAGON_BALL_END_SESSION:
       case LOG_TYPE.MOONCAKE_WIN_TOP_USER:
-      case LOG_TYPE.EVENT_XMAS_21_EXCHANGE:{
+      case LOG_TYPE.EVENT_XMAS_21_EXCHANGE: {
         const fishResults = await FishResultV1.buildV1(gameresult, rawMsg);
         fishResults.forEach((fishResultData) => {
-          if(fishResultData.isSkipped()) {
+          if (fishResultData.isSkipped()) {
             return;
           }
           const fishResultCommand = new FishResultCommand({
@@ -262,7 +261,7 @@ class FishMessageHandler extends MessageHandler{
             const fishMoonCake = FishEventMoonCakeResultModel.fromFishResult(fishResultData);
 
             const fishEventMoonCakeResultCommand = new FishEventMoonCakeResultCommand({ data: fishMoonCake });
-            if(fishEventMoonCakeResultCommand) {
+            if (fishEventMoonCakeResultCommand) {
               this.commandManager.push(fishEventMoonCakeResultCommand);
             }
           }
@@ -271,7 +270,7 @@ class FishMessageHandler extends MessageHandler{
             const fishSantaEvent = FishEventSantaResultModel.fromFishResult(fishResultData);
 
             const fishEventSantaCommand = new FishEventSantaCommand({ data: fishSantaEvent });
-            if(fishEventSantaCommand) {
+            if (fishEventSantaCommand) {
               this.commandManager.push(fishEventSantaCommand);
             }
           }
@@ -279,20 +278,20 @@ class FishMessageHandler extends MessageHandler{
         });
 
         //MOON CAKE WIN TOP USER
-        if(logType === LOG_TYPE.MOONCAKE_WIN_TOP_USER) {
+        if (logType === LOG_TYPE.MOONCAKE_WIN_TOP_USER) {
           const fishMoonCakeResults = await FishMoonCakeTopUserModel.build(
             gameresult,
             rawMsg
           );
 
           fishMoonCakeResults.forEach((fishResultData) => {
-            if(fishResultData.isSkipped()) {
+            if (fishResultData.isSkipped()) {
               return;
             }
             const fishMoonCakeTopUserCommand = new FishMoonCakeTopUserCommand({
               data: fishResultData,
             });
-  
+
             if (fishMoonCakeTopUserCommand.isValid()) {
               this.commandManager.push(fishMoonCakeTopUserCommand);
             }
@@ -301,23 +300,23 @@ class FishMessageHandler extends MessageHandler{
         }
         //XMAS 21 EXCHANGE
         if (logType === LOG_TYPE.EVENT_XMAS_21_EXCHANGE) {
-            const fishEventXmas21ExchangeResults = await FishEventXmas21ExchangeModel.build(
-                gameresult,
-                rawMsg
-            );
+          const fishEventXmas21ExchangeResults = await FishEventXmas21ExchangeModel.build(
+            gameresult,
+            rawMsg
+          );
 
-            fishEventXmas21ExchangeResults.forEach((fishResultData) => {
-                if (fishResultData.isSkipped()) {
-                    return;
-                }
-                const fishEventXmas21ExchangeCommand = new FishEventXmas21ExchangeCommand({
-                    data: fishResultData,
-                });
-
-                if (fishEventXmas21ExchangeCommand.isValid()) {
-                    this.commandManager.push(fishEventXmas21ExchangeCommand);
-                }
+          fishEventXmas21ExchangeResults.forEach((fishResultData) => {
+            if (fishResultData.isSkipped()) {
+              return;
+            }
+            const fishEventXmas21ExchangeCommand = new FishEventXmas21ExchangeCommand({
+              data: fishResultData,
             });
+
+            if (fishEventXmas21ExchangeCommand.isValid()) {
+              this.commandManager.push(fishEventXmas21ExchangeCommand);
+            }
+          });
         }
         break;
       }
@@ -339,11 +338,11 @@ class FishMessageHandler extends MessageHandler{
 
       case LOG_TYPE.OPEN_LIXI:
         const fishOpenLixi = await FishOpenLixiResultModelV1.build(gameresult, rawMsg);
-          if(fishOpenLixi.isValid() && !fishOpenLixi.isSkipped()) {
-            const fishOpenLixiCommand = new FishOpenLixiCommandV1({data: fishOpenLixi});
-            // just process open lixi log
-            return this.commandManager.push(fishOpenLixiCommand);
-          }
+        if (fishOpenLixi.isValid() && !fishOpenLixi.isSkipped()) {
+          const fishOpenLixiCommand = new FishOpenLixiCommandV1({ data: fishOpenLixi });
+          // just process open lixi log
+          return this.commandManager.push(fishOpenLixiCommand);
+        }
         break;
 
       default:
