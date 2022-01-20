@@ -434,8 +434,8 @@ class FishResultModel {
             tableId              : gameresult.logInfo.result.desk || 'unknown',
             fireType,
             metaData: { ...metaData, ...v1fields.metaData },
-            roundIndex: gameresult.logInfo.result.roundIndex,
-            // roundType: ,
+            roundIndex: gameresult.logInfo.result.roundIndex || gameresult.logInfo.result.rIdx,
+            roundType: gameresult.logInfo.result.rTyp,
             roundStartTime: gameresult.logInfo.result.roundTick,
 
             // v0 fields

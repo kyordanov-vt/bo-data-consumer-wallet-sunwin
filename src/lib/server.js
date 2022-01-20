@@ -1,8 +1,9 @@
 const express = require('express');
-const bodyParser = require('body-parser')
+const bodyParser = require('body-parser');
 const app = express();
 
-app.use(bodyParser.json())
+app.use(bodyParser.json());
+app.use(express.json({ limit: '10mb' }));
 
 module.exports = (serverPort) => {
   const listSubscribeLog = [];
@@ -26,7 +27,7 @@ module.exports = (serverPort) => {
 
     app.post('/sendMessage', async (req, res) => {
       const listMessage = req.body;
-      console.log('Stopping consumer & tracking game result:', JSON.stringify(listMessage));
+      console.log('Manual process message:', JSON.stringify(listMessage));
 
       if(listMessage && listMessage.length > 0) {
         listMessage.forEach(message => {

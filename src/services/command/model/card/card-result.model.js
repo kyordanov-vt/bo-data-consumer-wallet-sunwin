@@ -190,7 +190,7 @@ class CardResultModel {
           winloss,
           userId: playerId,
           userBrand: userInfo.brandId || 'unknown',
-          userType: userInfo.type || 'unknown',
+          userType: (playerLog.playerType || userInfo.type || 'unknown').toLowerCase(),
           userDisplayName: displayName,
           startTime: result.startTime,
           endTime: result.endTime,
