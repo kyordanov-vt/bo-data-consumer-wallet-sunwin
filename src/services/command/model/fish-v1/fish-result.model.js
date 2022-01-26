@@ -369,22 +369,19 @@ class FishResultModel {
             case logType === this.LOG_TYPE.FIRE_STORM: {
                 // array of FishResultModel
                 const fishResultModels = await FishResultModel.buildNormalBet(gameresult, rawMsg);
-                for (const model of fishResultModels) {
-                    model.msg.sessionType = FishModel.FISH_SESSION_TYPE.FIRE_STORM_BULLET;
-                    if(!_.isEmpty(gameresult.conts)) {
-                        let lastTimestamp = Math.max(...gameresult.conts.map((cont) => cont.tiUtc));
-                        gameresult.conts.forEach((cont) => {
-                            cont.timestamp = lastTimestamp;
-                            lastTimestamp -= 1;
-                        });
-                    }
-                    if(!_.isEmpty(model.msg.winInfo)) {
-                        for (const win of model.msg.winInfo) {
-                            win.type = BetInfo.TYPE.FIRE_STORM;
+                let lastTimestamp = Math.max(...gameresult.conts.map((cont) => cont.tiUtc));
+                if (!_.isEmpty(fishResultModels)) {
+                    for (const model of fishResultModels) {
+                        model.msg.sessionType = FishModel.FISH_SESSION_TYPE.FIRE_STORM_BULLET;
+                        model.msg.timestamp = lastTimestamp;
+                        lastTimestamp -= 1;
+                        if(!_.isEmpty(model.msg.winInfo)) {
+                            for (const win of model.msg.winInfo) {
+                                win.type = BetInfo.TYPE.FIRE_STORM;
+                            }
                         }
                     }
                 }
-                
                 return fishResultModels;
             }
             case logType === this.LOG_TYPE.SKILL:
