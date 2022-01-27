@@ -194,6 +194,7 @@ class RngResultModel {
           meta,
           sessionRefId,
           stepBets        : playerLog.stepBets,
+          feServiceId
         });
       }
     
