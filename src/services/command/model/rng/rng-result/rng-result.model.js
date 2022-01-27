@@ -32,6 +32,7 @@ class RngResultModel {
         const totalJpWinAmount = playerLog.jackpotWinAmount || 0;
         const totalRefundAmount = playerLog.totalBack || 0;
         let totalWinAmount = playerLog.totalWin;
+        const feServiceId = playerLog.feServiceId || gameresult.service;
 
         // #totalWinAmount
         if (serviceId === '3974') { // Baccarat 88 missing plus jackpotWinAmount in totalWin
@@ -192,6 +193,7 @@ class RngResultModel {
           meta,
           sessionRefId,
           stepBets        : playerLog.stepBets,
+          feServiceId
         });
       }
     
