@@ -39,6 +39,7 @@ class SlotResultCommand extends Command {
             totalFreeWinAmount: slotResult.totalFreeWinAmount,
             totalBonusWinAmount: slotResult.totalBonusWinAmount,
             totalJpWinAmount: slotResult.totalJpWinAmount,
+            totalJpBonusAmount: slotResult.totalJpBonusAmount,
             totalJpWinIds: slotResult.totalJpWinIds,
             bettingLines: slotResult.bettingLines,
             betDenom: slotResult.betDenom,

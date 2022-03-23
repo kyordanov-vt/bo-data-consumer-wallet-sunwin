@@ -71,6 +71,7 @@ class SlotResultModel {
           sessionStatus = !gameresult.logInfo.result.isFinish ? 'running' : sessionStatus;
           let totalJpWinAmount = 0;
           let totalJpWinIds = [];
+          let totalJpBonusAmount = 0;
   
           let latestWinJackpotInfo = null;
           const paylines = gameresult.logInfo.result.latestPaylines;
@@ -102,12 +103,14 @@ class SlotResultModel {
                 jackpotInfo.push({
                   jackpotId:jpInfo.jackpotId,
                   jackpotAmount: jpInfo.jackpotAmount,
+                  eventExtraAmount: jpInfo.eventExtraAmount || 0,
                   winTime:jpInfo.winTime,
                   state:SLOT_MODE_MAPPING[jpInfo.state]
                 })
 
-              totalJpWinAmount += jpInfo.jackpotAmount;
-              totalJpWinIds.push(jpInfo.jackpotId);
+                totalJpWinAmount += jpInfo.jackpotAmount;
+                totalJpBonusAmount += (jpInfo.eventExtraAmount || 0);
+                totalJpWinIds.push(jpInfo.jackpotId);
               }
           }
   
@@ -198,6 +201,7 @@ class SlotResultModel {
               totalFreeWinAmount   : gameresult.logInfo.result.freeGameWinAmount,
               totalBonusWinAmount  : gameresult.logInfo.result.bonusGameWinAmount,
               totalJpWinAmount,
+              totalJpBonusAmount,
               totalJpWinIds,
               freeGameTotal        : gameresult.logInfo.result.freeGameTotal || 0,
               bonusGameTotal       : gameresult.logInfo.result.bonusGameTotal || 0,

@@ -429,7 +429,6 @@ class FishResultModel {
             if (gameresult.cat !== 'fish') {
                 return [];
             }
-
             const serviceId = gameresult.iId || '';
             const userId = gameresult.uId;
             const userInfo = await userService.getUserInfo({ userId, userType: gameresult.uTp.toLowerCase(), displayName: gameresult.dn });
@@ -446,12 +445,11 @@ class FishResultModel {
 
             const cont = gameresult.cont;
             const timestamp = cont.tiUtc || gameresult.tiUtc;
-            const refFishId = FishModel.SPECIAL_FISH_ID[specialType.toUpperCase()];
+            const refFishId = FishModel.SPECIAL_FISH_ID[specialType.toUpperCase()] || gameresult.cont.fKd;
             const fireType = 0;
             const totalBullet = 1;
             const betAmount = 0; // special bet allways = 0
             const winAmount = cont.wAmt;
-
             const betInfo = [];
             const winInfo = [];
             const winFishDetails = [];
@@ -627,7 +625,7 @@ class FishResultModel {
         } catch (error) {
             logger.logErrorObj('Model Validation Error: %s %j', error, error);
             logger.logDebug('FishResultModel.build error: %s - rawMsg: %j', error, rawMsg);
-            telegram.sendMessage(config.TELEGRAM_USER_ID, `FishResultModel.build has error: ${err.message} - ${JSON.stringify(error)} - rawMsg: ${JSON.stringify(rawMsg)}`);
+            telegram.sendMessage(config.TELEGRAM_USER_ID, `FishResultModel.build has error: ${error.message} - ${JSON.stringify(error)} - rawMsg: ${JSON.stringify(rawMsg)}`);
             return [];
         }
     }
@@ -803,7 +801,7 @@ class FishResultModel {
         } catch (error) {
             logger.logErrorObj('Model Validation Error: %s %j', error, error);
             logger.logDebug('FishResultModel.build error: %s - rawMsg: %j', error, rawMsg);
-            telegram.sendMessage(config.TELEGRAM_USER_ID, `FishResultModel.build has error: ${err.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
+            telegram.sendMessage(config.TELEGRAM_USER_ID, `FishResultModel.build has error: ${error.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
             return []
         }
     }
@@ -1034,7 +1032,7 @@ class FishResultModel {
         } catch (error) {
             logger.logErrorObj('Model Validation Error: %s %j', error, error);
             logger.logDebug('FishResultModel.build error: %s - rawMsg: %j', error, rawMsg);
-            telegram.sendMessage(config.TELEGRAM_USER_ID, `FishResultModel.build has error: ${err.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
+            telegram.sendMessage(config.TELEGRAM_USER_ID, `FishResultModel.build has error: ${error.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
             return []
         }
     }
