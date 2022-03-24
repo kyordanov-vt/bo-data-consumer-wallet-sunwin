@@ -610,9 +610,10 @@ class FishResultModel {
         const type = FISH_SESSION_TYPE.BULLET;
         const fishId = _.get(gameresult, 'logInfo.result.fishKind');
 
+        const winAmountByBet = _.get(gameresult, 'logInfo.result.winAmount', 0);
+
         //check for fish Leader
         const isLeaderFish = LEADER_FISH_IDS.includes(fishId);
-        let winAmountByBet = _.get(gameresult, 'logInfo.result.winAmount', 0);
         const fishes = _.get(gameresult, 'logInfo.result.fishes', [])
 
         // corona
@@ -940,28 +941,6 @@ class FishResultModel {
                                 totalMidAutumnRewardAmount + 
                                 totalXmas21RewardAmount + 
                                 totalFiveFruitsRewardAmount;
-
-                                
-            // leader fish - fishes winInfo
-            if(isLeaderFish) {
-                winAmountByBet = _.get(gameresult, 'logInfo.result.winPayoutAmt', 0);
-                if(!_.isEmpty(fishes)) {
-                    fishes.forEach((fish) => {
-                        winInfo.push({
-                            betId,
-                            type: 'leader-fish',
-                            fishId: fish.fishKind,
-                            fishStatus: _.get(gameresult, 'logInfo.result.status').toLowerCase(),
-                            unitAmount: fish.winAmount || 0,
-                            amount: fish.winAmount || 0,
-                            // totalAmount: winAmountByBet + totalRewardAmount,
-                            // winAmountByBet is include miniboss gold reward 
-                            totalAmount: fish.winAmount || 0,
-                            fishCount: 1,
-                        })
-                    });
-                }
-            }
                                 
             winInfo.push({
                     betId,
@@ -977,6 +956,25 @@ class FishResultModel {
                     itemRewards,
                     totalRewardAmount
                 })
+            }
+
+
+            // leader fish - fishes winInfo
+            if(isLeaderFish && !_.isEmpty(fishes)) {
+                fishes.forEach((fish) => {
+                    winInfo.push({
+                        betId,
+                        type: 'leader-fish',
+                        fishId: fish.fishKind,
+                        fishStatus: _.get(gameresult, 'logInfo.result.status').toLowerCase(),
+                        unitAmount: fish.winAmount || 0,
+                        amount: fish.winAmount || 0,
+                        // totalAmount: winAmountByBet + totalRewardAmount,
+                        // winAmountByBet is include miniboss gold reward 
+                        totalAmount: fish.winAmount || 0,
+                        fishCount: 1,
+                    })
+                });
             }
       }
 
