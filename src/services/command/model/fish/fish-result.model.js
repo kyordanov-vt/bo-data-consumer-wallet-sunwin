@@ -117,7 +117,12 @@ class FishResultModel {
         
           let metaData = null;
           let totalDragonBall = null;
-          let godzillaInfo = null
+          let godzillaInfo = null;
+
+          //check for fish Leader
+          const fishId = _.get(gameresult, 'logInfo.result.fishKind');
+          const isLeaderFish = LEADER_FISH_IDS.includes(fishId);
+          const fishes = _.get(gameresult, 'logInfo.result.fishes', [])
         
           /*
             betAmount : 
@@ -130,7 +135,7 @@ class FishResultModel {
             betAmount = 0; // end session dragon -> bet 0.
           } else if (sessionType === FishResultModel.FISH_SESSION_TYPE.GHOST_SHIP) {
             betAmount = gameresult.logInfo.result.totalBetAmount;
-          }else if (sessionType === FishResultModel.FISH_SESSION_TYPE.BULLET) {
+          } else if (sessionType === FishResultModel.FISH_SESSION_TYPE.BULLET) {
             betAmount = gameresult.logInfo.result.betAmt;
           }
         
@@ -148,6 +153,13 @@ class FishResultModel {
           // euro21
           let totalEuro21 = _.get(gameresult, 'logInfo.result.eventEuro21Info.goldReward', 0);
           winAmount += totalEuro21;
+
+          // fish leader, sum winAmount with fishes
+          if(isLeaderFish && !_.isEmpty(fishes)) {
+              winAmount = fishes.reduce((prev, curr) => {
+                return prev + curr.winAmount
+              }, winAmount)
+          }
 
           /* service id */
           if (serviceId.toString() === '19999') { // hotfix for game
