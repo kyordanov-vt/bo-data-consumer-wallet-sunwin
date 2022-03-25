@@ -104,6 +104,7 @@ class SlotResultModel {
                   jackpotId:jpInfo.jackpotId,
                   jackpotAmount: jpInfo.jackpotAmount,
                   eventExtraAmount: jpInfo.eventExtraAmount || 0,
+                  eventExtraPercent: jpInfo.eventExtraPercent || 0,
                   winTime:jpInfo.winTime,
                   state:SLOT_MODE_MAPPING[jpInfo.state]
                 })
