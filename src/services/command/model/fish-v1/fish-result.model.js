@@ -445,7 +445,7 @@ class FishResultModel {
 
             const cont = gameresult.cont;
             const timestamp = cont.tiUtc || gameresult.tiUtc;
-            const refFishId = FishModel.SPECIAL_FISH_ID[specialType.toUpperCase()] || gameresult.cont.fKd;
+            const refFishId = gameresult.cont.fKd || FishModel.SPECIAL_FISH_ID[specialType.toUpperCase()];
             const fireType = 0;
             const totalBullet = 1;
             const betAmount = 0; // special bet allways = 0
