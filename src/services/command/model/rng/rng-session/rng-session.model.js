@@ -128,6 +128,8 @@ class RngSessionModel {
             totalWinlossAmount  : totalWinAmount - totalBetAmount,
           });
         }
+
+        gameLog.logInfo.result.gateLogs = gameLog.logInfo.result.gateLogs || [];
       
         gameLog.logInfo.result.gateLogs.forEach( ({gateId, status}) => {
           aggregations.gateMap[gateId] = {
