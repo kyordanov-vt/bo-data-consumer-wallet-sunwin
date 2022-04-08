@@ -459,6 +459,14 @@ class FishResultModel {
             if(cont.eIn) {
                 metaData['bountyEvent'] = cont.eIn
             }
+            
+            // Game 1985
+            if (cont.victory) {
+                metaData.victory = cont.victory;
+            }
+            if (cont.aircraftSkill) {
+                metaData.aircraftSkill = cont.aircraftSkill;
+            }
 
             if(cont && cont.dt) {
                 const groupedByFish = _.groupBy(cont.dt, 'fKd');
@@ -749,6 +757,14 @@ class FishResultModel {
                 metaData.level = cont.skInf.lvl;
             }
 
+            // Game 1985
+            if (cont.victory) {
+                metaData.victory = cont.victory;
+            }
+            if (cont.aircraftSkill) {
+                metaData.aircraftSkill = cont.aircraftSkill;
+            }
+
             const meta = FishResultModel.getSubTypes(gameresult, specialType)
 
             const fishResult = new FishModel({
@@ -973,6 +989,14 @@ class FishResultModel {
                     metaData[eventItem.type || 'eIn'] = {...eventItem};
                     // build subType in betInfo
                     betInfo[0].subTypes = { subType1: 'bounty' };
+                }
+
+                // Game 1985
+                if (item.victory) {
+                    metaData.victory = item.victory;
+                }
+                if (item.aircraftSkill) {
+                    metaData.aircraftSkill = item.aircraftSkill;
                 }
 
                 const fishResult = new FishModel({
