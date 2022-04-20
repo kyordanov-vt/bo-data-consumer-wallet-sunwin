@@ -85,6 +85,9 @@ class FishMessageHandler extends MessageHandler {
     })
   }
   async processData(gameresult, rawMsg) {
+    if (gameresult.iId === '1986' || gameresult.iId === '1985') { // skip new game.
+      return;
+    }
     switch (gameresult.ver) {
       case 1:
       case '1':
