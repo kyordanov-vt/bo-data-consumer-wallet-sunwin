@@ -36,13 +36,14 @@ class BetInfo {
     static TYPE = {
         BULLET: 'bullet',
         CHARACTER_SKILL: 'character-skill',
+        SKILL: 'Skill',
         LAZER: 'lazer',
         BOOM: 'boom',
         BOUNTY_BOOM: 'BountyBomb',
         DRILL: 'drill',
         BORIS: 'boris',
         FIRE_STORM: 'fire-storm',
-        POISON: 'poison',
+        POISON: 'Poison',
         DRAGON: 'dragon',
         MOONCAKE_WIN_TOP_USER: 'WinTopUser',
         EVENT_XMAS_21_EXCHANGE: 'EventXmas21Exchange',
@@ -1423,7 +1424,7 @@ class FishResultModel {
     static getSubTypes(gameresult, specialType) {
         const cont = gameresult.cont;
         switch (specialType) {
-            case BetInfo.TYPE.CHARACTER_SKILL:
+            case BetInfo.TYPE.SKILL:
                 return {
                     subType1: cont.skId,
                     subType2: cont.skNa,
