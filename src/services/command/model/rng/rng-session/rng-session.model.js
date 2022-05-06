@@ -117,9 +117,9 @@ class RngSessionModel {
       
           users.push({
             userId,
-            displayName         : userInfo.displayName,
-            userType            : (playerLog.playerType || userInfo.userType || 'USER').toLowerCase(),
-            userBrand           : userInfo.userBrand,
+            displayName         : playerLog.displayName,
+            userType            : (playerLog.playerType || 'USER').toLowerCase(),
+            userBrand           : '',
             betStartTime        : playerLog.betStartTime,
             betEndTime          : playerLog.betEndTime,
             betGateMap,
