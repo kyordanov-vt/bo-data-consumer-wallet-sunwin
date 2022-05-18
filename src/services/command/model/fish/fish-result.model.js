@@ -63,10 +63,15 @@ const LEADER_FISH_IDS = [
     95,
     98,
     911
-]
+];
 
+const FISH_WALLET_TYPE = {
+    MAIN: 'main',
+    PROMOTION: 'promotion'
+}
 class FishResultModel {
     constructor(data) {
+
         Object.assign(this, data);
         this._isValid = true;
     }
@@ -461,6 +466,7 @@ class FishResultModel {
             userType             : (gameresult.userType || userInfo.userType || 'USER').toLowerCase(),
             displayName          : gameresult.displayName || userInfo.displayName || 'unknown',
             userBrand            : userInfo.userBrand ? userInfo.userBrand.toLowerCase() : config.DEFAULT_USER_BRAND,
+            walletType           : FISH_WALLET_TYPE.MAIN,
             betIdsAggs,
             fishIds,
             winFishDetails,
@@ -475,6 +481,9 @@ class FishResultModel {
             miniBossInfo,
             eventSanta,
             eventNewYearInfo,
+            cJPAmount            : gameresult.logInfo.result.cJPAmt || 0,
+            cWalletAmount        : gameresult.logInfo.result.cWallet || 0,
+            pWalletAmount        : gameresult.logInfo.result.pWallet || 0,
             isAuto               : gameresult.logInfo.result.isAuto || false,
             isSkipped            : FishResultModel._ignoreFishResult(gameresult),
 
