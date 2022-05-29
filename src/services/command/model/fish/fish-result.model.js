@@ -27,6 +27,7 @@ const SPECIAL_FISH = {
   DRAGON  : 32,
   GODZILLA: 45,
   GHOST_SHIP: 44,
+  GOLDEN_TOAD: 64
 };
 
 const SPECIAL_BET = {
@@ -64,6 +65,14 @@ const LEADER_FISH_IDS = [
     98,
     911
 ];
+
+const TYPE_GOLDEN_TOAD_ITEMS = {
+    1: 'gem', // mảnh ngọc
+    2: 'left-armor', // giáp trái
+    3: 'right-armor', // giáp phải
+    4: 'chest-armor', // giáp ngực
+    5: 'base-gem' // critical-jackpot
+}
 
 const FISH_WALLET_TYPE = {
     MAIN: 'main',
@@ -434,6 +443,14 @@ class FishResultModel {
           const v1fields = FishResultModel.getV1fields(gameresult);
           // corona
           winAmount += _.get(gameresult, 'logInfo.result.eventItem.wAmt', 0);
+
+          // thiemthu- goldenToad
+          const goldenToadItems = _.get(gameresult, 'logInfo.result.items', []);
+          if(!_.isEmpty(goldenToadItems)) {
+              winAmount = goldenToadItems.reduce((prev, curr) => {
+                return prev + curr.amount
+              }, winAmount)
+          }
           
           let winloss = (winAmount - betAmount) || 0;
           /* session status */
@@ -786,6 +803,10 @@ class FishResultModel {
             }
         }
 
+        // 1993: goldenToad - thiemthu
+        const goldenToadItems = _.get(gameresult, 'logInfo.result.items', []);
+        const isGodlenToadWin = !_.isEmpty(goldenToadItems);
+
         // BUILD Item/EventRewards
         if(
           winAmountByBet > 0 || 
@@ -795,7 +816,8 @@ class FishResultModel {
           isXmasEventWin ||
           isFiveFruitsEvent ||
           isCollectHammerEvent ||
-          isCollectFireCrackerEvent
+          isCollectFireCrackerEvent ||
+          isGodlenToadWin
         ) {
             const itemRewards = [];
             let totalWinEuro21 = 0;
@@ -954,6 +976,38 @@ class FishResultModel {
             }
 
 
+
+            // goldenToad Win
+            if(isGodlenToadWin) {
+                goldenToadItems.forEach(item => {
+                    //kill toad critical-jackpot-bonusBullet
+                    if(item.isKill) {
+                        const bulletBonus = item.bulletBonus || {};
+                        itemRewards.push(
+                            // - bonusBullet
+                            {
+                                id: 'golden-toad-bullet',
+                                type: bulletBonus.amount || 0,
+                                bulletMultiple: bulletBonus.multiple || 0,
+                                unitAmount: 0,
+                                amount: 0,
+                                count: 1,
+                            }
+                        );
+                    }
+
+                    // other itrms
+                    itemRewards.push({
+                        id: `golden-toad-item`,
+                        type: item.type,
+                        bulletMultiple: item.imul || 0,
+                        unitAmount: item.unitAmount || 0,
+                        amount: item.amount || 0,
+                        count: 1,
+                    });
+                })
+                
+            }
       
           
             const totalRewardAmount = _.isEmpty(itemRewards) ? 0 : _.sumBy(itemRewards, 'amount');
@@ -1077,6 +1131,31 @@ class FishResultModel {
             type: logResult.ballKindWin,
             count: 1
           }],
+          jackpotRewards: (logResult.jackpotInfo || []).map((jackpotInfo) => {
+            return { 
+              id: jackpotInfo.jackpotId,
+              winAmount: jackpotInfo.jackpotAmount,
+              amount: jackpotInfo.jackpotAmount,
+              winTime: jackpotInfo.winTime,
+            }
+          }),
+          fishCount: 1,
+        })
+      }
+
+
+      // Golden Toad Jackpot
+      if(gameresult.requestType === 'GoldenToadInfo') {
+        winInfo.push({
+          betId: 0,
+          subTypes: undefined,
+          type: FISH_SESSION_TYPE.BULLET,
+          fishId: FishResultModel.SPECIAL_FISH.GOLDEN_TOAD,
+          fishStatus: _.isEmpty(logResult.jackpotInfo)? 'lose' : 'win',
+          unitAmount: 0,
+          amount: 0,
+          totalAmount: logResult.totalGoldWin,
+          totalRewardAmount: logResult.totalGoldWin,
           jackpotRewards: (logResult.jackpotInfo || []).map((jackpotInfo) => {
             return { 
               id: jackpotInfo.jackpotId,
