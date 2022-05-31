@@ -6,18 +6,19 @@ const logger = require('../../../../lib/logger');
 const telegram = require('../../../../lib/telegram');
 
 const FISH_SESSION_TYPE = {
-    LAZER         : 'lazer',
-    BOOM          : 'boom',
-    DRAGON        : 'dragon',
-    BULLET        : 'bullet',
-    GHOST_SHIP    : 'ghost-ship'
+    LAZER               : 'lazer',
+    BOOM                : 'boom',
+    DRAGON              : 'dragon',
+    BULLET              : 'bullet',
+    GHOST_SHIP          : 'ghost-ship',
+    GOLDEN_TOAD_BULLET  : 'golden-toad-bullet'
 };
 
 const FISH_TABLE_TYPE_MAPPING = {
   1: 'normal',
   2: 'vip',
   3: 'vip',
-  4: 'vip',
+  4: 'vip-2',
   5: 'vip',
 };
 
@@ -33,6 +34,8 @@ const SPECIAL_FISH = {
 const SPECIAL_BET = {
   LAZER         : 'lazer',
   BOOM          : 'boom',
+  GOLDEN_TOAD_LAZER   : 'golden-toad-lazer',
+  GOLDEN_TOAD_BOOM    : 'golden-toad-boom',
   GHOST_SHIP_CONTRIBUTE: 'ghost-ship-contribute',
   GHOST_SHIP_KILL: 'ghost-ship-kill',
 }
@@ -73,6 +76,10 @@ const TYPE_GOLDEN_TOAD_ITEMS = {
     4: 'chest-armor', // giáp ngực
     5: 'base-gem' // critical-jackpot
 }
+
+const GOLDEN_TOAD_BONUS_BULLET_LOG_TYPES = ['GoldenToadBullet','GoldenToadSkill'];
+
+const SKILL_LOG_TYPES = ['SkillResult','GoldenToadSkill'];
 
 const FISH_WALLET_TYPE = {
     MAIN: 'main',
@@ -560,8 +567,11 @@ class FishResultModel {
       // ghostShip
       if (gameresult.requestType === 'GhostShipBetInfo') {
         return FishResultModel.FISH_SESSION_TYPE.GHOST_SHIP;
-      }
+      }   
       
+      if (GOLDEN_TOAD_BONUS_BULLET_LOG_TYPES.includes(gameresult.requestType)) { 
+        return FishResultModel.FISH_SESSION_TYPE.GOLDEN_TOAD_BULLET;
+      }
       // bullet
       return FishResultModel.FISH_SESSION_TYPE.BULLET;
     }
@@ -1054,13 +1064,33 @@ class FishResultModel {
       }
 
       // skill
-      if(gameresult.requestType === 'SkillResult') {
+      if(SKILL_LOG_TYPES.includes(gameresult.requestType)) {
+        const itemRewards = [];
         const betId = _.get(gameresult, 'logInfo.result.skillBetId');
         const type = _.get(gameresult, 'logInfo.result.skillEffect') === 'Lazer'? FISH_SESSION_TYPE.LAZER : FISH_SESSION_TYPE.BOOM;
-        const fishIdByType = type === FISH_SESSION_TYPE.LAZER? SPECIAL_FISH.LAZER : SPECIAL_FISH.BOOM;
+        let fishIdByType = type === FISH_SESSION_TYPE.LAZER? SPECIAL_FISH.LAZER : SPECIAL_FISH.BOOM;
+        if(gameresult.requestType === 'GoldenToadSkill') {
+            fishIdByType = type === FISH_SESSION_TYPE.LAZER? SPECIAL_BET.GOLDEN_TOAD_LAZER : SPECIAL_BET.GOLDEN_TOAD_BOOM;
+            // goldenToad Bullet
+            const goldenToadBulletInfo =  _.get(gameresult, 'logInfo.result.goldenToadInfo', {});
+                    
+            metaData = {
+                goldenToadInfo : gameresult.logInfo.result.goldenToadInfo
+            };
+        
+            itemRewards.push({
+                id: `golden-toad-bonus-multiple`,
+                type: fishIdByType,
+                bulletMultiple: goldenToadBulletInfo.mulg || 0,
+                unitAmount: 0,
+                amount: 0,
+                count: 1,
+            });
+        }
 
         const groupedByFish = _.groupBy(_.get(gameresult, "logInfo.result.fishes", []), "fishKind");
         const fishIds = Object.keys(groupedByFish);
+
 
         fishIds.forEach((fishId) => {
           const data = groupedByFish[fishId];
@@ -1078,17 +1108,22 @@ class FishResultModel {
           })
           const amount = _.sumBy(fishDied, 'winAmount');
           if (amount) {
-            winInfo.push({
-              betId,
-              type,
-              fishId,
-              fishStatus: 'win',
-              unitAmount: fishDied[0].winAmount,
-              amount: amount,
-              totalAmount: amount,
-              count: 1,
-              fishCount: fishDied.length
-            })
+            const itemWin = {
+                betId,
+                type,
+                fishId,
+                fishStatus: 'win',
+                unitAmount: fishDied[0].winAmount,
+                amount: amount,
+                totalAmount: amount,
+                count: 1,
+                fishCount: fishDied.length
+            };
+            if(gameresult.requestType === 'GoldenToadSkill') {
+                itemWin['itemRewards'] = itemRewards;
+            }
+
+            winInfo.push(itemWin);
           }
         })
 
@@ -1166,7 +1201,46 @@ class FishResultModel {
           }),
           fishCount: 1,
         })
+
+        
       }
+
+      // GoldenToad Bullet Bonus
+      if (gameresult.requestType === 'GoldenToadBullet') { 
+        const itemRewards = [];
+        const winAmountByBet = _.get(gameresult, 'logInfo.result.winAmount', 0);
+        const betId = _.get(gameresult, 'logInfo.result.betId');
+        const type = FISH_SESSION_TYPE.GOLDEN_TOAD_BULLET;
+        const fishId = _.get(gameresult, 'logInfo.result.fishKind');
+        // goldenToad Bullet
+        const goldenToadBulletInfo =  _.get(gameresult, 'logInfo.result.goldenToadInfo', {});
+        
+        metaData = {
+            goldenToadInfo : gameresult.logInfo.result.goldenToadInfo
+        };
+
+        itemRewards.push({
+            id: `golden-toad-bonus-multiple`,
+            type: 'bullet',
+            bulletMultiple: goldenToadBulletInfo.mulg || 0,
+            unitAmount: 0,
+            amount: 0,
+            count: 1,
+        });
+
+        winInfo.push({
+            betId,
+            type,
+            fishId,
+            fishStatus: _.get(gameresult, 'logInfo.result.status').toLowerCase(),
+            unitAmount: winAmountByBet,
+            amount: winAmountByBet,
+            totalAmount: winAmountByBet,
+            fishCount: 1,
+            itemRewards,
+        })
+    
+    }
       
       return {
         formatVersion,
