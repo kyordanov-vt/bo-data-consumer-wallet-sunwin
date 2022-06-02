@@ -43,6 +43,11 @@ const FishMoonCakeTopUserCommand = require('../command/model/fish-v1/fish-moonca
 const FishMoonCakeTopUserModel = require('../command/model/fish-v1/fish-mooncake-top-user.model');
 const FishEventXmas21ExchangeCommand = require('../command/model/fish-v1/fish-event-xmas21-exchange.command');
 const FishEventXmas21ExchangeModel = require('../command/model/fish-v1/fish-event-xmas21-exchange.model');
+
+const Fish1993EventPoseidonChestResultCommand = require('../command/model/fish-v1/fish-1993-poseidon-chest-mission-result.command');
+const Fish1993EventPoseidonChestResultModel = require('../command/model/fish-v1/fish-1993-poseidon-chest-mission-result.model');
+const Fish1993EventPoseidonChestMissionCommand = require('../command/model/fish-v1/fish-1993-poseidon-chest-result.command');
+const Fish1993EventPoseidonChestMissionModel = require('../command/model/fish-v1/fish-1993-poseidon-chest-result.model');
 const { LOG_TYPE } = require('../command/model/fish-v1/fish-result.model');
 
 const NB_PROCESS_MSG = config.NB_PROCESS_MSG || 50;
@@ -280,6 +285,38 @@ class FishMessageHandler extends MessageHandler {
 
         });
 
+        if (gameresult.internal === '1996' && gameresult.metaData.poseidonEvent) {
+
+          // save chest
+          const fish1993EventChestResults = await Fish1993EventPoseidonChestResultModel.build(
+            gameresult,
+            rawMsg
+          );
+
+          const fish1993EventChestResultsCommand = new Fish1993EventPoseidonChestResultCommand({
+            data: fish1993EventChestResults,
+          });
+
+          if (fish1993EventChestResultsCommand.isValid()) {
+            this.commandManager.push(fish1993EventChestResultsCommand);
+          }
+
+          // save or update chess-mission
+          const fish1993EventChestMissionResults = await Fish1993EventPoseidonChestMissionModel.build(
+            gameresult,
+            rawMsg
+          );
+
+          const fish1993EventChestMissionResultsCommand = new Fish1993EventPoseidonChestMissionCommand({
+            data: fish1993EventChestMissionResults,
+          });
+
+          if (fish1993EventChestMissionResultsCommand.isValid()) {
+            this.commandManager.push(fish1993EventChestMissionResultsCommand);
+          }
+
+        }
+
         //MOON CAKE WIN TOP USER
         if (logType === LOG_TYPE.MOONCAKE_WIN_TOP_USER) {
           const fishMoonCakeResults = await FishMoonCakeTopUserModel.build(
@@ -301,6 +338,7 @@ class FishMessageHandler extends MessageHandler {
           });
 
         }
+
         //XMAS 21 EXCHANGE
         if (logType === LOG_TYPE.EVENT_XMAS_21_EXCHANGE) {
           const fishEventXmas21ExchangeResults = await FishEventXmas21ExchangeModel.build(
@@ -321,6 +359,7 @@ class FishMessageHandler extends MessageHandler {
             }
           });
         }
+
         break;
       }
       //NOAH
