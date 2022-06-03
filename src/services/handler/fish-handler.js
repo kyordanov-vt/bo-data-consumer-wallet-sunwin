@@ -44,10 +44,10 @@ const FishMoonCakeTopUserModel = require('../command/model/fish-v1/fish-mooncake
 const FishEventXmas21ExchangeCommand = require('../command/model/fish-v1/fish-event-xmas21-exchange.command');
 const FishEventXmas21ExchangeModel = require('../command/model/fish-v1/fish-event-xmas21-exchange.model');
 
-const Fish1993EventPoseidonChestResultCommand = require('../command/model/fish-v1/fish-1993-poseidon-chest-mission-result.command');
-const Fish1993EventPoseidonChestResultModel = require('../command/model/fish-v1/fish-1993-poseidon-chest-mission-result.model');
-const Fish1993EventPoseidonChestMissionCommand = require('../command/model/fish-v1/fish-1993-poseidon-chest-result.command');
-const Fish1993EventPoseidonChestMissionModel = require('../command/model/fish-v1/fish-1993-poseidon-chest-result.model');
+const Fish1996EventPoseidonChestMissionCommand = require('../command/model/fish-v1/fish-1996-poseidon-chest-mission-result.command');
+const Fish1996EventPoseidonChestMissionModel = require('../command/model/fish-v1/fish-1996-poseidon-chest-mission-result.model');
+const Fish1996EventPoseidonChestResultCommand = require('../command/model/fish-v1/fish-1996-poseidon-chest-result.command');
+const Fish1996EventPoseidonChestResultModel = require('../command/model/fish-v1/fish-1996-poseidon-chest-result.model');
 const { LOG_TYPE } = require('../command/model/fish-v1/fish-result.model');
 
 const NB_PROCESS_MSG = config.NB_PROCESS_MSG || 50;
@@ -285,38 +285,6 @@ class FishMessageHandler extends MessageHandler {
 
         });
 
-        if (gameresult.internal === '1996' && gameresult.metaData.poseidonEvent) {
-
-          // save chest
-          const fish1993EventChestResults = await Fish1993EventPoseidonChestResultModel.build(
-            gameresult,
-            rawMsg
-          );
-
-          const fish1993EventChestResultsCommand = new Fish1993EventPoseidonChestResultCommand({
-            data: fish1993EventChestResults,
-          });
-
-          if (fish1993EventChestResultsCommand.isValid()) {
-            this.commandManager.push(fish1993EventChestResultsCommand);
-          }
-
-          // save or update chess-mission
-          const fish1993EventChestMissionResults = await Fish1993EventPoseidonChestMissionModel.build(
-            gameresult,
-            rawMsg
-          );
-
-          const fish1993EventChestMissionResultsCommand = new Fish1993EventPoseidonChestMissionCommand({
-            data: fish1993EventChestMissionResults,
-          });
-
-          if (fish1993EventChestMissionResultsCommand.isValid()) {
-            this.commandManager.push(fish1993EventChestMissionResultsCommand);
-          }
-
-        }
-
         //MOON CAKE WIN TOP USER
         if (logType === LOG_TYPE.MOONCAKE_WIN_TOP_USER) {
           const fishMoonCakeResults = await FishMoonCakeTopUserModel.build(
@@ -360,6 +328,64 @@ class FishMessageHandler extends MessageHandler {
           });
         }
 
+        if (gameresult.sId === 'ktf_1996' && logType === LOG_TYPE.NORMAL) {
+          // save or update mission
+          const fish1996EventChestMissionResults = await Fish1996EventPoseidonChestMissionModel.build(
+            gameresult,
+            rawMsg
+          );
+
+          fish1996EventChestMissionResults.forEach((chestResultMission) => {
+            if (chestResultMission.isSkipped()) {
+              return;
+            }
+            const fish1996EventChestMissionResultsCommand = new Fish1996EventPoseidonChestMissionCommand({
+              data: chestResultMission,
+            });
+            
+            if (fish1996EventChestMissionResultsCommand.isValid()) {
+              this.commandManager.push(fish1996EventChestMissionResultsCommand);
+            }
+          });
+
+        }
+        if (gameresult.cont.requestType === LOG_TYPE.POSEIDON_SKILL) {
+          fishResults.forEach(async(fishResultData) => {
+            const fish1996EventChestResults =  await Fish1996EventPoseidonChestResultModel.build(
+              fishResultData,
+              rawMsg,
+              'skill'
+            );
+            const fish1996EventChestResultsCommand = new Fish1996EventPoseidonChestResultCommand({
+              data: fish1996EventChestResults,
+            });
+            if (fish1996EventChestResultsCommand.isValid()) {
+              this.commandManager.push(fish1996EventChestResultsCommand);
+            }
+          });
+        }
+        break;
+      }
+      case LOG_TYPE.POSEIDON_REWARD: {
+        // save chest
+        const fish1996EventChestResults = await Fish1996EventPoseidonChestResultModel.build(
+          gameresult,
+          rawMsg,
+          'normal'
+        );
+
+        fish1996EventChestResults.forEach((chestResult) => {
+          if (chestResult.isSkipped()) {
+            return;
+          }
+          const fish1996EventChestResultsCommand = new Fish1996EventPoseidonChestResultCommand({
+            data: chestResult,
+          });
+
+          if (fish1996EventChestResultsCommand.isValid()) {
+            this.commandManager.push(fish1996EventChestResultsCommand);
+          }
+        });
         break;
       }
       //NOAH
