@@ -6,12 +6,11 @@ const config = require('../../../../config');
 const { TIME_FRAME_FORMAT } = require('../../../../source/subscribe-constants');
 
 indicesNameService.setMaxSizeCache(5000);
-const FISH_RESULT_INDEX_PREFIX = config.ES_PREFIX + 'fish-event-mission-history-';
-const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.DAY;
+const FISH_RESULT_INDEX_PREFIX = config.ES_PREFIX + 'fish-event-mission-history';
 
 class Fish1996EventMissionHistoryCommand extends Command {
     constructor({ data }) {
-      super({ data, type: 'fish-event-mission-history-' });
+      super({ data, type: 'fish-event-mission-history' });
     }
 
     async execute() {
@@ -23,7 +22,7 @@ class Fish1996EventMissionHistoryCommand extends Command {
       return [
         {
           update: {
-            _index: this._getIndexName(Fish1996EventPoseidonChestResultModel.timestamp),
+            _index: this._getIndexName(),
             _id: this._getDocumentId(Fish1996EventPoseidonChestResultModel),
           },
         },
@@ -49,8 +48,8 @@ class Fish1996EventMissionHistoryCommand extends Command {
       return `${this.type}-count-${moment(this.getData().timestamp).format(redisTimeFormat)}`
     }
 
-    _getIndexName(timestamp) {
-      return indicesNameService.buildIndexName(FISH_RESULT_INDEX_PREFIX, timestamp, INDEX_TIME_FRAME_FORMAT);
+    _getIndexName() {
+      return FISH_RESULT_INDEX_PREFIX;
     }
 
     _getDocumentId(fishGameResult) {
