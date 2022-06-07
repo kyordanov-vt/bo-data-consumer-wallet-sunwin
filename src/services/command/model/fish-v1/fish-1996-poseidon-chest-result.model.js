@@ -65,7 +65,7 @@ class Fish1996EventHistoryModel {
                 const totalWin = buildWinAmount(listItem);
                 const chestInfoModel = new Fish1996EventHistoryModel({
                     msg: {
-                        eventId: gameresult.cont.eventId,
+                        eventId: gameresult.cont.eventId || '1996-poseidon-chest-2022', 
                         sessionId: gameresult.cont.sessionId,
                         timestamp: gameresult.cont.tiUtc,
                         serviceId: gameresult.iId,
@@ -103,7 +103,7 @@ class Fish1996EventHistoryModel {
             const msgSkill = gameresult.msg;
             const chestInfoModel = new Fish1996EventHistoryModel({
                 msg: {
-                    eventId: msgSkill.metaData.eventId,
+                    eventId: msgSkill.metaData.eventId || '1996-poseidon-chest-2022',
                     sessionId: msgSkill.metaData.sessionEventId,
                     timestamp: msgSkill.timestamp,
                     serviceId: msgSkill.serviceId,
