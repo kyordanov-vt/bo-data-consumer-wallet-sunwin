@@ -51,7 +51,6 @@ class Fish1996EventHistoryCommand extends Command {
     }
 
     _getDocumentId(fishGameResult) {
-      console.log({ fishGameResult })
       return `${fishGameResult.serviceId}-${fishGameResult.eventId}-${fishGameResult.sessionId}-${fishGameResult.type.subType1}-${fishGameResult.userId}-${fishGameResult.timestamp}-${this.getKafkaId()}`;
     }
 }
