@@ -9,6 +9,7 @@ const FISH_SESSION_TYPE = {
     LAZER               : 'lazer',
     BOOM                : 'boom',
     DRAGON              : 'dragon',
+    GOLDEN_TOAD         : 'golden-toad',
     BULLET              : 'bullet',
     GHOST_SHIP          : 'ghost-ship',
     GOLDEN_TOAD_BULLET  : 'golden-toad-bullet'
@@ -162,10 +163,10 @@ class FishResultModel {
         
           /*
             winAmount
-              DRAGON -> totalGoldWin
+              DRAGON, GOLDEN TOAD -> totalGoldWin
               BULLET & LAZER & BOOM & GHOST SHIP-> winAmount
           */
-          if (sessionType === FishResultModel.FISH_SESSION_TYPE.DRAGON) {
+          if ([FishResultModel.FISH_SESSION_TYPE.DRAGON,FishResultModel.FISH_SESSION_TYPE.GOLDEN_TOAD].includes(sessionType)) {
             winAmount = gameresult.logInfo.result.totalGoldWin || 0;
           } else {
             winAmount = gameresult.logInfo.result.winAmount || 0;
@@ -563,7 +564,12 @@ class FishResultModel {
       if (gameresult.requestType === 'DragonBallInfo') {
         return FishResultModel.FISH_SESSION_TYPE.DRAGON;
       }
-      
+
+      // golden toad (with jackpot)
+      if (gameresult.requestType === 'GoldenToadInfo') {
+        return FishResultModel.FISH_SESSION_TYPE.GOLDEN_TOAD;
+      }
+
       // ghostShip
       if (gameresult.requestType === 'GhostShipBetInfo') {
         return FishResultModel.FISH_SESSION_TYPE.GHOST_SHIP;
