@@ -319,6 +319,8 @@ class FishResultModel {
         MOONCAKE_WIN_TOP_USER: 'WinTopUserMoonCake',
         EVENT_XMAS_21_EXCHANGE: 'EventXmas21Exchange',
         OPEN_LIXI: 'OpenLixi',
+        POSEIDON_REWARD: 'poseidonReward',
+        POSEIDON_SKILL: 'poseidonSkill',
     }
 
     static NEW_YEAR_1999_22_REWARD = {
@@ -577,7 +579,12 @@ class FishResultModel {
                 if (winloss < 0) sessionStatus = FishModel.SESSION_STATUS.LOSE;
                 
                 const meta = FishResultModel.getSubTypes(gameresult, specialType);
-
+                // 1996 event poseidon
+                if (cont.requestType === this.LOG_TYPE.POSEIDON_SKILL ) {
+                    metaData.sessionEventId = cont.pseId,
+                    metaData.chestId = gameresult.cont.chestId;
+                    metaData.eventId = gameresult.cont.eventId;
+                }
                 const fishResult = new FishModel({
                     // general fields
                     serviceId,
@@ -623,7 +630,7 @@ class FishResultModel {
                     winInfo,
     
                     isSkipped: FishResultModel._ignoreFishResult(gameresult)
-                })
+                });
     
                 return [new FishResultModel({
                     rawMsg,
@@ -765,9 +772,10 @@ class FishResultModel {
             if (cont.aircraftSkill) {
                 metaData.aircraftSkill = cont.aircraftSkill;
             }
-
+            if (cont.requestType === LOG_TYPE.POSEIDON_SKILL ) {
+                metaData.sessionEventId = cont.pseId
+            }
             const meta = FishResultModel.getSubTypes(gameresult, specialType)
-
             const fishResult = new FishModel({
                 // general fields
                 serviceId,
@@ -1000,6 +1008,10 @@ class FishResultModel {
                     metaData.aircraftSkill = item.aircraftSkill;
                 }
 
+                // 1996 poseidon
+                if (item.poseidonEvent) {
+                    metaData.poseidonEvent = item.poseidonEvent;
+                }
                 const fishResult = new FishModel({
                     // general fields
                     serviceId,
@@ -1137,6 +1149,12 @@ class FishResultModel {
                 count,
                 // walletAmount : cont.walletAmt || 0
             })];
+            const metaData = cont.meta
+            if (cont.requestType === this.LOG_TYPE.POSEIDON_SKILL ) {
+                metaData.sessionEventId = cont.pseId
+                metaData.chestId = gameresult.cont.chestId;
+                metaData.eventId = gameresult.cont.eventId;
+            }
             winAmount += _.sumBy(winInfo, 'totalAmount');
 
             const winloss = winAmount;
@@ -1162,7 +1180,7 @@ class FishResultModel {
                 tableId,
                 gameKind,
                 fireType,
-                metaData: cont.meta,
+                metaData,
                 cWalletAmount,
                 pWalletAmount,
                 walletType,
