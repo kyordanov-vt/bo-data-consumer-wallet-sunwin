@@ -581,9 +581,10 @@ class FishResultModel {
                 const meta = FishResultModel.getSubTypes(gameresult, specialType);
                 // 1996 event poseidon
                 if (cont.requestType === this.LOG_TYPE.POSEIDON_SKILL ) {
-                    metaData.sessionEventId = cont.pseId,
-                    metaData.chestId = gameresult.cont.chestId;
-                    metaData.eventId = gameresult.cont.eventId;
+                    metaData.poseidonEvent = {}
+                    metaData.poseidonEvent.sessionId = cont.pseId
+                    metaData.poseidonEvent.chestId = gameresult.cont.chestId;
+                    metaData.poseidonEvent.eventId = gameresult.cont.eventId;
                 }
                 const fishResult = new FishModel({
                     // general fields
@@ -772,8 +773,9 @@ class FishResultModel {
             if (cont.aircraftSkill) {
                 metaData.aircraftSkill = cont.aircraftSkill;
             }
-            if (cont.requestType === LOG_TYPE.POSEIDON_SKILL ) {
-                metaData.sessionEventId = cont.pseId
+            if (cont.requestType === this.LOG_TYPE.POSEIDON_SKILL ) {
+                metaData.poseidonEvent = {}
+                metaData.poseidonEvent.sessionId = cont.pseId;
             }
             const meta = FishResultModel.getSubTypes(gameresult, specialType)
             const fishResult = new FishModel({
@@ -1151,9 +1153,10 @@ class FishResultModel {
             })];
             const metaData = cont.meta
             if (cont.requestType === this.LOG_TYPE.POSEIDON_SKILL ) {
-                metaData.sessionEventId = cont.pseId
-                metaData.chestId = gameresult.cont.chestId;
-                metaData.eventId = gameresult.cont.eventId;
+                metaData.poseidonEvent = {}
+                metaData.poseidonEvent.sessionId = cont.pseId
+                metaData.poseidonEvent.chestId = gameresult.cont.chestId;
+                metaData.poseidonEvent.eventId = gameresult.cont.eventId;
             }
             winAmount += _.sumBy(winInfo, 'totalAmount');
 
