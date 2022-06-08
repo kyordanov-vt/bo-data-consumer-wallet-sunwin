@@ -2,7 +2,7 @@ const logger = require('../../../../lib/logger');
 const telegram = require('../../../../lib/telegram');
 const config = require('../../../../config');
 const ITEM_CHEST_ID = {
-    'COIN_ITEM_ID': 1
+    'COIN_ITEM_ID': 0
 } 
 function buildListItem (listItem) {
     try {
