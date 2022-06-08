@@ -30,7 +30,7 @@ function buildWinAmount (listItem) {
         let winAmount = 0;
         listItem && listItem.length && listItem.forEach( item =>{
             if (item.itemKind == ITEM_CHEST_ID.COIN_ITEM_ID) {
-                winAmount += item.payout + item.count;
+                winAmount += item.payout * item.count;
             }
         });
         return winAmount;
@@ -70,7 +70,7 @@ class Fish1996EventHistoryModel {
                         timestamp: gameresult.cont.tiUtc,
                         serviceId: gameresult.iId,
                         userId: gameresult.uId,
-                        tableType: gameresult.tableType, // nhờ a Tài
+                        tableType: gameresult.tableType,
                         type: {
                             subType1: chestInfo.chestId, //
                             subType2: gameresult.cont.type, // type: gỗ, bạc vàng
