@@ -1218,6 +1218,15 @@ class FishResultModel {
         const betId = _.get(gameresult, 'logInfo.result.betId');
         const type = FISH_SESSION_TYPE.GOLDEN_TOAD_BULLET;
         const fishId = _.get(gameresult, 'logInfo.result.fishKind');
+
+        betInfo.push({
+            betId,
+            type,
+            unitAmount: _.get(gameresult, 'logInfo.result.betAmt'),
+            amount: _.get(gameresult, 'logInfo.result.betAmt'),
+            fishId,
+            fishCount: 1,
+          })
         // goldenToad Bullet
         const goldenToadBulletInfo =  _.get(gameresult, 'logInfo.result.goldenToadInfo', {});
         
