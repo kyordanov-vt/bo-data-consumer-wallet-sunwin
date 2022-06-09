@@ -104,13 +104,13 @@ class Fish1996EventHistoryModel {
             const chestInfoModel = new Fish1996EventHistoryModel({
                 msg: {
                     eventId: msgSkill.metaData.eventId || '1996-poseidon-chest-2022',
-                    sessionId: msgSkill.metaData.sessionEventId,
+                    sessionId: msgSkill.metaData.poseidonEvent.sessionId,
                     timestamp: msgSkill.timestamp,
                     serviceId: msgSkill.serviceId,
                     userId: msgSkill.userId,
                     winAmt: msgSkill.winAmount,
                     type: {
-                        subType1: msgSkill.metaData.chestId
+                        subType1: msgSkill.metaData.poseidonEvent.chestId
                     }, 
                 },
                 rawMsg,

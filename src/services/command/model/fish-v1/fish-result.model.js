@@ -580,7 +580,7 @@ class FishResultModel {
                 
                 const meta = FishResultModel.getSubTypes(gameresult, specialType);
                 // 1996 event poseidon
-                if (cont.requestType === this.LOG_TYPE.POSEIDON_SKILL ) {
+                if (gameresult.reqTp === this.LOG_TYPE.POSEIDON_SKILL ) {
                     metaData.poseidonEvent = {}
                     metaData.poseidonEvent.sessionId = cont.pseId
                     metaData.poseidonEvent.chestId = gameresult.cont.chestId;
@@ -773,7 +773,7 @@ class FishResultModel {
             if (cont.aircraftSkill) {
                 metaData.aircraftSkill = cont.aircraftSkill;
             }
-            if (cont.requestType === this.LOG_TYPE.POSEIDON_SKILL ) {
+            if (gameresult.reqTp === this.LOG_TYPE.POSEIDON_SKILL ) {
                 metaData.poseidonEvent = {}
                 metaData.poseidonEvent.sessionId = cont.pseId;
             }
@@ -1152,7 +1152,7 @@ class FishResultModel {
                 // walletAmount : cont.walletAmt || 0
             })];
             const metaData = cont.meta
-            if (cont.requestType === this.LOG_TYPE.POSEIDON_SKILL ) {
+            if (gameresult.reqTp === this.LOG_TYPE.POSEIDON_SKILL ) {
                 metaData.poseidonEvent = {}
                 metaData.poseidonEvent.sessionId = cont.pseId
                 metaData.poseidonEvent.chestId = gameresult.cont.chestId;
