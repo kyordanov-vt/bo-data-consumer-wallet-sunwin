@@ -15,7 +15,7 @@ function buildMissionDetails(missionInfos) {
       score: missionInfo.score,
       maxScore: missionInfo.maxScore
     }
-    if (missionConvert.score && missionConvert.maxScore && missionConvert.maxScore >= missionConvert.score) {
+    if (missionConvert.score && missionConvert.maxScore && missionConvert.score >= missionConvert.maxScore) {
       missionConvert.isComplete = true;
     }
     return missionConvert;

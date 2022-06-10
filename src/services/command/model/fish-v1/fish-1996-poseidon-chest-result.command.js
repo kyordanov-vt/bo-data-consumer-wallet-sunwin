@@ -18,12 +18,12 @@ class Fish1996EventHistoryCommand extends Command {
     }
 
     _buildEsQuery() {
-      const Fish1996EventPoseidonChestResultModel = _.get(this, 'data.msg', {});
+      const fish1996EventPoseidonChestResultModel = _.get(this, 'data.msg', {});
       return [
         {
           update: {
             _index: this._getIndexName(),
-            _id: this._getDocumentId(Fish1996EventPoseidonChestResultModel),
+            _id: this._getDocumentId(fish1996EventPoseidonChestResultModel),
           },
         },
         {
@@ -41,9 +41,9 @@ class Fish1996EventHistoryCommand extends Command {
               }
             `,
             lang: 'painless',
-            params: Fish1996EventPoseidonChestResultModel,
+            params: fish1996EventPoseidonChestResultModel,
           },
-          upsert: Fish1996EventPoseidonChestResultModel,
+          upsert: fish1996EventPoseidonChestResultModel,
         },
       ];
     }
