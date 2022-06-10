@@ -30,11 +30,18 @@ class Fish1996EventHistoryCommand extends Command {
           script: {
             source: `
               ctx._source.winAmt += params.winAmt;
+              if (params.level != null) {
+                ctx._source.level = params.level
+              }
+              if (params.metaData != null) {
+                ctx._source.metaData = params.metaData
+              }
+              if (params.type != null && params.type.subType2 != null && params.type.subType3 != null) {
+                ctx._source.type = params.type
+              }
             `,
             lang: 'painless',
-            params: {
-              winAmt: Fish1996EventPoseidonChestResultModel.winAmt,
-            },
+            params: Fish1996EventPoseidonChestResultModel,
           },
           upsert: Fish1996EventPoseidonChestResultModel,
         },
