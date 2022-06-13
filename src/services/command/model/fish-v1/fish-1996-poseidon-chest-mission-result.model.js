@@ -11,11 +11,12 @@ function buildMissionDetails(missionInfos) {
     const missionConvert = {
       missionId: missionInfo.missionId,
       refFishId: missionInfo.refishId,
+      continuousAward: missionInfo.continuousAward,
       isComplete: false,
       score: missionInfo.score,
       maxScore: missionInfo.maxScore
     }
-    if (missionConvert.score && missionConvert.maxScore && missionConvert.maxScore >= missionConvert.score) {
+    if (missionConvert.score && missionConvert.maxScore && missionConvert.score >= missionConvert.maxScore) {
       missionConvert.isComplete = true;
     }
     return missionConvert;
