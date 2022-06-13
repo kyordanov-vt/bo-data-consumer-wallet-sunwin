@@ -10,7 +10,7 @@ function buildMissionDetails(missionInfos) {
   return missionInfos.map(missionInfo =>{
     const missionConvert = {
       missionId: missionInfo.missionId,
-      refishId: missionInfo.refishId,
+      refFishId: missionInfo.refishId,
       isComplete: false,
       score: missionInfo.score,
       maxScore: missionInfo.maxScore
