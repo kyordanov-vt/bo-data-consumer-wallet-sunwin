@@ -50,7 +50,9 @@ class Fish1996EventHistoryModel {
             case 'normal':
                 return this.buildNormal(gameresult, rawMsg);
             case 'skill':
-                return this.buildSkill(gameresult, rawMsg)
+                return this.buildSkill(gameresult, rawMsg);
+            case 'skillExpire':
+                return this.buildSkillExpire(gameresult, rawMsg)
             default:
                 return this.buildNormal(gameresult, rawMsg);
         }
@@ -111,6 +113,38 @@ class Fish1996EventHistoryModel {
                     winAmt: msgSkill.winAmount,
                     type: {
                         subType1: msgSkill.metaData.poseidonEvent.chestId
+                    }, 
+                },
+                rawMsg,
+            });
+            return chestInfoModel;
+        } catch (err) {
+            logger.logErrorObj('Fish1996EventHistoryModel.buildSkill Validation Error %s %j: ', err, err);
+            logger.logDebug('Fish1996EventHistoryModel.buildSkill error: %s - rawMsg: %j', err, rawMsg);
+            telegram.sendMessage(
+                config.TELEGRAM_USER_ID,
+                `Fish1996EventHistoryModel.buildSkill has error: ${err.message} - rawMsg: ${JSON.stringify(
+                rawMsg
+                )}`
+            );
+            return [];
+        }
+    }
+
+    static async buildSkillExpire(gameresult, rawMsg) {
+        try {
+            gameresult = gameresult || {};
+            gameresult.cont = gameresult.cont || {};
+            const chestInfoModel = new Fish1996EventHistoryModel({
+                msg: {
+                    eventId: gameresult.cont.eventId || '1996-poseidon-chest-2022',
+                    sessionId: gameresult.cont.pseId,
+                    timestamp: gameresult.cont.tiUtc,
+                    serviceId: gameresult.cont.iId || '1996',
+                    userId: gameresult.uId,
+                    winAmt: gameresult.cont.wAmt,
+                    type: {
+                        subType1: gameresult.cont.chestId
                     }, 
                 },
                 rawMsg,

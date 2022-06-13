@@ -347,7 +347,6 @@ class FishMessageHandler extends MessageHandler {
               this.commandManager.push(fish1996EventChestMissionResultsCommand);
             }
           });
-
         }
         if (gameresult.reqTp === LOG_TYPE.POSEIDON_SKILL) {
           fishResults.forEach(async(fishResultData) => {
@@ -365,6 +364,20 @@ class FishMessageHandler extends MessageHandler {
           });
         }
         break;
+      }
+      case LOG_TYPE.POSEIDON_SKILL: {
+          const fish1996EventChestResults =  await Fish1996EventPoseidonChestResultModel.build(
+            gameresult,
+            rawMsg,
+            'skillExpire'
+          );
+          const fish1996EventChestResultsCommand = new Fish1996EventPoseidonChestResultCommand({
+            data: fish1996EventChestResults,
+          });
+          if (fish1996EventChestResultsCommand.isValid()) {
+            this.commandManager.push(fish1996EventChestResultsCommand);
+          }
+          break;
       }
       case LOG_TYPE.POSEIDON_REWARD: {
         // save chest
