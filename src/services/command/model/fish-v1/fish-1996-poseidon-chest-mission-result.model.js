@@ -36,27 +36,29 @@ class Fish1996EventMissionResultModel {
       const formatVersion = [gameresult.ver || 0, FORMAT_VERSION].join('-');
       const dataCommand = [];
       gameresult.conts.forEach( cont => {
-        const  eventInfo = cont.poseidonEvent;
+        const eventInfo = cont.poseidonEvent;
         if (eventInfo) {
-          const missionDetails = buildMissionDetails(eventInfo.missionDetails)
-          const data = new Fish1996EventMissionResultModel({
-            msg: {
-              userId: userInfo.userId,
-              userType: userInfo.userType,
-              displayName: userInfo.displayName,
-              userBrand: userInfo.userBrand,
-              serviceId,
-              timestamp: cont.tiUtc,
-              type: eventInfo.type, // type: gỗ, bạc vàng
-              level: eventInfo.type, // day 1: x1gameresult, 2: x2,... 7: x7gameresult,
-              eventId: eventInfo.eventId || '1996-poseidon-chest-2022',
-              sessionId: eventInfo.sessionId,
-              missionDetails,
-              formatVersion,
-            },
-            rawMsg
-          }); 
-          dataCommand.push(data);
+          const missionDetails = buildMissionDetails(eventInfo.missionDetails);
+          if (missionDetails.length > 0) {
+            const data = new Fish1996EventMissionResultModel({
+              msg: {
+                userId: userInfo.userId,
+                userType: userInfo.userType,
+                displayName: userInfo.displayName,
+                userBrand: userInfo.userBrand,
+                serviceId,
+                timestamp: cont.tiUtc,
+                type: eventInfo.type, // type: gỗ, bạc vàng
+                level: eventInfo.type, // day 1: x1gameresult, 2: x2,... 7: x7gameresult,
+                eventId: eventInfo.eventId || '1996-poseidon-chest-2022',
+                sessionId: eventInfo.sessionId,
+                missionDetails,
+                formatVersion,
+              },
+              rawMsg
+            }); 
+            dataCommand.push(data);
+          }
         }
       });
       return dataCommand;
