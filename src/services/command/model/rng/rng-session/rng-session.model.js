@@ -194,7 +194,8 @@ class RngSessionModel {
             users,
             aggregations,
             gateStatusResult,
-            groupGateLogs
+            groupGateLogs,
+            jackpotAmountInfo: gameLog.logInfo.result.jackpotAmountInfo || [],
           },
           transformVersion  : '1.0',
         });
