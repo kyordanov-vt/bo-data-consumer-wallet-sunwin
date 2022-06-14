@@ -170,6 +170,8 @@ class RngResultModel {
             playerResult: playerLog.currentResult
           }
         }
+
+        metadata.jackpotAmountInfo = gameresult.logInfo.result.jackpotAmountInfo || [];
     
         const userInfo = await userService.populateBasicUser({ userId });
     
