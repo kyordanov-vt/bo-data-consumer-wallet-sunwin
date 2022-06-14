@@ -78,8 +78,10 @@ const TYPE_GOLDEN_TOAD_ITEMS = {
     5: 'base-gem' // critical-jackpot
 }
 
-const GOLDEN_TOAD_BONUS_BULLET_LOG_TYPES = ['GoldenToadBullet','GoldenToadSkill'];
-
+const GOLDEN_TOAD_BONUS_BULLET_LOG_TYPES = ['GoldenToadBullet','GoldenToadSkill','GoldenToadBulletExpire'];
+const EXPIRE_LOG_TYPES = ['GoldenToadBulletExpire','skillExpire','GoldenToadSkillExpire'];
+const BOSS_LOG_TYPES = ['dragon','golden-toad']
+const SKILL_EXPIRE_LOG_TYPES = ['SkillExpire','GoldenToadSkillExpire'];
 const SKILL_LOG_TYPES = ['SkillResult','GoldenToadSkill'];
 
 const FISH_WALLET_TYPE = {
@@ -157,7 +159,7 @@ class FishResultModel {
             betAmount = 0; // end session dragon -> bet 0.
           } else if (sessionType === FishResultModel.FISH_SESSION_TYPE.GHOST_SHIP) {
             betAmount = gameresult.logInfo.result.totalBetAmount;
-          } else if (sessionType === FishResultModel.FISH_SESSION_TYPE.BULLET) {
+          } else if (EXPIRE_LOG_TYPES.includes(gameresult.requestType) || sessionType === FishResultModel.FISH_SESSION_TYPE.BULLET) {
             betAmount = gameresult.logInfo.result.betAmt;
           }
         
@@ -166,7 +168,7 @@ class FishResultModel {
               DRAGON, GOLDEN TOAD -> totalGoldWin
               BULLET & LAZER & BOOM & GHOST SHIP-> winAmount
           */
-          if ([FishResultModel.FISH_SESSION_TYPE.DRAGON,FishResultModel.FISH_SESSION_TYPE.GOLDEN_TOAD].includes(sessionType)) {
+          if (BOSS_LOG_TYPES.includes(sessionType)) {
             winAmount = gameresult.logInfo.result.totalGoldWin || 0;
           } else {
             winAmount = gameresult.logInfo.result.winAmount || 0;
@@ -371,6 +373,12 @@ class FishResultModel {
               winPercentage : gameresult.logInfo.result.winPercentage
             };
           }
+
+          if(!_.isEmpty(gameresult.logInfo.result.goldenToadInfo)) {
+            metaData = {
+                goldenToadInfo: gameresult.logInfo.result.goldenToadInfo
+            }
+          }
         
           /* mini boss */
           const miniBossInfo =  gameresult.logInfo.result.miniBossInfo;
@@ -544,9 +552,9 @@ class FishResultModel {
     static _getSessionType(gameresult) {
       const gameResukltSkillEffect = gameresult.logInfo.result.skillEffect;
       const skillEffect = _.isString(gameResukltSkillEffect) ? gameResukltSkillEffect.toLowerCase() : '';
-
+      const isLazer = SKILL_EXPIRE_LOG_TYPES.includes(gameresult.requestType) || skillEffect && skillEffect.startsWith(FishResultModel.FISH_SESSION_TYPE.LAZER)
       // lazer
-      if (skillEffect && skillEffect.startsWith(FishResultModel.FISH_SESSION_TYPE.LAZER)) {
+      if (isLazer) {
         return FishResultModel.FISH_SESSION_TYPE.LAZER;
       } 
 
