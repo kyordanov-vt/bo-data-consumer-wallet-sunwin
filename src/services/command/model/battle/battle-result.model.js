@@ -39,6 +39,7 @@ class BattleResultModel {
           sessionStatus = totalWinloss > 0   ? 'win'  : sessionStatus;
           sessionStatus = totalWinloss < 0   ? 'lose' : sessionStatus;
           sessionStatus = totalWinloss === 0 ? 'draw' : sessionStatus;
+          const walletOption = playerLog.walletType || 0;
 
           const betInfo = {
             betStartTime      : playerLog.betStartTime,
@@ -114,6 +115,7 @@ class BattleResultModel {
             totalJpWinAmount,
             totalJpWinIds,
             totalJpWinGateIds,
+            walletOption,
           });
         }
 
