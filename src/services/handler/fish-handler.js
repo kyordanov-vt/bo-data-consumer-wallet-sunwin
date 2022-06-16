@@ -348,7 +348,8 @@ class FishMessageHandler extends MessageHandler {
             }
           });
         }
-        if (gameresult.reqTp === LOG_TYPE.POSEIDON_SKILL) {
+
+        if (gameresult.reqTp === LOG_TYPE.POSEIDON_SKILL && logType != LOG_TYPE.FIRE_STORM) {
           fishResults.forEach(async(fishResultData) => {
             const fish1996EventChestResults =  await Fish1996EventPoseidonChestResultModel.build(
               fishResultData,
