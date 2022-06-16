@@ -103,6 +103,8 @@ class Fish1996EventHistoryModel {
     static async buildSkill(gameresult, rawMsg) {
         try {
             const msgSkill = gameresult.msg;
+            msgSkill.metaData = msgSkill.metaData || {};
+            msgSkill.metaData.poseidonEvent = msgSkill.metaData.poseidonEvent || {};
             const chestInfoModel = new Fish1996EventHistoryModel({
                 msg: {
                     eventId: msgSkill.metaData.eventId || '1996-poseidon-chest-2022',
