@@ -1151,7 +1151,7 @@ class FishResultModel {
                 count,
                 // walletAmount : cont.walletAmt || 0
             })];
-            const metaData = cont.meta
+            const metaData = cont.meta || {};
             if (gameresult.reqTp === this.LOG_TYPE.POSEIDON_SKILL ) {
                 metaData.poseidonEvent = {}
                 metaData.poseidonEvent.sessionId = cont.pseId
