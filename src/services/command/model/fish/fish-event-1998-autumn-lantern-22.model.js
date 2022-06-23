@@ -3,7 +3,7 @@ const telegram = require('../../../../lib/telegram');
 const config = require('../../../../config');
 const _ = require('lodash');
 const { FISH_TABLE_TYPE_MAPPING } = require('./fish-result.model');
-
+const ITEM_TYPE_SKILL = 2;
 const ITEM_TYPE_BONUS = [1, 2];
 const ITEM_TYPE_COINT = [1, 0];
 class FishEvent1998AutumnLanter22Model {
@@ -42,7 +42,7 @@ class FishEvent1998AutumnLanter22Model {
           type: {
             subType1: gameResult.logInfo.result.lanternId, // is larternId or kindId  for larternId(uuid) update winAmnt if gif is skill
             subType2: gameResult.type,
-            subType3: gameResult.logInfo.result.eventId,
+            subType3: ITEM_TYPE_SKILL,
           }, 
           winAmt: gameResult.logInfo.result.winAmount || 0,
           metaData: gameResult.listItem,
@@ -87,7 +87,7 @@ class FishEvent1998AutumnLanter22Model {
           type: {
             subType1: gameResult.logInfo.result.lanternId, // is larternId or kindId  for larternId(uuid) update winAmnt if gif is skill
             subType2: gameResult.type,
-            subType3: gameResult.logInfo.result.eventId,
+            subType3: ITEM_TYPE_SKILL,
           }, 
           winAmt: gameResult.logInfo.result.winAmount || 0,
           metaData: gameResult.listItem,
@@ -133,7 +133,7 @@ class FishEvent1998AutumnLanter22Model {
               type: {
                 subType1: lanternId, // is larternId or kindId  for larternId(uuid) update winAmnt if gif is skill
                 subType2: gameResult.type,
-                subType3: gameResult.eventId,
+                subType3: lanternInfo.itemKind,
               }, 
               winAmt: winAmt || 0,
               metaData: gameResult.listItem,
