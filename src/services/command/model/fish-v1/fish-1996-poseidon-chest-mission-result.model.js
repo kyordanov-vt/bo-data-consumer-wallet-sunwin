@@ -50,7 +50,7 @@ class Fish1996EventMissionResultModel {
                 serviceId,
                 timestamp: cont.tiUtc,
                 type: eventInfo.type, // type: gỗ, bạc vàng
-                level: eventInfo.type, // day 1: x1gameresult, 2: x2,... 7: x7gameresult,
+                level: eventInfo.level, // day 1: x1gameresult, 2: x2,... 7: x7gameresult,
                 eventId: eventInfo.eventId || '1996-poseidon-chest-2022',
                 sessionId: eventInfo.sessionId,
                 missionDetails,

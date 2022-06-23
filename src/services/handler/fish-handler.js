@@ -48,6 +48,9 @@ const Fish1996EventPoseidonChestMissionCommand = require('../command/model/fish-
 const Fish1996EventPoseidonChestMissionModel = require('../command/model/fish-v1/fish-1996-poseidon-chest-mission-result.model');
 const Fish1996EventPoseidonChestResultCommand = require('../command/model/fish-v1/fish-1996-poseidon-chest-result.command');
 const Fish1996EventPoseidonChestResultModel = require('../command/model/fish-v1/fish-1996-poseidon-chest-result.model');
+
+const Fish1998EventLanternAutumnResultCommand = require('../command/model/fish/fish-event-1998-autumn-lantern-22.command');
+const Fish1998EventLanternAutumnResultModel = require('../command/model/fish/fish-event-1998-autumn-lantern-22.model');
 const { LOG_TYPE } = require('../command/model/fish-v1/fish-result.model');
 
 const NB_PROCESS_MSG = config.NB_PROCESS_MSG || 50;
@@ -68,7 +71,10 @@ const REQUEST_TYPE = {
   GHOST_SHIP_FUND_DEPOSIT: 'GhostShipFundAmountDeposit',
   GHOST_SHIP_FUND_WITHDRAW: 'GhostShipFundAmountWithdrawal',
   '1998_MINI_EVENT_NEW_YEAR': '1998_MiniGameEvent_NewYear',
-  '1990_MINI_EVENT_NEW_YEAR': '1990_MiniGameEvent_NewYear'
+  '1990_MINI_EVENT_NEW_YEAR': '1990_MiniGameEvent_NewYear',
+  LANTERN_MID_AUTUMN_22_SPIN_1998: 'lanternsSpin',
+  LANTERN_MID_AUTUMN_22_SKILL_1998: 'lanternTrungThuSkill',
+  LANTERN_MID_AUTUMN_22_EXPIRED_SKILL_1998: 'laserlaternTrungThuExpired',
 }
 
 class FishMessageHandler extends MessageHandler {
@@ -166,6 +172,43 @@ class FishMessageHandler extends MessageHandler {
           break;
         }
 
+        case REQUEST_TYPE.LANTERN_MID_AUTUMN_22_SPIN_1998: {
+          const fishLanternModel = Fish1998EventLanternAutumnResultModel.build(gameresult, rawMsg);
+          fishLanternModel.forEach((lanternInfo) => {
+            if (lanternInfo.isSkipped()) {
+              return;
+            }
+            const fishLanternCommand = new Fish1998EventLanternAutumnResultCommand({ data: lanternInfo });
+            if (fishLanternCommand.isValid()) {
+              this.commandManager.push(fishLanternCommand);
+            }
+          });
+          break;
+        }
+        case REQUEST_TYPE.LANTERN_MID_AUTUMN_22_SKILL_1998: {
+          const fishLanternModel = Fish1998EventLanternAutumnResultModel.build(gameresult, rawMsg, 'skill');
+          fishLanternModel.forEach((lanternInfo) => {
+            if (lanternInfo.isSkipped()) {
+              return;
+            }
+            const fishLanternCommand = new Fish1998EventLanternAutumnResultCommand({ data: lanternInfo });
+            if (fishLanternCommand.isValid()) {
+              this.commandManager.push(fishLanternCommand);
+            }
+          });
+        }
+        case REQUEST_TYPE.LANTERN_MID_AUTUMN_22_EXPIRED_SKILL_1998: {
+          const fishLanternModel = Fish1998EventLanternAutumnResultModel.build(gameresult, rawMsg, 'skill');
+          fishLanternModel.forEach((lanternInfo) => {
+            if (lanternInfo.isSkipped()) {
+              return;
+            }
+            const fishLanternCommand = new Fish1998EventLanternAutumnResultCommand({ data: lanternInfo });
+            if (fishLanternCommand.isValid()) {
+              this.commandManager.push(fishLanternCommand);
+            }
+          });
+        }
         // default : Command - SKillResult - DragonBallInfo
         default:
           const fishResultData = await FishResultModel.build(gameresult, rawMsg);

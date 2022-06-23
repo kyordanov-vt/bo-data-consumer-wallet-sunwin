@@ -39,6 +39,7 @@ const SPECIAL_BET = {
   GOLDEN_TOAD_BOOM    : 'golden-toad-boom',
   GHOST_SHIP_CONTRIBUTE: 'ghost-ship-contribute',
   GHOST_SHIP_KILL: 'ghost-ship-kill',
+  LANTERN_MID_AUTUMN_22_SKILL_1998_LAZER: 'lantern-autumn-22-lazer',
 }
 
 const GODZILLA_TYPE_WIN = {
@@ -54,7 +55,10 @@ const EVENT_TYPE = {
   MID_AUTUMN_COMBINATION: 'mid-autumn-combination',
   FIVE_FRUITS: '1993-new-year-22',
   DAP_NIEU: '1998-new-year-event-22',
-  DOT_PHAO: '1990-new-year-22'
+  DOT_PHAO: '1990-new-year-22',
+  LANTERN_MID_AUTUMN_22_SKILL_1998: 'lanternTrungThuSkill',
+  LANTERN_MID_AUTUMN_22_SPIN_1998: 'lanternsSpin',
+  LANTERN_MID_AUTUMN_22_EXPIRED_SKILL_1998: 'laserlaternTrungThuExpired',
 }
 
 const TYPE_DAP_NIEU_EVENT = {
@@ -79,10 +83,10 @@ const TYPE_GOLDEN_TOAD_ITEMS = {
 }
 
 const GOLDEN_TOAD_BONUS_BULLET_LOG_TYPES = ['GoldenToadBullet','GoldenToadSkill','GoldenToadBulletExpire'];
-const EXPIRE_LOG_TYPES = ['GoldenToadBulletExpire','skillExpire','GoldenToadSkillExpire'];
+const EXPIRE_LOG_TYPES = ['GoldenToadBulletExpire','skillExpire','GoldenToadSkillExpire', 'laserlaternTrungThuExpired'];
 const BOSS_LOG_TYPES = ['dragon','golden-toad']
 const SKILL_EXPIRE_LOG_TYPES = ['SkillExpire','GoldenToadSkillExpire'];
-const SKILL_LOG_TYPES = ['SkillResult','GoldenToadSkill'];
+const SKILL_LOG_TYPES = ['SkillResult','GoldenToadSkill', 'lanternTrungThuSkill'];
 
 const FISH_WALLET_TYPE = {
     MAIN: 'main',
@@ -234,6 +238,12 @@ class FishResultModel {
               fishIds = [gameresult.logInfo.result.fishKind];
               refFishId = gameresult.logInfo.result.fishKind;
           }
+
+          // 1998 event trungthu22 lantern
+          if ( gameresult.requestType === EVENT_TYPE.LANTERN_MID_AUTUMN_22_SKILL_1998 || gameresult.requestType === EVENT_TYPE.LANTERN_MID_AUTUMN_22_EXPIRED_SKILL_1998 ) {
+            refFishId =  gameresult.logInfo.result.eventId;
+          };
+
           /* winFishIds */
           if (winAmount > 0 || fishStatus == 'win') {
             if (sessionType === FishResultModel.FISH_SESSION_TYPE.DRAGON) {
@@ -657,6 +667,22 @@ class FishResultModel {
         return this._isValid && ((this.msg.sessionType === FishResultModel.FISH_SESSION_TYPE.DRAGON && this.msg.isFinishedDragon) || this.msg.sessionType !== FishResultModel.FISH_SESSION_TYPE.DRAGON || isWinEuro21 || isWinMidAutumn || isWinXmas21);
     }
 
+    static buildItermRewardMidtumnLarntern22(isMidAutumnLantern22, midAutumnLantern22) {
+        let itemReward = null
+        // event 1998: Long den Trung thu 2022
+        if(isMidAutumnLantern22){
+          itemReward = {
+            id: midAutumnLantern22.id || midAutumnLantern22.type,
+            type: midAutumnLantern22.type,
+            unitAmount: midAutumnLantern22.unitAmount || 0,
+            amount: midAutumnLantern22.amount || 0,
+            count: midAutumnLantern22.count || 1,
+            bulletMultiple: midAutumnLantern22.totalFireLantern || 0,
+          };
+        }
+        return itemReward;
+    }
+
     static getV1fields(gameresult) {
       const formatVersion = [gameresult.ver || 0, FishResultModel.FORMAT_VERSION].join('-');
       const betInfo = [];
@@ -831,6 +857,10 @@ class FishResultModel {
         const goldenToadItems = _.get(gameresult, 'logInfo.result.items', []);
         const isGodlenToadWin = !_.isEmpty(goldenToadItems);
 
+        // 1998: event trung thu long den LANTERN_MID_AUTUMN_22_SPIN_1998
+        const midAutumnLantern22 = _.get(gameresult, 'logInfo.result.laternTrungThuEvent', {});
+        const isMidAutumnLantern22 = !_.isEmpty(midAutumnLantern22);
+
         // BUILD Item/EventRewards
         if(
           winAmountByBet > 0 || 
@@ -841,7 +871,8 @@ class FishResultModel {
           isFiveFruitsEvent ||
           isCollectHammerEvent ||
           isCollectFireCrackerEvent ||
-          isGodlenToadWin
+          isGodlenToadWin ||
+          isMidAutumnLantern22
         ) {
             const itemRewards = [];
             let totalWinEuro21 = 0;
@@ -1032,8 +1063,11 @@ class FishResultModel {
                 })
                 
             }
-      
-          
+
+            // event 1998: Long den Trung Thu 2022.
+            const itemAutumnLartern22 = this.buildItermRewardMidtumnLarntern22(isMidAutumnLantern22, midAutumnLantern22);
+            itemAutumnLartern22 && itemRewards.push(itemAutumnLartern22);
+            
             const totalRewardAmount = _.isEmpty(itemRewards) ? 0 : _.sumBy(itemRewards, 'amount');
             const totalEventWin = totalWinEuro21 + 
                                 totalCoronaRewardAmount + 
@@ -1054,7 +1088,7 @@ class FishResultModel {
                     fishCount: 1,
                     itemRewards,
                     totalRewardAmount
-                })
+              })
             }
 
 
@@ -1100,6 +1134,16 @@ class FishResultModel {
                 amount: 0,
                 count: 1,
             });
+        }
+
+        if(gameresult.requestType === EVENT_TYPE.LANTERN_MID_AUTUMN_22_SKILL_1998) {
+          fishIdByType = SPECIAL_BET.LANTERN_MID_AUTUMN_22_SKILL_1998_LAZER;
+          metaData = {
+            midAutumnLantern22  : {
+              eventId: gameresult.logInfo.result.eventId,
+              lanternId: gameresult.logInfo.result.lanternId,
+            }
+          };
         }
 
         const groupedByFish = _.groupBy(_.get(gameresult, "logInfo.result.fishes", []), "fishKind");
@@ -1194,7 +1238,7 @@ class FishResultModel {
 
 
       // Golden Toad Jackpot
-      if(gameresult.requestType === 'GoldenToadInfo') {
+      if (gameresult.requestType === 'GoldenToadInfo') {
         winInfo.push({
           betId: 0,
           subTypes: undefined,
@@ -1215,8 +1259,6 @@ class FishResultModel {
           }),
           fishCount: 1,
         })
-
-        
       }
 
       // GoldenToad Bullet Bonus
@@ -1239,7 +1281,7 @@ class FishResultModel {
         const goldenToadBulletInfo =  _.get(gameresult, 'logInfo.result.goldenToadInfo', {});
         
         metaData = {
-            goldenToadInfo : gameresult.logInfo.result.goldenToadInfo
+          goldenToadInfo : gameresult.logInfo.result.goldenToadInfo
         };
 
         itemRewards.push({
@@ -1262,9 +1304,9 @@ class FishResultModel {
             fishCount: 1,
             itemRewards,
         })
+      }
+
     
-    }
-      
       return {
         formatVersion,
         betInfo,
