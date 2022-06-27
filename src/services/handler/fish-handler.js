@@ -172,43 +172,6 @@ class FishMessageHandler extends MessageHandler {
           break;
         }
 
-        case REQUEST_TYPE.LANTERN_MID_AUTUMN_22_SPIN_1998: {
-          const fishLanternModel = Fish1998EventLanternAutumnResultModel.build(gameresult, rawMsg);
-          fishLanternModel.forEach((lanternInfo) => {
-            if (lanternInfo.isSkipped()) {
-              return;
-            }
-            const fishLanternCommand = new Fish1998EventLanternAutumnResultCommand({ data: lanternInfo });
-            if (fishLanternCommand.isValid()) {
-              this.commandManager.push(fishLanternCommand);
-            }
-          });
-          break;
-        }
-        case REQUEST_TYPE.LANTERN_MID_AUTUMN_22_SKILL_1998: {
-          const fishLanternModel = Fish1998EventLanternAutumnResultModel.build(gameresult, rawMsg, 'skill');
-          fishLanternModel.forEach((lanternInfo) => {
-            if (lanternInfo.isSkipped()) {
-              return;
-            }
-            const fishLanternCommand = new Fish1998EventLanternAutumnResultCommand({ data: lanternInfo });
-            if (fishLanternCommand.isValid()) {
-              this.commandManager.push(fishLanternCommand);
-            }
-          });
-        }
-        case REQUEST_TYPE.LANTERN_MID_AUTUMN_22_EXPIRED_SKILL_1998: {
-          const fishLanternModel = Fish1998EventLanternAutumnResultModel.build(gameresult, rawMsg, 'skill');
-          fishLanternModel.forEach((lanternInfo) => {
-            if (lanternInfo.isSkipped()) {
-              return;
-            }
-            const fishLanternCommand = new Fish1998EventLanternAutumnResultCommand({ data: lanternInfo });
-            if (fishLanternCommand.isValid()) {
-              this.commandManager.push(fishLanternCommand);
-            }
-          });
-        }
         // default : Command - SKillResult - DragonBallInfo
         default:
           const fishResultData = await FishResultModel.build(gameresult, rawMsg);
@@ -256,6 +219,19 @@ class FishMessageHandler extends MessageHandler {
 
           if (!fishResultData.isValid() || fishResultData.isSkipped()) {
             return;
+          }
+
+          if (!fishResultData.isMidAutumnLantern22()) {
+            const fishLanternModel = Fish1998EventLanternAutumnResultModel.build(gameresult, rawMsg);
+            fishLanternModel.forEach((lanternInfo) => {
+              if (lanternInfo.isSkipped()) {
+                return;
+              }
+              const fishLanternCommand = new Fish1998EventLanternAutumnResultCommand({ data: lanternInfo });
+              if (fishLanternCommand.isValid()) {
+                this.commandManager.push(fishLanternCommand);
+              }
+            });
           }
 
           // fish result
