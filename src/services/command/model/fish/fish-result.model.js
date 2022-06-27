@@ -60,6 +60,7 @@ const EVENT_TYPE = {
   LANTERN_MID_AUTUMN_22_SPIN_1998: 'lanternsSpin',
   LANTERN_MID_AUTUMN_22_EXPIRED_SKILL_1998: 'laserlaternTrungThuExpired',
 }
+const  ITEM_BONUS_LANTERN_MID_AUTUMN_22_SPIN_1998 = [1, 2];
 
 const TYPE_DAP_NIEU_EVENT = {
     ITEM: 'item-hammer',
@@ -667,20 +668,44 @@ class FishResultModel {
         return this._isValid && ((this.msg.sessionType === FishResultModel.FISH_SESSION_TYPE.DRAGON && this.msg.isFinishedDragon) || this.msg.sessionType !== FishResultModel.FISH_SESSION_TYPE.DRAGON || isWinEuro21 || isWinMidAutumn || isWinXmas21);
     }
 
+    isMidAutumnLantern22() {
+      return this.msg && this.msg.lanternTrungThuEvent && !_.isEmpty(this.msg.lanternTrungThuEvent);
+    }
+
     static buildItermRewardMidtumnLarntern22(isMidAutumnLantern22, midAutumnLantern22) {
-        let itemReward = null
+        const itemRewards = [];
         // event 1998: Long den Trung thu 2022
-        if(isMidAutumnLantern22){
-          itemReward = {
-            id: midAutumnLantern22.id || midAutumnLantern22.type,
-            type: midAutumnLantern22.type,
-            unitAmount: midAutumnLantern22.unitAmount || 0,
-            amount: midAutumnLantern22.amount || 0,
-            count: midAutumnLantern22.count || 1,
-            bulletMultiple: midAutumnLantern22.totalFireLantern || 0,
-          };
+        if (isMidAutumnLantern22) {
+          const itemTypeFire = midAutumnLantern22.type || 'trung-thu-lantern-fire'
+          // collect bullet fire for lantern
+          if (midAutumnLantern22.type) {
+            itemRewards.push({
+              id: midAutumnLantern22.id || itemTypeFire,
+              type: itemTypeFire,
+              unitAmount: midAutumnLantern22.unitAmount || 0,
+              amount: midAutumnLantern22.amount || 0,
+              count: midAutumnLantern22.count || 1,
+              bulletMultiple: midAutumnLantern22.totalFireLantern || 0,
+            });
+          }
+          // collect item from lantern (normal + bonus)
+          if (midAutumnLantern22.rewards && midAutumnLantern22.rewards.listItem) {
+            midAutumnLantern22.rewards.listItem.forEach(itemRewardEvent => {
+              let itemType = 'lantern-reward';
+              if (ITEM_BONUS_LANTERN_MID_AUTUMN_22_SPIN_1998.includes(itemRewardEvent.itemKind)) {
+                itemType = 'lantern-reward-bonus';
+              }
+              itemRewards.push({
+                id: `lantern-reward-${itemRewardEvent.itemKind}`,
+                type: itemType,
+                unitAmount: itemRewardEvent.payout || 0,
+                amount: itemRewardEvent.payout || 0,
+                count: itemRewardEvent.count || 1,
+              });
+            })
+          }
         }
-        return itemReward;
+        return itemRewards;
     }
 
     static getV1fields(gameresult) {
@@ -858,7 +883,7 @@ class FishResultModel {
         const isGodlenToadWin = !_.isEmpty(goldenToadItems);
 
         // 1998: event trung thu long den LANTERN_MID_AUTUMN_22_SPIN_1998
-        const midAutumnLantern22 = _.get(gameresult, 'logInfo.result.laternTrungThuEvent', {});
+        const midAutumnLantern22 = _.get(gameresult, 'logInfo.result.lanternTrungThuEvent', {});
         const isMidAutumnLantern22 = !_.isEmpty(midAutumnLantern22);
 
         // BUILD Item/EventRewards
@@ -874,7 +899,7 @@ class FishResultModel {
           isGodlenToadWin ||
           isMidAutumnLantern22
         ) {
-            const itemRewards = [];
+            let itemRewards = [];
             let totalWinEuro21 = 0;
             if(eventEuro21Info && eventEuro21Info.itemId) {
             totalWinEuro21 = eventEuro21Info.goldReward;
@@ -968,8 +993,6 @@ class FishResultModel {
             totalFiveFruitsRewardAmount = eventFiveFruits.wAmt || 0
             }
 
-          
-
             //Xmas21 itemsReward
             let totalXmas21RewardAmount = 0;
             const wonItemIdXmas = _.get(eventXmasInfo, 'wonItemId');
@@ -1030,8 +1053,6 @@ class FishResultModel {
                 });
             }
 
-
-
             // goldenToad Win
             if(isGodlenToadWin) {
                 goldenToadItems.forEach(item => {
@@ -1065,9 +1086,11 @@ class FishResultModel {
             }
 
             // event 1998: Long den Trung Thu 2022.
-            const itemAutumnLartern22 = this.buildItermRewardMidtumnLarntern22(isMidAutumnLantern22, midAutumnLantern22);
-            itemAutumnLartern22 && itemRewards.push(itemAutumnLartern22);
-            
+            if (isMidAutumnLantern22) {
+              const itemRewardAutumnLartern22 = this.buildItermRewardMidtumnLarntern22(isMidAutumnLantern22, midAutumnLantern22);
+              itemRewards = itemRewards.concat(itemRewardAutumnLartern22);
+            }
+           
             const totalRewardAmount = _.isEmpty(itemRewards) ? 0 : _.sumBy(itemRewards, 'amount');
             const totalEventWin = totalWinEuro21 + 
                                 totalCoronaRewardAmount + 

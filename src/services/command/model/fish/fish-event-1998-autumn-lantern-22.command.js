@@ -19,31 +19,8 @@ class Fish1996EventHistoryCommand extends Command {
     _buildEsQuery() {
       const Fish1998EventLanternAutumnResultModel = _.get(this, 'data.msg', {});
       return [
-        {
-          update: {
-            _index: this._getIndexName(),
-            _id: this._getDocumentId(Fish1998EventLanternAutumnResultModel),
-          },
-        },
-        {
-          script: {
-            source: `
-              ctx._source.winAmt += params.winAmt;
-              if (params.level != null) {
-                ctx._source.level = params.level
-              }
-              if (params.metaData != null) {
-                ctx._source.metaData = params.metaData
-              }
-              if (params.type != null && params.type.subType2 != null && params.type.subType3 != null) {
-                ctx._source.type = params.type
-              }
-            `,
-            lang: 'painless',
-            params: Fish1998EventLanternAutumnResultModel,
-          },
-          upsert: Fish1998EventLanternAutumnResultModel,
-        },
+          { "index": { "_index": this._getIndexName(), "_id": this._getDocumentId(Fish1998EventLanternAutumnResultModel)} },
+          Fish1998EventLanternAutumnResultModel
       ];
     }
 
@@ -57,7 +34,7 @@ class Fish1996EventHistoryCommand extends Command {
     }
 
     _getDocumentId(fishGameResult) {
-      return `${fishGameResult.serviceId}-${fishGameResult.eventId}-${fishGameResult.sessionId}-${fishGameResult.type.subType1}-${fishGameResult.userId}`;
+      return `${fishGameResult.serviceId}-${fishGameResult.eventId}-${fishGameResult.sessionId}-${fishGameResult.type.subType2}-${fishGameResult.type.subType3}-${fishGameResult.userId}-${fishGameResult.timestamp}`;
     }
 }
 
