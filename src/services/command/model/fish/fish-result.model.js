@@ -696,7 +696,7 @@ class FishResultModel {
                 itemType = 'lantern-reward-bonus';
               }
               itemRewards.push({
-                id: `lantern-reward-${itemRewardEvent.itemKind}`,
+                id: `lantern-reward-${midAutumnLantern22.lv}-${itemRewardEvent.itemKind}`,
                 type: itemType,
                 unitAmount: itemRewardEvent.payout || 0,
                 amount: itemRewardEvent.payout || 0,

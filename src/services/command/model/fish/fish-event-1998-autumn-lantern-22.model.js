@@ -4,6 +4,8 @@ const config = require('../../../../config');
 const _ = require('lodash');
 const { FISH_TABLE_TYPE_MAPPING } = require('./fish-result.model');
 const ITEM_TYPE_NORMAL = [0];
+const ITEM_TYPE_BONUS = [1,2];
+
 class FishEvent1998AutumnLanter22Model {
   rawMsg;
   msg;
@@ -40,10 +42,25 @@ class FishEvent1998AutumnLanter22Model {
       gameResult = this.verifyParams(gameResult);
       const data = [];
       //lanternTrungThuEvent.rewards.listItem
-      gameResult.logInfo.result.lanternTrungThuEvent.rewards.listItem.forEach( lanternInfo => {
+      const listItem = gameResult.logInfo.result.lanternTrungThuEvent.rewards.listItem;
+      listItem.forEach( lanternInfo => {
         if (ITEM_TYPE_NORMAL.includes(lanternInfo.itemKind)) {
           const winAmt = this.buildWinAmount(lanternInfo);
           let tableType = FISH_TABLE_TYPE_MAPPING[gameResult.logInfo.result.gameServerKind] || 'unknown';
+          let bonus;
+          if (gameResult.logInfo.result.lanternTrungThuEvent.rewards.isBonus) {
+            bonus = listItem.filter(item=>{
+              if(ITEM_TYPE_BONUS.includes(item.itemKind)) {
+                return item
+              }
+            }).map(item=> {
+              return {
+                type: item.itemKind,
+                totalReward: item.payout * item.count
+              }
+            })
+          }
+
           const chestInfoModel = new FishEvent1998AutumnLanter22Model({
               msg: {
                 eventId: gameResult.eventId || '1998-event-lantern-trung-thu-2022', 
@@ -57,7 +74,11 @@ class FishEvent1998AutumnLanter22Model {
                   subType3: lanternInfo.itemKind,
                 }, 
                 winAmt: winAmt || 0,
-                metaData: { listItem: gameResult.logInfo.result.lanternTrungThuEvent.rewards.listItem, totalReward: gameResult.logInfo.result.lanternTrungThuEvent.rewards.totalReward  },
+                metaData: { 
+                  listItem: gameResult.logInfo.result.lanternTrungThuEvent.rewards.listItem,
+                  totalReward: gameResult.logInfo.result.lanternTrungThuEvent.rewards.totalReward,
+                  bonus
+                },
               },
               rawMsg,
           });
