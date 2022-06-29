@@ -235,6 +235,9 @@ class FishResultModel {
                 fishIds = [gameresult.logInfo.result.fishKind];
                 refFishId = gameresult.logInfo.result.fishKind;
               }
+          } else if (sessionType  === FISH_SESSION_TYPE.GOLDEN_TOAD_BULLET) {
+            fishIds = [gameresult.logInfo.result.fishKind];
+            refFishId = SPECIAL_FISH.GOLDEN_TOAD;
           } else { // bullet and ghost ship
               fishIds = [gameresult.logInfo.result.fishKind];
               refFishId = gameresult.logInfo.result.fishKind;
