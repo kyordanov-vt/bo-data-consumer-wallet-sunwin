@@ -1292,6 +1292,10 @@ class FishResultModel {
         const type = FISH_SESSION_TYPE.GOLDEN_TOAD_BULLET;
         const fishId = _.get(gameresult, 'logInfo.result.fishKind');
 
+        //check for fish Leader
+        const isLeaderFish = LEADER_FISH_IDS.includes(fishId);
+        const fishes = _.get(gameresult, 'logInfo.result.fishes', [])
+        
         betInfo.push({
             betId,
             type,
@@ -1326,7 +1330,25 @@ class FishResultModel {
             totalAmount: winAmountByBet,
             fishCount: 1,
             itemRewards,
-        })
+        });
+
+        // leader fish - fishes winInfo
+        if(isLeaderFish && !_.isEmpty(fishes)) {
+            fishes.forEach((fish) => {
+                winInfo.push({
+                    betId,
+                    type: 'leader-fish',
+                    fishId: fish.fishKind,
+                    fishStatus: _.get(gameresult, 'logInfo.result.status').toLowerCase(),
+                    unitAmount: fish.winAmount || 0,
+                    amount: fish.winAmount || 0,
+                    // totalAmount: winAmountByBet + totalRewardAmount,
+                    // winAmountByBet is include miniboss gold reward 
+                    totalAmount: fish.winAmount || 0,
+                    fishCount: 1,
+                })
+            });
+        }
       }
 
     
