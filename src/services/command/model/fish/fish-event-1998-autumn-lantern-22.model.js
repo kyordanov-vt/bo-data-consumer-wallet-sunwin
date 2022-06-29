@@ -61,7 +61,7 @@ class FishEvent1998AutumnLanter22Model {
             })
           }
 
-          const chestInfoModel = new FishEvent1998AutumnLanter22Model({
+          const lanternInfoModel = new FishEvent1998AutumnLanter22Model({
               msg: {
                 eventId: gameResult.eventId || '1998-event-lantern-trung-thu-2022', 
                 sessionId: gameResult.playSessionId,
@@ -77,12 +77,13 @@ class FishEvent1998AutumnLanter22Model {
                 metaData: { 
                   listItem: gameResult.logInfo.result.lanternTrungThuEvent.rewards.listItem,
                   totalReward: gameResult.logInfo.result.lanternTrungThuEvent.rewards.totalReward,
-                  bonus
+                  bonus,
+                  displayName: gameResult.displayName
                 },
               },
               rawMsg,
           });
-          data.push(chestInfoModel);
+          data.push(lanternInfoModel);
         }
       })
       return data;
