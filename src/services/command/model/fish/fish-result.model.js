@@ -1061,12 +1061,12 @@ class FishResultModel {
             if(isGodlenToadWin) {
                 goldenToadItems.forEach(item => {
                     //kill toad critical-jackpot-bonusBullet
-                    if(item.isKill) {
+                    if(item.iskill) {
                         const bulletBonus = item.bulletBonus || {};
                         itemRewards.push(
                             // - bonusBullet
                             {
-                                id: 'golden-toad-bullet',
+                                id: 'golden-toad-extra-bullet',
                                 type: bulletBonus.amount || 0,
                                 bulletMultiple: bulletBonus.multiple || 0,
                                 unitAmount: 0,
