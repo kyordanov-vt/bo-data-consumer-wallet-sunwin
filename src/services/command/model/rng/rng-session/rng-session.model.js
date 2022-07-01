@@ -131,7 +131,7 @@ class RngSessionModel {
 
         gameLog.logInfo.result.gateLogs = gameLog.logInfo.result.gateLogs || [];
       
-        gameLog.logInfo.result.gateLogs.forEach( ({gateId, status}) => {
+        gameLog.logInfo.result.gateLogs.forEach( ({ gateId, multiple,  status }) => {
           aggregations.gateMap[gateId] = {
             totalUsers: 0,
             totalBots: 0,
@@ -148,7 +148,7 @@ class RngSessionModel {
             gateId,
             status,
           }
-          const gateSubType = this.getGateSubType(gateId, serviceId, gameLog);
+          const gateSubType = this.getGateSubType(gateId, multiple, serviceId, gameLog);
           if (gateSubType) {
             gateInfo.type = gateSubType;
           }
@@ -215,7 +215,7 @@ class RngSessionModel {
       }
     }
 
-    static getGateSubType(gateId, serviceId, gameLog) {
+    static getGateSubType(gateId, multiple, serviceId, gameLog) {
       let gateSubType = null;
       switch (serviceId) {
         case '3979':
@@ -245,17 +245,11 @@ class RngSessionModel {
           }
           break;
         case '3975':
-          if (gameLog.logInfo.result.history) {
-            const lastGateBonus = gameLog.logInfo.result.history.lastGateBonus
-            const gateBonusId = lastGateBonus && lastGateBonus.slice(0, lastGateBonus.indexOf(":")) || 'unknown';
-            const multiple = lastGateBonus && lastGateBonus.slice(lastGateBonus.indexOf(":")+1, lastGateBonus.length);
-            // gateId: number;  gateBonusId: string exx: gateId:44, gateBonusId:'44'
-            if (gateId == gateBonusId) {
+            if (multiple) {
               gateSubType = {
                 subType1: multiple
               }
             }
-          }
           break;
         default:
       }
