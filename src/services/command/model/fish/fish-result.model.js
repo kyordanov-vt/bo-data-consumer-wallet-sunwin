@@ -88,6 +88,7 @@ const EXPIRE_LOG_TYPES = ['GoldenToadBulletExpire','skillExpire','GoldenToadSkil
 const BOSS_LOG_TYPES = ['dragon','golden-toad']
 const SKILL_EXPIRE_LOG_TYPES = ['SkillExpire','GoldenToadSkillExpire'];
 const SKILL_LOG_TYPES = ['SkillResult','GoldenToadSkill', 'lanternTrungThuSkill'];
+const GOLDEN_TOAD_BONUS_LOG_TYPE = [...GOLDEN_TOAD_BONUS_BULLET_LOG_TYPES, 'GoldenToadSkillExpire'];
 
 const FISH_WALLET_TYPE = {
     MAIN: 'main',
@@ -235,7 +236,7 @@ class FishResultModel {
                 fishIds = [gameresult.logInfo.result.fishKind];
                 refFishId = gameresult.logInfo.result.fishKind;
               }
-          } else if (sessionType  === FISH_SESSION_TYPE.GOLDEN_TOAD_BULLET) {
+          } else if (GOLDEN_TOAD_BONUS_LOG_TYPE.includes(sessionType)) {
             fishIds = [gameresult.logInfo.result.fishKind];
             refFishId = SPECIAL_FISH.GOLDEN_TOAD;
           } else { // bullet and ghost ship
