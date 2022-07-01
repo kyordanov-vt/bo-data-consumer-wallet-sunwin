@@ -143,11 +143,18 @@ class RngSessionModel {
             totalBotWinlossAmount: 0,
             status
           }
-          gateStatusResult.push({
+       
+          const gateInfo = {
             gateId,
-            status
-          })
+            status,
+          }
+          const gateSubType = this.getGateSubType(gateId, serviceId, gameLog);
+          if (gateSubType) {
+            gateInfo.type = gateSubType;
+          }
+          gateStatusResult.push(gateInfo);
         });
+        
       
         /* build aggregations */
         for (const user of users) {
@@ -191,7 +198,6 @@ class RngSessionModel {
             endTime           : gameLog.logInfo.result.endTime,
             gameNum           : gameLog.logInfo.result.gameNum,
             gameResult,
-            users,
             aggregations,
             gateStatusResult,
             groupGateLogs,
@@ -207,6 +213,54 @@ class RngSessionModel {
         rngSession.setValid(false);
         return rngSession;
       }
+    }
+
+    static getGateSubType(gateId, serviceId, gameLog) {
+      let gateSubType = null;
+      switch (serviceId) {
+        case '3979':
+          if (gameLog.logInfo.result.gameResultObj && gameLog.logInfo.result.gameResultObj.bonusResults) {
+            const listReward = gameLog.logInfo.result.gameResultObj.bonusResults;
+            const currentGateReward = listReward.find((gateReward) => {
+              return gateReward.gate === gateId;
+            });
+            if (currentGateReward) {
+              gateSubType = {
+                subType1: currentGateReward.multiple
+              }
+            }
+          }
+          break;
+        case '3996':
+          if (gameLog.logInfo.result.jackpotInfo) {
+            const listReward = gameLog.logInfo.result.jackpotInfo;
+            const currentGateReward = listReward.find((gateReward) => {
+              return gateReward.gateType == gateId;
+            });
+            if (currentGateReward) {
+              gateSubType = {
+                subType1: 'jackpot'
+              }
+            }
+          }
+          break;
+        case '3975':
+          if (gameLog.logInfo.result.history) {
+            const lastGateBonus = gameLog.logInfo.result.history.lastGateBonus
+            const gateBonusId = lastGateBonus && lastGateBonus.slice(0, lastGateBonus.indexOf(":")) || 'unknown';
+            const multiple = lastGateBonus && lastGateBonus.slice(lastGateBonus.indexOf(":")+1, lastGateBonus.length);
+            // gateId: number;  gateBonusId: string exx: gateId:44, gateBonusId:'44'
+            if (gateId == gateBonusId) {
+              gateSubType = {
+                subType1: multiple
+              }
+            }
+          }
+          break;
+        default:
+      }
+
+      return gateSubType;
     }
 
     setValid(isValid) {
