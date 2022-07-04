@@ -6,13 +6,14 @@ const logger = require('../../../../lib/logger');
 const telegram = require('../../../../lib/telegram');
 
 const FISH_SESSION_TYPE = {
-    LAZER               : 'lazer',
-    BOOM                : 'boom',
-    DRAGON              : 'dragon',
-    GOLDEN_TOAD         : 'golden-toad',
-    BULLET              : 'bullet',
-    GHOST_SHIP          : 'ghost-ship',
-    GOLDEN_TOAD_BULLET  : 'golden-toad-bullet'
+    LAZER                       : 'lazer',
+    BOOM                        : 'boom',
+    DRAGON                      : 'dragon',
+    GOLDEN_TOAD                 : 'golden-toad',
+    BULLET                      : 'bullet',
+    GHOST_SHIP                  : 'ghost-ship',
+    GOLDEN_TOAD_BULLET          : 'golden-toad-bullet',
+    GOLDEN_TOAD_BULLET_EXPIRE   : 'golden-toad-bullet-expire'
 };
 
 const FISH_TABLE_TYPE_MAPPING = {
@@ -83,12 +84,12 @@ const TYPE_GOLDEN_TOAD_ITEMS = {
     5: 'base-gem' // critical-jackpot
 }
 
-const GOLDEN_TOAD_BONUS_BULLET_LOG_TYPES = ['GoldenToadBullet','GoldenToadSkill','GoldenToadBulletExpire'];
+const GOLDEN_TOAD_BONUS_BULLET_LOG_TYPES = ['GoldenToadBullet','GoldenToadSkill'];
 const EXPIRE_LOG_TYPES = ['GoldenToadBulletExpire','skillExpire','GoldenToadSkillExpire', 'laserlaternTrungThuExpired'];
 const BOSS_LOG_TYPES = ['dragon','golden-toad']
 const SKILL_EXPIRE_LOG_TYPES = ['SkillExpire','GoldenToadSkillExpire'];
 const SKILL_LOG_TYPES = ['SkillResult','GoldenToadSkill', 'lanternTrungThuSkill'];
-const GOLDEN_TOAD_BONUS_LOG_TYPE = [...GOLDEN_TOAD_BONUS_BULLET_LOG_TYPES, 'GoldenToadSkillExpire'];
+const GOLDEN_TOAD_BONUS_LOG_TYPE = [...GOLDEN_TOAD_BONUS_BULLET_LOG_TYPES, 'GoldenToadSkillExpire', 'GoldenToadBulletExpire'];
 
 const FISH_WALLET_TYPE = {
     MAIN: 'main',
@@ -591,6 +592,11 @@ class FishResultModel {
       // golden toad (with jackpot)
       if (gameresult.requestType === 'GoldenToadInfo') {
         return FishResultModel.FISH_SESSION_TYPE.GOLDEN_TOAD;
+      }
+
+      // golden toad bullet expire
+      if(gameresult.requestType === 'GoldenToadBulletExpire') {
+          return FishResultModel.FISH_SESSION_TYPE.GOLDEN_TOAD_BULLET_EXPIRE;
       }
 
       // ghostShip
