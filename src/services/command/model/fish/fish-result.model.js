@@ -696,14 +696,20 @@ class FishResultModel {
           if (midAutumnLantern22.rewards && midAutumnLantern22.rewards.listItem) {
             midAutumnLantern22.rewards.listItem.forEach(itemRewardEvent => {
               let itemType = 'lantern-reward';
+              let unitAmount =  itemRewardEvent.payout || 0;
+              let amount = itemRewardEvent.payout || 0;
               if (ITEM_BONUS_LANTERN_MID_AUTUMN_22_SPIN_1998.includes(itemRewardEvent.itemKind)) {
                 itemType = 'lantern-reward-bonus';
+                if (itemRewardEvent.itemKind == 2) {
+                  unitAmount = 0;
+                  amount = 0;
+                }
               }
               itemRewards.push({
                 id: `lantern-reward-${midAutumnLantern22.lv}-${itemRewardEvent.itemKind}`,
                 type: itemType,
-                unitAmount: itemRewardEvent.payout || 0,
-                amount: itemRewardEvent.payout || 0,
+                unitAmount: unitAmount,
+                amount: amount,
                 count: itemRewardEvent.count || 1,
               });
             })
@@ -1088,11 +1094,13 @@ class FishResultModel {
                 })
                 
             }
-
+            
             // event 1998: Long den Trung Thu 2022.
+            let totalMidAutumnReward22Amount1998 = 0;
             if (isMidAutumnLantern22) {
               const itemRewardAutumnLartern22 = this.buildItermRewardMidtumnLarntern22(isMidAutumnLantern22, midAutumnLantern22);
               itemRewards = itemRewards.concat(itemRewardAutumnLartern22);
+              totalMidAutumnReward22Amount1998 = _.isEmpty(itemRewards) ? 0 : _.sumBy(itemRewards, 'amount');
             }
            
             const totalRewardAmount = _.isEmpty(itemRewards) ? 0 : _.sumBy(itemRewards, 'amount');
@@ -1100,7 +1108,8 @@ class FishResultModel {
                                 totalCoronaRewardAmount + 
                                 totalMidAutumnRewardAmount + 
                                 totalXmas21RewardAmount + 
-                                totalFiveFruitsRewardAmount;
+                                totalFiveFruitsRewardAmount +
+                                totalMidAutumnReward22Amount1998;
                                 
             winInfo.push({
                     betId,
