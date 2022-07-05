@@ -51,6 +51,10 @@ const Fish1996EventPoseidonChestResultModel = require('../command/model/fish-v1/
 
 const Fish1998EventLanternAutumnResultCommand = require('../command/model/fish/fish-event-1998-autumn-lantern-22.command');
 const Fish1998EventLanternAutumnResultModel = require('../command/model/fish/fish-event-1998-autumn-lantern-22.model');
+
+const Fish1990LanNguCommand = require('../command/model/fish/fish-1990-lanngu.command');
+const Fish1990LanNguModel = require('../command/model/fish/fish-1990-lanngu.model');
+
 const { LOG_TYPE } = require('../command/model/fish-v1/fish-result.model');
 
 const NB_PROCESS_MSG = config.NB_PROCESS_MSG || 50;
@@ -232,6 +236,14 @@ class FishMessageHandler extends MessageHandler {
                 this.commandManager.push(fishLanternCommand);
               }
             });
+          }
+
+          if (fishResultData.isLanNgu()) {
+            const fishLanNguModel = Fish1990LanNguModel.build(fishResultData, rawMsg);
+            const fishLanNguCommand = new Fish1990LanNguCommand({ data: fishLanNguModel });
+              if (fishLanNguCommand.isValid()) {
+                this.commandManager.push(fishLanNguCommand);
+              }
           }
 
           // fish result
