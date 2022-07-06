@@ -1447,7 +1447,6 @@ class FishResultModel {
 
       // GoldenToad Bullet Bonus
       if (gameresult.requestType === 'GoldenToadBullet') { 
-        const itemRewards = [];
         const winAmountByBet = _.get(gameresult, 'logInfo.result.winAmount', 0);
         const betId = _.get(gameresult, 'logInfo.result.betId');
         const type = FISH_SESSION_TYPE.GOLDEN_TOAD_BULLET;
@@ -1472,15 +1471,6 @@ class FishResultModel {
           goldenToadInfo : gameresult.logInfo.result.goldenToadInfo
         };
 
-        itemRewards.push({
-            id: `golden-toad-bonus-multiple`,
-            type: 'bullet',
-            bulletMultiple: goldenToadBulletInfo.mulg || 0,
-            unitAmount: 0,
-            amount: 0,
-            count: 1,
-        });
-
         winInfo.push({
             betId,
             type,
@@ -1490,7 +1480,8 @@ class FishResultModel {
             amount: winAmountByBet,
             totalAmount: winAmountByBet,
             fishCount: 1,
-            itemRewards,
+            payout: _.get(gameresult, 'logInfo.result.payout', 1),
+            multiple: goldenToadBulletInfo.mulg || 1,
         });
 
         // leader fish - fishes winInfo
@@ -1507,6 +1498,8 @@ class FishResultModel {
                     // winAmountByBet is include miniboss gold reward 
                     totalAmount: fish.winAmount || 0,
                     fishCount: 1,
+                    payout: _.get(fish.payout, 1),
+                    multiple: goldenToadBulletInfo.mulg || 1,
                 })
             });
         }
