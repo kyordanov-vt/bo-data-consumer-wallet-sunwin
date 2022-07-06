@@ -25,7 +25,7 @@ class Fish1990LanNguModel {
           type: {
             subType1: msg.tableType,
           }, 
-          winAmt: msg.winAmount,
+          winAmt: msg.metaData.winAmount || 0,
           metaData: {
             displayName: msg.displayName
           },

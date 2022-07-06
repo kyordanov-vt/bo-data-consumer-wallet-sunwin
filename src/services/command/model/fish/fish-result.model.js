@@ -1333,10 +1333,11 @@ class FishResultModel {
             };
             winInfo.push(itemWin);
           });
-          const totalWinAmount = _.sumBy(fishDied, 'winAmount');
-          if(totalWinAmount > 0){
+          const lannguBoss = fishDied.find(fish => fish.fishKind === SPECIAL_FISH.UNICORN && fish.winAmount > 0);
+          if(lannguBoss){
             metaData = {
               isUnicorn: true,
+              winAmount: lannguBoss.winAmount
             }
           }
         }
@@ -1382,8 +1383,11 @@ class FishResultModel {
             itemRewards,
             totalRewardAmount
           });
-          metaData = {
-            isUnicorn: true,
+          if(fishId === SPECIAL_FISH.UNICORN){
+            metaData = {
+              isUnicorn: true,
+              winAmount: winAmountByBet
+            }
           }
         }
       }
