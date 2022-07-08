@@ -242,7 +242,7 @@ class FishResultModel {
                 fishIds = [gameresult.logInfo.result.fishKind];
                 refFishId = gameresult.logInfo.result.fishKind;
               }
-          } else if (GOLDEN_TOAD_BONUS_LOG_TYPE.includes(sessionType)) {
+          } else if (GOLDEN_TOAD_BONUS_LOG_TYPE.includes(gameresult.requestType)) {
             fishIds = [gameresult.logInfo.result.fishKind];
             refFishId = SPECIAL_FISH.GOLDEN_TOAD;
           } else { // bullet and ghost ship
