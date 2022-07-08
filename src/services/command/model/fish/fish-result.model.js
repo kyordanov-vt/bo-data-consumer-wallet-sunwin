@@ -738,6 +738,19 @@ class FishResultModel {
         return itemRewards;
     }
 
+    buildActualBetInfo(gameresult, type) {
+        const fishId = _.get(gameresult, 'logInfo.result.fishKind');
+        const actualBetInfo = _.get(gameresult, 'logInfo.result.actualLogInfo', {});
+        return {
+            betId: actualBetInfo.betId,
+            type,
+            unitAmount: actualBetInfo.betAmt || 0,
+            amount: actualBetInfo.betAmt || 0,
+            fishId,
+            fishCount: 1,
+        }
+    }
+
     static getV1fields(gameresult) {
       const formatVersion = [gameresult.ver || 0, FishResultModel.FORMAT_VERSION].join('-');
       const betInfo = [];
@@ -1423,6 +1436,7 @@ class FishResultModel {
 
       // Golden Toad Jackpot
       if (gameresult.requestType === 'GoldenToadInfo') {
+        betInfo = [this.buildActualBetInfo(gameresult)];
         winInfo.push({
           betId: 0,
           subTypes: undefined,
@@ -1456,14 +1470,6 @@ class FishResultModel {
         const isLeaderFish = LEADER_FISH_IDS.includes(fishId);
         const fishes = _.get(gameresult, 'logInfo.result.fishes', [])
         
-        betInfo.push({
-            betId,
-            type,
-            unitAmount: _.get(gameresult, 'logInfo.result.betAmt'),
-            amount: _.get(gameresult, 'logInfo.result.betAmt'),
-            fishId,
-            fishCount: 1,
-          })
         // goldenToad Bullet
         const goldenToadBulletInfo =  _.get(gameresult, 'logInfo.result.goldenToadInfo', {});
         
@@ -1505,6 +1511,11 @@ class FishResultModel {
         }
       }
 
+
+      // update actual bet info
+      if(GOLDEN_TOAD_BONUS_LOG_TYPE.includes(gameresult.requestType)) {
+        betInfo = [this.buildActualBetInfo(gameresult)];
+      }
     
       return {
         formatVersion,
