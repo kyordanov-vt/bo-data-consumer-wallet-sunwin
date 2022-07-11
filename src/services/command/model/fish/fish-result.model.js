@@ -1189,7 +1189,7 @@ class FishResultModel {
                     // totalAmount: winAmountByBet + totalRewardAmount,
                     // winAmountByBet is include miniboss gold reward 
                     totalAmount: winAmountByBet + totalEventWin,
-                    fishCount: 1,
+                    fishCount: isGodlenToadWin ? 0 : 1,
                     itemRewards,
                     totalRewardAmount
               })
@@ -1482,18 +1482,21 @@ class FishResultModel {
           goldenToadInfo : gameresult.logInfo.result.goldenToadInfo
         };
 
-        winInfo.push({
-            betId,
-            type,
-            fishId,
-            fishStatus: _.get(gameresult, 'logInfo.result.status').toLowerCase(),
-            unitAmount: winAmountByBet,
-            amount: winAmountByBet,
-            totalAmount: winAmountByBet,
-            fishCount: 1,
-            payout: _.get(gameresult, 'logInfo.result.payout', 1),
-            multiple: goldenToadBulletInfo.mulg || 1,
-        });
+        if(winAmountByBet > 0) {
+            winInfo.push({
+                betId,
+                type,
+                fishId,
+                fishStatus: _.get(gameresult, 'logInfo.result.status').toLowerCase(),
+                unitAmount: winAmountByBet,
+                amount: winAmountByBet,
+                totalAmount: winAmountByBet,
+                fishCount: 1,
+                payout: _.get(gameresult, 'logInfo.result.payout', 1),
+                multiple: goldenToadBulletInfo.mulg || 1,
+            });
+        }
+
 
         // leader fish - fishes winInfo
         if(isLeaderFish && !_.isEmpty(fishes)) {
