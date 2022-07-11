@@ -718,9 +718,9 @@ class FishResultModel {
         return itemRewards;
     }
 
-    buildActualBetInfo(gameresult, type) {
+    static buildActualBetInfo(gameresult, type) {
         const fishId = _.get(gameresult, 'logInfo.result.fishKind');
-        const actualBetInfo = _.get(gameresult, 'logInfo.result.actualLogInfo', {});
+        const actualBetInfo = _.get(gameresult, 'logInfo.result.actualBetInfo', {});
         return {
             betId: actualBetInfo.betId,
             type,
@@ -1285,7 +1285,7 @@ class FishResultModel {
 
       // Golden Toad Jackpot
       if (gameresult.requestType === 'GoldenToadInfo') {
-        betInfo = [this.buildActualBetInfo(gameresult)];
+        betInfo.push(this.buildActualBetInfo(gameresult, 'bullet'));
         winInfo.push({
           betId: 0,
           subTypes: undefined,
@@ -1363,7 +1363,7 @@ class FishResultModel {
 
       // update actual bet info
       if(GOLDEN_TOAD_BONUS_LOG_TYPE.includes(gameresult.requestType)) {
-        betInfo = [this.buildActualBetInfo(gameresult)];
+        betInfo = [this.buildActualBetInfo(gameresult, 'golden-toad-bullet')];
       }
     
       return {
