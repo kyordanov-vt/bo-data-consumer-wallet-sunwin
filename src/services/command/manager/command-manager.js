@@ -138,6 +138,30 @@ class CommandManager {
         const errorData = [];
         const successCommands = [];
 
+        if (config.VALIDATE_COMMAND) {
+            const listCommandNotValid = commands.filter((command) => {
+                try {
+                    const isValid = command.validateData();
+                    if (!isValid) {
+                        logger.logInfo('validateData has invalid: %j', command.data);
+                    }
+                    return !isValid; // filter command not valid
+                } catch (error) {
+                    logger.logError(`%s validateData has error: %s`, this.name, error);
+                    logger.logInfo('validateData has error: %j', command.data);
+                    return false;
+                }
+            });
+
+            if (listCommandNotValid.length > 0) {
+                const teleMessage = listCommandNotValid.reduce((teleMessage, command) => {
+                    teleMessage += ('\n' + command.getKafkaId());
+                    return teleMessage;
+                }, '');
+                telegram.sendMessage(config.TELEGRAM_USER_ID, `BO consumer: validateData fail ${teleMessage}`);
+            }
+        }
+
         try {
             const bulkQueries = await Promise.all(commands.map((command) => command.execute()));
             const esBulks = _.flattenDeep(bulkQueries);

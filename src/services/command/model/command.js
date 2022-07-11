@@ -71,6 +71,9 @@ class Command {
         }
     }
 
+    validateData() {
+        return true;
+    }
 }
 
 Command.ERROR_PROCESS_TYPE = ERROR_PROCESS_TYPE;
