@@ -752,6 +752,19 @@ class FishResultModel {
         return itemRewards;
     }
 
+    static buildActualBetInfo(gameresult, type) {
+        const fishId = _.get(gameresult, 'logInfo.result.fishKind');
+        const actualBetInfo = _.get(gameresult, 'logInfo.result.actualBetInfo', {});
+        return {
+            betId: actualBetInfo.betId,
+            type,
+            unitAmount: actualBetInfo.betAmt || 0,
+            amount: actualBetInfo.betAmt || 0,
+            fishId,
+            fishCount: 1,
+        }
+    }
+
     static getV1fields(gameresult) {
       const formatVersion = [gameresult.ver || 0, FishResultModel.FORMAT_VERSION].join('-');
       const betInfo = [];
@@ -1502,7 +1515,13 @@ class FishResultModel {
             });
         }
       }
-    
+
+
+      // update actual bet info
+      if(GOLDEN_TOAD_BONUS_LOG_TYPE.includes(gameresult.requestType)) {
+        betInfo.push(this.buildActualBetInfo(gameresult, 'golden-toad-bullet'));
+      }
+      
       return {
         formatVersion,
         betInfo,
