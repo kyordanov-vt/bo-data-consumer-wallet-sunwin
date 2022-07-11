@@ -8,6 +8,8 @@ const telegram = require('../../../../lib/telegram');
 const FISH_SESSION_TYPE = {
     LAZER                       : 'lazer',
     BOOM                        : 'boom',
+    GOLDEN_TOAD_BOOM            : 'golden-toad-boom',
+    GOLDEN_TOAD_LAZER           : 'golden-toad-lazer',
     DRAGON                      : 'dragon',
     GOLDEN_TOAD                 : 'golden-toad',
     BULLET                      : 'bullet',
@@ -93,6 +95,7 @@ const BOSS_LOG_TYPES = ['dragon','golden-toad']
 const SKILL_EXPIRE_LOG_TYPES = ['SkillExpire','GoldenToadSkillExpire'];
 const SKILL_LOG_TYPES = ['SkillResult','GoldenToadSkill', 'lanternTrungThuSkill'];
 const GOLDEN_TOAD_BONUS_LOG_TYPE = [...GOLDEN_TOAD_BONUS_BULLET_LOG_TYPES, 'GoldenToadSkillExpire', 'GoldenToadBulletExpire'];
+const SESSION_TYPE_SKILL = [FISH_SESSION_TYPE.BOOM, FISH_SESSION_TYPE.LAZER, FISH_SESSION_TYPE.GOLDEN_TOAD_BOOM, FISH_SESSION_TYPE.GOLDEN_TOAD_BONUS_LOG_TYPE];
 
 const FISH_WALLET_TYPE = {
     MAIN: 'main',
@@ -243,7 +246,13 @@ class FishResultModel {
                 refFishId = gameresult.logInfo.result.fishKind;
               }
           } else if (GOLDEN_TOAD_BONUS_LOG_TYPE.includes(gameresult.requestType)) {
-            fishIds = [gameresult.logInfo.result.fishKind];
+            if(gameresult.requestType === 'GoldenToadSkill' && gameresult.logInfo.result.fishes) {
+                fishIds = gameresult.logInfo.result.fishes.map((fish) => {
+                    return fish.fishKind;
+                })
+            } else {
+                fishIds = [gameresult.logInfo.result.fishKind];
+            }
             refFishId = SPECIAL_FISH.GOLDEN_TOAD;
           } else { // bullet and ghost ship
               fishIds = [gameresult.logInfo.result.fishKind];
@@ -267,13 +276,13 @@ class FishResultModel {
                 betId: gameresult.logInfo.result.isKiller? FishResultModel.SPECIAL_BET.GHOST_SHIP_KILL : FishResultModel.SPECIAL_BET.GHOST_SHIP_CONTRIBUTE,
                 betAmount: 0
               }];
-            } else if (sessionType === FishResultModel.FISH_SESSION_TYPE.LAZER || sessionType === FishResultModel.FISH_SESSION_TYPE.BOOM) {
+            } else if (SESSION_TYPE_SKILL.includes(sessionType)) {
               if (gameresult.logInfo.result.fishes) {
                 winFishDetails = gameresult.logInfo.result.fishes
                 .filter( (fish) => {
                   return fish.winAmount > 0;
                 })
-                .map( (fish) => {
+                .map((fish) => {
                   return { 
                     fishId: fish.fishKind,
                     winAmount: fish.winAmount,
@@ -579,11 +588,13 @@ class FishResultModel {
       const isLazer = SKILL_EXPIRE_LOG_TYPES.includes(gameresult.requestType) || skillEffect && skillEffect.startsWith(FishResultModel.FISH_SESSION_TYPE.LAZER)
       // lazer
       if (isLazer) {
+        if(gameresult.requestType === 'GoldenToadSkill') return FishResultModel.FISH_SESSION_TYPE.GOLDEN_TOAD_LAZER;
         return FishResultModel.FISH_SESSION_TYPE.LAZER;
       } 
 
       // boom
       if (skillEffect && skillEffect.startsWith(FishResultModel.FISH_SESSION_TYPE.BOOM)) {
+          if(gameresult.requestType === 'GoldenToadSkill') return FishResultModel.FISH_SESSION_TYPE.GOLDEN_TOAD_BOOM;
         return FishResultModel.FISH_SESSION_TYPE.BOOM;
       }
 
@@ -739,19 +750,6 @@ class FishResultModel {
           }
         }
         return itemRewards;
-    }
-
-    static buildActualBetInfo(gameresult, type) {
-        const fishId = _.get(gameresult, 'logInfo.result.fishKind');
-        const actualBetInfo = _.get(gameresult, 'logInfo.result.actualBetInfo', {});
-        return {
-            betId: actualBetInfo.betId,
-            type,
-            unitAmount: actualBetInfo.betAmt || 0,
-            amount: actualBetInfo.betAmt || 0,
-            fishId,
-            fishCount: 1,
-        }
     }
 
     static getV1fields(gameresult) {
@@ -1208,25 +1206,15 @@ class FishResultModel {
       if(SKILL_LOG_TYPES.includes(gameresult.requestType)) {
         const itemRewards = [];
         const betId = _.get(gameresult, 'logInfo.result.skillBetId');
-        const type = _.get(gameresult, 'logInfo.result.skillEffect') === 'Lazer'? FISH_SESSION_TYPE.LAZER : FISH_SESSION_TYPE.BOOM;
+        let type = _.get(gameresult, 'logInfo.result.skillEffect') === 'Lazer'? FISH_SESSION_TYPE.LAZER : FISH_SESSION_TYPE.BOOM;
         let fishIdByType = type === FISH_SESSION_TYPE.LAZER? SPECIAL_FISH.LAZER : SPECIAL_FISH.BOOM;
         if(gameresult.requestType === 'GoldenToadSkill') {
             fishIdByType = type === FISH_SESSION_TYPE.LAZER? SPECIAL_BET.GOLDEN_TOAD_LAZER : SPECIAL_BET.GOLDEN_TOAD_BOOM;
             // goldenToad Bullet
-            const goldenToadBulletInfo =  _.get(gameresult, 'logInfo.result.goldenToadInfo', {});
-                    
+            type = _.get(gameresult, 'logInfo.result.skillEffect') === 'Lazer'? FISH_SESSION_TYPE.GOLDEN_TOAD_LAZER : FISH_SESSION_TYPE.GOLDEN_TOAD_BOOM;
             metaData = {
                 goldenToadInfo : gameresult.logInfo.result.goldenToadInfo
             };
-        
-            itemRewards.push({
-                id: `golden-toad-bonus-multiple`,
-                type: fishIdByType,
-                bulletMultiple: goldenToadBulletInfo.mulg || 0,
-                unitAmount: 0,
-                amount: 0,
-                count: 1,
-            });
         }
 
         if(gameresult.requestType === EVENT_TYPE.LANTERN_MID_AUTUMN_22_SKILL_1998) {
@@ -1271,8 +1259,10 @@ class FishResultModel {
                 fishCount: fishDied.length
             };
             if(gameresult.requestType === 'GoldenToadSkill') {
-                itemWin['itemRewards'] = itemRewards;
+                const goldenToadBulletInfo =  _.get(gameresult, 'logInfo.result.goldenToadInfo', {});
+                itemWin['multiple'] =  goldenToadBulletInfo.mulg || 1;
             }
+
 
             if(gameresult.requestType === 'UnicornSkill' && !_.isEmpty(fishDied[0].items)) {
               fishDied[0].items.forEach(item => {
@@ -1439,7 +1429,6 @@ class FishResultModel {
 
       // Golden Toad Jackpot
       if (gameresult.requestType === 'GoldenToadInfo') {
-        betInfo.push(this.buildActualBetInfo(gameresult, 'bullet'));
         winInfo.push({
           betId: 0,
           subTypes: undefined,
@@ -1512,12 +1501,6 @@ class FishResultModel {
                 })
             });
         }
-      }
-
-
-      // update actual bet info
-      if(GOLDEN_TOAD_BONUS_LOG_TYPE.includes(gameresult.requestType)) {
-        betInfo.push(this.buildActualBetInfo(gameresult, 'golden-toad-bullet'));
       }
     
       return {
