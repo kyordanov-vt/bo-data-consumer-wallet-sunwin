@@ -1514,7 +1514,7 @@ class FishResultModel {
 
       // update actual bet info
       if(GOLDEN_TOAD_BONUS_LOG_TYPE.includes(gameresult.requestType)) {
-        betInfo = [this.buildActualBetInfo(gameresult, 'golden-toad-bullet')];
+        betInfo.push(this.buildActualBetInfo(gameresult, 'golden-toad-bullet'));
       }
     
       return {
