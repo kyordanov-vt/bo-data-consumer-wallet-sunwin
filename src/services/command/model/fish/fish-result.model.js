@@ -149,7 +149,7 @@ class FishResultModel {
           let betAmount = 0; 
           let winAmount = 0;
         
-          let metaData = null;
+          let metaData = {};
           let totalDragonBall = null;
           let godzillaInfo = null;
 
@@ -395,10 +395,13 @@ class FishResultModel {
             };
           }
 
+          // jackpot
           if(!_.isEmpty(gameresult.logInfo.result.goldenToadInfo)) {
-            metaData = {
-                goldenToadInfo: gameresult.logInfo.result.goldenToadInfo
-            }
+            metaData['goldenToadInfo'] = gameresult.logInfo.result.goldenToadInfo;
+          }
+
+          if(!_.isEmpty(gameresult.logInfo.result.actualBetInfo)) {
+            metaData['actualBetInfo'] = gameresult.logInfo.result.actualBetInfo;
           }
         
           /* mini boss */
