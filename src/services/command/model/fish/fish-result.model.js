@@ -1333,21 +1333,24 @@ class FishResultModel {
       // skill Lan Ngu
       if(gameresult.requestType === LANNGU_SKILL_SESSION_TYPE){
         const betId = _.get(gameresult, 'logInfo.result.skillBetId', 0);
-        const fishKind = _.get(gameresult, 'logInfo.result.fishKind', 0);
         const skillBetAmount = _.get(gameresult, 'logInfo.result.skillBetAmount', 0);
         const fishes = _.get(gameresult, 'logInfo.result.fishes', []);
         const fishDied = fishes.filter( (aFish) => { // fish died (winAmount > 0)
           return aFish.winAmount > 0;
         })
 
-        betInfo.push({
-          betId: betId,
-          type: FISH_SESSION_TYPE.LAN_NGU_SKILL,
-          unitAmount: skillBetAmount,
-          amount: skillBetAmount,
-          fishId: fishKind,
-          fishCount: 1
-        })
+        if(fishes.length > 0){
+          fishes.forEach((fish) => {
+            betInfo.push({
+              betId: betId,
+              type: FISH_SESSION_TYPE.LAN_NGU_SKILL,
+              unitAmount: skillBetAmount,
+              amount: fish.betAmount,
+              fishId: fish.fishKind,
+              fishCount: 1
+            })
+          })
+        }
 
         if(fishDied.length){
           fishDied.forEach((fish) => {
