@@ -1326,18 +1326,27 @@ class FishResultModel {
           return aFish.winAmount > 0;
         })
 
-        if(skillBetAmount){
-          betInfo.push({
-            betId: betId,
-            type: FISH_SESSION_TYPE.LAN_NGU_SKILL,
-            unitAmount: skillBetAmount,
-            amount: skillBetAmount,
-            fishId: fishKind,
-            fishCount: 1
-          })
-        }
+        betInfo.push({
+          betId: betId,
+          type: FISH_SESSION_TYPE.LAN_NGU_SKILL,
+          unitAmount: skillBetAmount,
+          amount: skillBetAmount,
+          fishId: fishKind,
+          fishCount: 1
+        })
+
         if(fishDied.length){
           fishDied.forEach((fish) => {
+            const itemRewards = (fish.items || []).map(item=>{
+              return {
+                id: item.id,
+                type: item.type,
+                unitAmount: item.unitAmount || 0,
+                amount: item.amount || 0,
+                count: item.count || 1,
+                bulletMultiple: item.totalBullet || 0,
+              }
+            });
             const itemWin = {
               betId,
               type: FISH_SESSION_TYPE.LAN_NGU_SKILL,
@@ -1348,7 +1357,7 @@ class FishResultModel {
               totalAmount: fish.winAmount,
               count: 1,
               fishCount: 1,
-              itemRewards: fish.items,
+              itemRewards: itemRewards,
             };
             winInfo.push(itemWin);
           });
