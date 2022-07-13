@@ -17,7 +17,6 @@ const FISH_SESSION_TYPE = {
     GOLDEN_TOAD_BULLET          : 'golden-toad-bullet',
     GOLDEN_TOAD_BULLET_EXPIRE   : 'golden-toad-bullet-expire',
     LAN_NGU_BULLET  : 'crystal-unicorn',
-    LAN_NGU_SKILL  : 'unicorn-skill',
 };
 
 const FISH_TABLE_TYPE_MAPPING = {
@@ -339,6 +338,21 @@ class FishResultModel {
                   betId: gameresult.logInfo.result.betId,
                   betAmount: gameresult.logInfo.result.betAmt
                 }];
+              }
+            } else if (gameresult.requestType === LANNGU_SKILL_SESSION_TYPE) {
+              const fishes = _.get(gameresult, 'logInfo.result.fishes', []);
+              if (fishes.length > 0) {
+                winFishDetails = fishes.filter( (fish) => {
+                  return fish.winAmount > 0;
+                })
+                .map((fish) => {
+                  return { 
+                    fishId: fish.fishKind,
+                    winAmount: fish.winAmount,
+                    betId: sessionType,
+                    betAmount: fish.betAmount
+                  }
+                });
               }
             }
             else {
@@ -1334,6 +1348,7 @@ class FishResultModel {
       if(gameresult.requestType === LANNGU_SKILL_SESSION_TYPE){
         const betId = _.get(gameresult, 'logInfo.result.skillBetId', 0);
         const skillBetAmount = _.get(gameresult, 'logInfo.result.skillBetAmount', 0);
+        const skillEffect = _.get(gameresult, 'logInfo.result.skillEffect', '').toLowerCase();
         const fishes = _.get(gameresult, 'logInfo.result.fishes', []);
         const fishDied = fishes.filter( (aFish) => { // fish died (winAmount > 0)
           return aFish.winAmount > 0;
@@ -1343,7 +1358,7 @@ class FishResultModel {
           fishes.forEach((fish) => {
             betInfo.push({
               betId: betId,
-              type: FISH_SESSION_TYPE.LAN_NGU_SKILL,
+              type: skillEffect,
               unitAmount: skillBetAmount,
               amount: fish.betAmount,
               fishId: fish.fishKind,
@@ -1366,7 +1381,7 @@ class FishResultModel {
             });
             const itemWin = {
               betId,
-              type: FISH_SESSION_TYPE.LAN_NGU_SKILL,
+              type: skillEffect,
               fishId: fish.fishKind,
               fishStatus: 'win',
               unitAmount: fish.winAmount,
