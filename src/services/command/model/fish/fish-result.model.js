@@ -1242,14 +1242,14 @@ class FishResultModel {
 
         const groupedByFish = _.groupBy(_.get(gameresult, "logInfo.result.fishes", []), "fishKind");
         const fishIds = Object.keys(groupedByFish);
-
+        const skillBetAmount = _.get(gameresult, 'logInfo.result.skillBetAmount');
 
         fishIds.forEach((fishId) => {
           const data = groupedByFish[fishId];
           betInfo.push({
             betId: betId,
             type: type,
-            unitAmount: _.get(gameresult, 'logInfo.result.skillBetAmount'),
+            unitAmount: skillBetAmount,
             amount: 0,
             fishId,
             fishCount: data.length
@@ -1265,7 +1265,8 @@ class FishResultModel {
                 type,
                 fishId,
                 fishStatus: 'win',
-                unitAmount: fishDied[0].winAmount,
+                unitAmount: fishDied[0].payout * skillBetAmount,
+                payout: fishDied[0].payout,
                 amount: amount,
                 totalAmount: amount,
                 count: 1,
