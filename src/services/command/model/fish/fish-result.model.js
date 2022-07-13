@@ -341,6 +341,7 @@ class FishResultModel {
               }
             } else if (gameresult.requestType === LANNGU_SKILL_SESSION_TYPE) {
               const fishes = _.get(gameresult, 'logInfo.result.fishes', []);
+              const skillBetId = _.get(gameresult, 'logInfo.result.skillBetId', 0);
               if (fishes.length > 0) {
                 winFishDetails = fishes.filter( (fish) => {
                   return fish.winAmount > 0;
@@ -349,7 +350,7 @@ class FishResultModel {
                   return { 
                     fishId: fish.fishKind,
                     winAmount: fish.winAmount,
-                    betId: sessionType,
+                    betId: skillBetId,
                     betAmount: fish.betAmount
                   }
                 });
