@@ -1528,7 +1528,8 @@ class FishResultModel {
         
         // goldenToad Bullet
         const goldenToadBulletInfo =  _.get(gameresult, 'logInfo.result.goldenToadInfo', {});
-        
+        const actualBetInfo = _.get(gameresult, 'logInfo.result.actualBetInfo', {});
+        const payout = _.get(gameresult, 'logInfo.result.payout', 1)
         metaData = {
           goldenToadInfo : gameresult.logInfo.result.goldenToadInfo
         };
@@ -1539,11 +1540,11 @@ class FishResultModel {
                 type,
                 fishId,
                 fishStatus: _.get(gameresult, 'logInfo.result.status').toLowerCase(),
-                unitAmount: winAmountByBet,
+                unitAmount: payout * (actualBetInfo.betAmount || 0),
                 amount: winAmountByBet,
                 totalAmount: winAmountByBet,
                 fishCount: 1,
-                payout: _.get(gameresult, 'logInfo.result.payout', 1),
+                payout,
                 multiple: goldenToadBulletInfo.mulg || 1,
             });
         }
@@ -1557,7 +1558,7 @@ class FishResultModel {
                     type: 'leader-fish',
                     fishId: fish.fishKind,
                     fishStatus: _.get(gameresult, 'logInfo.result.status').toLowerCase(),
-                    unitAmount: fish.winAmount || 0,
+                    unitAmount: _.get(fish, 'payout', 1) * _.get(actualBetInfo, 'betAmount', 0),
                     amount: fish.winAmount || 0,
                     // totalAmount: winAmountByBet + totalRewardAmount,
                     // winAmountByBet is include miniboss gold reward 
