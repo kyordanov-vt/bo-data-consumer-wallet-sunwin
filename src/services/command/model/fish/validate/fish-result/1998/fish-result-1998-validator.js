@@ -1,6 +1,12 @@
 
 const TITLE_ERROR = '[ERROR-LOG] 1998';
-
+const FISH_SESSION_TYPE_SKILL = {
+    NORMAL: 'normal',
+    LAZER: 'lazer',
+    BOOM: 'boom',
+    FIRE_STORM: 'fire-storm',
+    FIRE_STORM_BULLET: 'fire-storm-bullet',
+};
 const fishIdCurrent = ['1998-event-lantern-trung-thu-2022', 'dap-nieu', '27', '30', '31', '32', '43', 'lazer', 'boom'];
 for (let i =1; i<= 25; i++) {
     fishIdCurrent.push(i.toString());
@@ -102,57 +108,117 @@ class FishResult1998Validator {
     static checkLogicWinInfo(fishResult) {
         const winInfo = fishResult.winInfo
         if (winInfo) {
-            const totalAmount = winInfo.reduce((totalBullet, winInfo) => {
-                if( winInfo.type == 'bullet' || winInfo.type == 'lazer' || winInfo.type == 'boom') {
-                    return totalBullet + winInfo.totalAmount;
-                }
-                return totalBullet;
-            }, 0)
-            // Check logic totalAmount winInfo with totalAmount in log
-            if (totalAmount != fishResult.winAmount) {
-                throw new Error(`${TITLE_ERROR} Missing logic winInfo, diff  winAmount and  winInfo.totalAmount  in log: \n ${JSON.stringify(fishResult)}`);
-            }
-            winInfo.forEach( itemWin =>{
-                const totalRewardAmount = itemWin.totalRewardAmount || 0;
-                const amount = itemWin.amount || 0;
-                const itemRewards = itemWin.itemRewards || [];
-                // Check logic totalAmount itemWin with totalRewardAmount+amount
-                if(itemWin.totalAmount != (totalRewardAmount+amount)) {
-                    throw new Error(`${TITLE_ERROR} Missing logic winInfo, diff winInfo(totalRewardAmount+amount) and  winInfo.totalAmount  in log: \n ${JSON.stringify(fishResult)}`);
-                }
-                let totalRewardAmountCurrent = 0;
-                if (itemRewards) {
-                    for (let index = 0; index < itemRewards.length; index++) {
-                        const item = itemRewards[index];
-                        if (item.count <=0 ) {
-                            throw new Error(`${TITLE_ERROR} Missing logic winInfo.itemRewards, diff  itemRewards.count <= 0  in log: \n ${JSON.stringify(fishResult)}`);
-                        }   
-                        if (item.unitAmount <0 ) {
-                            throw new Error(`${TITLE_ERROR} Missing logic winInfo.itemRewards, diff  itemRewards.unitAmount < 0  in log: \n ${JSON.stringify(fishResult)}`);
-                        }  
-                        if (item.amount <0 ) {
-                            throw new Error(`${TITLE_ERROR} Missing logic winInfo.itemRewards, diff  itemRewards.amount < 0  in log: \n ${JSON.stringify(fishResult)}`);
-                        }
-                        totalRewardAmountCurrent +=  item.amount || 0;                 
+            if (fishResult.sessionType === 'bullet') {
+                const totalAmount = winInfo.reduce((totalBullet, winInfo) => {
+                    if( winInfo.type == 'bullet' || winInfo.type == 'lazer' || winInfo.type == 'boom') {
+                        return totalBullet + winInfo.totalAmount;
                     }
+                    return totalBullet;
+                }, 0)
+                // Check logic totalAmount winInfo with totalAmount in log
+                if (totalAmount != fishResult.winAmount) {
+                    throw new Error(`${TITLE_ERROR} Missing logic winInfo, diff  winAmount and  winInfo.totalAmount  in log: \n ${JSON.stringify(fishResult)}`);
                 }
-                
-                if (itemWin.fishStatus === 'lose' && itemWin.amount > 0) {
-                    throw new Error(`${TITLE_ERROR} Missing logic, Session lose but winloss(${fishResult.winloss}) > 0 in log: \n ${JSON.stringify(fishResult)}`);
+                winInfo.forEach( itemWin =>{
+                    const totalRewardAmount = itemWin.totalRewardAmount || 0;
+                    const amount = itemWin.amount || 0;
+                    const itemRewards = itemWin.itemRewards || [];
+                    // Check logic totalAmount itemWin with totalRewardAmount+amount
+                    if(itemWin.totalAmount != (totalRewardAmount+amount)) {
+                        throw new Error(`${TITLE_ERROR} Missing logic winInfo, diff winInfo(totalRewardAmount+amount) and  winInfo.totalAmount  in log: \n ${JSON.stringify(fishResult)}`);
+                    }
+                    let totalRewardAmountCurrent = 0;
+                    if (itemRewards) {
+                        for (let index = 0; index < itemRewards.length; index++) {
+                            const item = itemRewards[index];
+                            if (item.count <=0 ) {
+                                throw new Error(`${TITLE_ERROR} Missing logic winInfo.itemRewards, diff  itemRewards.count <= 0  in log: \n ${JSON.stringify(fishResult)}`);
+                            }   
+                            if (item.unitAmount <0 ) {
+                                throw new Error(`${TITLE_ERROR} Missing logic winInfo.itemRewards, diff  itemRewards.unitAmount < 0  in log: \n ${JSON.stringify(fishResult)}`);
+                            }  
+                            if (item.amount <0 ) {
+                                throw new Error(`${TITLE_ERROR} Missing logic winInfo.itemRewards, diff  itemRewards.amount < 0  in log: \n ${JSON.stringify(fishResult)}`);
+                            }
+                            totalRewardAmountCurrent +=  item.amount || 0;                 
+                        }
+                    }
+                    
+                    if (itemWin.fishStatus === 'lose' && itemWin.amount > 0) {
+                        throw new Error(`${TITLE_ERROR} Missing logic, Session lose but winloss(${fishResult.winloss}) > 0 in log: \n ${JSON.stringify(fishResult)}`);
+                    }
+            
+                    if (itemWin.fishStatus === 'win' && itemWin.amount < 0) {
+                        throw new Error(`${TITLE_ERROR} Missing logic, Session won but winloss(${fishResult.winloss}) < 0 in log: \n ${JSON.stringify(fishResult)}`);
+                    }
+            
+                    if (itemWin.fishStatus === 'draw' && itemWin.amount != 0) {
+                        throw new Error(`${TITLE_ERROR} Missing logic, Session won but winloss(${fishResult.winloss}) != 0 in log: \n ${JSON.stringify(fishResult)}`);
+                    }
+                    
+                    if (totalRewardAmountCurrent != totalRewardAmount) {
+                        throw new Error(`${TITLE_ERROR} Missing logic totalRewardAmount, diff  itemRewards.amount   in log: \n ${JSON.stringify(fishResult)}`);
+                    }
+                });
+            }
+
+            if (FISH_SESSION_TYPE_SKILL[fishResult.sessionType]) {
+                const totalAmount = winInfo.reduce((totalBullet, winInfo) => {
+                    if(FISH_SESSION_TYPE_SKILL[winInfo.type]) {
+                        return totalBullet + winInfo.totalAmount;
+                    }
+                    return totalBullet;
+                }, 0)
+                // Check logic totalAmount winInfo with totalAmount in log
+                if (totalAmount != fishResult.winAmount) {
+                    throw new Error(`${TITLE_ERROR} Missing logic winInfo, diff  winAmount and  winInfo.totalAmount  in log: \n ${JSON.stringify(fishResult)}`);
                 }
-        
-                if (itemWin.fishStatus === 'win' && itemWin.amount < 0) {
-                    throw new Error(`${TITLE_ERROR} Missing logic, Session won but winloss(${fishResult.winloss}) < 0 in log: \n ${JSON.stringify(fishResult)}`);
-                }
-        
-                if (itemWin.fishStatus === 'draw' && itemWin.amount != 0) {
-                    throw new Error(`${TITLE_ERROR} Missing logic, Session won but winloss(${fishResult.winloss}) != 0 in log: \n ${JSON.stringify(fishResult)}`);
-                }
-                
-                if (totalRewardAmountCurrent != totalRewardAmount) {
-                    throw new Error(`${TITLE_ERROR} Missing logic totalRewardAmount, diff  itemRewards.amount   in log: \n ${JSON.stringify(fishResult)}`);
-                }
-            });
+                winInfo.forEach( itemWin =>{
+                    const totalRewardAmount = itemWin.totalRewardAmount || 0;
+                    const amount = itemWin.amount || 0;
+                    const itemRewards = itemWin.itemRewards || [];
+                    // Check logic totalAmount itemWin with totalRewardAmount+amount
+                    if(itemWin.totalAmount != (totalRewardAmount+amount)) {
+                        throw new Error(`${TITLE_ERROR} Missing logic winInfo, diff winInfo(totalRewardAmount+amount) and  winInfo.totalAmount  in log: \n ${JSON.stringify(fishResult)}`);
+                    }
+                    let totalRewardAmountCurrent = 0;
+
+                    if (itemRewards) {
+                        for (let index = 0; index < itemRewards.length; index++) {
+                            const item = itemRewards[index];
+                            if (item.count <= 0 ) {
+                                throw new Error(`${TITLE_ERROR} Missing logic winInfo.itemRewards, diff  itemRewards.count <= 0  in log: \n ${JSON.stringify(fishResult)}`);
+                            }   
+                            if (item.unitAmount < 0 ) {
+                                throw new Error(`${TITLE_ERROR} Missing logic winInfo.itemRewards, diff  itemRewards.unitAmount < 0  in log: \n ${JSON.stringify(fishResult)}`);
+                            }  
+                            if (item.amount < 0 ) {
+                                throw new Error(`${TITLE_ERROR} Missing logic winInfo.itemRewards, diff  itemRewards.amount < 0  in log: \n ${JSON.stringify(fishResult)}`);
+                            }
+                            if (item.type != 'bullet') {
+                                totalRewardAmountCurrent +=  item.amount || 0;                 
+                            }
+                        }
+                    }
+                    
+                    if (itemWin.fishStatus === 'lose' && itemWin.amount > 0) {
+                        throw new Error(`${TITLE_ERROR} Missing logic, Session lose but winloss(${fishResult.winloss}) > 0 in log: \n ${JSON.stringify(fishResult)}`);
+                    }
+            
+                    if (itemWin.fishStatus === 'win' && itemWin.amount < 0) {
+                        throw new Error(`${TITLE_ERROR} Missing logic, Session won but winloss(${fishResult.winloss}) < 0 in log: \n ${JSON.stringify(fishResult)}`);
+                    }
+            
+                    if (itemWin.fishStatus === 'draw' && itemWin.amount != 0) {
+                        throw new Error(`${TITLE_ERROR} Missing logic, Session won but winloss(${fishResult.winloss}) != 0 in log: \n ${JSON.stringify(fishResult)}`);
+                    }
+                    
+                    if (totalRewardAmountCurrent != totalRewardAmount) {
+                        throw new Error(`${TITLE_ERROR} Missing logic totalRewardAmount, diff  itemRewards.amount   in log: \n ${JSON.stringify(fishResult)}`);
+                    }
+                });
+            }
+
             
         }
     }
