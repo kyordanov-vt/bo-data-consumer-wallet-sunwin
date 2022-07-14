@@ -41,7 +41,9 @@ class FishResult1998Validator {
          * Mõi log đều phải có betInfo và betInfo không rỗng
         */
         if (!fishResult.betInfo || (fishResult.betInfo && fishResult.betInfo.length === 0)) {
-            throw new Error(`${TITLE_ERROR} Missing betInfo in log: \n ${JSON.stringify(fishResult)}`);
+            if (fishResult.sessionType != "dragon") {
+                throw new Error(`${TITLE_ERROR} Missing betInfo in log: \n ${JSON.stringify(fishResult)}`);
+            }
         } 
         
     }
@@ -77,13 +79,14 @@ class FishResult1998Validator {
                 const itemWinInfo = winInfo[indexWinInfo];
                 if (itemWinInfo.itemRewards) {
                     for (let index = 0; index < itemWinInfo.itemRewards.length; index++) {
+                        const itemReward = itemWinInfo.itemRewards[index];
                         if(itemReward.id && itemReward.id.includes('lantern-reward-6')) {
-                            if (itemReward.amount <= 1000000 && fishResult.tableType === 'vip' ) {
+                            if (itemReward.amount < 1000000 && fishResult.tableType === 'vip' ) {
                                 if(itemReward.amount != 0 || (itemReward.amount == 0  && itemReward.type !='lantern-reward-bonus' ) ) {
                                     throw new Error(`${TITLE_ERROR} table:${fishResult.tableType} have bonus not matching  in log: \n ${JSON.stringify(fishResult)}`);
                                 }
                             }
-                            if (itemReward.amount <= 100000 && fishResult.tableType === 'normal' ) {
+                            if (itemReward.amount < 100000 && fishResult.tableType === 'normal' ) {
                                 if(itemReward.amount != 0 || (itemReward.amount == 0  && itemReward.type !='lantern-reward-bonus' ) ) {
                                     throw new Error(`${TITLE_ERROR} table:${fishResult.tableType} have bonus not matching  in log: \n ${JSON.stringify(fishResult)}`);
                                 }
