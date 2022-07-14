@@ -531,6 +531,14 @@ class FishResultModel {
               }, winAmount)
           }
           
+          // 1998 lantern-22 event
+          const midAutumnLantern22 = _.get(gameresult, 'logInfo.result.lanternTrungThuEvent', {});
+          const isMidAutumnLantern22 = !_.isEmpty(midAutumnLantern22);
+          if(isMidAutumnLantern22 && gameresult.internal === '1998') {
+              const itemRewardAutumnLartern22 = this.buildItermRewardMidtumnLarntern22(isMidAutumnLantern22, midAutumnLantern22);
+              const totalMidAutumnReward22Amount1998 = _.isEmpty(itemRewardAutumnLartern22) ? 0 : _.sumBy(itemRewardAutumnLartern22, 'amount') || 0;
+              winAmount +=  totalMidAutumnReward22Amount1998;
+          }
           let winloss = (winAmount - betAmount) || 0;
           /* session status */
           sessionStatus = winloss > 0   ? 'win'  : sessionStatus;
