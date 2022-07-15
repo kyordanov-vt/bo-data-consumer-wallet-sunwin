@@ -155,7 +155,7 @@ class CommandManager {
 
             if (listCommandNotValid.length > 0) {
                 const teleMessage = listCommandNotValid.reduce((teleMessage, command) => {
-                    teleMessage += ('\n' + command.getKafkaId());
+                    teleMessage += ('\n' + command.getKafkaId() + ' - ' + command.getCommandName());
                     return teleMessage;
                 }, '');
                 telegram.sendMessage(config.TELEGRAM_USER_ID, `BO consumer: validateData fail ${teleMessage}`);

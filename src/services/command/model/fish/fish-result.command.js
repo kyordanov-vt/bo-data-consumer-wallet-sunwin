@@ -44,6 +44,11 @@ class FishResultCommand extends Command {
     validateData() {
         return FishResultValidator.validate(this.data);
     }
+
+    getCommandName() {
+        const fishResult = _.get(this, 'data.msg', {});
+        return 'FishResultCommand-' + fishResult.serviceId;
+    }
 }
 
 module.exports = FishResultCommand;
