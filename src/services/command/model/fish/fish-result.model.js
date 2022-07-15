@@ -1154,6 +1154,7 @@ class FishResultModel {
             }
 
             // goldenToad Win
+            let totalGoldenToadWinAmount = 0;
             if(isGodlenToadWin) {
                 goldenToadItems.forEach(item => {
                     //kill toad critical-jackpot-bonusBullet
@@ -1181,6 +1182,8 @@ class FishResultModel {
                         amount: item.amount || 0,
                         count: 1,
                     });
+
+                    totalGoldenToadWinAmount += item.amount;
                 })
                 
             }
@@ -1215,7 +1218,8 @@ class FishResultModel {
                                 totalMidAutumnRewardAmount + 
                                 totalXmas21RewardAmount + 
                                 totalFiveFruitsRewardAmount +
-                                totalMidAutumnReward22Amount1998;
+                                totalMidAutumnReward22Amount1998 +
+                                totalGoldenToadWinAmount;
                                 
             winInfo.push({
                     betId,
