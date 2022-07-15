@@ -1540,7 +1540,7 @@ class FishResultModel {
                 type,
                 fishId,
                 fishStatus: _.get(gameresult, 'logInfo.result.status').toLowerCase(),
-                unitAmount: payout * (actualBetInfo.betAmount || 0),
+                unitAmount: payout * (actualBetInfo.betAmt || 0),
                 amount: winAmountByBet,
                 totalAmount: winAmountByBet,
                 fishCount: 1,
@@ -1558,7 +1558,7 @@ class FishResultModel {
                     type: 'leader-fish',
                     fishId: fish.fishKind,
                     fishStatus: _.get(gameresult, 'logInfo.result.status').toLowerCase(),
-                    unitAmount: _.get(fish, 'payout', 1) * _.get(actualBetInfo, 'betAmount', 0),
+                    unitAmount: _.get(fish, 'payout', 1) * _.get(actualBetInfo, 'betAmt', 0),
                     amount: fish.winAmount || 0,
                     // totalAmount: winAmountByBet + totalRewardAmount,
                     // winAmountByBet is include miniboss gold reward 
