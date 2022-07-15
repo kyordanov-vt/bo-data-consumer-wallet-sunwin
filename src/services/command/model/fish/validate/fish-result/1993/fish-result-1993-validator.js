@@ -1,4 +1,3 @@
-
 const _ = require('lodash');
 
 const TITLE_ERROR = '[ERROR-LOG] 1993';
@@ -20,7 +19,7 @@ const BOSS_ID = {
   DRAGON: 32,
 };
 
-const BOSS_SESSION_TYPE = ['golden-toad','dragon']
+const BOSS_SESSION_TYPE = ['golden-toad', 'dragon'];
 
 class FishResult1993Validator {
   static validate(fishResult) {
@@ -49,7 +48,10 @@ class FishResult1993Validator {
      * Kiểm tra BetInfo
      * Mõi log đều phải có betInfo và betInfo không rỗng, trừ log jackpot
      */
-    if (!BOSS_SESSION_TYPE.includes(fishResult.sessionType) && (!fishResult.betInfo || (fishResult.betInfo && fishResult.betInfo.length === 0))) {
+    if (
+      !BOSS_SESSION_TYPE.includes(fishResult.sessionType) &&
+      (!fishResult.betInfo || (fishResult.betInfo && fishResult.betInfo.length === 0))
+    ) {
       throw new Error(`${TITLE_ERROR} Missing betInfo in log: \n ${JSON.stringify(fishResult)}`);
     }
   }
@@ -344,9 +346,11 @@ class FishResult1993Validator {
           case GOLDEN_TOAD_SESSION_TYPE.GOLDEN_TOAD:
             break;
           case GOLDEN_TOAD_SESSION_TYPE.GOLDEN_TOAD_BULLET:
+            checkWinInfo_GoldenToad(fishResult, fishResult.winInfo);
+            break;
           case GOLDEN_TOAD_SESSION_TYPE.GOLDEN_TOAD_BOOM:
           case GOLDEN_TOAD_SESSION_TYPE.GOLDEN_TOAD_LAZER:
-            checkWinInfo_GoldenToad(fishResult, fishResult.winInfo);
+            checkWinInfo_GoldenToad_Skill(fishResult, fishResult.winInfo);
             break;
           default:
             break;
@@ -359,6 +363,18 @@ class FishResult1993Validator {
 function checkWinInfo_GoldenToad(fishResult, winInfo) {
   winInfo.forEach((win) => {
     if (!win.multiple || win.amount != win.unitAmount * win.multiple) {
+      throw new Error(
+        `${TITLE_ERROR} Wrong, missing multiple or amount not match logic wrong in log: \n ${JSON.stringify(
+          fishResult
+        )}`
+      );
+    }
+  });
+}
+
+function checkWinInfo_GoldenToad_Skill(fishResult, winInfo) {
+  winInfo.forEach((win) => {
+    if (!win.multiple || win.amount != win.unitAmount * win.multiple * win.fishCount) {
       throw new Error(
         `${TITLE_ERROR} Wrong, missing multiple or amount not match logic wrong in log: \n ${JSON.stringify(
           fishResult
