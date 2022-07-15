@@ -1,3 +1,6 @@
+
+const _ = require('lodash');
+
 const TITLE_ERROR = '[ERROR-LOG] 1993';
 
 const GOLDEN_TOAD_SESSION_TYPE = {
@@ -272,12 +275,12 @@ class FishResult1993Validator {
    *  + 2.3: cá leader
    * 3. logic expire đạn thiềm thừ
    */
-  static checkLogicGoldenToadBoss(fishResult, betAmount, c) {
+  static checkLogicGoldenToadBoss(fishResult, betAmount, winAmount) {
     const ITEM_ID_GOLDEN_TOAD = [1, 2, 3, 4, 5];
-
+    const LIST_SESSION_TYPES = Object.values(GOLDEN_TOAD_SESSION_TYPE);
     // Nếu là log thiềm thừ thì refFishId tất cả phải bằng Id thiềm thừ (64)
     if (
-      GOLDEN_TOAD_SESSION_TYPE.includes(fishResult.sessionType) &&
+      LIST_SESSION_TYPES.includes(fishResult.sessionType) &&
       fishResult.refFishId != BOSS_ID.GOLDEN_TOAD
     ) {
       throw new Error(
@@ -323,7 +326,7 @@ class FishResult1993Validator {
 
     // 2. Log đạn thiềm thừ
     // Phải có bet = 0
-    if (GOLDEN_TOAD_SESSION_TYPE.includes(fishResult.sessionType)) {
+    if (LIST_SESSION_TYPES.includes(fishResult.sessionType)) {
       if (fishResult.betAmount != 0) {
         throw new Error(
           `${TITLE_ERROR} Wrong logic,betAmount must = 0 in refFishId goldenToad(${
@@ -341,7 +344,7 @@ class FishResult1993Validator {
           case GOLDEN_TOAD_SESSION_TYPE.GOLDEN_TOAD_BULLET:
           case GOLDEN_TOAD_SESSION_TYPE.GOLDEN_TOAD_BOOM:
           case GOLDEN_TOAD_SESSION_TYPE.GOLDEN_TOAD_LAZER:
-            checkWinInfo_GoldenToad();
+            checkWinInfo_GoldenToad(fishResult.winInfo);
             break;
           default:
             break;
