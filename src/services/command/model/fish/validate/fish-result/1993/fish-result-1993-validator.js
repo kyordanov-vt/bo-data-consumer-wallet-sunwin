@@ -20,6 +20,8 @@ const BOSS_ID = {
   DRAGON: 32,
 };
 
+const BOSS_SESSION_TYPE = ['golden-toad','dragon']
+
 class FishResult1993Validator {
   static validate(fishResult) {
     try {
@@ -47,7 +49,7 @@ class FishResult1993Validator {
      * Kiểm tra BetInfo
      * Mõi log đều phải có betInfo và betInfo không rỗng, trừ log jackpot
      */
-    if (fishResult.sessionType != 'golden-toad' && (!fishResult.betInfo || (fishResult.betInfo && fishResult.betInfo.length === 0))) {
+    if (!BOSS_SESSION_TYPE.includes(fishResult.sessionType) && (!fishResult.betInfo || (fishResult.betInfo && fishResult.betInfo.length === 0))) {
       throw new Error(`${TITLE_ERROR} Missing betInfo in log: \n ${JSON.stringify(fishResult)}`);
     }
   }
