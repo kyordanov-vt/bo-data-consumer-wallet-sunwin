@@ -45,9 +45,9 @@ class FishResult1993Validator {
 
     /**
      * Kiểm tra BetInfo
-     * Mõi log đều phải có betInfo và betInfo không rỗng
+     * Mõi log đều phải có betInfo và betInfo không rỗng, trừ log jackpot
      */
-    if (!fishResult.betInfo || (fishResult.betInfo && fishResult.betInfo.length === 0)) {
+    if (fishResult.sessionType != 'golden-toad' && (!fishResult.betInfo || (fishResult.betInfo && fishResult.betInfo.length === 0))) {
       throw new Error(`${TITLE_ERROR} Missing betInfo in log: \n ${JSON.stringify(fishResult)}`);
     }
   }
