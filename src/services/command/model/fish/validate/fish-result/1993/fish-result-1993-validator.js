@@ -344,7 +344,7 @@ class FishResult1993Validator {
           case GOLDEN_TOAD_SESSION_TYPE.GOLDEN_TOAD_BULLET:
           case GOLDEN_TOAD_SESSION_TYPE.GOLDEN_TOAD_BOOM:
           case GOLDEN_TOAD_SESSION_TYPE.GOLDEN_TOAD_LAZER:
-            checkWinInfo_GoldenToad();
+            checkWinInfo_GoldenToad(fishResult, fishResult.winInfo);
             break;
           default:
             break;
@@ -354,7 +354,7 @@ class FishResult1993Validator {
   }
 }
 
-function checkWinInfo_GoldenToad(winInfo) {
+function checkWinInfo_GoldenToad(fishResult, winInfo) {
   winInfo.forEach((win) => {
     if (!win.multiple || win.amount != win.unitAmount * win.multiple) {
       throw new Error(
