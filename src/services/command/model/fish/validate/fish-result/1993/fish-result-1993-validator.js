@@ -71,11 +71,10 @@ class FishResult1993Validator {
     if (winInfo) {
       if (fishResult.sessionType === 'bullet') {
         const totalAmount = winInfo.reduce((totalBullet, winInfo) => {
-          if (winInfo.type == 'bullet' || winInfo.type == 'lazer' || winInfo.type == 'boom') {
-            return totalBullet + winInfo.totalAmount;
-          }
+            totalBullet += winInfo.totalAmount;
           return totalBullet;
         }, 0);
+
         // Check logic totalAmount winInfo with totalAmount in log
         if (totalAmount != fishResult.winAmount) {
           throw new Error(
