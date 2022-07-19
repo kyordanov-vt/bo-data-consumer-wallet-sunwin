@@ -89,7 +89,7 @@ const TYPE_GOLDEN_TOAD_ITEMS = {
 }
 
 // for LanNgu fish 1990
-const LANNGU_REF_FISH_ID = 'lanngu-fish';
+const LANNGU_REF_FISH_ID = 'lan-ngu-event';
 const LANNGU_BULLET_SESSION_TYPE = 'CrystalUnicorn';
 const LANNGU_SKILL_SESSION_TYPE = 'UnicornSkill';
 const LANNGU_BULLET_LOG_TYPES = [LANNGU_BULLET_SESSION_TYPE, LANNGU_SKILL_SESSION_TYPE];
