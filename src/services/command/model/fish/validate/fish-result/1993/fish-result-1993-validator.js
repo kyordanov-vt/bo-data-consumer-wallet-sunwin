@@ -280,7 +280,7 @@ class FishResult1993Validator {
    * 3. logic expire đạn thiềm thừ
    */
   static checkLogicGoldenToadBoss(fishResult, betAmount, winAmount) {
-    const ITEM_ID_GOLDEN_TOAD = [1, 2, 3, 4, 5];
+    const ITEM_ID_GOLDEN_TOAD = [1, 2, 3, 4]; // 100 is extra bullet
     const LIST_SESSION_TYPES = Object.values(GOLDEN_TOAD_SESSION_TYPE);
     // Nếu là log thiềm thừ thì refFishId tất cả phải bằng Id thiềm thừ (64)
     if (
@@ -304,19 +304,21 @@ class FishResult1993Validator {
     if (isTagetGoldenToad && winAmount > 0) {
       if (!_.isEmpty(winInfoGoldenToad) && !_.isEmpty(winInfoGoldenToad.itemRewards)) {
         winInfoGoldenToad.itemRewards.forEach((item) => {
-          if (!ITEM_ID_GOLDEN_TOAD.includes(item.type)) {
-            throw new Error(
-              `${TITLE_ERROR} Wrong ItemId in itemRewards - goldenToad(${
-                BOSS_ID.GOLDEN_TOAD
-              }) wrong in log: \n ${JSON.stringify(fishResult)}`
-            );
-          }
-          if (!item.bulletMultiple || item.amount <= 0) {
-            throw new Error(
-              `${TITLE_ERROR} Wrong amount and multiple in itemRewards - goldenToad(${
-                BOSS_ID.GOLDEN_TOAD
-              }) wrong in log: \n ${JSON.stringify(fishResult)}`
-            );
+          if (item.id != 'golden-toad-extra-bullet' && item.type != 5) {
+            if (!ITEM_ID_GOLDEN_TOAD.includes(item.type)) {
+              throw new Error(
+                `${TITLE_ERROR} Wrong ItemId in itemRewards - goldenToad(${
+                  BOSS_ID.GOLDEN_TOAD
+                }) wrong in log: \n ${JSON.stringify(fishResult)}`
+              );
+            }
+            if (!item.bulletMultiple || item.amount <= 0) {
+              throw new Error(
+                `${TITLE_ERROR} Wrong amount and multiple in itemRewards - goldenToad(${
+                  BOSS_ID.GOLDEN_TOAD
+                }) wrong in log: \n ${JSON.stringify(fishResult)}`
+              );
+            }
           }
         });
       } else {
