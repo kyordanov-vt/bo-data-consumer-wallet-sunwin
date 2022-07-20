@@ -1,4 +1,3 @@
-
 const TITLE_ERROR = '[ERROR-LOG] 1998';
 const FISH_SESSION_TYPE_SKILL = {
     NORMAL: 'normal',
@@ -12,6 +11,16 @@ for (let i =1; i<= 25; i++) {
     fishIdCurrent.push(i.toString());
 }
 const TITLE_LANTERN = '1998-event-lantern-trung-thu-2022';
+const MONEY_BONUS = {
+    normal: {
+        min: 10000,
+        max: 150000    
+    },
+    vip: {
+        min: 100000,
+        max: 1500000
+    }
+}
 class FishResult1998Validator {
     static validate(fishResult) {
         try {
@@ -80,13 +89,13 @@ class FishResult1998Validator {
                 if (itemWinInfo.itemRewards) {
                     for (let index = 0; index < itemWinInfo.itemRewards.length; index++) {
                         const itemReward = itemWinInfo.itemRewards[index];
-                        if(itemReward.id && itemReward.id.includes('lantern-reward-6')) {
-                            if (itemReward.amount < 1000000 && fishResult.tableType === 'vip' ) {
+                        if(itemReward.id && itemReward.id.includes('lantern-reward-6') && !itemReward.id.includes('lantern-reward-6-0')) {
+                            if (!(MONEY_BONUS.vip.min <= itemReward.amount && itemReward.amount <=  MONEY_BONUS.vip.max) && fishResult.tableType === 'vip' ) {
                                 if(itemReward.amount != 0 || (itemReward.amount == 0  && itemReward.type !='lantern-reward-bonus' ) ) {
                                     throw new Error(`${TITLE_ERROR} table:${fishResult.tableType} have bonus not matching  in log: \n ${JSON.stringify(fishResult)}`);
                                 }
                             }
-                            if (itemReward.amount < 100000 && fishResult.tableType === 'normal' ) {
+                            if (!(MONEY_BONUS.normal.min <= itemReward.amount  && itemReward.amount <=  MONEY_BONUS.normal.max) && fishResult.tableType === 'normal' ) {
                                 if(itemReward.amount != 0 || (itemReward.amount == 0  && itemReward.type !='lantern-reward-bonus' ) ) {
                                     throw new Error(`${TITLE_ERROR} table:${fishResult.tableType} have bonus not matching  in log: \n ${JSON.stringify(fishResult)}`);
                                 }
