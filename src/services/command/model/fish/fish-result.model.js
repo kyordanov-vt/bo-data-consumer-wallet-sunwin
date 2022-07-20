@@ -1282,12 +1282,14 @@ class FishResultModel {
           };
         }
 
-        const groupedByFish = _.groupBy(_.get(gameresult, "logInfo.result.fishes", []), "fishKind");
-        const fishIds = Object.keys(groupedByFish);
+        const listFishes = _.get(gameresult, "logInfo.result.fishes", []);
+        const groupedByFish = _.groupBy(listFishes, fish => `${fish.fishKind}-${fish.payout}`);
+        const groupKeys = Object.keys(groupedByFish);
         const skillBetAmount = _.get(gameresult, 'logInfo.result.skillBetAmount');
 
-        fishIds.forEach((fishId) => {
-          const data = groupedByFish[fishId];
+        groupKeys.forEach((key) => {
+          const fishId = key.split('-')[0];
+          const data = groupedByFish[key];
           betInfo.push({
             betId: betId,
             type: type,
@@ -1295,11 +1297,12 @@ class FishResultModel {
             amount: 0,
             fishId,
             fishCount: data.length
-          })
+          });
           
           const fishDied = data.filter( (aFish) => { // fish died (winAmount > 0)
             return aFish.winAmount > 0;
-          })
+          });
+
           const amount = _.sumBy(fishDied, 'winAmount');
           if (amount) {
             const itemWin = {
