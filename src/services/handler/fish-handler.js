@@ -4,6 +4,7 @@ const MessageHandler = require('./message-handler');
 const CommandManager = require('../command/manager/buffer-commands-manager');
 const IteratorCommandManager = require('../command/manager/iterator-commands-manager');
 const FishResultModel = require('../command/model/fish/fish-result.model');
+const FishModelBuilder = require('../command/model/external/fish/fish-model-builder');
 const FishEventSantaResultModel = require('../command/model/fish/fish-event-santa-result.model');
 const FishEuro21ResultModel = require('../command/model/fish/euro21/fish-euro21-result.model');
 const FishCoronaResultModel = require('../command/model/fish/corona/fish-corona-result.model');
@@ -103,6 +104,12 @@ class FishMessageHandler extends MessageHandler {
     if (gameresult.iId === '1986' || gameresult.iId === '1985') { // skip new game.
       return;
     }
+
+    // split logic if newfield detect
+    if(gameresult.isNewLog) {
+        return this._processDataLib(gameresult, rawMsg);
+    }
+
     switch (gameresult.ver) {
       case 1:
       case '1':
@@ -463,6 +470,21 @@ class FishMessageHandler extends MessageHandler {
     }
 
   }
+
+  async _processDataLib(gameresult, rawMsg) {
+    try {
+        logger.logDebug(`Fish hanlder received new message %j`, gameresult);
+        const fishResultData = await FishModelBuilder.build(gameresult, rawMsg);
+        const fishResultCommand =  new FishResultCommand({ data: fishResultData });
+        if (fishResultCommand.isValid()) {
+            this.commandManager.push(fishResultCommand);
+        };
+    } catch (err) {
+        logger.logError('FishMessageHandler.processData has error: %s - rawMsg: %j', err.message, rawMsg);
+        logger.logDebug('error: %s - rawMsg: %j', err, rawMsg);
+        telegram.sendMessage(config.TELEGRAM_USER_ID, `FishMessageHandler.processData has error: ${err.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
+        }
+    }
 }
 
 module.exports = FishMessageHandler;

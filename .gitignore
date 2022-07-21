@@ -65,3 +65,5 @@ package-lock.json
 
 # visual code
 .vscode/
+
+/fish-model-lib
