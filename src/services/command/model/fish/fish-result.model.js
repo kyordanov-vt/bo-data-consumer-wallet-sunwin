@@ -1412,11 +1412,11 @@ class FishResultModel {
             winInfo.push(itemWin);
             // check boss Lan Ngu (46) die
             if(fish.fishKind === SPECIAL_FISH.UNICORN){
-              const isKillBoss = itemRewards.some((item) => item.id === LANNGU_LUCKY_MONEY_ID && item.amount > 0)
-              if(fish.fishKind === SPECIAL_FISH.UNICORN && isKillBoss){
+              const lannguBoss = itemRewards.find((item) => item.id === LANNGU_LUCKY_MONEY_ID && item.amount > 0)
+              if(lannguBoss){
                 metaData = {
                   isUnicorn: true,
-                  winAmount: lannguBoss.winAmount
+                  winAmount: lannguBoss.amount
                 }
               }
             }
