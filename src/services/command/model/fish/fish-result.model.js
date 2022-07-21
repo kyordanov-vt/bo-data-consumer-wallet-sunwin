@@ -90,6 +90,7 @@ const TYPE_GOLDEN_TOAD_ITEMS = {
 
 // for LanNgu fish 1990
 const LANNGU_REF_FISH_ID = 'lan-ngu-event';
+const LANNGU_LUCKY_MONEY_ID = 'lucky-money';
 const LANNGU_BULLET_SESSION_TYPE = 'CrystalUnicorn';
 const LANNGU_SKILL_SESSION_TYPE = 'UnicornSkill';
 const LANNGU_BULLET_LOG_TYPES = [LANNGU_BULLET_SESSION_TYPE, LANNGU_SKILL_SESSION_TYPE];
@@ -1409,14 +1410,17 @@ class FishResultModel {
               itemRewards: itemRewards,
             };
             winInfo.push(itemWin);
-          });
-          const lannguBoss = fishDied.find(fish => fish.fishKind === SPECIAL_FISH.UNICORN && fish.winAmount > 0);
-          if(lannguBoss){
-            metaData = {
-              isUnicorn: true,
-              winAmount: lannguBoss.winAmount
+            // check boss Lan Ngu (46) die
+            if(fish.fishKind === SPECIAL_FISH.UNICORN){
+              const isKillBoss = itemRewards.some((item) => item.id === LANNGU_LUCKY_MONEY_ID && item.amount > 0)
+              if(fish.fishKind === SPECIAL_FISH.UNICORN && isKillBoss){
+                metaData = {
+                  isUnicorn: true,
+                  winAmount: lannguBoss.winAmount
+                }
+              }
             }
-          }
+          });
         }
       }
       if(gameresult.requestType === LANNGU_BULLET_SESSION_TYPE){
@@ -1460,7 +1464,9 @@ class FishResultModel {
             itemRewards,
             totalRewardAmount
           });
-          if(fishId === SPECIAL_FISH.UNICORN){
+          // check boss Lan Ngu (46) die
+          const isKillBoss = itemRewards.some((item) => item.id === LANNGU_LUCKY_MONEY_ID && item.amount > 0)
+          if(fishId === SPECIAL_FISH.UNICORN && isKillBoss){
             metaData = {
               isUnicorn: true,
               winAmount: winAmountByBet
