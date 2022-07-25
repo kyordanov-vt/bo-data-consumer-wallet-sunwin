@@ -93,13 +93,15 @@ const LANNGU_REF_FISH_ID = 'lan-ngu-event';
 const LANNGU_LUCKY_MONEY_ID = 'lucky-money';
 const LANNGU_BULLET_SESSION_TYPE = 'CrystalUnicorn';
 const LANNGU_SKILL_SESSION_TYPE = 'UnicornSkill';
+const LANTERN_SKILL_LAZER = 'lanternTrungThuSkill';
+const LANTERN_SKILL_LAZER_EXPIRE = 'laserlaternTrungThuExpired';
 const LANNGU_BULLET_LOG_TYPES = [LANNGU_BULLET_SESSION_TYPE, LANNGU_SKILL_SESSION_TYPE];
 
 const GOLDEN_TOAD_BONUS_BULLET_LOG_TYPES = ['GoldenToadBullet','GoldenToadSkill'];
-const EXPIRE_LOG_TYPES = ['GoldenToadBulletExpire','skillExpire','GoldenToadSkillExpire', 'laserlaternTrungThuExpired'];
+const EXPIRE_LOG_TYPES = ['GoldenToadBulletExpire','SkillExpire','GoldenToadSkillExpire', LANTERN_SKILL_LAZER_EXPIRE];
 const BOSS_LOG_TYPES = ['dragon','golden-toad']
 const SKILL_EXPIRE_LOG_TYPES = ['SkillExpire','GoldenToadSkillExpire'];
-const SKILL_LOG_TYPES = ['SkillResult','GoldenToadSkill', 'lanternTrungThuSkill'];
+const SKILL_LOG_TYPES = ['SkillResult','GoldenToadSkill', LANTERN_SKILL_LAZER];
 const GOLDEN_TOAD_BONUS_LOG_TYPE = [...GOLDEN_TOAD_BONUS_BULLET_LOG_TYPES, 'GoldenToadSkillExpire', 'GoldenToadBulletExpire'];
 const SESSION_TYPE_SKILL = [FISH_SESSION_TYPE.BOOM, FISH_SESSION_TYPE.LAZER, FISH_SESSION_TYPE.GOLDEN_TOAD_BOOM, FISH_SESSION_TYPE.GOLDEN_TOAD_BONUS_LOG_TYPE];
 
@@ -178,7 +180,9 @@ class FishResultModel {
             betAmount = 0; // end session dragon -> bet 0.
           } else if (sessionType === FishResultModel.FISH_SESSION_TYPE.GHOST_SHIP) {
             betAmount = gameresult.logInfo.result.totalBetAmount;
-          } else if (EXPIRE_LOG_TYPES.includes(gameresult.requestType) || sessionType === FishResultModel.FISH_SESSION_TYPE.BULLET) {
+          } else if (EXPIRE_LOG_TYPES.includes(gameresult.requestType)) {
+            betAmount = 0;
+          } else if (sessionType === FishResultModel.FISH_SESSION_TYPE.BULLET) {
             betAmount = gameresult.logInfo.result.betAmt;
           } else if(gameresult.requestType === LANNGU_SKILL_SESSION_TYPE){
             betAmount = _.get(gameresult, 'logInfo.result.skillBetAmount', 0);
@@ -1236,26 +1240,24 @@ class FishResultModel {
                     itemRewards,
                     totalRewardAmount
               })
-            }
-
-
-            // leader fish - fishes winInfo
-            if(isLeaderFish && !_.isEmpty(fishes)) {
-                fishes.forEach((fish) => {
-                    winInfo.push({
-                        betId,
-                        type: 'leader-fish',
-                        fishId: fish.fishKind,
-                        fishStatus: _.get(gameresult, 'logInfo.result.status').toLowerCase(),
-                        unitAmount: fish.winAmount || 0,
-                        amount: fish.winAmount || 0,
-                        // totalAmount: winAmountByBet + totalRewardAmount,
-                        // winAmountByBet is include miniboss gold reward 
-                        totalAmount: fish.winAmount || 0,
-                        fishCount: 1,
-                    })
-                });
-            }
+          }
+          // leader fish - fishes winInfo
+          if(isLeaderFish && !_.isEmpty(fishes)) {
+              fishes.forEach((fish) => {
+                  winInfo.push({
+                      betId,
+                      type: 'leader-fish',
+                      fishId: fish.fishKind,
+                      fishStatus: _.get(gameresult, 'logInfo.result.status').toLowerCase(),
+                      unitAmount: fish.winAmount || 0,
+                      amount: fish.winAmount || 0,
+                      // totalAmount: winAmountByBet + totalRewardAmount,
+                      // winAmountByBet is include miniboss gold reward 
+                      totalAmount: fish.winAmount || 0,
+                      fishCount: 1,
+                  })
+              });
+          }
       }
 
       // skill
@@ -1588,6 +1590,11 @@ class FishResultModel {
       // update actual bet info
       if(GOLDEN_TOAD_BONUS_LOG_TYPE.includes(gameresult.requestType)) {
         betInfo.push(this.buildActualBetInfo(gameresult, 'golden-toad-bullet'));
+      }
+
+      // update actual bet info lanterns (skill lazer bonus)
+      if(LANTERN_SKILL_LAZER_EXPIRE.includes(gameresult.requestType)) {
+        betInfo.push(this.buildActualBetInfo(gameresult, 'lantern-trungthu-skill-lazer'));
       }
       
       return {
