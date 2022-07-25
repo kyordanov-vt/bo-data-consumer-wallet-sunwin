@@ -57,6 +57,7 @@ const Fish1990LanNguCommand = require('../command/model/fish/fish-1990-lanngu.co
 const Fish1990LanNguModel = require('../command/model/fish/fish-1990-lanngu.model');
 
 const { LOG_TYPE } = require('../command/model/fish-v1/fish-result.model');
+const FishCommandESBuilder = require('../command/model/external/fish/fish-command-builder');
 
 const NB_PROCESS_MSG = config.NB_PROCESS_MSG || 50;
 const INTERVAL_PROCESS_TIME = config.INTERVAL_PROCESS_TIME || 2000;
@@ -105,7 +106,7 @@ class FishMessageHandler extends MessageHandler {
       return;
     }
 
-    // split logic if newfield detect
+    // split logic if newfield detect, 3 event new
     if(gameresult.isNewLog) {
         return this._processDataLib(gameresult, rawMsg);
     }
@@ -475,12 +476,16 @@ class FishMessageHandler extends MessageHandler {
     try {
         logger.logDebug(`Fish hanlder received new message %j`, gameresult);
         const fishResultData = await FishModelBuilder.build(gameresult, rawMsg);
-        const fishResultCommand =  new FishResultCommand({ data: fishResultData });
-        if (fishResultCommand.isValid()) {
-            this.commandManager.push(fishResultCommand);
-        };
+        if(!_.isEmpty(fishResultData)) {
+            fishResultData.forEach(data => {
+                const fishResultCommand =  new FishCommandESBuilder({ data });
+                if (fishResultCommand.isValid()) {
+                    this.commandManager.push(fishResultCommand);
+                };
+            })
+        }
     } catch (err) {
-        logger.logError('FishMessageHandler.processData has error: %s - rawMsg: %j', err.message, rawMsg);
+        logger.logError('FishMessageHandlerLib.processData has error: %s - rawMsg: %j', err.message, rawMsg);
         logger.logDebug('error: %s - rawMsg: %j', err, rawMsg);
         telegram.sendMessage(config.TELEGRAM_USER_ID, `FishMessageHandler.processData has error: ${err.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
         }
