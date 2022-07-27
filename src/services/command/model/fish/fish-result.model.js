@@ -100,7 +100,7 @@ const LANNGU_BULLET_LOG_TYPES = [LANNGU_BULLET_SESSION_TYPE, LANNGU_SKILL_SESSIO
 const GOLDEN_TOAD_BONUS_BULLET_LOG_TYPES = ['GoldenToadBullet','GoldenToadSkill'];
 const EXPIRE_LOG_TYPES = ['GoldenToadBulletExpire','skillExpire','SkillExpire','GoldenToadSkillExpire', LANTERN_SKILL_LAZER_EXPIRE];
 const BOSS_LOG_TYPES = ['dragon','golden-toad']
-const SKILL_EXPIRE_LOG_TYPES = ['skillExpire','SkillExpire','GoldenToadSkillExpire'];
+const SKILL_EXPIRE_LOG_TYPES = ['skillExpire','SkillExpire','GoldenToadSkillExpire', LANTERN_SKILL_LAZER_EXPIRE];
 const SKILL_LOG_TYPES = ['SkillResult','GoldenToadSkill', LANTERN_SKILL_LAZER];
 const GOLDEN_TOAD_BONUS_LOG_TYPE = [...GOLDEN_TOAD_BONUS_BULLET_LOG_TYPES, 'GoldenToadSkillExpire', 'GoldenToadBulletExpire'];
 const SESSION_TYPE_SKILL = [FISH_SESSION_TYPE.BOOM, FISH_SESSION_TYPE.LAZER, FISH_SESSION_TYPE.GOLDEN_TOAD_BOOM, FISH_SESSION_TYPE.GOLDEN_TOAD_BONUS_LOG_TYPE];
@@ -1597,6 +1597,12 @@ class FishResultModel {
       // update actual bet info lanterns (skill lazer bonus)
       if(LANTERN_SKILL_LAZER_EXPIRE.includes(gameresult.requestType)) {
         betInfo.push(this.buildActualBetInfo(gameresult, 'lantern-trungthu-skill-lazer'));
+        metaData = {
+          ...metaData, midAutumnLantern22: {
+            eventId: gameresult.logInfo.result.eventId,
+            lanternId: gameresult.logInfo.result.lanternId,
+          }
+        };
       }
       
       return {
