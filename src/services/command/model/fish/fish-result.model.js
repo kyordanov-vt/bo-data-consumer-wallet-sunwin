@@ -1381,7 +1381,8 @@ class FishResultModel {
             betInfo.push({
               betId: betId,
               type: skillEffect,
-              unitAmount: skillBetAmount,
+              // unitAmount: skillBetAmount,
+              unitAmount: fish.betAmount,
               amount: fish.betAmount,
               fishId: fish.fishKind,
               fishCount: 1
