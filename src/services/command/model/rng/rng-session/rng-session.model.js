@@ -117,9 +117,9 @@ class RngSessionModel {
       
           users.push({
             userId,
-            displayName         : userInfo.displayName,
-            userType            : (playerLog.playerType || userInfo.userType || 'USER').toLowerCase(),
-            userBrand           : userInfo.userBrand,
+            displayName         : playerLog.displayName,
+            userType            : (playerLog.playerType || 'USER').toLowerCase(),
+            userBrand           : '',
             betStartTime        : playerLog.betStartTime,
             betEndTime          : playerLog.betEndTime,
             betGateMap,
@@ -128,8 +128,10 @@ class RngSessionModel {
             totalWinlossAmount  : totalWinAmount - totalBetAmount,
           });
         }
+
+        gameLog.logInfo.result.gateLogs = gameLog.logInfo.result.gateLogs || [];
       
-        gameLog.logInfo.result.gateLogs.forEach( ({gateId, status}) => {
+        gameLog.logInfo.result.gateLogs.forEach( ({ gateId, multiple,  status }) => {
           aggregations.gateMap[gateId] = {
             totalUsers: 0,
             totalBots: 0,
@@ -141,11 +143,18 @@ class RngSessionModel {
             totalBotWinlossAmount: 0,
             status
           }
-          gateStatusResult.push({
+       
+          const gateInfo = {
             gateId,
-            status
-          })
+            status,
+          }
+          const gateSubType = this.getGateSubType(gateId, multiple, serviceId, gameLog);
+          if (gateSubType) {
+            gateInfo.type = gateSubType;
+          }
+          gateStatusResult.push(gateInfo);
         });
+        
       
         /* build aggregations */
         for (const user of users) {
@@ -189,7 +198,6 @@ class RngSessionModel {
             endTime           : gameLog.logInfo.result.endTime,
             gameNum           : gameLog.logInfo.result.gameNum,
             gameResult,
-            users,
             aggregations,
             gateStatusResult,
             groupGateLogs,
@@ -205,6 +213,48 @@ class RngSessionModel {
         rngSession.setValid(false);
         return rngSession;
       }
+    }
+
+    static getGateSubType(gateId, multiple, serviceId, gameLog) {
+      let gateSubType = null;
+      switch (serviceId) {
+        case '3979':
+          if (gameLog.logInfo.result.gameResultObj && gameLog.logInfo.result.gameResultObj.bonusResults) {
+            const listReward = gameLog.logInfo.result.gameResultObj.bonusResults;
+            const currentGateReward = listReward.find((gateReward) => {
+              return gateReward.gate === gateId;
+            });
+            if (currentGateReward) {
+              gateSubType = {
+                subType1: currentGateReward.multiple
+              }
+            }
+          }
+          break;
+        case '3996':
+          if (gameLog.logInfo.result.jackpotInfo) {
+            const listReward = gameLog.logInfo.result.jackpotInfo;
+            const currentGateReward = listReward.find((gateReward) => {
+              return gateReward.gateType == gateId;
+            });
+            if (currentGateReward) {
+              gateSubType = {
+                subType1: 'jackpot'
+              }
+            }
+          }
+          break;
+        case '3975':
+            if (multiple) {
+              gateSubType = {
+                subType1: multiple
+              }
+            }
+          break;
+        default:
+      }
+
+      return gateSubType;
     }
 
     setValid(isValid) {

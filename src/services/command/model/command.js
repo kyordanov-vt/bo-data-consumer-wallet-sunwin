@@ -71,6 +71,13 @@ class Command {
         }
     }
 
+    validateData() {
+        return true;
+    }
+
+    getCommandName() {
+        return 'Command';
+    }
 }
 
 Command.ERROR_PROCESS_TYPE = ERROR_PROCESS_TYPE;
