@@ -187,6 +187,7 @@ class FishMessageHandler extends MessageHandler {
         // default : Command - SKillResult - DragonBallInfo
         default:
           const fishResultData = await FishResultModel.build(gameresult, rawMsg);
+          console.log(JSON.stringify(fishResultData.msg));
           // fish event santa
           if (fishResultData.isSanta()) {
             const fishSantaData = FishEventSantaResultModel.fromFishResult(fishResultData);
@@ -475,14 +476,27 @@ class FishMessageHandler extends MessageHandler {
   async _processDataLib(gameresult, rawMsg) {
     try {
         logger.logDebug(`Fish hanlder received new message %j`, gameresult);
-        const fishResultData = await FishModelBuilder.build(gameresult, rawMsg);
-        if(!_.isEmpty(fishResultData)) {
-            fishResultData.forEach(data => {
-                const fishResultCommand =  new FishCommandESBuilder({ data });
-                if (fishResultCommand.isValid()) {
-                    this.commandManager.push(fishResultCommand);
-                };
-            })
+        const fishData = await FishModelBuilder.build(gameresult, rawMsg);
+        if(!_.isEmpty(fishData)) {
+            if(!_.isEmpty(fishData.fishResult)) {
+                fishData.fishResult.forEach(data => {
+                    const fishResultCommand =  new FishCommandESBuilder({ data });
+                    if (fishResultCommand.isValid()) {
+                        this.commandManager.push(fishResultCommand);
+                    };
+                })
+            }
+
+            // fish 1990: 
+            // lanngu
+            if(!_.isEmpty(fishData.fish1990ExtraModel)) {
+                fishData.fish1990ExtraModel.eventLanNgu.forEach(fishLanNguModel => {
+                    const fishLanNguCommand = new Fish1990LanNguCommand({ data: fishLanNguModel });
+                    if (fishLanNguCommand.isValid()) {
+                      this.commandManager.push(fishLanNguCommand);
+                    }
+                })
+            }
         }
     } catch (err) {
         logger.logError('FishMessageHandlerLib.processData has error: %s - rawMsg: %j', err.message, rawMsg);
