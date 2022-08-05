@@ -17,7 +17,7 @@ class FishModelBuilder {
 
     //ignore category is not fish
     if (_.isEmpty(message) || gameresult.category !== 'fish') {
-      return new FishModelBuilder({ msg: { isSkipped: true } });
+      return {};
     }
 
     try {
@@ -43,11 +43,11 @@ class FishModelBuilder {
       }
       return modelResult;
     } catch (err) {
-      logger.logError('FishModelBuilder.build has error: %s - rawMsg: %j', err.message, rawMsg);
+      logger.logError('FishModelBuilderLib.build has error: %s - rawMsg: %j', err.message, rawMsg);
       logger.logDebug('error: %s - rawMsg: %j', err, rawMsg);
       telegram.sendMessage(
         config.TELEGRAM_USER_ID,
-        `FishModelBuilder.build has error: ${err.message} - rawMsg: ${JSON.stringify(rawMsg)}`
+        `FishModelBuilderLib.build has error: ${err.message} - rawMsg: ${JSON.stringify(rawMsg)}`
       );
       const fishResult = new FishModelBuilder({});
       fishResult.setValid(false);

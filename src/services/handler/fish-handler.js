@@ -4,7 +4,7 @@ const MessageHandler = require('./message-handler');
 const CommandManager = require('../command/manager/buffer-commands-manager');
 const IteratorCommandManager = require('../command/manager/iterator-commands-manager');
 const FishResultModel = require('../command/model/fish/fish-result.model');
-const FishModelBuilder = require('../command/model/external/fish/fish-model-builder');
+const FishModelBuilder = require('../command/model/external/fish/fish-model-builder-v2');
 const FishEventSantaResultModel = require('../command/model/fish/fish-event-santa-result.model');
 const FishEuro21ResultModel = require('../command/model/fish/euro21/fish-euro21-result.model');
 const FishCoronaResultModel = require('../command/model/fish/corona/fish-corona-result.model');
@@ -490,7 +490,8 @@ class FishMessageHandler extends MessageHandler {
             // fish 1990: 
             // lanngu
             if(!_.isEmpty(fishData.fish1990ExtraModel)) {
-                fishData.fish1990ExtraModel.eventLanNgu.forEach(fishLanNguModel => {
+                const eventLanNguModel = fishData.fish1990ExtraModel.eventLanNgu || [];
+                eventLanNguModel.forEach(fishLanNguModel => {
                     const fishLanNguCommand = new Fish1990LanNguCommand({ data: fishLanNguModel });
                     if (fishLanNguCommand.isValid()) {
                       this.commandManager.push(fishLanNguCommand);

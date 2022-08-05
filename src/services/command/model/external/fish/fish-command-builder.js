@@ -7,12 +7,12 @@ const { TIME_FRAME_FORMAT } = require('../../../../../source/subscribe-constants
 const FishResultValidator = require('../../fish/validate/fish-result/fish-result-validator');
 
 indicesNameService.setMaxSizeCache(5000);
-const FISH_RESULT_INDEX_PREFIX = config.ES_PREFIX + 'lib-fish-result-';
+const FISH_RESULT_INDEX_PREFIX = config.ES_PREFIX + 'fish-result-';
 const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.WEEK;
 
 class FishCommandESBuilder extends Command {
     constructor({ data }) {
-        super({ data, type: 'lib-fish-result' });
+        super({ data, type: 'fish-result' });
     }
 
     async execute() {
