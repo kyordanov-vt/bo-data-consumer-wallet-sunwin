@@ -398,6 +398,8 @@ class FishResultModel {
               totalBullet = 1;
               listKindBullet = {[gameresult.logInfo.result.betId] : 1};
             }
+          } else {
+            totalBullet = 1;
           }
         
           if (listKindBullet) {
@@ -1240,7 +1242,8 @@ class FishResultModel {
                     totalAmount: winAmountByBet + totalEventWin,
                     fishCount: isGodlenToadWin ? 0 : 1,
                     itemRewards,
-                    totalRewardAmount
+                    totalRewardAmount,
+                    payout: _.get(gameresult, 'logInfo.result.payout') || 0,
               })
           }
           // leader fish - fishes winInfo
@@ -1400,6 +1403,7 @@ class FishResultModel {
                 amount: item.amount || 0,
                 count: item.count || 1,
                 bulletMultiple: item.totalBullet || 0,
+                payout: _.get(gameresult, 'logInfo.result.payout', 0),
               }
             });
             const itemWin = {
@@ -1467,7 +1471,8 @@ class FishResultModel {
             totalAmount: winAmountByBet,
             fishCount: 1,
             itemRewards,
-            totalRewardAmount
+            totalRewardAmount,
+            payout: _.get(gameresult, 'logInfo.result.payout', 1),
           });
           // check boss Lan Ngu (46) die
           const isKillBoss = itemRewards.some((item) => item.id === LANNGU_LUCKY_MONEY_ID && item.amount > 0)
