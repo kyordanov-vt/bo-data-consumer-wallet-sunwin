@@ -100,7 +100,7 @@ class FishMessageHandler extends MessageHandler {
     })
   }
   async processData(gameresult, rawMsg) {
-    if (gameresult.iId === '1986' || gameresult.iId === '1985') { // skip new game.
+    if (gameresult.internal !== '1990' || gameresult.iId === '1986' || gameresult.iId === '1985') { // skip new game.
       return;
     }
     switch (gameresult.ver) {
@@ -179,6 +179,7 @@ class FishMessageHandler extends MessageHandler {
         // default : Command - SKillResult - DragonBallInfo
         default:
           const fishResultData = await FishResultModel.build(gameresult, rawMsg);
+          console.log('fishResultData: ', JSON.stringify(fishResultData.msg))
           // fish event santa
           if (fishResultData.isSanta()) {
             const fishSantaData = FishEventSantaResultModel.fromFishResult(fishResultData);

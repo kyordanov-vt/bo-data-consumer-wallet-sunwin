@@ -96,6 +96,10 @@ const LANNGU_SKILL_SESSION_TYPE = 'UnicornSkill';
 const LANTERN_SKILL_LAZER = 'lanternTrungThuSkill';
 const LANTERN_SKILL_LAZER_EXPIRE = 'laserlaternTrungThuExpired';
 const LANNGU_BULLET_LOG_TYPES = [LANNGU_BULLET_SESSION_TYPE, LANNGU_SKILL_SESSION_TYPE];
+const LANNGU_BULLET_FEE = {
+  radialbullet: 'radialbullet-fee',
+  fragmentationbullet: 'fragmentationbullet-fee',
+}
 
 const GOLDEN_TOAD_BONUS_BULLET_LOG_TYPES = ['GoldenToadBullet','GoldenToadSkill'];
 const EXPIRE_LOG_TYPES = ['GoldenToadBulletExpire','skillExpire','SkillExpire','GoldenToadSkillExpire', LANTERN_SKILL_LAZER_EXPIRE];
@@ -281,7 +285,8 @@ class FishResultModel {
             if(betAmount === 0){
               refFishId = LANNGU_REF_FISH_ID;
             } else {
-              refFishId = sessionType;
+              refFishId = LANNGU_BULLET_FEE[sessionType] || '';
+              totalBullet = 1;
             }
           }
 
@@ -648,7 +653,11 @@ class FishResultModel {
       // Lan ngu
       if (gameresult.requestType === LANNGU_BULLET_SESSION_TYPE) {
         return FishResultModel.FISH_SESSION_TYPE.LAN_NGU_BULLET;
-      }   
+      }
+      const skillBetAmount = gameresult.logInfo.result.skillBetAmount || 0;
+      if(skillEffect && LANNGU_BULLET_FEE[skillEffect] && skillBetAmount > 0){
+        return LANNGU_BULLET_FEE[skillEffect];
+      }
 
       // skillEffect
       if (skillEffect) {
@@ -1374,6 +1383,7 @@ class FishResultModel {
         const betId = _.get(gameresult, 'logInfo.result.skillBetId', 0);
         const skillBetAmount = _.get(gameresult, 'logInfo.result.skillBetAmount', 0);
         const skillEffect = _.get(gameresult, 'logInfo.result.skillEffect', '').toLowerCase();
+        const skillType = LANNGU_BULLET_FEE[skillEffect] && skillBetAmount > 0 ? LANNGU_BULLET_FEE[skillEffect] : skillEffect;
         const fishes = _.get(gameresult, 'logInfo.result.fishes', []);
         const fishDied = fishes.filter( (aFish) => { // fish died (winAmount > 0)
           return aFish.winAmount > 0;
@@ -1383,7 +1393,7 @@ class FishResultModel {
           fishes.forEach((fish) => {
             betInfo.push({
               betId: betId,
-              type: skillEffect,
+              type: skillType,
               // unitAmount: skillBetAmount,
               unitAmount: fish.betAmount,
               amount: fish.betAmount,
@@ -1408,7 +1418,7 @@ class FishResultModel {
             });
             const itemWin = {
               betId,
-              type: skillEffect,
+              type: skillType,
               fishId: fish.fishKind,
               fishStatus: 'win',
               unitAmount: fish.winAmount,
