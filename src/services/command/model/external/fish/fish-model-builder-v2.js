@@ -16,7 +16,7 @@ class FishModelBuilder {
     }; // format v2
 
     //ignore category is not fish
-    if (_.isEmpty(message) || gameresult.category !== 'fish') {
+    if (_.isEmpty(message) || ![gameresult.category,gameresult.cat].includes('fish')) {
       return {};
     }
 
