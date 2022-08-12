@@ -56,6 +56,10 @@ const Fish1998EventLanternAutumnResultModel = require('../command/model/fish/fis
 const Fish1990LanNguCommand = require('../command/model/fish/fish-1990-lanngu.command');
 const Fish1990LanNguModel = require('../command/model/fish/fish-1990-lanngu.model');
 
+const Fish1993GrandFestiveWorldCupCommand = require('../command/model/fish/grand-festive/1993-grand-festive-mini-game-world-cup.command');
+const Fish1993GrandFestive22RankingsCommand = require('../command/model/fish/grand-festive/1993-grand-festive-rankings.command');
+const Fish1993GrandFestive22TicketsCommand = require('../command/model/fish/grand-festive/1993-grand-festive-tickets.command');
+
 const { LOG_TYPE } = require('../command/model/fish-v1/fish-result.model');
 const FishCommandESBuilder = require('../command/model/external/fish/fish-command-builder');
 
@@ -105,7 +109,6 @@ class FishMessageHandler extends MessageHandler {
     if (gameresult.iId === '1986' || gameresult.iId === '1985') { // skip new game.
       return;
     }
-
     // split logic if newfield detect, 3 event new
     if(gameresult.isNewLog) {
         return this._processDataLib(gameresult, rawMsg);
@@ -498,6 +501,33 @@ class FishMessageHandler extends MessageHandler {
                     }
                 })
             }
+
+            // 1993: event GRAND FESTIVE +  MINIGAME: (WORLD CUP + XMAX+ NEW YEAR)
+            if(!_.isEmpty(fishData.fish1993ExtraModel)) {
+              const eventgrandFestive22 = fishData.fish1993ExtraModel.grandFestive22 || [];
+              eventgrandFestive22.forEach(eventgrandFestive22Model => {
+                if (eventgrandFestive22Model.msg) {
+                  if (eventgrandFestive22Model.msg.eventId && eventgrandFestive22Model.msg.eventId === '1993-grand-festive-world-cup-22') {
+                    const fish1993GrandFestiveWorldCupCommand = new Fish1993GrandFestiveWorldCupCommand({ data: eventgrandFestive22Model });
+                    if (fish1993GrandFestiveWorldCupCommand.isValid()) {
+                      this.commandManager.push(fish1993GrandFestiveWorldCupCommand);
+                    }
+                  }
+                  if (eventgrandFestive22Model.msg.eventId && eventgrandFestive22Model.msg.eventId === '1993-fish-grand-festive-rankings') {
+                    const fish1993GrandFestive22RankingsCommand = new Fish1993GrandFestive22RankingsCommand({ data: eventgrandFestive22Model });
+                    if (fish1993GrandFestive22RankingsCommand.isValid()) {
+                      this.commandManager.push(fish1993GrandFestive22RankingsCommand);
+                    }
+                  }
+                  if (eventgrandFestive22Model.msg.eventId && eventgrandFestive22Model.msg.eventId === '1993-fish-grand-festive-shops') {
+                    const fish1993GrandFestive22TicketsCommand = new Fish1993GrandFestive22TicketsCommand({ data: eventgrandFestive22Model });
+                    if (fish1993GrandFestive22TicketsCommand.isValid()) {
+                      this.commandManager.push(fish1993GrandFestive22TicketsCommand);
+                    }
+                  }
+                }
+            })
+          }
         }
     } catch (err) {
         logger.logError('FishMessageHandlerLib.processData has error: %s - rawMsg: %j', err.message, rawMsg);

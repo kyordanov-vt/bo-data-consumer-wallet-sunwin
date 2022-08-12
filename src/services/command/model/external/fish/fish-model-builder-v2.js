@@ -33,11 +33,17 @@ class FishModelBuilder {
             transformVersion: '1.0',
           });
         });
-
         //1990 event
         if (!_.isEmpty(modelLibResult.fish1990ExtraModel)) {
           modelResult.fish1990ExtraModel = Object.assign({}, modelLibResult.fish1990ExtraModel, {
             eventLanNgu: transformEvent(modelLibResult.fish1990ExtraModel['eventLanNgu'],rawMsg),
+          });
+        }
+
+        //1993 event
+        if (!_.isEmpty(modelLibResult.fish1993ExtraModel)) {
+          modelResult.fish1993ExtraModel = Object.assign({}, modelLibResult.fish1993ExtraModel, {
+            grandFestive22: transformEvent(modelLibResult.fish1993ExtraModel['grandFestive22'],rawMsg),
           });
         }
       }
