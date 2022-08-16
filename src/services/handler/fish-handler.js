@@ -514,9 +514,11 @@ class FishMessageHandler extends MessageHandler {
                     }
                   }
                   if (eventgrandFestive22Model.msg.eventId && eventgrandFestive22Model.msg.eventId === '1993-fish-grand-festive-rankings') {
-                    const fish1993GrandFestive22RankingsCommand = new Fish1993GrandFestive22RankingsCommand({ data: eventgrandFestive22Model });
-                    if (fish1993GrandFestive22RankingsCommand.isValid()) {
-                      this.commandManager.push(fish1993GrandFestive22RankingsCommand);
+                    if (eventgrandFestive22Model.winAmt && eventgrandFestive22Model.winAmt > 0) {
+                      const fish1993GrandFestive22RankingsCommand = new Fish1993GrandFestive22RankingsCommand({ data: eventgrandFestive22Model });
+                      if (fish1993GrandFestive22RankingsCommand.isValid()) {
+                        this.commandManager.push(fish1993GrandFestive22RankingsCommand);
+                      }
                     }
                   }
                   if (eventgrandFestive22Model.msg.eventId && eventgrandFestive22Model.msg.eventId === '1993-fish-grand-festive-shops') {
