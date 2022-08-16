@@ -31,11 +31,13 @@ class Fish1993GrandFestive22RankingsCommand extends Command {
               source: `
                 ctx._source.betAmt = (double) ctx._source.betAmt + (double) params.betAmt; 
                 ctx._source.winAmt = (double) ctx._source.winAmt + (double) params.winAmt;
+                ctx._source.timestamp =  params.timestamp;
               `,
               lang: "painless",
               params:{
                 betAmt: Fish1993GrandFestiveModel.betAmt,
                 winAmt: Fish1993GrandFestiveModel.winAmt,
+                timestamp: Fish1993GrandFestiveModel.timestamp,
               } ,
             },
             upsert: Fish1993GrandFestiveModel
@@ -53,7 +55,7 @@ class Fish1993GrandFestive22RankingsCommand extends Command {
     }
 
     _getDocumentId(fishGameResult) {
-      return `${fishGameResult.serviceId}-${fishGameResult.eventId}-${fishGameResult.type.subType1}-${fishGameResult.userId}-${fishGameResult.timestamp}`;
+      return `${fishGameResult.serviceId}-${fishGameResult.eventId}-${fishGameResult.type.subType1}-${fishGameResult.type.subType2}-${fishGameResult.type.subType3}-${fishGameResult.userId}`;
     }
 }
 
