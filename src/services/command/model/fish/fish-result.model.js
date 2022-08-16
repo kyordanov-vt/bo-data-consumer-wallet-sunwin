@@ -285,7 +285,7 @@ class FishResultModel {
             if(betAmount === 0){
               refFishId = LANNGU_REF_FISH_ID;
             } else {
-              refFishId = LANNGU_BULLET_FEE[sessionType] || '';
+              refFishId = sessionType;
               totalBullet = 1;
             }
           }
