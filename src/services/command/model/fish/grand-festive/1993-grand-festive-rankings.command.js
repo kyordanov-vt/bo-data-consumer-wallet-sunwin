@@ -55,7 +55,7 @@ class Fish1993GrandFestive22RankingsCommand extends Command {
     }
 
     _getDocumentId(fishGameResult) {
-      return `${fishGameResult.serviceId}-${fishGameResult.eventId}-${fishGameResult.type.subType1}-${fishGameResult.type.subType2}-${fishGameResult.type.subType3}-${fishGameResult.userId}`;
+      return `${fishGameResult.serviceId}-${fishGameResult.eventId}-${fishGameResult.userId}`;
     }
 }
 
