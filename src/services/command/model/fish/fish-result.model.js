@@ -89,6 +89,7 @@ const TYPE_GOLDEN_TOAD_ITEMS = {
 }
 
 // for LanNgu fish 1990
+const LANNGU_ID_NO_EVENT = '1990-fish-lanngu-no-event';
 const LANNGU_REF_FISH_ID = 'lan-ngu-event';
 const LANNGU_LUCKY_MONEY_ID = 'lucky-money';
 const LANNGU_BULLET_SESSION_TYPE = 'CrystalUnicorn';
@@ -995,6 +996,11 @@ class FishResultModel {
         const lanNguItems = _.get(gameresult, 'logInfo.result.items', []);
         const isLanNguWin = !_.isEmpty(lanNguItems) && gameresult.internal === '1990';
 
+        // 1990: Lan Ngu no-event
+        const infoOar = _.get(gameresult, 'logInfo.result.infoOar', []);
+        const isLanNguNoEvent = infoOar.length > 0 && fishId === SPECIAL_FISH.UNICORN && gameresult.internal === '1990';
+        const isLanNguBossDied = winAmountByBet > 0 && _.isEmpty(infoOar) && fishId === SPECIAL_FISH.UNICORN && gameresult.internal === '1990';
+
         // 1993: goldenToad - thiemthu
         const goldenToadItems = _.get(gameresult, 'logInfo.result.items', []);
         const isGodlenToadWin = !_.isEmpty(goldenToadItems) && gameresult.internal === '1993';
@@ -1015,7 +1021,8 @@ class FishResultModel {
           isCollectFireCrackerEvent ||
           isGodlenToadWin ||
           isMidAutumnLantern22 ||
-          isLanNguWin
+          isLanNguWin ||
+          isLanNguNoEvent
         ) {
             let itemRewards = [];
             let totalWinEuro21 = 0;
@@ -1228,6 +1235,26 @@ class FishResultModel {
                 });
               })
             }
+
+            // Lan Ngu no-event
+            if(isLanNguNoEvent){
+              const oarList = infoOar.map(item => ({
+                id: item.id,
+                type: item.id,
+                unitAmount: item.coin || 0,
+                amount: item.coin || 0,
+                count: 1,
+                bulletMultiple: 0,
+              }))
+              itemRewards.push(...oarList);
+            }
+            if(isLanNguBossDied){
+              metaData = {
+                isUnicorn: true,
+                winAmount: winAmountByBet,
+                id: LANNGU_ID_NO_EVENT
+              }
+            }
       
           
             const totalRewardAmount = _.isEmpty(itemRewards) ? 0 : _.sumBy(itemRewards, 'amount');
@@ -1339,18 +1366,25 @@ class FishResultModel {
                 itemWin['multiple'] =  goldenToadBulletInfo.mulg || 1;
             }
 
-            if(gameresult.requestType === LANNGU_SKILL_SESSION_TYPE && !_.isEmpty(fishDied[0].items)) {
-              fishDied[0].items.forEach(item => {
+            if(fishId == SPECIAL_FISH.UNICORN && fishDied[0].infoOar && fishDied[0].infoOar.length > 0){
+              fishDied[0].infoOar.forEach(item => {
                 itemRewards.push({
                   id: item.id,
-                  type: item.type,
-                  unitAmount: item.unitAmount || 0,
-                  amount: item.amount || 0,
-                  count: item.count || 1,
-                  bulletMultiple: item.totalBullet || 0,
+                  type: item.id,
+                  unitAmount: item.coin || 0,
+                  amount: item.coin || 0,
+                  count: 1,
+                  bulletMultiple: 0,
                 });
               });
               itemWin['itemRewards'] = itemRewards;
+            }
+            if(fishId == SPECIAL_FISH.UNICORN && _.isEmpty(fishDied[0].infoOar)){
+              metaData = {
+                isUnicorn: true,
+                winAmount: amount,
+                id: LANNGU_ID_NO_EVENT
+              }
             }
             winInfo.push(itemWin);
           }

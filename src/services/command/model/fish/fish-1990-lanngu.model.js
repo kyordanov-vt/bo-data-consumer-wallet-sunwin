@@ -17,7 +17,7 @@ class Fish1990LanNguModel {
       const msg = gameResult.msg || {};
       return new Fish1990LanNguModel({
         msg: {
-          eventId: '1990-fish-lanngu', 
+          eventId: msg.metaData.id || '1990-fish-lanngu', 
           sessionId: msg.sessionId,
           timestamp: msg.timestamp,
           serviceId: msg.serviceId,
