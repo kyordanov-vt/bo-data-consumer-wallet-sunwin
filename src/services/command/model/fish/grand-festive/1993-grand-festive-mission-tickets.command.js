@@ -36,6 +36,7 @@ class Fish1993EventGrandFestiveMissionHistoryCommand extends Command {
             params: {
                 missionDetails: fish1993eventGrandFestiveResultModel.missionDetails,
                 timestamp: fish1993eventGrandFestiveResultModel.timestamp,
+                reward: fish1993eventGrandFestiveResultModel.reward,
             },
           },
           upsert: fish1993eventGrandFestiveResultModel,
