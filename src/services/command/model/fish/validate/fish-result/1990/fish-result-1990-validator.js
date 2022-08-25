@@ -1,11 +1,12 @@
 const TITLE_ERROR = '[ERROR-LOG] 1990';
 const LANNGU_REF_FISH = 'lan-ngu-event';
+const LANNGU_SKILL_BULLET_FEE = ['radialbullet-fee', 'fragmentationbullet-fee'];
 const LANNGU_SKILL_BULLET = ['radialbullet', 'fragmentationbullet'];
-const fishIdCurrent = ['27', '30', '33', '34', '35', '36', '37', '43', '44', '45', '46', '47', '48', LANNGU_REF_FISH, ...LANNGU_SKILL_BULLET];
+const fishIdCurrent = ['27', '30', '33', '34', '35', '36', '37', '43', '44', '45', LANNGU_REF_FISH, ...LANNGU_SKILL_BULLET_FEE];
 for (let i =1; i<= 25; i++) {
     fishIdCurrent.push(i.toString());
 }
-const LANNGU_BULLET = [...LANNGU_SKILL_BULLET, 'crystal-unicorn'];
+const LANNGU_BULLET = [...LANNGU_SKILL_BULLET, ...LANNGU_SKILL_BULLET_FEE, 'crystal-unicorn'];
 const LANNGU_FISH = [46, 47, 48];
 class FishResult1990Validator {
     static validate(fishResult) {
