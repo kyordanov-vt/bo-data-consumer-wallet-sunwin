@@ -20,6 +20,9 @@ const BOSS_ID = {
 };
 
 const BOSS_SESSION_TYPE = ['golden-toad', 'dragon'];
+const GRAND_FESTIVE_SHOP_EVENT_ID = '1993-fish-grand-festive-shops';
+const GRAND_FESTIVE_RANKINGS_EVENT_ID = '1993-fish-grand-festive-rankings';
+const GRAND_FESTIVE_WORLD_CUP_22_EVENT_ID = '1993-grand-festive-world-cup-22';
 
 class FishResult1993Validator {
   static validate(fishResult) {
@@ -28,6 +31,9 @@ class FishResult1993Validator {
       this.checkLogicBetWin(fishResult.betAmount, fishResult.winAmount, fishResult.winloss);
       this.checkLogicWinInfo(fishResult);
       this.checkLogicGoldenToadBoss(fishResult, fishResult.betAmount, fishResult.winAmount);
+      this.checkLogicShoping(fishResult);
+      this.checkLogicWorldCupGame(fishResult);
+      this.checkLogicRanking(fishResult);
       return true;
     } catch (error) {
       console.log(error);
@@ -359,6 +365,157 @@ class FishResult1993Validator {
       }
     }
   }
+
+  /**
+   * Event grand festive 2022
+  */  
+  static checkLogicShoping(fishResult) {
+    if (fishResult.eventId === GRAND_FESTIVE_SHOP_EVENT_ID) {
+      if (!fishResult.type) {
+        throw new Error(`${TITLE_ERROR} Missing type in log: \n ${JSON.stringify(fishResult)}`);
+      }
+
+      if (!fishResult.type.subType1) {
+        throw new Error(`${TITLE_ERROR} Missing type.subType1 in log: \n ${JSON.stringify(fishResult)}`);
+      }
+
+      if (!fishResult.type.subType2) {
+        throw new Error(`${TITLE_ERROR} Missing type.subType2 in log: \n ${JSON.stringify(fishResult)}`);
+      }
+
+      if (!fishResult.type.subType3) {
+        throw new Error(`${TITLE_ERROR} Missing type.subType3 in log: \n ${JSON.stringify(fishResult)}`);
+      }
+
+      if (fishResult.betAmt <= 0) {
+        throw new Error(`${TITLE_ERROR} Missing logic betAmt < 0 in log: \n ${JSON.stringify(fishResult)}`);
+      }
+
+      if (!fishResult.userId) {
+        throw new Error(`${TITLE_ERROR} Missing userId in log: \n ${JSON.stringify(fishResult)}`);
+      }
+
+      if (!fishResult.sessionId) {
+        throw new Error(`${TITLE_ERROR} Missing sessionId in log: \n ${JSON.stringify(fishResult)}`);
+      }
+
+      if (!fishResult.serviceId) {
+        throw new Error(`${TITLE_ERROR} Missing serviceId in log: \n ${JSON.stringify(fishResult)}`);
+      }
+
+      if (!fishResult.metaData) {
+        throw new Error(`${TITLE_ERROR} Missing metaData in log: \n ${JSON.stringify(fishResult)}`);
+      }
+
+      if (!fishResult.metaData.clientType) {
+        throw new Error(`${TITLE_ERROR} Missing metaData.clientType in log: \n ${JSON.stringify(fishResult)}`);
+      }
+    }
+  }
+
+  static checkLogicRanking(fishResult) {
+    if (fishResult.eventId === GRAND_FESTIVE_RANKINGS_EVENT_ID) {
+      if (!fishResult.type) {
+        throw new Error(`${TITLE_ERROR} Missing type in log: \n ${JSON.stringify(fishResult)}`);
+      }
+
+      if (!fishResult.type.subType1) {
+        throw new Error(`${TITLE_ERROR} Missing type.subType1 in log: \n ${JSON.stringify(fishResult)}`);
+      }
+
+      if (!fishResult.type.subType2) {
+        throw new Error(`${TITLE_ERROR} Missing type.subType2 in log: \n ${JSON.stringify(fishResult)}`);
+      }
+
+      if (!fishResult.type.subType3) {
+        throw new Error(`${TITLE_ERROR} Missing type.subType3 in log: \n ${JSON.stringify(fishResult)}`);
+      }
+
+      if (fishResult.betAmt <= 0) {
+        throw new Error(`${TITLE_ERROR} Missing logic betAmt < 0 in log: \n ${JSON.stringify(fishResult)}`);
+      }
+
+      if (!fishResult.userId) {
+        throw new Error(`${TITLE_ERROR} Missing userId in log: \n ${JSON.stringify(fishResult)}`);
+      }
+
+      if (!fishResult.sessionId) {
+        throw new Error(`${TITLE_ERROR} Missing sessionId in log: \n ${JSON.stringify(fishResult)}`);
+      }
+
+      if (!fishResult.serviceId) {
+        throw new Error(`${TITLE_ERROR} Missing serviceId in log: \n ${JSON.stringify(fishResult)}`);
+      }
+
+      if (!fishResult.metaData) {
+        throw new Error(`${TITLE_ERROR} Missing metaData in log: \n ${JSON.stringify(fishResult)}`);
+      }
+
+      if (!fishResult.metaData.clientType) {
+        throw new Error(`${TITLE_ERROR} Missing metaData.clientType in log: \n ${JSON.stringify(fishResult)}`);
+      }
+
+      if (fishResult.winAmt <= 0) {
+        throw new Error(`${TITLE_ERROR} Missing logic winAmt <= 0 with rankings in log: \n ${JSON.stringify(fishResult)}`);
+      }
+
+      if (fishResult.betAmt <= 0) {
+        throw new Error(`${TITLE_ERROR} Missing logic betAmt <= 0 with rankings in log: \n ${JSON.stringify(fishResult)}`);
+      }
+    }
+  }
+
+  static checkLogicWorldCupGame(fishResult) {
+    if (fishResult.eventId === GRAND_FESTIVE_WORLD_CUP_22_EVENT_ID) {
+      if (!fishResult.type) {
+        throw new Error(`${TITLE_ERROR} Missing type in log: \n ${JSON.stringify(fishResult)}`);
+      }
+
+      if (!fishResult.type.subType1) {
+        throw new Error(`${TITLE_ERROR} Missing type.subType1 in log: \n ${JSON.stringify(fishResult)}`);
+      }
+
+      if (!fishResult.type.subType2) {
+        throw new Error(`${TITLE_ERROR} Missing type.subType2 in log: \n ${JSON.stringify(fishResult)}`);
+      }
+
+      if (!fishResult.type.subType3) {
+        throw new Error(`${TITLE_ERROR} Missing type.subType3 in log: \n ${JSON.stringify(fishResult)}`);
+      }
+
+      if (fishResult.betAmt <= 0) {
+        throw new Error(`${TITLE_ERROR} Missing logic betAmt < 0 in log: \n ${JSON.stringify(fishResult)}`);
+      }
+
+      if (!fishResult.userId) {
+        throw new Error(`${TITLE_ERROR} Missing userId in log: \n ${JSON.stringify(fishResult)}`);
+      }
+
+      if (!fishResult.sessionId) {
+        throw new Error(`${TITLE_ERROR} Missing sessionId in log: \n ${JSON.stringify(fishResult)}`);
+      }
+
+      if (!fishResult.serviceId) {
+        throw new Error(`${TITLE_ERROR} Missing serviceId in log: \n ${JSON.stringify(fishResult)}`);
+      }
+
+      if (!fishResult.metaData) {
+        throw new Error(`${TITLE_ERROR} Missing metaData in log: \n ${JSON.stringify(fishResult)}`);
+      }
+
+      if (!fishResult.metaData.clientType) {
+        throw new Error(`${TITLE_ERROR} Missing metaData.clientType in log: \n ${JSON.stringify(fishResult)}`);
+      }
+
+      if (fishResult.winAmt <= 0) {
+        throw new Error(`${TITLE_ERROR} Missing logic winAmt <= 0 with rankings in log: \n ${JSON.stringify(fishResult)}`);
+      }
+
+      if (fishResult.betAmt <= 0) {
+        throw new Error(`${TITLE_ERROR} Missing logic betAmt <= 0 with rankings in log: \n ${JSON.stringify(fishResult)}`);
+      }
+    }
+  }
 }
 
 function checkWinInfo_GoldenToad(fishResult, winInfo) {
@@ -384,5 +541,6 @@ function checkWinInfo_GoldenToad_Skill(fishResult, winInfo) {
     }
   });
 }
+
 
 module.exports = FishResult1993Validator;

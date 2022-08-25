@@ -59,6 +59,7 @@ const Fish1990LanNguModel = require('../command/model/fish/fish-1990-lanngu.mode
 const Fish1993GrandFestiveWorldCupCommand = require('../command/model/fish/grand-festive/1993-grand-festive-mini-game-world-cup.command');
 const Fish1993GrandFestive22RankingsCommand = require('../command/model/fish/grand-festive/1993-grand-festive-rankings.command');
 const Fish1993GrandFestive22TicketsCommand = require('../command/model/fish/grand-festive/1993-grand-festive-tickets.command');
+const Fish1993GrandFestive22MissionCommand = require('../command/model/fish/grand-festive/1993-grand-festive-mission-tickets.command');
 
 const { LOG_TYPE } = require('../command/model/fish-v1/fish-result.model');
 const FishCommandESBuilder = require('../command/model/external/fish/fish-command-builder');
@@ -527,6 +528,13 @@ class FishMessageHandler extends MessageHandler {
                       this.commandManager.push(fish1993GrandFestive22TicketsCommand);
                     }
                   }
+                  if (eventgrandFestive22Model.msg.eventId && eventgrandFestive22Model.msg.eventId === '1993-fish-grand-festive-mission') {
+                    const fish1993GrandFestive22MissionCommand = new Fish1993GrandFestive22MissionCommand({ data: eventgrandFestive22Model });
+                    if (fish1993GrandFestive22MissionCommand.isValid()) {
+                      this.commandManager.push(fish1993GrandFestive22MissionCommand);
+                    }
+                  }
+                  //
                 }
             })
           }
