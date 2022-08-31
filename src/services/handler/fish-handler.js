@@ -187,7 +187,6 @@ class FishMessageHandler extends MessageHandler {
         // default : Command - SKillResult - DragonBallInfo
         default:
           const fishResultData = await FishResultModel.build(gameresult, rawMsg);
-          console.log(JSON.stringify(fishResultData.msg));
           // fish event santa
           if (fishResultData.isSanta()) {
             const fishSantaData = FishEventSantaResultModel.fromFishResult(fishResultData);
