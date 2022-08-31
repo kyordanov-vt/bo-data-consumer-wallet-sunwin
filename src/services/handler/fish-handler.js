@@ -107,7 +107,7 @@ class FishMessageHandler extends MessageHandler {
     }
 
     // split logic if newfield detect, 3 event new
-    if(gameresult.isNewLog) {
+    if(gameresult.internal === 1993) {
         return this._processDataLib(gameresult, rawMsg);
     }
 
