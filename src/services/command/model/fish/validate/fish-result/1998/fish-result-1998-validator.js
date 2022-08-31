@@ -240,7 +240,7 @@ class FishResult1998Validator {
     static checkLogicBetWin(totalBet, totalWin, totalWinLoss) {
         const caculateWinloss =  totalWin-totalBet;
         if (totalWinLoss != caculateWinloss) {
-            throw new Error(`${TITLE_ERROR} Missing logic, diff (win - bet) and  winloss  are ${isCorrectLogicBetWin.data}  in log: \n ${JSON.stringify(fishResult)}`);
+            throw new Error(`${TITLE_ERROR} Missing logic, diff (win - bet) and  winloss  are ${caculateWinloss}  in log: \n ${JSON.stringify(fishResult)}`);
         }
         return true;
     }

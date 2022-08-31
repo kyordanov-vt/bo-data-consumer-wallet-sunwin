@@ -268,7 +268,7 @@ class FishResult1993Validator {
     if (totalWinLoss != caculateWinloss) {
       throw new Error(
         `${TITLE_ERROR} Missing logic, diff (win - bet) and  winloss  are ${
-          isCorrectLogicBetWin.data
+          caculateWinloss
         }  in log: \n ${JSON.stringify(fishResult)}`
       );
     }
