@@ -888,8 +888,16 @@ class FishResultModel {
 
                     const itemRewards = !_.isEmpty(item.items) ? item.items.map(transformItemReward) : [];
                     const jackpotRewards = !isEmpty(item.jpInf) ? item.jpInf.map(transformJackpotReward) : [];
-                    const eventObj = item.eIn || item.eventItem;
-                    const eventRewards = buildEventReward(eventObj);
+                    const eventRewards = [];
+                    let eventItem = [];
+                    if(!isEmpty(item.eIn)){
+                        eventItem = buildEventReward(item.eIn);
+                        eventRewards.push(...eventItem);
+                    }
+                    if(!isEmpty(item.eventItem)){
+                        eventItem = buildEventReward(item.eventItem);
+                        eventRewards.push(...eventItem);
+                    }
 
                     jpWinAmount = _.sumBy(jackpotRewards, 'winAmount');
 
