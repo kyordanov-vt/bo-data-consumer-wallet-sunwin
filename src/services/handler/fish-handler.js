@@ -4,6 +4,7 @@ const MessageHandler = require('./message-handler');
 const CommandManager = require('../command/manager/buffer-commands-manager');
 const IteratorCommandManager = require('../command/manager/iterator-commands-manager');
 const FishResultModel = require('../command/model/fish/fish-result.model');
+const FishModelBuilder = require('../command/model/external/fish/fish-model-builder-v2');
 const FishEventSantaResultModel = require('../command/model/fish/fish-event-santa-result.model');
 const FishEuro21ResultModel = require('../command/model/fish/euro21/fish-euro21-result.model');
 const FishCoronaResultModel = require('../command/model/fish/corona/fish-corona-result.model');
@@ -56,6 +57,7 @@ const Fish1990LanNguCommand = require('../command/model/fish/fish-1990-lanngu.co
 const Fish1990LanNguModel = require('../command/model/fish/fish-1990-lanngu.model');
 
 const { LOG_TYPE } = require('../command/model/fish-v1/fish-result.model');
+const FishCommandESBuilder = require('../command/model/external/fish/fish-command-builder');
 
 const NB_PROCESS_MSG = config.NB_PROCESS_MSG || 50;
 const INTERVAL_PROCESS_TIME = config.INTERVAL_PROCESS_TIME || 2000;
@@ -103,6 +105,12 @@ class FishMessageHandler extends MessageHandler {
     if (gameresult.iId === '1986' || gameresult.iId === '1985') { // skip new game.
       return;
     }
+
+    // split logic if newfield detect, 3 event new
+    if(gameresult.internal === 1993) {
+        return this._processDataLib(gameresult, rawMsg);
+    }
+
     switch (gameresult.ver) {
       case 1:
       case '1':
@@ -179,6 +187,7 @@ class FishMessageHandler extends MessageHandler {
         // default : Command - SKillResult - DragonBallInfo
         default:
           const fishResultData = await FishResultModel.build(gameresult, rawMsg);
+          console.log(JSON.stringify(fishResultData.msg));
           // fish event santa
           if (fishResultData.isSanta()) {
             const fishSantaData = FishEventSantaResultModel.fromFishResult(fishResultData);
@@ -463,6 +472,39 @@ class FishMessageHandler extends MessageHandler {
     }
 
   }
+
+  async _processDataLib(gameresult, rawMsg) {
+    try {
+        logger.logDebug(`Fish hanlder received new message %j`, gameresult);
+        const fishData = await FishModelBuilder.build(gameresult, rawMsg);
+        if(!_.isEmpty(fishData)) {
+            if(!_.isEmpty(fishData.fishResult)) {
+                fishData.fishResult.forEach(data => {
+                    const fishResultCommand =  new FishCommandESBuilder({ data });
+                    if (fishResultCommand.isValid()) {
+                        this.commandManager.push(fishResultCommand);
+                    };
+                })
+            }
+
+            // fish 1990: 
+            // lanngu
+            if(!_.isEmpty(fishData.fish1990ExtraModel)) {
+                const eventLanNguModel = fishData.fish1990ExtraModel.eventLanNgu || [];
+                eventLanNguModel.forEach(fishLanNguModel => {
+                    const fishLanNguCommand = new Fish1990LanNguCommand({ data: fishLanNguModel });
+                    if (fishLanNguCommand.isValid()) {
+                      this.commandManager.push(fishLanNguCommand);
+                    }
+                })
+            }
+        }
+    } catch (err) {
+        logger.logError('FishMessageHandlerLib.processData has error: %s - rawMsg: %j', err.message, rawMsg);
+        logger.logDebug('error: %s - rawMsg: %j', err, rawMsg);
+        telegram.sendMessage(config.TELEGRAM_USER_ID, `FishMessageHandler.processData has error: ${err.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
+        }
+    }
 }
 
 module.exports = FishMessageHandler;
