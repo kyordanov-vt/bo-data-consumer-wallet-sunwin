@@ -89,20 +89,29 @@ const TYPE_GOLDEN_TOAD_ITEMS = {
 }
 
 // for LanNgu fish 1990
+const LANNGU_ID_NO_EVENT = '1990-fish-lanngu-no-event';
 const LANNGU_REF_FISH_ID = 'lan-ngu-event';
 const LANNGU_LUCKY_MONEY_ID = 'lucky-money';
 const LANNGU_BULLET_SESSION_TYPE = 'CrystalUnicorn';
 const LANNGU_SKILL_SESSION_TYPE = 'UnicornSkill';
+const LANTERN_SKILL_LAZER = 'lanternTrungThuSkill';
+const LANTERN_SKILL_LAZER_EXPIRE = 'laserlaternTrungThuExpired';
 const LANNGU_BULLET_LOG_TYPES = [LANNGU_BULLET_SESSION_TYPE, LANNGU_SKILL_SESSION_TYPE];
+const LANNGU_BULLET_FEE = {
+  radialbullet: 'radialbullet-fee',
+  fragmentationbullet: 'fragmentationbullet-fee',
+}
 
 const GOLDEN_TOAD_BONUS_BULLET_LOG_TYPES = ['GoldenToadBullet','GoldenToadSkill'];
-const EXPIRE_LOG_TYPES = ['GoldenToadBulletExpire','skillExpire','GoldenToadSkillExpire', 'laserlaternTrungThuExpired'];
+const EXPIRE_LOG_TYPES = ['GoldenToadBulletExpire','skillExpire','SkillExpire','GoldenToadSkillExpire', LANTERN_SKILL_LAZER_EXPIRE];
 const BOSS_LOG_TYPES = ['dragon','golden-toad']
-const SKILL_EXPIRE_LOG_TYPES = ['SkillExpire','GoldenToadSkillExpire'];
-const SKILL_LOG_TYPES = ['SkillResult','GoldenToadSkill', 'lanternTrungThuSkill'];
+const SKILL_EXPIRE_LOG_TYPES = ['skillExpire','SkillExpire','GoldenToadSkillExpire', LANTERN_SKILL_LAZER_EXPIRE];
+const SKILL_LOG_TYPES = ['SkillResult','GoldenToadSkill', LANTERN_SKILL_LAZER];
 const GOLDEN_TOAD_BONUS_LOG_TYPE = [...GOLDEN_TOAD_BONUS_BULLET_LOG_TYPES, 'GoldenToadSkillExpire', 'GoldenToadBulletExpire'];
 const SESSION_TYPE_SKILL = [FISH_SESSION_TYPE.BOOM, FISH_SESSION_TYPE.LAZER, FISH_SESSION_TYPE.GOLDEN_TOAD_BOOM, FISH_SESSION_TYPE.GOLDEN_TOAD_BONUS_LOG_TYPE];
-
+/**
+ * skill expire: do contract nhiều bên nên sinh ra 2 caseName: skillExpire, SkillExpire.
+ */
 const FISH_WALLET_TYPE = {
     MAIN: 'main',
     PROMOTION: 'promotion'
@@ -178,7 +187,9 @@ class FishResultModel {
             betAmount = 0; // end session dragon -> bet 0.
           } else if (sessionType === FishResultModel.FISH_SESSION_TYPE.GHOST_SHIP) {
             betAmount = gameresult.logInfo.result.totalBetAmount;
-          } else if (EXPIRE_LOG_TYPES.includes(gameresult.requestType) || sessionType === FishResultModel.FISH_SESSION_TYPE.BULLET) {
+          } else if (EXPIRE_LOG_TYPES.includes(gameresult.requestType)) {
+            betAmount = 0;
+          } else if (sessionType === FishResultModel.FISH_SESSION_TYPE.BULLET) {
             betAmount = gameresult.logInfo.result.betAmt;
           } else if(gameresult.requestType === LANNGU_SKILL_SESSION_TYPE){
             betAmount = _.get(gameresult, 'logInfo.result.skillBetAmount', 0);
@@ -276,6 +287,7 @@ class FishResultModel {
               refFishId = LANNGU_REF_FISH_ID;
             } else {
               refFishId = sessionType;
+              totalBullet = 1;
             }
           }
 
@@ -392,6 +404,8 @@ class FishResultModel {
               totalBullet = 1;
               listKindBullet = {[gameresult.logInfo.result.betId] : 1};
             }
+          } else {
+            totalBullet = 1;
           }
         
           if (listKindBullet) {
@@ -640,7 +654,11 @@ class FishResultModel {
       // Lan ngu
       if (gameresult.requestType === LANNGU_BULLET_SESSION_TYPE) {
         return FishResultModel.FISH_SESSION_TYPE.LAN_NGU_BULLET;
-      }   
+      }
+      const skillBetAmount = gameresult.logInfo.result.skillBetAmount || 0;
+      if(skillEffect && LANNGU_BULLET_FEE[skillEffect] && skillBetAmount > 0){
+        return LANNGU_BULLET_FEE[skillEffect];
+      }
 
       // skillEffect
       if (skillEffect) {
@@ -978,6 +996,11 @@ class FishResultModel {
         const lanNguItems = _.get(gameresult, 'logInfo.result.items', []);
         const isLanNguWin = !_.isEmpty(lanNguItems) && gameresult.internal === '1990';
 
+        // 1990: Lan Ngu no-event
+        const infoOar = _.get(gameresult, 'logInfo.result.infoOar', []);
+        const isLanNguNoEvent = infoOar.length > 0 && fishId === SPECIAL_FISH.UNICORN && gameresult.internal === '1990';
+        const isLanNguBossDied = winAmountByBet > 0 && _.isEmpty(infoOar) && fishId === SPECIAL_FISH.UNICORN && gameresult.internal === '1990';
+
         // 1993: goldenToad - thiemthu
         const goldenToadItems = _.get(gameresult, 'logInfo.result.items', []);
         const isGodlenToadWin = !_.isEmpty(goldenToadItems) && gameresult.internal === '1993';
@@ -998,7 +1021,8 @@ class FishResultModel {
           isCollectFireCrackerEvent ||
           isGodlenToadWin ||
           isMidAutumnLantern22 ||
-          isLanNguWin
+          isLanNguWin ||
+          isLanNguNoEvent
         ) {
             let itemRewards = [];
             let totalWinEuro21 = 0;
@@ -1211,6 +1235,26 @@ class FishResultModel {
                 });
               })
             }
+
+            // Lan Ngu no-event
+            if(isLanNguNoEvent){
+              const oarList = infoOar.map(item => ({
+                id: item.id,
+                type: item.id,
+                unitAmount: item.coin || 0,
+                amount: item.coin || 0,
+                count: 1,
+                bulletMultiple: 0,
+              }))
+              itemRewards.push(...oarList);
+            }
+            if(isLanNguBossDied){
+              metaData = {
+                isUnicorn: true,
+                winAmount: winAmountByBet,
+                id: LANNGU_ID_NO_EVENT
+              }
+            }
       
           
             const totalRewardAmount = _.isEmpty(itemRewards) ? 0 : _.sumBy(itemRewards, 'amount');
@@ -1234,28 +1278,27 @@ class FishResultModel {
                     totalAmount: winAmountByBet + totalEventWin,
                     fishCount: isGodlenToadWin ? 0 : 1,
                     itemRewards,
-                    totalRewardAmount
+                    totalRewardAmount,
+                    payout: _.get(gameresult, 'logInfo.result.payout') || 0,
               })
-            }
-
-
-            // leader fish - fishes winInfo
-            if(isLeaderFish && !_.isEmpty(fishes)) {
-                fishes.forEach((fish) => {
-                    winInfo.push({
-                        betId,
-                        type: 'leader-fish',
-                        fishId: fish.fishKind,
-                        fishStatus: _.get(gameresult, 'logInfo.result.status').toLowerCase(),
-                        unitAmount: fish.winAmount || 0,
-                        amount: fish.winAmount || 0,
-                        // totalAmount: winAmountByBet + totalRewardAmount,
-                        // winAmountByBet is include miniboss gold reward 
-                        totalAmount: fish.winAmount || 0,
-                        fishCount: 1,
-                    })
-                });
-            }
+          }
+          // leader fish - fishes winInfo
+          if(isLeaderFish && !_.isEmpty(fishes)) {
+              fishes.forEach((fish) => {
+                  winInfo.push({
+                      betId,
+                      type: 'leader-fish',
+                      fishId: fish.fishKind,
+                      fishStatus: _.get(gameresult, 'logInfo.result.status').toLowerCase(),
+                      unitAmount: fish.winAmount || 0,
+                      amount: fish.winAmount || 0,
+                      // totalAmount: winAmountByBet + totalRewardAmount,
+                      // winAmountByBet is include miniboss gold reward 
+                      totalAmount: fish.winAmount || 0,
+                      fishCount: 1,
+                  })
+              });
+          }
       }
 
       // skill
@@ -1323,18 +1366,25 @@ class FishResultModel {
                 itemWin['multiple'] =  goldenToadBulletInfo.mulg || 1;
             }
 
-            if(gameresult.requestType === LANNGU_SKILL_SESSION_TYPE && !_.isEmpty(fishDied[0].items)) {
-              fishDied[0].items.forEach(item => {
+            if(fishId == SPECIAL_FISH.UNICORN && fishDied[0].infoOar && fishDied[0].infoOar.length > 0){
+              fishDied[0].infoOar.forEach(item => {
                 itemRewards.push({
                   id: item.id,
-                  type: item.type,
-                  unitAmount: item.unitAmount || 0,
-                  amount: item.amount || 0,
-                  count: item.count || 1,
-                  bulletMultiple: item.totalBullet || 0,
+                  type: item.id,
+                  unitAmount: item.coin || 0,
+                  amount: item.coin || 0,
+                  count: 1,
+                  bulletMultiple: 0,
                 });
               });
               itemWin['itemRewards'] = itemRewards;
+            }
+            if(fishId == SPECIAL_FISH.UNICORN && _.isEmpty(fishDied[0].infoOar)){
+              metaData = {
+                isUnicorn: true,
+                winAmount: amount,
+                id: LANNGU_ID_NO_EVENT
+              }
             }
             winInfo.push(itemWin);
           }
@@ -1367,6 +1417,7 @@ class FishResultModel {
         const betId = _.get(gameresult, 'logInfo.result.skillBetId', 0);
         const skillBetAmount = _.get(gameresult, 'logInfo.result.skillBetAmount', 0);
         const skillEffect = _.get(gameresult, 'logInfo.result.skillEffect', '').toLowerCase();
+        const skillType = LANNGU_BULLET_FEE[skillEffect] && skillBetAmount > 0 ? LANNGU_BULLET_FEE[skillEffect] : skillEffect;
         const fishes = _.get(gameresult, 'logInfo.result.fishes', []);
         const fishDied = fishes.filter( (aFish) => { // fish died (winAmount > 0)
           return aFish.winAmount > 0;
@@ -1376,8 +1427,9 @@ class FishResultModel {
           fishes.forEach((fish) => {
             betInfo.push({
               betId: betId,
-              type: skillEffect,
-              unitAmount: skillBetAmount,
+              type: skillType,
+              // unitAmount: skillBetAmount,
+              unitAmount: fish.betAmount,
               amount: fish.betAmount,
               fishId: fish.fishKind,
               fishCount: 1
@@ -1395,11 +1447,12 @@ class FishResultModel {
                 amount: item.amount || 0,
                 count: item.count || 1,
                 bulletMultiple: item.totalBullet || 0,
+                payout: _.get(gameresult, 'logInfo.result.payout', 0),
               }
             });
             const itemWin = {
               betId,
-              type: skillEffect,
+              type: skillType,
               fishId: fish.fishKind,
               fishStatus: 'win',
               unitAmount: fish.winAmount,
@@ -1462,7 +1515,8 @@ class FishResultModel {
             totalAmount: winAmountByBet,
             fishCount: 1,
             itemRewards,
-            totalRewardAmount
+            totalRewardAmount,
+            payout: _.get(gameresult, 'logInfo.result.payout', 1),
           });
           // check boss Lan Ngu (46) die
           const isKillBoss = itemRewards.some((item) => item.id === LANNGU_LUCKY_MONEY_ID && item.amount > 0)
@@ -1588,6 +1642,17 @@ class FishResultModel {
       // update actual bet info
       if(GOLDEN_TOAD_BONUS_LOG_TYPE.includes(gameresult.requestType)) {
         betInfo.push(this.buildActualBetInfo(gameresult, 'golden-toad-bullet'));
+      }
+
+      // update actual bet info lanterns (skill lazer bonus)
+      if(LANTERN_SKILL_LAZER_EXPIRE.includes(gameresult.requestType)) {
+        betInfo.push(this.buildActualBetInfo(gameresult, 'lantern-trungthu-skill-lazer'));
+        metaData = {
+          ...metaData, midAutumnLantern22: {
+            eventId: gameresult.logInfo.result.eventId,
+            lanternId: gameresult.logInfo.result.lanternId,
+          }
+        };
       }
       
       return {

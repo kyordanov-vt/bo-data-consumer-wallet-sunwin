@@ -55,7 +55,7 @@ class FishResult1993Validator {
      * Mõi log đều phải có betInfo và betInfo không rỗng, trừ log jackpot
      */
     if (
-      !BOSS_SESSION_TYPE.includes(fishResult.sessionType) &&
+      !BOSS_SESSION_TYPE.includes(fishResult.sessionType) && fishResult.sessionId &&
       (!fishResult.betInfo || (fishResult.betInfo && fishResult.betInfo.length === 0))
     ) {
       throw new Error(`${TITLE_ERROR} Missing betInfo in log: \n ${JSON.stringify(fishResult)}`);

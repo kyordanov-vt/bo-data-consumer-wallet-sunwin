@@ -50,11 +50,13 @@ class FishResult1998Validator {
          * Mõi log đều phải có betInfo và betInfo không rỗng
         */
         if (!fishResult.betInfo || (fishResult.betInfo && fishResult.betInfo.length === 0)) {
-            if (fishResult.sessionType != "dragon") {
+            const isLazerExpire = fishResult.sessionStatus ==='win' && fishResult.sessionType === 'lazer' &&  fishResult.winInfo && fishResult.winInfo.length === 0;
+            const isDragon = fishResult.sessionType === "dragon";
+            const specialCase = isDragon || isLazerExpire;
+            if (!specialCase) {
                 throw new Error(`${TITLE_ERROR} Missing betInfo in log: \n ${JSON.stringify(fishResult)}`);
             }
         } 
-        
     }
 
     /**
@@ -228,8 +230,6 @@ class FishResult1998Validator {
                     }
                 });
             }
-
-            
         }
     }
 

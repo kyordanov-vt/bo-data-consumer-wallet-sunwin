@@ -111,7 +111,7 @@ class FishMessageHandler extends MessageHandler {
       return;
     }
     // split logic if newfield detect, 3 event new
-    if(gameresult.isNewLog) {
+    if(gameresult.internal === 1993) {
         return this._processDataLib(gameresult, rawMsg);
     }
 
@@ -191,7 +191,6 @@ class FishMessageHandler extends MessageHandler {
         // default : Command - SKillResult - DragonBallInfo
         default:
           const fishResultData = await FishResultModel.build(gameresult, rawMsg);
-          console.log(JSON.stringify(fishResultData.msg));
           // fish event santa
           if (fishResultData.isSanta()) {
             const fishSantaData = FishEventSantaResultModel.fromFishResult(fishResultData);

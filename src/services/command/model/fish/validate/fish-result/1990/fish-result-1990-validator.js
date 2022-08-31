@@ -1,5 +1,6 @@
 const TITLE_ERROR = '[ERROR-LOG] 1990';
 const LANNGU_REF_FISH = 'lan-ngu-event';
+const LANNGU_SKILL_BULLET_FEE = ['radialbullet-fee', 'fragmentationbullet-fee'];
 const LANNGU_SKILL_BULLET = ['radialbullet', 'fragmentationbullet'];
 const LANNGU_FISH = [46, 47, 48];
 const fishIdCurrent = ['27', '30', '33', '34', '35', '36', '37', '43', '44', '45', '46', '47', '48', LANNGU_REF_FISH, ...LANNGU_SKILL_BULLET];
