@@ -14,9 +14,10 @@ class FishModelBuilder {
     const message = {
       message: gameresult,
     }; // format v2
-
+    const CATEGORY_EVENT_1993_GRAND_FESTIVE_22 = 'ShootingBallworldCupGrandFestive22';
+    const CATEGORY_EVENT = [CATEGORY_EVENT_1993_GRAND_FESTIVE_22];
     //ignore category is not fish
-    if (_.isEmpty(message) || ![gameresult.category,gameresult.cat].includes('fish')) {
+    if (_.isEmpty(message) || (gameresult.category !== 'fish' && !CATEGORY_EVENT.includes(gameresult.requestType))) {
       return {};
     }
 
@@ -33,11 +34,17 @@ class FishModelBuilder {
             transformVersion: '1.0',
           });
         });
-
         //1990 event
         if (!_.isEmpty(modelLibResult.fish1990ExtraModel)) {
           modelResult.fish1990ExtraModel = Object.assign({}, modelLibResult.fish1990ExtraModel, {
             eventLanNgu: transformEvent(modelLibResult.fish1990ExtraModel['eventLanNgu'],rawMsg),
+          });
+        }
+
+        //1993 event
+        if (!_.isEmpty(modelLibResult.fish1993ExtraModel)) {
+          modelResult.fish1993ExtraModel = Object.assign({}, modelLibResult.fish1993ExtraModel, {
+            grandFestive22: transformEvent(modelLibResult.fish1993ExtraModel['grandFestive22'],rawMsg),
           });
         }
       }
