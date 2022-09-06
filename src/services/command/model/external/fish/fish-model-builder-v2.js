@@ -14,13 +14,12 @@ class FishModelBuilder {
     const message = {
       message: gameresult,
     }; // format v2
-    const CATEGORY_EVENT_1993_GRAND_FESTIVE_22 = 'ShootingBallworldCupGrandFestive22';
+    const CATEGORY_EVENT_1993_GRAND_FESTIVE_22 = 'ShootingBallWorldCupGrandFestive22';
     const CATEGORY_EVENT = [CATEGORY_EVENT_1993_GRAND_FESTIVE_22];
     //ignore category is not fish
     if (_.isEmpty(message) || (gameresult.category !== 'fish' && !CATEGORY_EVENT.includes(gameresult.requestType))) {
       return {};
     }
-
     try {
       // init builder from lib
       const modelLibResult = await fishModelBuilder.build(message);
