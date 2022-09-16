@@ -56,6 +56,9 @@ const Fish1998EventLanternAutumnResultModel = require('../command/model/fish/fis
 const Fish1990LanNguCommand = require('../command/model/fish/fish-1990-lanngu.command');
 const Fish1990LanNguModel = require('../command/model/fish/fish-1990-lanngu.model');
 
+const Fish1990WorldCupCommand = require('../command/model/fish/fish-1990-worldcup.command');
+const Fish1990WorldCupModel = require('../command/model/fish/fish-1990-worldcup.model');
+
 const Fish1993GrandFestiveWorldCupCommand = require('../command/model/fish/grand-festive/1993-grand-festive-mini-game-world-cup.command');
 const Fish1993GrandFestive22RankingsCommand = require('../command/model/fish/grand-festive/1993-grand-festive-rankings.command');
 const Fish1993GrandFestive22TicketsCommand = require('../command/model/fish/grand-festive/1993-grand-festive-tickets.command');
@@ -256,6 +259,16 @@ class FishMessageHandler extends MessageHandler {
               if (fishLanNguCommand.isValid()) {
                 this.commandManager.push(fishLanNguCommand);
               }
+          }
+        
+          if (fishResultData.isEvent1990WorldCup()) {
+            const fish1990WorldCupModel = Fish1990WorldCupModel.build(fishResultData, rawMsg);
+            for (const model of fish1990WorldCupModel) {
+              const fish1990WorldCupCommand = new Fish1990WorldCupCommand({ data: model });
+              if (fish1990WorldCupCommand.isValid()) {
+                this.commandManager.push(fish1990WorldCupCommand);
+              }
+            }
           }
 
           // fish result

@@ -116,6 +116,19 @@ const FISH_WALLET_TYPE = {
     MAIN: 'main',
     PROMOTION: 'promotion'
 }
+
+// for event world cup fish 1990
+const EVENT_WORLDCUP_1990_REF_FISHID = '1990-worldcup';
+const EVENT_WORLDCUP_1990_REQUEST_TYPE = '1990BallSkill';
+const EVENT_WORLDCUP_1990_ID = '1990-event-worldcup';
+const MAPPING_BALL_ID = {
+    10: 'phatbong',
+    11: 'chuyenbong',
+    12: 'rebong',
+    13: 'batbong',
+    14: 'ghiban'
+}
+
 class FishResultModel {
     constructor(data) {
 
@@ -291,6 +304,11 @@ class FishResultModel {
             }
           }
 
+          // 1990 Worldcup
+          if(EVENT_WORLDCUP_1990_REQUEST_TYPE === gameresult.requestType){
+            refFishId = EVENT_WORLDCUP_1990_REF_FISHID;
+          }
+
           /* winFishIds */
           if (winAmount > 0 || fishStatus == 'win') {
             if (sessionType === FishResultModel.FISH_SESSION_TYPE.DRAGON) {
@@ -352,7 +370,7 @@ class FishResultModel {
                   betAmount: gameresult.logInfo.result.betAmt
                 }];
               }
-            } else if (gameresult.requestType === LANNGU_SKILL_SESSION_TYPE) {
+            } else if ([LANNGU_SKILL_SESSION_TYPE, EVENT_WORLDCUP_1990_REQUEST_TYPE].includes(gameresult.requestType)) {
               const fishes = _.get(gameresult, 'logInfo.result.fishes', []);
               const skillBetId = _.get(gameresult, 'logInfo.result.skillBetId', 0);
               if (fishes.length > 0) {
@@ -752,6 +770,10 @@ class FishResultModel {
       return _.get(this.msg, 'metaData.isUnicorn', false);
     }
 
+    isEvent1990WorldCup() {
+      return _.get(this.msg, 'metaData.isEvent1990WorldCup', false);
+    }
+
     setValid(isValid) {
       this._isValid = isValid;
     }
@@ -1001,6 +1023,10 @@ class FishResultModel {
         const isLanNguNoEvent = infoOar.length > 0 && fishId === SPECIAL_FISH.UNICORN && gameresult.internal === '1990';
         const isLanNguBossDied = winAmountByBet > 0 && _.isEmpty(infoOar) && fishId === SPECIAL_FISH.UNICORN && gameresult.internal === '1990';
 
+        // 1990: event Worldcup
+        const worldcup1990Item = _.get(gameresult, 'logInfo.result.eventwc', {});
+        const isWorldcup1990 = !_.isEmpty(worldcup1990Item) && gameresult.internal === '1990';
+
         // 1993: goldenToad - thiemthu
         const goldenToadItems = _.get(gameresult, 'logInfo.result.items', []);
         const isGodlenToadWin = !_.isEmpty(goldenToadItems) && gameresult.internal === '1993';
@@ -1022,7 +1048,8 @@ class FishResultModel {
           isGodlenToadWin ||
           isMidAutumnLantern22 ||
           isLanNguWin ||
-          isLanNguNoEvent
+          isLanNguNoEvent ||
+          isWorldcup1990
         ) {
             let itemRewards = [];
             let totalWinEuro21 = 0;
@@ -1254,6 +1281,18 @@ class FishResultModel {
                 winAmount: winAmountByBet,
                 id: LANNGU_ID_NO_EVENT
               }
+            }
+
+            // 1990 event worldcup
+            if(isWorldcup1990){
+              itemRewards.push({
+                id: worldcup1990Item.skillID,
+                type: MAPPING_BALL_ID[worldcup1990Item.skillID] || worldcup1990Item.skillID,
+                unitAmount: 0,
+                amount: 0,
+                count: worldcup1990Item.count || 1,
+                bulletMultiple: 0,
+              });
             }
       
           
@@ -1529,6 +1568,59 @@ class FishResultModel {
         }
       }
 
+      // 1990 skill event worldcup
+      if(gameresult.requestType === EVENT_WORLDCUP_1990_REQUEST_TYPE){
+        const betId = _.get(gameresult, 'logInfo.result.skillBetId', 0);
+        const skillEffect = _.get(gameresult, 'logInfo.result.skillEffect', '').toLowerCase();
+        const fishes = _.get(gameresult, 'logInfo.result.fishes', []);
+        const fishDied = fishes.filter( (aFish) => { // fish died (winAmount > 0)
+          return aFish.winAmount > 0;
+        });
+
+        if(fishes.length > 0){
+          fishes.forEach((fish) => {
+            betInfo.push({
+              betId: betId,
+              type: skillEffect,
+              unitAmount: fish.betAmount,
+              amount: fish.betAmount,
+              fishId: fish.fishKind,
+              fishCount: 1
+            })
+          })
+        }
+
+        if(fishDied.length){
+          fishDied.forEach((fish) => {
+            const itemWin = {
+              betId,
+              type: skillEffect,
+              fishId: fish.fishKind,
+              fishStatus: 'win',
+              unitAmount: fish.winAmount,
+              amount: fish.winAmount,
+              totalAmount: fish.winAmount,
+              count: 1,
+              fishCount: 1,
+              itemRewards: [],
+            };
+            winInfo.push(itemWin);
+          });
+        }
+
+        const ballGold = _.get(gameresult, 'ballGold', 0);
+        const ballCount = _.get(gameresult, 'ballCount', 0);
+        metaData = {
+          isEvent1990WorldCup: true,
+          winAmount: _.sumBy(fishDied, 'winAmount'),
+          id: EVENT_WORLDCUP_1990_ID,
+          skillId: betId,
+          skillEffect,
+          ballGold,
+          ballCount,
+        }
+      }
+
       // dragon
       if(gameresult.requestType === 'DragonBallInfo') {
         winInfo.push({
@@ -1637,7 +1729,6 @@ class FishResultModel {
             });
         }
       }
-
 
       // update actual bet info
       if(GOLDEN_TOAD_BONUS_LOG_TYPE.includes(gameresult.requestType)) {
