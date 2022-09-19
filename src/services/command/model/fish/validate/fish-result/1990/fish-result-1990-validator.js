@@ -3,11 +3,13 @@ const LANNGU_REF_FISH = 'lan-ngu-event';
 const LANNGU_SKILL_BULLET_FEE = ['radialbullet-fee', 'fragmentationbullet-fee'];
 const LANNGU_SKILL_BULLET = ['radialbullet', 'fragmentationbullet'];
 const LANNGU_FISH = [46, 47, 48];
-const fishIdCurrent = ['27', '30', '33', '34', '35', '36', '37', '43', '44', '45', '46', '47', '48', LANNGU_REF_FISH, ...LANNGU_SKILL_BULLET];
+const EVENT_WORLDCUP_1990_REF_FISHID = '1990-worldcup';
+const fishIdCurrent = ['27', '30', '33', '34', '35', '36', '37', '43', '44', '45', '46', '47', '48', EVENT_WORLDCUP_1990_REF_FISHID, LANNGU_REF_FISH, ...LANNGU_SKILL_BULLET];
 for (let i =1; i<= 25; i++) {
     fishIdCurrent.push(i.toString());
 }
 const LANNGU_BULLET = [...LANNGU_SKILL_BULLET, 'crystal-unicorn'];
+const WORLDCUP_SKILL = ['chuyenbong', 'phatbong', 'ghiban', 'batbong', 'rebong'];
 class FishResult1990Validator {
     static validate(fishResult) {
         try {
@@ -18,6 +20,7 @@ class FishResult1990Validator {
             this.checkBetWinInfoLanNgu(fishResult);
             this.checkBetFreeLanNgu(fishResult);
             this.checkBetPriceLanNgu(fishResult);
+            this.checkLogicEventWorldCup(fishResult);
             return true;   
         } catch (error) {
             console.log(error);
@@ -174,6 +177,16 @@ class FishResult1990Validator {
 
         if (fishResult.sessionStatus != 'win' && fishResult.sessionStatus != 'lose' && fishResult.sessionStatus != 'draw') {
             throw new Error(`${TITLE_ERROR} sessionStatus [ ${fishResult.sessionStatus} ]  not accept in log: \n ${JSON.stringify(fishResult)}`);
+        }
+    }
+
+    static checkLogicEventWorldCup(fishResult){
+        const { betAmount = 0, sessionType = '', refFishId = '' } = fishResult;
+        if(refFishId === EVENT_WORLDCUP_1990_REF_FISHID && !WORLDCUP_SKILL.includes(sessionType)){
+            throw new Error(`${TITLE_ERROR} The refFishId ${refFishId} have sessionType not includes ${WORLDCUP_SKILL.join(',')} in log: \n ${JSON.stringify(fishResult)}`);
+        }
+        if(refFishId === EVENT_WORLDCUP_1990_REF_FISHID && betAmount > 0){
+            throw new Error(`${TITLE_ERROR} The refFishId is ${refFishId} but betAmount greater than 0 in log: \n ${JSON.stringify(fishResult)}`);
         }
     }
 
