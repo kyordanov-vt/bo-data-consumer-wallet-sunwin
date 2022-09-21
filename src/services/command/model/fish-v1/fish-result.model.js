@@ -669,7 +669,10 @@ class FishResultModel {
             const sessionId = gameresult.psId;
             const sessionType = FishModel.FISH_SESSION_TYPE.SKILL;
             const formatVersion = [gameresult.ver || 0, FishModel.FORMAT_VERSION].join('-');
-
+            const cWalletAmount = gameresult.cont.cWallet || 0;
+            const pWalletAmount = gameresult.cont.pWallet || 0;
+            const walletType = gameresult.wTp || FishModel.WALLET_TYPE.MAIN;
+            const cJPAmount = gameresult.cont.cJPAmt || 0;
             const cont = gameresult.cont;
             const timestamp = cont.tiUtc;
             const refFishId = cont.fKd;
@@ -798,6 +801,10 @@ class FishResultModel {
                 fireType,
                 metaData,
                 meta,
+                cWalletAmount,
+                pWalletAmount,
+                walletType,
+                cJPAmount,
 
                 // v0 fields
                 userType: userInfo.userType,
