@@ -1029,6 +1029,16 @@ class FishResultModel {
                 if (item.poseidonEvent) {
                     metaData.poseidonEvent = item.poseidonEvent;
                 }
+
+                const promotion = {};
+                // promotion info
+                 if (item.promotion) {
+                    promotion.promotionCode = item.promotion.promotionCode;
+                    promotion.remain = item.promotion.remain;
+                    promotion.total = item.promotion.total;
+                    metaData.promotion = item.promotion;
+                }
+
                 const fishResult = new FishModel({
                     // general fields
                     serviceId,
@@ -1055,7 +1065,7 @@ class FishResultModel {
                     pWalletAmount,
                     walletType,
                     cJPAmount,
-
+                    promotion,
                     // v0 fields
                     userType: userInfo.userType,
                     displayName: userInfo.displayName,
