@@ -60,6 +60,10 @@ class FishModelBuilder {
       return fishResult;
     }
   }
+
+  setValid(isValid) {
+    this._isValid = isValid;
+  }
 }
 
 function transformEvent(eventModel, rawMsg) {
