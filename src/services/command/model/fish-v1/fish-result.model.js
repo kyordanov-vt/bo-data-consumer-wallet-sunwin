@@ -1030,9 +1030,10 @@ class FishResultModel {
                     metaData.poseidonEvent = item.poseidonEvent;
                 }
 
-                const promotion = {};
+                let promotion;
                 // promotion info
-                 if (item.promotion) {
+                 if (item.promotion && !_.isEmpty(item.promotion )) {
+                    promotion = {};
                     promotion.promotionCode = item.promotion.promotionCode;
                     promotion.remain = item.promotion.remain;
                     promotion.total = item.promotion.total;
