@@ -17,7 +17,9 @@ class FishModelBuilder {
     const CATEGORY_EVENT_1993_GRAND_FESTIVE_22 = 'ShootingBallWorldCupGrandFestive22';
     const CATEGORY_EVENT = [CATEGORY_EVENT_1993_GRAND_FESTIVE_22];
     //ignore category is not fish
-    if (_.isEmpty(message) || (gameresult.category !== 'fish' && !CATEGORY_EVENT.includes(gameresult.requestType))) {
+    const isNotV1Log = _.isEmpty(message) || (gameresult.category !== 'fish' && !CATEGORY_EVENT.includes(gameresult.requestType));
+    const isNotV2Log = _.isEmpty(message) || gameresult.cat !== 'fish';
+    if (isNotV1Log && isNotV2Log  ) {
       return {};
     }
     try {
