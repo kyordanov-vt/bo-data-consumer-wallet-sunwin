@@ -1034,7 +1034,7 @@ class FishResultModel {
                 // promotion info
                  if (item.promotion && !_.isEmpty(item.promotion )) {
                     promotion = {};
-                    promotion.promotionCode = item.promotion.promotionCode;
+                    promotion.code = item.promotion.promotionCode;
                     promotion.remain = item.promotion.remain;
                     promotion.total = item.promotion.total;
                     metaData.promotion = item.promotion;
