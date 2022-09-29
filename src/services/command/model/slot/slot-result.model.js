@@ -405,6 +405,10 @@ class SlotResultModel {
     return this.msg && this.msg.isFinished && this.msg.extraData && this.msg.extraData.subState === 21;
   }
 
+  isHasPromotion() {
+    return this.msg && !_.isEmpty(this.msg.promotion) && this.msg.sessionStatus != 'running';
+  }
+
   isWinJackpot() {
     return this.msg && this.msg.totalJpWinAmount > 0;
   }

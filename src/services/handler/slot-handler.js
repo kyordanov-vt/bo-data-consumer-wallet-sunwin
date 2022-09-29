@@ -14,6 +14,8 @@ const logger = require('../../lib/logger');
 const config = require('../../config');
 const telegram = require('../../lib/telegram');
 const SlotEventsCommand = require('../command/model/slot/slot-events.command');
+const UserPromotionModel = require('../command/model/promotion/user-promotion.model');
+const UserPromotionCommand = require('../command/model/promotion/user-promotion.command');
 
 const NB_PROCESS_MSG = config.NB_PROCESS_MSG || 50;
 const INTERVAL_PROCESS_TIME = config.INTERVAL_PROCESS_TIME || 2000;
@@ -51,6 +53,14 @@ class SlotMessageHandler extends MessageHandler{
     if (slotResultData.isWinSlotEvent()) {
       const slotEventsCommand = new SlotEventsCommand({ data: slotResultData });
       this.commandManager.push(slotEventsCommand);
+    }
+
+    if (slotResultData.isHasPromotion()) {
+        const userPromotionSlot = UserPromotionModel.fromSlotResult(slotResultData);
+        const userPromotionCommand = new UserPromotionCommand({ data: userPromotionSlot });
+        if (userPromotionCommand.isValid()) {
+            this.commandManager.push(userPromotionCommand);
+        }
     }
     
     // insert or update slot result

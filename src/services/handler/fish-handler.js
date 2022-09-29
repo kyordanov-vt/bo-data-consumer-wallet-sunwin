@@ -66,6 +66,8 @@ const Fish1993GrandFestive22MissionCommand = require('../command/model/fish/gran
 
 const { LOG_TYPE } = require('../command/model/fish-v1/fish-result.model');
 const FishCommandESBuilder = require('../command/model/external/fish/fish-command-builder');
+const UserPromotionModel = require('../command/model/promotion/user-promotion.model');
+const UserPromotionCommand = require('../command/model/promotion/user-promotion.command');
 
 const NB_PROCESS_MSG = config.NB_PROCESS_MSG || 50;
 const INTERVAL_PROCESS_TIME = config.INTERVAL_PROCESS_TIME || 2000;
@@ -318,6 +320,16 @@ class FishMessageHandler extends MessageHandler {
           });
           if (fishResultCommand.isValid()) {
             this.commandManager.push(fishResultCommand);
+          }
+
+          // promotion user
+          if (fishResultData.isHasPromotion()) {
+            const userPromotionFish = UserPromotionModel.fromFishResult(fishResultData);
+
+            const userPromotionCommand = new UserPromotionCommand({ data: userPromotionFish });
+            if (userPromotionCommand.isValid()) {
+              this.commandManager.push(userPromotionCommand);
+            }
           }
 
           // history event

@@ -1,0 +1,83 @@
+const moment = require('moment');
+const _ = require('lodash');
+const Command = require('../command');
+const indicesNameService = require('../../../indices-name-service');
+const config = require('../../../../config');
+const { TIME_FRAME_FORMAT } = require('../../../../source/subscribe-constants');
+
+indicesNameService.setMaxSizeCache(5000);
+const USER_PROMOTION_INDEX_NAME = config.ES_PREFIX + 'user-promotion-';
+const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.MONTH;
+
+class UserPromotionCommand extends Command {
+  constructor({ data }) {
+    super({ data, type: 'user-promotion' });
+  }
+
+  async execute() {
+    return this._buildEsQuery();
+  }
+
+  _buildEsQuery() {
+    const userPromotionModel = _.get(this, 'data.msg', {});
+    return [
+      {
+        update: {
+          _index: this._getIndexName(userPromotionModel.updatedAt),
+          _id: this._getDocumentId(userPromotionModel),
+        },
+      },
+      {
+        script: {
+          source: `ctx._source.totalBet = (double) ctx._source.totalBet + (double) params.totalBet; 
+                ctx._source.totalWin = (double)  ctx._source.totalWin + (double) params.totalWin;
+                ctx._source.count = (double)  ctx._source.count + (double) params.count;
+                ctx._source.updatedAt = params.updatedAt;
+                if (ctx._source.createdAt == null) ctx._source.createdAt = params.createdAt`,
+          lang: 'painless',
+          params: {
+            totalBet: userPromotionModel.totalBet,
+            totalWin: userPromotionModel.totalWin,
+            createdAt: userPromotionModel.createdAt,
+            updatedAt: userPromotionModel.updatedAt,
+            count: userPromotionModel.count,
+          },
+        },
+        upsert: {
+          serviceId: userPromotionModel.serviceId,
+          userId: userPromotionModel.userId,
+          userBrand: userPromotionModel.userBrand,
+          userType: !userPromotionModel.userType
+            ? 'user'
+            : userPromotionModel.userType.toLowerCase(),
+          displayName: userPromotionModel.displayName,
+          promotionCode: userPromotionModel.promotionCode,
+          totalBet: userPromotionModel.totalBet,
+          totalWin: userPromotionModel.totalWin,
+          metaData: userPromotionModel.metaData,
+          updatedAt: userPromotionModel.updatedAt,
+          createdAt: userPromotionModel.createdAt,
+          remain: userPromotionModel.remain,
+          count: userPromotionModel.count,
+          betId: userPromotionModel.betId,
+          betAmount: userPromotionModel.betAmount,
+        },
+      },
+    ];
+  }
+
+  getRedisKey(timeFormat) {
+    const redisTimeFormat = timeFormat || 'YYYY-MM-DD-HH';
+    return `${this.type}-count-${moment(this.getData().timestamp).format(redisTimeFormat)}`;
+  }
+
+  _getIndexName(timestamp) {
+    return indicesNameService.buildIndexName(USER_PROMOTION_INDEX_NAME, timestamp, INDEX_TIME_FRAME_FORMAT);
+  }
+
+  _getDocumentId(userpromotion) {
+    return `${userpromotion.serviceId}-${userpromotion.promotionCode}-${userpromotion.userId}`;
+  }
+}
+
+module.exports = UserPromotionCommand;
