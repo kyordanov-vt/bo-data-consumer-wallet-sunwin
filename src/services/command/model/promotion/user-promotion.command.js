@@ -33,6 +33,8 @@ class UserPromotionCommand extends Command {
                 ctx._source.totalWin = (double)  ctx._source.totalWin + (double) params.totalWin;
                 ctx._source.count = (double)  ctx._source.count + (double) params.count;
                 ctx._source.updatedAt = params.updatedAt;
+                ctx._source.remain = params.remain;
+                if (ctx._source.updatedAt < params.updatedAt) ctx._source.remain = params.remain
                 if (ctx._source.createdAt == null) ctx._source.createdAt = params.createdAt`,
           lang: 'painless',
           params: {
@@ -41,7 +43,8 @@ class UserPromotionCommand extends Command {
             createdAt: userPromotionModel.createdAt,
             updatedAt: userPromotionModel.updatedAt,
             count: userPromotionModel.count,
-          },
+            remain: userPromotionModel.remain,
+        },
         },
         upsert: {
           serviceId: userPromotionModel.serviceId,
