@@ -352,6 +352,11 @@ class FishResultModel {
         return result;
     }
 
+    isHasPromotion() {
+        const promotion = _.get(this, 'msg.promotion', {});
+        return !_.isEmpty(promotion);
+    }
+
 
     isSantaEvent() {
         const winInfo = _.get(this, 'msg.winInfo', []);
