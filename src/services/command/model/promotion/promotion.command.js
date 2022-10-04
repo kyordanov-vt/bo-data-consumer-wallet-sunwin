@@ -7,36 +7,117 @@ const { TIME_FRAME_FORMAT } = require('../../../../source/subscribe-constants');
 
 indicesNameService.setMaxSizeCache(5000);
 const PROMOTION_RESULT_INDEX_PREFIX = config.ES_PREFIX + 'promotion-';
-const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.WEEK;
+const USER_PROMOTION_INDEX_NAME = config.ES_PREFIX + 'user-promotion-';
+const INDEX_TIME_FRAME_FORMAT_WEEK = TIME_FRAME_FORMAT.WEEK;
+const INDEX_TIME_FRAME_FORMAT_MONTH = TIME_FRAME_FORMAT.MONTH;
 
 class PromotionCommand extends Command {
-    constructor({ data }) {
-        super({ data, type: 'promotion-count' });
-    }
+  constructor({ data }) {
+    super({ data, type: 'promotion-count' });
+  }
 
-    async execute() {
-        return this._buildEsQuery();
-    }
+  async execute() {
+    return this._buildEsQuery();
+  }
 
-    _buildEsQuery() {
-        const promotionMessage = _.get(this, 'data.msg', {});
-        return [
-            { "index": { "_index": this._getIndexName(promotionMessage.timeUTC), "_id": this._getDocumentId(promotionMessage) } },
-            promotionMessage
-        ]
-    }
+  _buildEsQuery() {
+    const promotionMessage = _.get(this, 'data.msg', {});
+    return [
+      {
+        index: {
+          _index: this._getIndexName(promotionMessage.timeUTC),
+          _id: this._getDocumentId(promotionMessage),
+        },
+      },
+      promotionMessage,
+    ];
+  }
 
-    getRedisKey(timeFormat) {
-        const redisTimeFormat = timeFormat || 'YYYY-MM-DD-HH';
-        return `${this.type}-${moment(this.getData().timestamp).format(redisTimeFormat)}`
-    }
+  getRedisKey(timeFormat) {
+    const redisTimeFormat = timeFormat || 'YYYY-MM-DD-HH';
+    return `${this.type}-${moment(this.getData().timestamp).format(redisTimeFormat)}`;
+  }
 
-    _getIndexName(timestamp) {
-        return indicesNameService.buildIndexName(PROMOTION_RESULT_INDEX_PREFIX, timestamp, INDEX_TIME_FRAME_FORMAT);
-    }
-    _getDocumentId(promotionMessage) {
-        return `${promotionMessage.action}-${promotionMessage.commandId}-${promotionMessage.serviceId}-${promotionMessage.userId}-${promotionMessage.timeUTC}`;
-    }
+  _getIndexName(timestamp) {
+    return indicesNameService.buildIndexName(
+      PROMOTION_RESULT_INDEX_PREFIX,
+      timestamp,
+      INDEX_TIME_FRAME_FORMAT_WEEK
+    );
+  }
+  _getDocumentId(promotionMessage) {
+    return `${promotionMessage.action}-${promotionMessage.commandId}-${promotionMessage.serviceId}-${promotionMessage.userId}-${promotionMessage.timeUTC}`;
+  }
 }
 
-module.exports = PromotionCommand;
+class PromotionUserUpdateCommand extends Command {
+  constructor({ data }) {
+    super({ data, type: 'user-promotion' });
+  }
+
+  async execute() {
+    return this._buildEsQuery();
+  }
+
+  _buildEsQuery() {
+    const userPromotionModel = _.get(this, 'data.msg', {});
+    return [
+      {
+        update: {
+          _index: this._getIndexName(userPromotionModel.updatedAt),
+          _id: this._getDocumentId(userPromotionModel),
+        },
+      },
+      {
+        script: {
+          source: `ctx._source.countBind += params.countBind;`,
+          lang: 'painless',
+          params: {
+            countBind: userPromotionModel.countBind || 0,
+            action: userPromotionModel.action,
+          },
+        },
+        upsert: {
+          serviceId: userPromotionModel.serviceId || '',
+          userId: userPromotionModel.userId || '',
+          userBrand: null,
+          userType: null,
+          displayName: null,
+          promotionCode: userPromotionModel.promotionCode,
+          totalBet: 0,
+          totalWin: 0,
+          metaData: null,
+          updatedAt: null,
+          createdAt: null,
+          remain: 0,
+          count: 0,
+          betId: 0,
+          betAmount: 0,
+          countBind: userPromotionModel.countBind || 0,
+        },
+      },
+    ];
+  }
+
+  getRedisKey(timeFormat) {
+    const redisTimeFormat = timeFormat || 'YYYY-MM-DD-HH';
+    return `${this.type}-${moment(this.getData().timestamp).format(redisTimeFormat)}`;
+  }
+
+  _getIndexName(timestamp) {
+    return indicesNameService.buildIndexName(
+      USER_PROMOTION_INDEX_NAME,
+      timestamp,
+      INDEX_TIME_FRAME_FORMAT_MONTH
+    );
+  }
+
+  _getDocumentId(userpromotion) {
+    return `${userpromotion.serviceId}-${userpromotion.promotionCode}-${userpromotion.userId}`;
+  }
+}
+
+module.exports = {
+  PromotionCommand,
+  PromotionUserUpdateCommand,
+};

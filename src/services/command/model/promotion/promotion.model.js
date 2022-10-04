@@ -12,7 +12,6 @@ class PromotionModel {
   static async build(listGameresult, rawMsg) {
     try {
     return listGameresult.map( gameresult => {
-      gameresult = gameresult.message
       return new PromotionModel({
         rawMsg,
         msg:{
@@ -26,7 +25,9 @@ class PromotionModel {
           status: gameresult.status,
           timeUTC: gameresult.time,
           betId : gameresult.detail.betId,
-          detail: gameresult.detail
+          detail: gameresult.detail,
+          countBind: gameresult.detail.countBind,
+          updatedAt: gameresult.time,
         }
       })
     })

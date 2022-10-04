@@ -1,6 +1,6 @@
 const MessageHandler = require('./message-handler');
 const BufferCommandManager = require('../command/manager/buffer-commands-manager');
-const PromotionCommand = require('../command/model/promotion/promotion.command');
+const { PromotionCommand, PromotionUserUpdateCommand } = require('../command/model/promotion/promotion.command');
 const PromotionModel = require('../command/model/promotion/promotion.model');
 
 const logger = require('../../lib/logger');
@@ -10,6 +10,10 @@ const NB_PROCESS_MSG = config.NB_PROCESS_MSG || 50;
 const INTERVAL_PROCESS_TIME = config.INTERVAL_PROCESS_TIME || 2000;
 const MAX_NUMBER_PROCESS_BATCH = config.MAX_NUMBER_PROCESS_PROMOTION_BATCH || 5;
 const DELAY_PROCESS_TIME = config.PROMOTION_DELAY_PROCESS_TIME || 5000;
+
+const PROMOTION_ACTION = {
+    ADD: 'add-promotion'
+}
 
 class PromotionMessageHandler extends MessageHandler{
     constructor() {
@@ -28,6 +32,11 @@ class PromotionMessageHandler extends MessageHandler{
             logger.logDebug(`Promotion to handler received new message %j`, promotionData);
             const promotionCommand = new PromotionCommand({ data: promotionData });
             this.commandManager.push(promotionCommand);
+
+            if(promotionData.msg.action === PROMOTION_ACTION.ADD) {
+                const promotionUserUpdateCommand = new PromotionUserUpdateCommand({ data: promotionData })
+                this.commandManager.push(promotionUserUpdateCommand);
+            }
         }
     };
 }

@@ -44,7 +44,7 @@ class UserPromotionCommand extends Command {
             updatedAt: userPromotionModel.updatedAt,
             count: userPromotionModel.count,
             remain: userPromotionModel.remain,
-        },
+          },
         },
         upsert: {
           serviceId: userPromotionModel.serviceId,
@@ -75,7 +75,11 @@ class UserPromotionCommand extends Command {
   }
 
   _getIndexName(timestamp) {
-    return indicesNameService.buildIndexName(USER_PROMOTION_INDEX_NAME, timestamp, INDEX_TIME_FRAME_FORMAT);
+    return indicesNameService.buildIndexName(
+      USER_PROMOTION_INDEX_NAME,
+      timestamp,
+      INDEX_TIME_FRAME_FORMAT
+    );
   }
 
   _getDocumentId(userpromotion) {
