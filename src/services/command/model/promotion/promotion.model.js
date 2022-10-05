@@ -12,6 +12,7 @@ class PromotionModel {
   static async build(listGameresult, rawMsg) {
     try {
     return listGameresult.map( gameresult => {
+      gameresult = gameresult.message;
       return new PromotionModel({
         rawMsg,
         msg:{
