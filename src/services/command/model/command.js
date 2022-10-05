@@ -6,6 +6,11 @@ const ERROR_PROCESS_TYPE = {
     FAIL: 'fail'
 }
 
+const ERROR_RETRY_AND_DELAY = [
+    'es_rejected_execution_exception',
+    'version_conflict_engine_exception'
+];
+
 const config = require('../../../config');
 
 class Command {
@@ -49,7 +54,7 @@ class Command {
         // acceptable
 
         // retry
-        if(esError.type === 'es_rejected_execution_exception') {
+        if(ERROR_RETRY_AND_DELAY.includes(esError.type)) {
           return Command.ERROR_PROCESS_TYPE.RETRY_AND_DELAY;
         }
 
