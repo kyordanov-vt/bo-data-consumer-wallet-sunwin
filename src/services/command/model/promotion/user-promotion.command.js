@@ -4,6 +4,8 @@ const Command = require('../command');
 const indicesNameService = require('../../../indices-name-service');
 const config = require('../../../../config');
 const { TIME_FRAME_FORMAT } = require('../../../../source/subscribe-constants');
+const VERSION_USER_PROMOTION = '1.0.0';
+
 
 indicesNameService.setMaxSizeCache(5000);
 const USER_PROMOTION_INDEX_NAME = config.ES_PREFIX + 'user-promotion-';
@@ -83,7 +85,7 @@ class UserPromotionCommand extends Command {
   }
 
   _getDocumentId(userpromotion) {
-    return `${userpromotion.serviceId}-${userpromotion.promotionCode}-${userpromotion.userId}`;
+    return `${userpromotion.serviceId}-${userpromotion.promotionCode}-${userpromotion.userId}-${VERSION_USER_PROMOTION}`;
   }
 }
 
