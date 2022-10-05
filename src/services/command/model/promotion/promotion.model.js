@@ -35,10 +35,13 @@ class PromotionModel {
     } catch (err) {
       logger.logError('PromotionModel.build has error: %s - rawMsg: %j', err.message, rawMsg);
       logger.logDebug('error: %s - rawMsg: %j', err, rawMsg);
-      telegram.sendMessage(config.TELEGRAM_USER_ID, `PromotionModel.build has error: ${err.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
+      telegram.sendMessage(
+        config.TELEGRAM_USER_ID,
+        `PromotionModel.build has error: ${err.message} - rawMsg: ${JSON.stringify(rawMsg)}`
+      );
       return [];
     }
   }
 }
 
-module.exports = PromotionModel
+module.exports = PromotionModel;
