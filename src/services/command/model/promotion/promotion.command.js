@@ -72,7 +72,7 @@ class PromotionUserUpdateCommand extends Command {
       },
       {
         script: {
-          source: `ctx._source.countBind += params.countBind;`,
+          source: `ctx._source.countBind = params.countBind;`,
           lang: 'painless',
           params: {
             countBind: userPromotionModel.countBind || 0,
