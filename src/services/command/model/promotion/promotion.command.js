@@ -80,7 +80,7 @@ class PromotionUserUpdateCommand extends Command {
           },
         },
         upsert: {
-          serviceId: userPromotionModel.serviceId || '',
+          serviceId: getServiceId(userPromotionModel.serviceId),
           userId: userPromotionModel.userId || '',
           userBrand: null,
           userType: null,
@@ -115,8 +115,12 @@ class PromotionUserUpdateCommand extends Command {
   }
 
   _getDocumentId(userpromotion) {
-    return `${userpromotion.serviceId}-${userpromotion.promotionCode}-${userpromotion.userId}-${VERSION_USER_PROMOTION}`;
+    return `${getServiceId(userpromotion.serviceId)}-${userpromotion.promotionCode}-${userpromotion.userId}-${VERSION_USER_PROMOTION}`;
   }
+}
+
+function getServiceId(serviceId) {
+    return serviceId ? serviceId.split('_').pop() : null;
 }
 
 module.exports = {
