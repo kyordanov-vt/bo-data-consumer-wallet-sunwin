@@ -84,6 +84,7 @@ class WalletResultModel {
         dues_amount: gameData.dues_amount,
         bet_type_id: gameData.bet_type_id || 0,
         promotion_amt: gameData.promotion_amt || 0,
+        promotion_code: gameData.promotion_code,
         isSkipped: WalletResultModel.ignoreWalletResult(gameResult),
       };
 
@@ -183,6 +184,7 @@ class WalletResultModel {
         dues_amount: gameData.dues_amount,
         bet_type_id: gameData.bet_type_id || 0,
         promotion_amt: gameData.promotion_amt || 0,
+        promotion_code: gameData.promotion_code,
         cId: gameResult.logInfo.cId,
         isSkipped: WalletResultModel.ignoreWalletResult(gameResult),
       };
