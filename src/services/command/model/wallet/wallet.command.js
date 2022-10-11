@@ -55,6 +55,7 @@ class WalletCommand extends Command {
       dues_amount: walletResult.dues_amount,
       bet_type_id: walletResult.bet_type_id,
       promotion_amt: walletResult.promotion_amt,
+      promotion_code: walletResult.promotion_code,
       cId: walletResult.cId,
       isSkipped: walletResult.isSkipped,
     };
