@@ -15,20 +15,20 @@ const WALLET_DETAIL_INDEX_PREFIX = config.ES_PREFIX + 'wallet-detail-';
 
 async function execute() {
     let cacheInfo;
-    let currentCursorNext = -1;
-    let cursorNext = 0;
-    while (cursorNext > currentCursorNext) {
-        cacheInfo = await getWalletRedisKey(10, cursorNext);
-        currentCursorNext = cursorNext;
-        cursorNext = cacheInfo.cursorNext;
+    let currentCursorNext = 0;
+    do {
+        cacheInfo = await getWalletRedisKey(10, currentCursorNext);
+        currentCursorNext = cacheInfo.cursorNext;
         const walletTicketKeys = cacheInfo.data;
         if (walletTicketKeys && walletTicketKeys.length > 0) {
             const listWalletMigrate = await mappingListTicketMigrateRedis(walletTicketKeys);
             await migrateWalletTicket(listWalletMigrate);
         }
-    };
+    } while (currentCursorNext != 0);
+
     wallethander.stop(() => {
-        console.log("------Migrate WALLET TICKET Done%s-------");
+        console.log("------Migrate WALLET TICKET Done-------");
+        console.log("------You can stop this process-------");
     });
 }
 
@@ -41,6 +41,9 @@ async function mappingListTicketMigrateRedis(walletTicketKeys) {
                 key,
                 indexName: indexName.startsWith('"') ? JSON.parse(indexName) : indexName,
             });
+
+
+
         }
     }
     return listWalletMigrate;
@@ -55,13 +58,19 @@ async function migrateWalletTicket(walletTicketsDuplicate = []) {
             // 2.update find and update wallet Ticket version 
             // 2.1  find and update
             for (const walletInfo of walletTicketsDuplicate) {
-                const walletDetailsInfo = await getInfoWalletDetailsES(walletInfo.id, walletInfo.indexName);
-                if (walletDetailsInfo && walletDetailsInfo.hits && walletDetailsInfo.hits[0]) {
-                    const logTicket = walletDetailsInfo.hits[0]._source.detail;
-                    console.log(`Found ticketId ${walletInfo.id} in ${walletDetailsInfo.hits[0]._index}`);
+                const walletDetailsInfoList = await getInfoWalletDetailsES(walletInfo.id, walletInfo.indexName);
+
+                const walletDetailsInfo = walletDetailsInfoList && walletDetailsInfoList.length > 0 ? walletDetailsInfoList[0] : null;
+
+                if (walletDetailsInfo && walletDetailsInfo._source.status === 'success') {
+                    const logTicket = walletDetailsInfo._source.detail;
+                    console.log(`Found ticketId ${walletInfo.id} in ${walletDetailsInfo._index}`);
                     await wallethander.processData(logTicket, logTicket);
+                } else if (walletDetailsInfoList && walletDetailsInfoList.length > 0 ) {
+                    console.log(`Found log by ticketId ${walletInfo.id} in ${walletDetailsInfo._index} with status fail.`);
                 } else {
-                    console.log(`Cannot find ticketId ${walletInfo.id} in ${walletInfo.indexName}`);
+                    console.log(`Cannot find any log by ticketId ${walletInfo.id}`);
+                    await deleteWalletRedisKey(walletInfo.id);
                 }
             }
         }
@@ -74,6 +83,10 @@ async function migrateWalletTicket(walletTicketsDuplicate = []) {
 async function getWalletRedisKey(limit = 10, lastCursor = 0){
     let [ cursorNext, data ] = await redisClient.scanAsync(lastCursor, 'MATCH', '*' + WALLET_RESULT_INDEX_PREFIX + '*', 'COUNT', limit);
     return {cursorNext, data};
+};
+
+function deleteWalletRedisKey(walletTicketId){
+    return redisClient.delAsync(WALLET_RESULT_INDEX_PREFIX + walletTicketId);
 };
 
 function convertInfoTicketRedis(data) { // [{key, indexName}]
@@ -92,16 +105,18 @@ function convertInfoTicketRedis(data) { // [{key, indexName}]
 async function getInfoWalletDetailsES(ticketId, indexName) {
     let ticketInfo;
     try {
-        const tailIndex = indexName.slice(WALLET_DETAIL_INDEX_PREFIX.length, indexName.length);
-        let listIndexName = [indexName];
-        if (Number(tailIndex)) {
-            listIndexName = [ `${WALLET_DETAIL_INDEX_PREFIX}${Number(tailIndex)-1}`,indexName,`${WALLET_DETAIL_INDEX_PREFIX}${Number(tailIndex)+1}`];
-        } 
+        // const tailIndex = indexName.slice(WALLET_DETAIL_INDEX_PREFIX.length, indexName.length);
+        // let listIndexName = [indexName];
+        // if (Number(tailIndex)) {
+        //     listIndexName = [ `${WALLET_DETAIL_INDEX_PREFIX}${Number(tailIndex)-1}`,indexName,`${WALLET_DETAIL_INDEX_PREFIX}${Number(tailIndex)+1}`];
+        // } 
+        // const queryES = getQueryWalletEs(ticketId, listIndexName);
 
-        const queryES = getQueryWalletEs(ticketId, listIndexName);
+        const queryES = getQueryWalletEs(ticketId, WALLET_DETAIL_INDEX_PREFIX + '*');
+
         ticketInfo = await esClient.search(queryES);
         if (ticketInfo && ticketInfo.statusCode === 200) {
-            ticketInfo = ticketInfo.body.hits;
+            ticketInfo = ticketInfo.body.hits.hits;
         }
     } catch (error) {
         console.error('Migrate wallet-ticket [updateInfoWalletTicket]', error);
@@ -116,15 +131,15 @@ function getQueryWalletEs(ticketId, indexNames) {
         body: {
             query: {
                 bool: {
-                must: [
-                    {
-                        "match": {
-                            "ticketId": ticketId
-                        }
-                    },
-                ],
-                must_not: [],
-                should: []
+                    must: [
+                        {
+                            "match": {
+                                "ticketId": ticketId
+                            }
+                        },
+                    ],
+                    must_not: [],
+                    should: []
                 },
             },
             sort: [{ "timestamp" : "desc" }],
