@@ -39,7 +39,7 @@ class WalletDeleteOldIndexCommand extends Command {
             await indicesNameService.cachedIndexName(WALLET_RESULT_INDEX_PREFIX + docId, cachingData);
         }
         if (isClearCacheIndexName) {
-            await indicesNameService.clearCachedIndexName(WALLET_RESULT_INDEX_PREFIX + docId);
+            await indicesNameService.clearCachedIndexNameTimeout(WALLET_RESULT_INDEX_PREFIX + docId);
         }
         if (isDeleteOldDocument) {
             // delete oldest
