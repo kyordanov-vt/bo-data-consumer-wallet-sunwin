@@ -251,6 +251,16 @@ class RngSessionModel {
               }
             }
           break;
+
+        case '3969':
+          if (gameLog.logInfo.result.history && gameLog.logInfo.result.history.lastGateBonus) {
+            if(gateId === gameLog.logInfo.result.history.lastGateBonus.gate){
+              gateSubType = {
+                subType1: gameLog.logInfo.result.history.lastGateBonus.xBonus
+              }
+            }
+          }
+          break;
         default:
       }
 

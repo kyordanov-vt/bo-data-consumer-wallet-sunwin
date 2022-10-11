@@ -3,6 +3,8 @@ const MemoryCache = require('../utils/memory-cache');
 const moment = require('moment');
 const indexNameCache = new MemoryCache(2000);
 
+const COUNT_MESSAGE_REDIS_KEY_EXPIRE_TIME = 60 * 30; // 30 minutes
+
 const UNIT_OF_TIME = {
     DATE: 'date',
     WEEK: 'week',
@@ -110,6 +112,10 @@ async function clearCachedIndexName(docId) {
     await redisClient.delAsync(docId);
 }
 
+async function clearCachedIndexNameTimeout(docId) {
+    await redisClient.expireAsync(docId, COUNT_MESSAGE_REDIS_KEY_EXPIRE_TIME);
+}
+
 function setMaxSizeCache(maxSize) {
     indexNameCache.setMaxSize(maxSize);
 }
@@ -124,4 +130,5 @@ module.exports = {
     cachedIndexName,
     getCachedIndexName,
     clearCachedIndexName,
+    clearCachedIndexNameTimeout,
 }
