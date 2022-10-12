@@ -31,7 +31,7 @@ class UserPromotionCommand extends Command {
       {
         script: {
           source: `
-                if (ctx._source.updatedAt < params.updatedAt) {
+                if (ctx._source.updatedAt == null || ctx._source.updatedAt < params.updatedAt) {
                     ctx._source.totalBet = (double) ctx._source.totalBet + (double) params.totalBet; 
                     ctx._source.totalWin = (double)  ctx._source.totalWin + (double) params.totalWin;
                     ctx._source.count = (double)  ctx._source.count + (double) params.count;
