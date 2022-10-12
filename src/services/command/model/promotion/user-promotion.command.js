@@ -6,7 +6,6 @@ const config = require('../../../../config');
 const { TIME_FRAME_FORMAT } = require('../../../../source/subscribe-constants');
 const VERSION_USER_PROMOTION = '1.0.0';
 
-
 indicesNameService.setMaxSizeCache(5000);
 const USER_PROMOTION_INDEX_NAME = config.ES_PREFIX + 'user-promotion-';
 const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.MONTH;
@@ -31,19 +30,19 @@ class UserPromotionCommand extends Command {
       },
       {
         script: {
-          source: `ctx._source.totalBet = (double) ctx._source.totalBet + (double) params.totalBet; 
-                ctx._source.totalWin = (double)  ctx._source.totalWin + (double) params.totalWin;
-                ctx._source.count = (double)  ctx._source.count + (double) params.count;
-                ctx._source.updatedAt = params.updatedAt;
-                ctx._source.remain = params.remain;
+          source: `
                 if (ctx._source.updatedAt < params.updatedAt) {
-                  ctx._source.remain = params.remain;
-                  ctx._source.userBrand = params.userBrand;
-                  ctx._source.userType = params.userType;
-                  ctx._source.displayName = params.displayName;
-                  ctx._source.betId = params.betId;
-                  ctx._source.betAmount = params.betAmount;
-                  ctx._source.metaData = params.metaData;
+                    ctx._source.totalBet = (double) ctx._source.totalBet + (double) params.totalBet; 
+                    ctx._source.totalWin = (double)  ctx._source.totalWin + (double) params.totalWin;
+                    ctx._source.count = (double)  ctx._source.count + (double) params.count;
+                    ctx._source.updatedAt = params.updatedAt;
+                    ctx._source.remain = params.remain;
+                    ctx._source.userBrand = params.userBrand;
+                    ctx._source.userType = params.userType;
+                    ctx._source.displayName = params.displayName;
+                    ctx._source.betId = params.betId;
+                    ctx._source.betAmount = params.betAmount;
+                    ctx._source.metaData = params.metaData;
                 }
                 if (ctx._source.createdAt == null) ctx._source.createdAt = params.createdAt;`,
           lang: 'painless',
@@ -54,11 +53,10 @@ class UserPromotionCommand extends Command {
             updatedAt: userPromotionModel.updatedAt,
             count: userPromotionModel.count,
             remain: userPromotionModel.remain,
-
             userBrand: userPromotionModel.userBrand,
             userType: !userPromotionModel.userType
-            ? 'user'
-            : userPromotionModel.userType.toLowerCase(),
+              ? 'user'
+              : userPromotionModel.userType.toLowerCase(),
             displayName: userPromotionModel.displayName,
             betId: userPromotionModel.betId,
             betAmount: userPromotionModel.betAmount,
