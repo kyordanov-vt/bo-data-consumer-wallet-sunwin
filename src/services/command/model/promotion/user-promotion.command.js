@@ -36,7 +36,15 @@ class UserPromotionCommand extends Command {
                 ctx._source.count = (double)  ctx._source.count + (double) params.count;
                 ctx._source.updatedAt = params.updatedAt;
                 ctx._source.remain = params.remain;
-                if (ctx._source.updatedAt < params.updatedAt) ctx._source.remain = params.remain;
+                if (ctx._source.updatedAt < params.updatedAt) {
+                  ctx._source.remain = params.remain;
+                  ctx._source.userBrand = params.userBrand;
+                  ctx._source.userType = params.userType;
+                  ctx._source.displayName = params.displayName;
+                  ctx._source.betId = params.betId;
+                  ctx._source.betAmount = params.betAmount;
+                  ctx._source.metaData = params.metaData;
+                }
                 if (ctx._source.createdAt == null) ctx._source.createdAt = params.createdAt;`,
           lang: 'painless',
           params: {
@@ -46,6 +54,15 @@ class UserPromotionCommand extends Command {
             updatedAt: userPromotionModel.updatedAt,
             count: userPromotionModel.count,
             remain: userPromotionModel.remain,
+
+            userBrand: userPromotionModel.userBrand,
+            userType: !userPromotionModel.userType
+            ? 'user'
+            : userPromotionModel.userType.toLowerCase(),
+            displayName: userPromotionModel.displayName,
+            betId: userPromotionModel.betId,
+            betAmount: userPromotionModel.betAmount,
+            metaData: userPromotionModel.metaData,
           },
         },
         upsert: {
