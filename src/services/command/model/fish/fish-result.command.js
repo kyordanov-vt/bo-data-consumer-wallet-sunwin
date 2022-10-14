@@ -21,14 +21,6 @@ class FishResultCommand extends Command {
 
     _buildEsQuery() {
         const fishResult = _.get(this, 'data.msg', {});
-        
-        if (1660910400000 < fishResult.timestamp && fishResult.timestamp < 1661101200000) { // support prod event lan ngu 1990
-            return [
-                { "index": { "_index": this._getIndexName(fishResult.timestamp) + "-v2", "_id": this._getDocumentId(fishResult) } },
-                fishResult
-            ];
-        }
-
         return [
             { "index": { "_index": this._getIndexName(fishResult.timestamp), "_id": this._getDocumentId(fishResult) } },
             fishResult
