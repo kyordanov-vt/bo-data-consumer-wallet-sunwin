@@ -59,7 +59,7 @@ const rngSubscribeLog = new SubscribeLog(
     config.MAX_NB_MSG,
     ['rng'],
     ['ktrng','ktmn_5998'],
-    ['ktrng_3973', 'ktrng_3966'],
+    ['ktrng_3973','ktrng_3965','ktrng_3966'],
     'bo-forward-retry'
 );
 serverReload.addHandler(rngSubscribeLog);
