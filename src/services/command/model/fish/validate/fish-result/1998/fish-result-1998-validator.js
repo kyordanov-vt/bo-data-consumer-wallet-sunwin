@@ -25,7 +25,7 @@ class FishResult1998Validator {
     static validate(fishResult) {
         try {
             this.checkExitField(fishResult);
-            this.checkLogicBetWin(fishResult.betAmount, fishResult.winAmount, fishResult.winloss )
+            this.checkLogicBetWin(fishResult.betAmount, fishResult.winAmount, fishResult.winloss, fishResult)
             this.checkLogicSessionSatusAndWinloss(fishResult);
             this.checkLogicWinInfo(fishResult);
             this.checkEventLanterns(fishResult);
@@ -237,7 +237,7 @@ class FishResult1998Validator {
      * Kiểm tra tính logic của winloss và bet, win
      * win - bet và kiểm tra xem chúng có cùng giá trị với winloss không
     */
-    static checkLogicBetWin(totalBet, totalWin, totalWinLoss) {
+    static checkLogicBetWin(totalBet, totalWin, totalWinLoss, fishResult) {
         const caculateWinloss =  totalWin-totalBet;
         if (totalWinLoss != caculateWinloss) {
             throw new Error(`${TITLE_ERROR} Missing logic, diff (win - bet) and  winloss  are ${caculateWinloss}  in log: \n ${JSON.stringify(fishResult)}`);

@@ -28,7 +28,7 @@ class FishResult1993Validator {
   static validate(fishResult) {
     try {
       this.checkExistField(fishResult);
-      this.checkLogicBetWin(fishResult.betAmount, fishResult.winAmount, fishResult.winloss);
+      this.checkLogicBetWin(fishResult.betAmount, fishResult.winAmount, fishResult.winloss, fishResult);
       this.checkLogicWinInfo(fishResult);
       this.checkLogicGoldenToadBoss(fishResult, fishResult.betAmount, fishResult.winAmount);
       this.checkLogicShoping(fishResult);
@@ -263,7 +263,7 @@ class FishResult1993Validator {
    * Kiểm tra tính logic của winloss và bet, win
    * win - bet và kiểm tra xem chúng có cùng giá trị với winloss không
    */
-  static checkLogicBetWin(totalBet, totalWin, totalWinLoss) {
+  static checkLogicBetWin(totalBet, totalWin, totalWinLoss, fishResult) {
     const caculateWinloss = totalWin - totalBet;
     if (totalWinLoss != caculateWinloss) {
       throw new Error(
