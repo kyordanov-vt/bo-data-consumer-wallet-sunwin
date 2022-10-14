@@ -107,6 +107,7 @@ const {
   DEFAULT_USER_BRAND = "unknown",
 
   VALIDATE_COMMAND,
+  FISH_SERVICE_PROCESSS_LIB,
 } = process.env;
 
 module.exports = {
@@ -222,4 +223,5 @@ module.exports = {
 
   DEFAULT_USER_BRAND,
   VALIDATE_COMMAND: VALIDATE_COMMAND === 'true',
+  FISH_SERVICE_PROCESSS_LIB: FISH_SERVICE_PROCESSS_LIB ? FISH_SERVICE_PROCESSS_LIB.split(';') : [],
 };
