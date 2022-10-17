@@ -30,8 +30,11 @@ class PromotionMessageHandler extends MessageHandler{
         const promotionDataList = await PromotionModel.build(listGameresult, rawMsg);
         for(const promotionData of promotionDataList){
             logger.logDebug(`Promotion to handler received new message %j`, promotionData);
-            const promotionCommand = new PromotionCommand({ data: promotionData });
-            this.commandManager.push(promotionCommand);
+
+            if(config.ENV == 'develop') {
+                const promotionCommand = new PromotionCommand({ data: promotionData });
+                this.commandManager.push(promotionCommand);
+            }
 
             if(promotionData.msg.action === PROMOTION_ACTION.ADD) {
                 const promotionUserUpdateCommand = new PromotionUserUpdateCommand({ data: promotionData })

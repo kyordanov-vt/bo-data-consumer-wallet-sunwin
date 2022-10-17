@@ -1,6 +1,6 @@
 const {
   LOG_LEVEL,
-
+  ENV,
   SERVER_PORT,
   SERVER_PORT2,
   SERVER_PORT3,
@@ -112,6 +112,7 @@ const {
 
 module.exports = {
   LOG_LEVEL,
+  ENV,
   SERVER_PORT,
   SERVER_PORT2,
   SERVER_PORT3,
