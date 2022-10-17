@@ -11,7 +11,7 @@ class PromotionModel {
 
   static async build(listGameresult, rawMsg) {
     try {
-    return listGameresult.map( gameresult => {
+    return listGameresult.map(async gameresult => {
       gameresult = gameresult.message;
       const userInfo = {userId : gameresult.userId};
       await userService.populateBasicUser(userInfo);
