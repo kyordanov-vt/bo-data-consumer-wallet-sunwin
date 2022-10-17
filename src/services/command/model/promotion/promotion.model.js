@@ -3,6 +3,7 @@ const _ = require('lodash');
 const logger = require('../../../../lib/logger');
 const telegram = require('../../../../lib/telegram');
 const config = require('../../../../config');
+const userService = require('../../../user-service');
 
 class PromotionModel {
   constructor(data) {
