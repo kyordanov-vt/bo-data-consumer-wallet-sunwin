@@ -13,6 +13,8 @@ class PromotionModel {
     try {
     return listGameresult.map( gameresult => {
       gameresult = gameresult.message;
+      const userInfo = {userId : gameresult.userId};
+      await userService.populateBasicUser(userInfo);
       return new PromotionModel({
         rawMsg,
         msg:{
@@ -22,6 +24,9 @@ class PromotionModel {
           promotionName: gameresult.promotionName,
           promotionType: gameresult.promotionType,
           userId: gameresult.userId,
+          userBrand: userInfo.userBrand,
+          userType: userInfo.userType,
+          displayName: userInfo.displayName,
           serviceId: gameresult.serviceId,
           status: gameresult.status,
           timeUTC: gameresult.time,
