@@ -112,7 +112,7 @@ const {
 
 module.exports = {
   LOG_LEVEL,
-  ENV,
+  ENV                            : ENV || 'production',
   SERVER_PORT,
   SERVER_PORT2,
   SERVER_PORT3,
