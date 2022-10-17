@@ -5,7 +5,7 @@ const indicesNameService = require('../../../indices-name-service');
 const config = require('../../../../config');
 const { TIME_FRAME_FORMAT } = require('../../../../source/subscribe-constants');
 const VERSION_USER_PROMOTION = '1.0.0';
-
+const userService = require('../../../user-service');
 
 indicesNameService.setMaxSizeCache(5000);
 const PROMOTION_RESULT_INDEX_PREFIX = config.ES_PREFIX + 'promotion-';
@@ -81,10 +81,10 @@ class PromotionUserUpdateCommand extends Command {
         },
         upsert: {
           serviceId: getServiceId(userPromotionModel.serviceId),
-          userId: userPromotionModel.userId || '',
-          userBrand: null,
-          userType: null,
-          displayName: null,
+          userId: userPromotionModel.userId,
+          userBrand: userPromotionModel.userBrand,
+          userType: userPromotionModel.userType,
+          displayName: userPromotionModel.displayName,
           promotionCode: userPromotionModel.promotionCode,
           totalBet: 0,
           totalWin: 0,
