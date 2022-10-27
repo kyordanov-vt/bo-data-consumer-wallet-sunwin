@@ -23,7 +23,9 @@ const BOSS_SESSION_TYPE = ['golden-toad', 'dragon'];
 const GRAND_FESTIVE_SHOP_EVENT_ID = '1993-fish-grand-festive-shops';
 const GRAND_FESTIVE_RANKINGS_EVENT_ID = '1993-fish-grand-festive-rankings';
 const GRAND_FESTIVE_WORLD_CUP_22_EVENT_ID = '1993-grand-festive-world-cup-22';
+const GRAND_FESTIVE_WORLD_CUP_22_SKILL_EXPIRE = ['skilllazergrandfestive22expire','skillboomgrandfestive22'];
 
+//
 class FishResult1993Validator {
   static validate(fishResult) {
     try {
@@ -54,8 +56,9 @@ class FishResult1993Validator {
      * Kiểm tra BetInfo
      * Mõi log đều phải có betInfo và betInfo không rỗng, trừ log jackpot
      */
+    const isNotSkillExpireByEvetnGrandFest22 = !GRAND_FESTIVE_WORLD_CUP_22_SKILL_EXPIRE.includes(fishResult.sessionType);
     if (
-      !BOSS_SESSION_TYPE.includes(fishResult.sessionType) && fishResult.sessionId &&
+      isNotSkillExpireByEvetnGrandFest22 && !BOSS_SESSION_TYPE.includes(fishResult.sessionType) && fishResult.sessionId &&
       (!fishResult.betInfo || (fishResult.betInfo && fishResult.betInfo.length === 0))
     ) {
       throw new Error(`${TITLE_ERROR} Missing betInfo in log: \n ${JSON.stringify(fishResult)}`);
