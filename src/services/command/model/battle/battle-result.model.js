@@ -127,7 +127,11 @@ class BattleResultModel {
           matchStartTime = gameResult.logInfo.result.currentResultObj.matchStartAt;
         }
         if (gameResult.logInfo.result.history.btta) {
-          sessionResult.battleAnalyze = gameResult.logInfo.result.history.btta
+          sessionResult.battleAnalyze = gameResult.logInfo.result.history.btta;
+        }
+
+        if (gameResult.logInfo.result.history.fGroup) {
+          sessionResult.fGroup = gameResult.logInfo.result.history.fGroup;
         }
 
         if(gameResult.logInfo.result.history && gameResult.logInfo.result.history.fighterIds){
