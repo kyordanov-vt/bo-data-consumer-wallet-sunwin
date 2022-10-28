@@ -118,12 +118,45 @@ class CardResultModel {
     const { logInfo: { result, payload }, playSessionId, timeUTC, service, internal } = gameResult
 
     const promiseLogs = (result.playerLogs || []).map(async (playerLog) => {
-      const { totalBet, totalWin, playerId, displayName, pairResults, playerMoney: { tax } } = playerLog;
+      const { totalBet, totalWin, playerId, displayName, pairResults, playerMoney: { tax, winJackpotMoney } } = playerLog;
       const winloss = totalWin - totalBet;
       let sessionStatus = 'unknown';
       sessionStatus = winloss > 0 ? 'win' : sessionStatus;
       sessionStatus = winloss < 0 ? 'lose' : sessionStatus;
       sessionStatus = winloss === 0 ? 'draw' : sessionStatus;
+
+      let totalJpWinIds = [];
+      let totalJpWinGateIds = [];
+      const jackpotWinDetails = [];
+      const totalJpWinAmount = winJackpotMoney.value || 0;
+
+
+      // jackpot
+      if (!_.isEmpty(result.jackpotInfo)) {
+        for (const jpInfo of result.jackpotInfo) {
+          if (_.isArray(jpInfo.playerInfos)) {
+            const plInfo = jpInfo.playerInfos.find(item => item.playerId === playerId);
+            if (_.isObject(plInfo) && !_.isEmpty(plInfo)) {
+              totalJpWinIds.push(jpInfo.jackpotId);
+              totalJpWinGateIds.push(jpInfo.gateType);
+              jackpotWinDetails.push({
+                jackpotId : jpInfo.jackpotId,
+                gateType : jpInfo.gateType,
+                jackpotAmount : plInfo.winAmount,
+                winTime: jpInfo.winTime
+              });
+            }
+          }  else if (jpInfo.userId && jpInfo.userId === playerId) {
+            totalJpWinIds.push(jpInfo.jackpotId);
+            jackpotWinDetails.push({
+              jackpotId : jpInfo.jackpotId,
+              gateType : jpInfo.gateType,
+              jackpotAmount : jpInfo.jackpotAmount,
+              winTime: jpInfo.winTime
+            });
+          }
+        }
+      }
 
       const userInfo = await userService.getUserById(playerId);
 
@@ -187,6 +220,10 @@ class CardResultModel {
           sessionStatus,
           totalBet,
           totalWin,
+          totalJpWinAmount,
+          totalJpWinIds,
+          totalJpWinGateIds,
+          jackpotWinDetails,
           winloss,
           userId: playerId,
           userBrand: userInfo.brandId || 'unknown',
