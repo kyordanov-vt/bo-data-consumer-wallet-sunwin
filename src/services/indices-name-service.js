@@ -3,7 +3,7 @@ const MemoryCache = require('../utils/memory-cache');
 const moment = require('moment');
 const indexNameCache = new MemoryCache(2000);
 
-const COUNT_MESSAGE_REDIS_KEY_EXPIRE_TIME = 60 * 30; // 30 minutes
+const COUNT_MESSAGE_REDIS_KEY_EXPIRE_TIME = 60 * 5; // 5 minutes
 
 const UNIT_OF_TIME = {
     DATE: 'date',
