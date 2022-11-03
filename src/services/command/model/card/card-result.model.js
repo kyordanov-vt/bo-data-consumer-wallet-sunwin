@@ -128,10 +128,15 @@ class CardResultModel {
       let totalJpWinIds = [];
       let totalJpWinGateIds = [];
       const jackpotWinDetails = [];
-      const totalJpWinAmount = winJackpotMoney.value || 0;
+      let totalJpWinAmount = 0;
+
+      // total win jackpot amt
+      if(winJackpotMoney && winJackpotMoney.value) {
+        totalJpWinAmount = winJackpotMoney.value;
+      }
 
 
-      // jackpot
+      // jackpot info
       if (!_.isEmpty(result.jackpotInfo)) {
         for (const jpInfo of result.jackpotInfo) {
           if (_.isArray(jpInfo.playerInfos)) {
