@@ -21767,6 +21767,10 @@ const FISH_1993_REQUEST_TYPE = {
     GOLDEN_TOAD_JACKPOT: 'GoldenToadInfo',
     GOLDEN_TOAD_SKILL: 'GoldenToadSkill',
     GOLDEN_TOAD_BULLET: 'GoldenToadBullet',
+    GOLDEN_TOAD_SKILL_EXPIRE: 'GoldenToadSkillExpire',
+    GOLDEN_TOAD_BULLET_EXPIRE: 'GoldenToadBulletExpire',
+    GOLDEN_TOAD_LAZER: 'golden-toad-lazer',
+    GOLDEN_TOAD_BOOM: 'golden-toad-boom',
     GRAND_FESTIVE_22: 'grand-festive-22',
     GRAND_FESTIVE_22_SKILL: {
         BOOM: 'SkillBoomGrandFestive22',
@@ -21778,8 +21782,9 @@ const FISH_1993_REQUEST_TYPE = {
     GRAND_FESTIVE_22_WORLD_CUP_SHOTTING_BALL: 'ShootingBallWorldCupGrandFestive22',
     GRAND_FESTIVE_22_WORLD_CUP_OPEN_TICKET: 'TicketWorldCupGrandFestive22',
     GRAND_FESTIVE_22_MISSION: 'MissionGrandFestiveReward22',
+    GOLDEN_TOAD_BONUS_BULLET_LOG_TYPES: ['GoldenToadBullet', 'GoldenToadSkill'],
 };
-exports.FISH_REQUEST_TYPE = Object.assign(Object.assign({ LAZER: 'lazer', BOOM: 'boom', DRAGON: 'dragon', BULLET: 'bullet', GHOST_SHIP: 'ghost-ship', GHOST_SHIP_BET_INFO: 'GhostShipBetInfo', COMMAND: 'Command', SKILL_RESULT: 'SkillResult', DRAGON_BALL_END_SESSION: 'DragonBallInfo' }, FISH_1993_REQUEST_TYPE), { LANNGU_BULLET_SESSION_TYPE: 'CrystalUnicorn', LANNGU_SKILL_SESSION_TYPE: 'UnicornSkill', EVENT_WORLDCUP_1990_REQUEST_TYPE: '1990BallSkill' });
+exports.FISH_REQUEST_TYPE = Object.assign(Object.assign({ LAZER: 'lazer', BOOM: 'boom', DRAGON: 'dragon', BULLET: 'bullet', GHOST_SHIP: 'ghost-ship', GHOST_SHIP_BET_INFO: 'GhostShipBetInfo', COMMAND: 'Command', SKILL_RESULT: 'SkillResult', DRAGON_BALL_END_SESSION: 'DragonBallInfo' }, FISH_1993_REQUEST_TYPE), { LANNGU_BULLET_SESSION_TYPE: 'CrystalUnicorn', LANNGU_SKILL_SESSION_TYPE: 'UnicornSkill', EVENT_WORLDCUP_1990_REQUEST_TYPE: '1990BallSkill', SKILL_EXPIRE_OLD: 'skillExpire', SKILL_EXPIRE: 'SkillExpire' });
 exports.FISH_LOG_TYPE = {
     NORMAL: 'Normal',
     SKILL: 'Skill',
@@ -24267,7 +24272,12 @@ class FishModelBuilderImpl {
         }
         // ignore ubot_
         if ((message.userId && message.userId.includes('ubot_')) || (message.uId && message.uId.includes('ubot_'))) {
-            return {};
+            if (message.requestType === 'MissionGrandFestiveReward22') {
+                // not skip this log.
+            }
+            else {
+                return {};
+            }
         }
         const internalId = message.iId || message.internal;
         switch (internalId.toString()) {
@@ -25723,6 +25733,7 @@ exports.Fish1993SkillBetlResultModelBuilder = void 0;
 const _ = __importStar(__webpack_require__(/*! lodash */ "./node_modules/lodash/lodash.js"));
 const fish_v0_dragon_result_model_builder_1 = __webpack_require__(/*! ../../base/v0/fish-v0-dragon-result-model-builder */ "./src/games/fish/result/model-builder/base/v0/fish-v0-dragon-result-model-builder.ts");
 const fish_v0_skill_bet_result_model_builder_1 = __webpack_require__(/*! ../../base/v0/fish-v0-skill-bet-result-model-builder */ "./src/games/fish/result/model-builder/base/v0/fish-v0-skill-bet-result-model-builder.ts");
+const const_1 = __webpack_require__(/*! ../../../const */ "./src/games/fish/result/const/index.ts");
 class Fish1993SkillBetlResultModelBuilder extends fish_v0_skill_bet_result_model_builder_1.FishV0SkillBetResultModelBuilder {
     buildDragonInfo(gameResult) {
         return fish_v0_dragon_result_model_builder_1.defaultDragonInfo;
@@ -25734,6 +25745,32 @@ class Fish1993SkillBetlResultModelBuilder extends fish_v0_skill_bet_result_model
             return [Object.assign(Object.assign({}, dataV0[0]), dragonInfo)];
         }
         return dataV0;
+    }
+    buildSessionType(gameResult) {
+        const gameResukltSkillEffect = gameResult.logInfo.result.skillEffect;
+        const skillEffect = _.isString(gameResukltSkillEffect) ? gameResukltSkillEffect.toLowerCase() : '';
+        // lazer
+        if (skillEffect && skillEffect.startsWith(const_1.FISH_REQUEST_TYPE.LAZER)) {
+            if (gameResult.requestType === 'GoldenToadSkill')
+                return const_1.FISH_REQUEST_TYPE.GOLDEN_TOAD_LAZER;
+            return const_1.FISH_REQUEST_TYPE.LAZER;
+        }
+        // boom
+        if (skillEffect && skillEffect.startsWith(const_1.FISH_REQUEST_TYPE.BOOM)) {
+            if (gameResult.requestType === 'GoldenToadSkill')
+                return const_1.FISH_REQUEST_TYPE.GOLDEN_TOAD_BOOM;
+            return const_1.FISH_REQUEST_TYPE.BOOM;
+        }
+        // dragon
+        if (gameResult.requestType === const_1.FISH_REQUEST_TYPE.DRAGON_BALL_END_SESSION) {
+            return "dragon" /* DRAGON */;
+        }
+        // skillEffect
+        if (skillEffect) {
+            return skillEffect;
+        }
+        // bullet
+        return const_1.FISH_REQUEST_TYPE.BULLET;
     }
 }
 exports.Fish1993SkillBetlResultModelBuilder = Fish1993SkillBetlResultModelBuilder;
@@ -25781,6 +25818,8 @@ class Fish1993CommandESBuilder {
                 break;
             }
             //  Skill - Effect
+            case const_1.FISH_REQUEST_TYPE.SKILL_EXPIRE_OLD:
+            case const_1.FISH_REQUEST_TYPE.SKILL_EXPIRE:
             case const_1.FISH_REQUEST_TYPE.SKILL_RESULT: {
                 listFishModel = await this.fish1993Skill.build(gameResult);
                 break;
@@ -25791,11 +25830,13 @@ class Fish1993CommandESBuilder {
                 break;
             }
             // GoldenToad - Bullet
+            case const_1.FISH_REQUEST_TYPE.GOLDEN_TOAD_BULLET_EXPIRE:
             case const_1.FISH_REQUEST_TYPE.GOLDEN_TOAD_BULLET: {
                 listFishModel = await this.fish1993GoldenToadBullet.build(gameResult);
                 break;
             }
-            // GoldenToad - Bullet
+            // GoldenToad - Skill
+            case const_1.FISH_REQUEST_TYPE.GOLDEN_TOAD_SKILL_EXPIRE:
             case const_1.FISH_REQUEST_TYPE.GOLDEN_TOAD_SKILL: {
                 listFishModel = await this.fish1993GoldenToadSkill.build(gameResult);
                 break;
@@ -25914,6 +25955,9 @@ class GoldenToadBulletModelBuilder extends fish_v0_normal_result_model_builder_1
         ];
     }
     buildSessionType(gameResult) {
+        if (gameResult.requestType === 'GoldenToadBulletExpire') {
+            return "golden-toad-bullet-expire" /* GOLDEN_TOAD_BULLET_EXPIRE */;
+        }
         return "golden-toad-bullet" /* GOLDEN_TOAD_BULLET */;
     }
     buildTableType(gameResult) {
@@ -26278,6 +26322,13 @@ const const_1 = __webpack_require__(/*! ../../../../../const */ "./src/games/fis
 const fish_v0_skill_bet_result_model_builder_1 = __webpack_require__(/*! ../../../../base/v0/fish-v0-skill-bet-result-model-builder */ "./src/games/fish/result/model-builder/base/v0/fish-v0-skill-bet-result-model-builder.ts");
 class GoldenToadSkillModelBuilder extends fish_v0_skill_bet_result_model_builder_1.FishV0SkillBetResultModelBuilder {
     buildRefFishId(gameResult) {
+        const sessionType = this.buildSessionType(gameResult);
+        if (sessionType === const_1.FISH_REQUEST_TYPE.LAZER) {
+            return const_1.SPECIAL_FISH_ID.LAZER;
+        }
+        if (sessionType === const_1.FISH_REQUEST_TYPE.BOOM) {
+            return const_1.SPECIAL_FISH_ID.BOOM;
+        }
         return const_1.SPECIAL_FISH_ID.GOLDEN_TOAD;
     }
     buildMetaData(gameResult) {
@@ -26297,18 +26348,33 @@ class GoldenToadSkillModelBuilder extends fish_v0_skill_bet_result_model_builder
         const skillEffect = _.isString(gameResukltSkillEffect) ? gameResukltSkillEffect.toLowerCase() : '';
         // lazer
         if (skillEffect && skillEffect.startsWith(const_1.FISH_REQUEST_TYPE.LAZER)) {
-            return "golden-toad-lazer" /* GOLDEN_TOAD_LAZER */;
+            if (gameResult.requestType === 'GoldenToadSkill')
+                return const_1.FISH_REQUEST_TYPE.GOLDEN_TOAD_LAZER;
+            return const_1.FISH_REQUEST_TYPE.LAZER;
         }
         // boom
         if (skillEffect && skillEffect.startsWith(const_1.FISH_REQUEST_TYPE.BOOM)) {
-            return "golden-toad-boom" /* GOLDEN_TOAD_BOOM */;
+            if (gameResult.requestType === 'GoldenToadSkill')
+                return const_1.FISH_REQUEST_TYPE.GOLDEN_TOAD_BOOM;
+            return const_1.FISH_REQUEST_TYPE.BOOM;
+        }
+        // golden toad (with jackpot)
+        if (gameResult.requestType === 'GoldenToadInfo') {
+            return "golden-toad" /* GOLDEN_TOAD */;
+        }
+        // golden toad bullet expire
+        if (gameResult.requestType === 'GoldenToadBulletExpire') {
+            return "golden-toad-bullet-expire" /* GOLDEN_TOAD_BULLET_EXPIRE */;
+        }
+        if (const_1.FISH_REQUEST_TYPE.GOLDEN_TOAD_BONUS_BULLET_LOG_TYPES.includes(gameResult.requestType)) {
+            return "golden-toad-bullet" /* GOLDEN_TOAD_BULLET */;
         }
         // skillEffect
         if (skillEffect) {
             return skillEffect;
         }
         // bullet
-        return "bullet" /* BULLET */;
+        return const_1.FISH_REQUEST_TYPE.BULLET;
     }
     buildTableType(gameResult) {
         return const_1.FISH_TABLE_TYPE_MAPPING[4]; // vip-2
@@ -29363,7 +29429,7 @@ module.exports = require("zlib");
 /***/ ((module) => {
 
 "use strict";
-module.exports = JSON.parse('{"_args":[["axios@0.21.1","/Users/gemi/Desktop/workspace/nodejs/log/bo-comsumer-v2"]],"_from":"axios@0.21.1","_id":"axios@0.21.1","_inBundle":false,"_integrity":"sha512-dKQiRHxGD9PPRIUNIWvZhPTPpl1rf/OxTYKsqKUDjBwYylTvV7SjSHJb9ratfyzM6wCdLCOYLzs73qpg5c4iGA==","_location":"/axios","_phantomChildren":{},"_requested":{"type":"version","registry":true,"raw":"axios@0.21.1","name":"axios","escapedName":"axios","rawSpec":"0.21.1","saveSpec":null,"fetchSpec":"0.21.1"},"_requiredBy":["/"],"_resolved":"https://registry.npmjs.org/axios/-/axios-0.21.1.tgz","_spec":"0.21.1","_where":"/Users/gemi/Desktop/workspace/nodejs/log/bo-comsumer-v2","author":{"name":"Matt Zabriskie"},"browser":{"./lib/adapters/http.js":"./lib/adapters/xhr.js"},"bugs":{"url":"https://github.com/axios/axios/issues"},"bundlesize":[{"path":"./dist/axios.min.js","threshold":"5kB"}],"dependencies":{"follow-redirects":"^1.10.0"},"description":"Promise based HTTP client for the browser and node.js","devDependencies":{"bundlesize":"^0.17.0","coveralls":"^3.0.0","es6-promise":"^4.2.4","grunt":"^1.0.2","grunt-banner":"^0.6.0","grunt-cli":"^1.2.0","grunt-contrib-clean":"^1.1.0","grunt-contrib-watch":"^1.0.0","grunt-eslint":"^20.1.0","grunt-karma":"^2.0.0","grunt-mocha-test":"^0.13.3","grunt-ts":"^6.0.0-beta.19","grunt-webpack":"^1.0.18","istanbul-instrumenter-loader":"^1.0.0","jasmine-core":"^2.4.1","karma":"^1.3.0","karma-chrome-launcher":"^2.2.0","karma-coverage":"^1.1.1","karma-firefox-launcher":"^1.1.0","karma-jasmine":"^1.1.1","karma-jasmine-ajax":"^0.1.13","karma-opera-launcher":"^1.0.0","karma-safari-launcher":"^1.0.0","karma-sauce-launcher":"^1.2.0","karma-sinon":"^1.0.5","karma-sourcemap-loader":"^0.3.7","karma-webpack":"^1.7.0","load-grunt-tasks":"^3.5.2","minimist":"^1.2.0","mocha":"^5.2.0","sinon":"^4.5.0","typescript":"^2.8.1","url-search-params":"^0.10.0","webpack":"^1.13.1","webpack-dev-server":"^1.14.1"},"homepage":"https://github.com/axios/axios","jsdelivr":"dist/axios.min.js","keywords":["xhr","http","ajax","promise","node"],"license":"MIT","main":"index.js","name":"axios","repository":{"type":"git","url":"git+https://github.com/axios/axios.git"},"scripts":{"build":"NODE_ENV=production grunt build","coveralls":"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js","examples":"node ./examples/server.js","fix":"eslint --fix lib/**/*.js","postversion":"git push && git push --tags","preversion":"npm test","start":"node ./sandbox/server.js","test":"grunt test && bundlesize","version":"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json"},"typings":"./index.d.ts","unpkg":"dist/axios.min.js","version":"0.21.1"}');
+module.exports = JSON.parse('{"_args":[["axios@0.21.1","/var/services/bo-consumer-v2"]],"_from":"axios@0.21.1","_id":"axios@0.21.1","_inBundle":false,"_integrity":"sha512-dKQiRHxGD9PPRIUNIWvZhPTPpl1rf/OxTYKsqKUDjBwYylTvV7SjSHJb9ratfyzM6wCdLCOYLzs73qpg5c4iGA==","_location":"/axios","_phantomChildren":{},"_requested":{"type":"version","registry":true,"raw":"axios@0.21.1","name":"axios","escapedName":"axios","rawSpec":"0.21.1","saveSpec":null,"fetchSpec":"0.21.1"},"_requiredBy":["/"],"_resolved":"https://registry.npmjs.org/axios/-/axios-0.21.1.tgz","_spec":"0.21.1","_where":"/var/services/bo-consumer-v2","author":{"name":"Matt Zabriskie"},"browser":{"./lib/adapters/http.js":"./lib/adapters/xhr.js"},"bugs":{"url":"https://github.com/axios/axios/issues"},"bundlesize":[{"path":"./dist/axios.min.js","threshold":"5kB"}],"dependencies":{"follow-redirects":"^1.10.0"},"description":"Promise based HTTP client for the browser and node.js","devDependencies":{"bundlesize":"^0.17.0","coveralls":"^3.0.0","es6-promise":"^4.2.4","grunt":"^1.0.2","grunt-banner":"^0.6.0","grunt-cli":"^1.2.0","grunt-contrib-clean":"^1.1.0","grunt-contrib-watch":"^1.0.0","grunt-eslint":"^20.1.0","grunt-karma":"^2.0.0","grunt-mocha-test":"^0.13.3","grunt-ts":"^6.0.0-beta.19","grunt-webpack":"^1.0.18","istanbul-instrumenter-loader":"^1.0.0","jasmine-core":"^2.4.1","karma":"^1.3.0","karma-chrome-launcher":"^2.2.0","karma-coverage":"^1.1.1","karma-firefox-launcher":"^1.1.0","karma-jasmine":"^1.1.1","karma-jasmine-ajax":"^0.1.13","karma-opera-launcher":"^1.0.0","karma-safari-launcher":"^1.0.0","karma-sauce-launcher":"^1.2.0","karma-sinon":"^1.0.5","karma-sourcemap-loader":"^0.3.7","karma-webpack":"^1.7.0","load-grunt-tasks":"^3.5.2","minimist":"^1.2.0","mocha":"^5.2.0","sinon":"^4.5.0","typescript":"^2.8.1","url-search-params":"^0.10.0","webpack":"^1.13.1","webpack-dev-server":"^1.14.1"},"homepage":"https://github.com/axios/axios","jsdelivr":"dist/axios.min.js","keywords":["xhr","http","ajax","promise","node"],"license":"MIT","main":"index.js","name":"axios","repository":{"type":"git","url":"git+https://github.com/axios/axios.git"},"scripts":{"build":"NODE_ENV=production grunt build","coveralls":"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js","examples":"node ./examples/server.js","fix":"eslint --fix lib/**/*.js","postversion":"git push && git push --tags","preversion":"npm test","start":"node ./sandbox/server.js","test":"grunt test && bundlesize","version":"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json"},"typings":"./index.d.ts","unpkg":"dist/axios.min.js","version":"0.21.1"}');
 
 /***/ })
 
