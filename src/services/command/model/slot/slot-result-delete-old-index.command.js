@@ -43,7 +43,7 @@ class SlotResultDeleteOldIndexCommand extends Command {
         await indicesNameService.cachedIndexName(docId, cachingIndex);
       }
       if (clearCacheIndexName) {
-        await indicesNameService.clearCachedIndexName(docId);
+        await indicesNameService.clearCachedIndexNameTimeout(docId);
       }
       if (isDeleteOldDocument) {
         // delete oldest

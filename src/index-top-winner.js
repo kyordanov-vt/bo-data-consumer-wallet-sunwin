@@ -14,7 +14,7 @@ const topWinnerSubscribeLog = new SubscribeLog(
     config.MAX_NB_MSG,
     ['rng', 'slot', 'chess', 'fish', 'battle', 'zombie'],
     ['kt'],
-    ['ktek_wallet'],
+    ['ktek_wallet', 'game_wallet'],
     'bo-forward-retry'
 );
 serverReload.addHandler(topWinnerSubscribeLog);

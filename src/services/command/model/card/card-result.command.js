@@ -4,6 +4,7 @@ const Command = require('../command');
 const indicesNameService = require('../../../indices-name-service');
 const config = require('../../../../config');
 const { TIME_FRAME_FORMAT } = require('../../../../source/subscribe-constants');
+const CardResultValidator = require('./validate/card-result-validator');
 
 indicesNameService.setMaxSizeCache(5000);
 const CARD_RESULT_INDEX_PREFIX = config.ES_PREFIX + 'card-result-';
@@ -37,7 +38,10 @@ class CardResultCommand extends Command {
         return indicesNameService.buildIndexName(CARD_RESULT_INDEX_PREFIX, timestamp, INDEX_TIME_FRAME_FORMAT);
     }
     _getDocumentId(cardGameResult) {
-        return `${cardGameResult.userId}-${cardGameResult.sessionId}`;
+        return `${cardGameResult.userId}-${cardGameResult.sessionId}-${cardGameResult.currency}`;
+    }
+    validateData() {
+        return CardResultValidator.validate(this.data);
     }
 }
 

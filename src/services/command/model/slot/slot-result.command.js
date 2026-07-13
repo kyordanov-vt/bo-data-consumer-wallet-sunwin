@@ -15,7 +15,7 @@ class SlotResultCommand extends Command {
     }
 
     async execute() {
-        return this._buildEsQuery();
+      return this._buildEsQuery();
     }
 
     _buildEsQuery() {
@@ -23,6 +23,7 @@ class SlotResultCommand extends Command {
         const data = {
             sessionId: slotResult.sessionId,
             serviceId: slotResult.serviceId,
+            tableId: slotResult.tableId,
             timestamp: slotResult.timestamp,
             sessionStatus: slotResult.sessionStatus,
             userId: slotResult.userId,
@@ -31,6 +32,8 @@ class SlotResultCommand extends Command {
             displayName: slotResult.displayName,
             avatar: slotResult.avatar,
             betId: slotResult.betId,
+            extraBet: slotResult.extraBet,
+            baseBet: slotResult.baseBet,
             walletOption: slotResult.walletOption,
             totalBetAmount: slotResult.totalBetAmount,
             totalWinAmount: slotResult.totalWinAmount,
@@ -55,12 +58,15 @@ class SlotResultCommand extends Command {
             metaData: slotResult.metaData,
             winType: slotResult.winType,
             quest: slotResult.quest,
+            groupType: slotResult.groupType,
             isSkipped: slotResult.isSkipped,
             isWinEvent: slotResult.isWinEvent,
             isExternalRandom: slotResult.isExternalRandom,
             logVersion: slotResult.logVersion,
             env: slotResult.env,
             ssid: slotResult.ssid,
+            currency: slotResult.currency,
+            lang: slotResult.lang,
             userLevel: slotResult.userLevel,
           };
           

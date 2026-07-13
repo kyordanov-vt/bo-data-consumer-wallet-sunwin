@@ -5,6 +5,15 @@ const _ = require('lodash');
 const { FISH_TABLE_TYPE_MAPPING } = require('./fish-result.model');
 const ITEM_TYPE_NORMAL = [0];
 const ITEM_TYPE_BONUS = [1,2];
+const FISH_1998_EVENT = {
+  MID_AUTUMN: {
+      LANTERN: {
+          EVENT_ID_22: '1998-event-lantern-trung-thu-2022',
+          EVENT_ID_23: '1998-event-lantern-trung-thu-2023',
+          EVENT_ID_24: '1998-event-lantern-trung-thu-2024',
+      },
+  },
+};
 
 class FishEvent1998AutumnLanter22Model {
   rawMsg;
@@ -63,7 +72,7 @@ class FishEvent1998AutumnLanter22Model {
 
           const lanternInfoModel = new FishEvent1998AutumnLanter22Model({
               msg: {
-                eventId: gameResult.eventId || '1998-event-lantern-trung-thu-2022', 
+                eventId: gameResult.eventId || FISH_1998_EVENT.MID_AUTUMN.LANTERN.EVENT_ID_24, 
                 sessionId: gameResult.playSessionId,
                 timestamp: gameResult.timeUTC,
                 serviceId: gameResult.internal,

@@ -1,4 +1,6 @@
 const _ = require('lodash');
+const { minusNumberWithDecimal, addNumberWithDecimal, multiplyNumberWithDecimal } = require('../../../../../../../lib/utils');
+
 
 const TITLE_ERROR = '[ERROR-LOG] 1993';
 
@@ -26,6 +28,14 @@ const GRAND_FESTIVE_WORLD_CUP_22_EVENT_ID = '1993-grand-festive-world-cup-22';
 const GRAND_FESTIVE_WORLD_CUP_22_SKILL_EXPIRE = ['skilllazergrandfestive22expire','skillboomgrandfestive22'];
 
 //
+const XMAS_2023_ITEM_REWARD_ID = ['xmas-23-event','xmas-23-event-dice-point'];
+const SESSION_SKIP_CHECK_BET_INFO = [
+  'shooting-ball-1993-euro-24', 'eventNY1993HoaDoLong', 
+  'eventNY1993HoaDoLongOnePicture', 
+  'fish1993MidAutumn24',
+  'fish-1993-xmas-24-reward', 'event1993NyFiveFruits'
+];
+
 class FishResult1993Validator {
   static validate(fishResult) {
     try {
@@ -58,6 +68,7 @@ class FishResult1993Validator {
      */
     const isNotSkillExpireByEvetnGrandFest22 = !GRAND_FESTIVE_WORLD_CUP_22_SKILL_EXPIRE.includes(fishResult.sessionType);
     if (
+      !SESSION_SKIP_CHECK_BET_INFO.includes(fishResult.sessionType) &&
       isNotSkillExpireByEvetnGrandFest22 && !BOSS_SESSION_TYPE.includes(fishResult.sessionType) && fishResult.sessionId &&
       (!fishResult.betInfo || (fishResult.betInfo && fishResult.betInfo.length === 0))
     ) {
@@ -80,7 +91,7 @@ class FishResult1993Validator {
     if (winInfo) {
       if (fishResult.sessionType === 'bullet') {
         const totalAmount = winInfo.reduce((totalBullet, winInfo) => {
-            totalBullet += winInfo.totalAmount;
+            totalBullet = addNumberWithDecimal(totalBullet,  winInfo.totalAmount)
           return totalBullet;
         }, 0);
 
@@ -129,7 +140,8 @@ class FishResult1993Validator {
                   )}`
                 );
               }
-              totalRewardAmountCurrent += item.amount || 0;
+            
+              totalRewardAmountCurrent = addNumberWithDecimal(item.amount || 0, totalRewardAmountCurrent);
             }
           }
 
@@ -170,7 +182,7 @@ class FishResult1993Validator {
       if (FISH_SESSION_TYPE_SKILL[fishResult.sessionType]) {
         const totalAmount = winInfo.reduce((totalBullet, winInfo) => {
           if (FISH_SESSION_TYPE_SKILL[winInfo.type]) {
-            return totalBullet + winInfo.totalAmount;
+            return addNumberWithDecimal(totalBullet,  winInfo.totalAmount);
           }
           return totalBullet;
         }, 0);
@@ -187,7 +199,7 @@ class FishResult1993Validator {
           const amount = itemWin.amount || 0;
           const itemRewards = itemWin.itemRewards || [];
           // Check logic totalAmount itemWin with totalRewardAmount+amount
-          if (itemWin.totalAmount != totalRewardAmount + amount) {
+          if (itemWin.totalAmount != addNumberWithDecimal(totalRewardAmount, amount)) {
             throw new Error(
               `${TITLE_ERROR} Missing logic winInfo, diff winInfo(totalRewardAmount+amount) and  winInfo.totalAmount  in log: \n ${JSON.stringify(
                 fishResult
@@ -221,7 +233,7 @@ class FishResult1993Validator {
                 );
               }
               if (item.type != 'bullet') {
-                totalRewardAmountCurrent += item.amount || 0;
+                totalRewardAmountCurrent = addNumberWithDecimal(totalRewardAmountCurrent, item.amount || 0);
               }
             }
           }
@@ -267,11 +279,11 @@ class FishResult1993Validator {
    * win - bet và kiểm tra xem chúng có cùng giá trị với winloss không
    */
   static checkLogicBetWin(totalBet, totalWin, totalWinLoss, fishResult) {
-    const caculateWinloss = totalWin - totalBet;
-    if (totalWinLoss != caculateWinloss) {
+    const calculateWinloss = minusNumberWithDecimal(totalWin, totalBet);
+    if (totalWinLoss != calculateWinloss) {
       throw new Error(
         `${TITLE_ERROR} Missing logic, diff (win - bet) and  winloss  are ${
-          caculateWinloss
+          calculateWinloss
         }  in log: \n ${JSON.stringify(fishResult)}`
       );
     }
@@ -312,7 +324,7 @@ class FishResult1993Validator {
     if (isTagetGoldenToad && winAmount > 0) {
       if (!_.isEmpty(winInfoGoldenToad) && !_.isEmpty(winInfoGoldenToad.itemRewards)) {
         winInfoGoldenToad.itemRewards.forEach((item) => {
-          if (item.id != 'golden-toad-extra-bullet' && item.type != 5) {
+          if (item.id != 'golden-toad-extra-bullet' && item.type != 5 && !XMAS_2023_ITEM_REWARD_ID.includes(item.id)) {
             if (!ITEM_ID_GOLDEN_TOAD.includes(item.type)) {
               throw new Error(
                 `${TITLE_ERROR} Wrong ItemId in itemRewards - goldenToad(${
@@ -523,7 +535,9 @@ class FishResult1993Validator {
 
 function checkWinInfo_GoldenToad(fishResult, winInfo) {
   winInfo.forEach((win) => {
-    if (!win.multiple || win.amount != win.unitAmount * win.multiple) {
+    const  winAmount = win.amount;
+    const calculateWinAmount = multiplyNumberWithDecimal(win.unitAmount, win.multiple);
+    if (!win.multiple || winAmount != calculateWinAmount) {
       throw new Error(
         `${TITLE_ERROR} Wrong, missing multiple or amount not match logic wrong in log: \n ${JSON.stringify(
           fishResult
@@ -535,7 +549,10 @@ function checkWinInfo_GoldenToad(fishResult, winInfo) {
 
 function checkWinInfo_GoldenToad_Skill(fishResult, winInfo) {
   winInfo.forEach((win) => {
-    if (!win.multiple || win.amount != win.unitAmount * win.multiple * win.fishCount) {
+    const  winAmount = win.amount;
+    let calculateWinAmount = multiplyNumberWithDecimal(win.unitAmount, win.multiple);
+    calculateWinAmount = multiplyNumberWithDecimal(calculateWinAmount, win.fishCount);
+    if (!win.multiple || winAmount != calculateWinAmount) {
       throw new Error(
         `${TITLE_ERROR} Wrong, missing multiple or amount not match logic wrong in log: \n ${JSON.stringify(
           fishResult

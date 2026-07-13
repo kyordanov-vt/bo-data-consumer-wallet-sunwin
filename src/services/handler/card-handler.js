@@ -2,6 +2,14 @@ const MessageHandler = require('./message-handler');
 const CardResultModel = require('../command/model/card/card-result.model');
 const CardResultCommand = require('../command/model/card/card-result.command');
 const NoBufferCommandManager = require('../command/manager/nobuffer-commands-manager');
+const XiDachSessionModel = require('../command/model/card/xi-dach-session.model');
+const XiDachSessionCommand = require('../command/model/card/xi-dach-session.command');
+
+const {
+  NotifyMessageBuilder,
+  MESSAGE_TYPES,
+  NOTIFY_TYPES,
+} = require("../../utils/notify-message");
 
 const logger = require('../../lib/logger');
 const config = require('../../config');
@@ -26,7 +34,11 @@ class CardMessageHandler extends MessageHandler{
         logger.logDebug(`Card handler received new message %j`, gameresult);
     
         const cardResultDatas = await CardResultModel.build(gameresult, rawMsg);
-
+        const xiDachSessionModel = await XiDachSessionModel.build(gameresult, rawMsg);
+        if (xiDachSessionModel) {
+            const xdSessionCommand = new XiDachSessionCommand({ data: xiDachSessionModel });
+            this.commandManager.push(xdSessionCommand);
+        }
         if (cardResultDatas && Array.isArray(cardResultDatas)) {
             for (let i = 0; i < cardResultDatas.length; i++) {
                 if (cardResultDatas[i].isSkipped()) {
@@ -38,8 +50,22 @@ class CardMessageHandler extends MessageHandler{
                 }
             }
         }
-    
     };
-}
 
+  buildHealthCheckMessage() {
+    const builder = new NotifyMessageBuilder()
+      .withSource("card")
+      .withCategory("health-check")
+      .withType(NOTIFY_TYPES.WARN)
+      .withCreatedAt(Date.now())
+      .withContent({
+        message_type: MESSAGE_TYPES.TEXT,
+        message: `**⚠️!!!** Card consumer has not received messages at least 15 minutes **!!!**`,
+        options: { parse_mode: "Markdown" },
+      })
+      .withTags(["health-check", "card"]);
+    return builder.build();
+  }
+
+}
 module.exports = CardMessageHandler;

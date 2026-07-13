@@ -1,5 +1,7 @@
 const _ = require('lodash');
+const { minusNumberWithDecimal } = require('../../../../../lib/utils');
 const userService = require('../../../../user-service');
+
 
 class ChessSessionModel {
     constructor(data) {
@@ -15,7 +17,7 @@ class ChessSessionModel {
         const startType = _.get(data, 'logInfo.result.startType', '');
         const sessionStartTime = _.get(data, 'logInfo.result.startTime', 0);
         const sessionEndTime = _.get(data, 'logInfo.result.endTime', 0);
-        const sessionDurationTime = sessionEndTime - sessionStartTime;
+        const sessionDurationTime = minusNumberWithDecimal(sessionEndTime, sessionStartTime);
         const totalContributeTime = _.get(data, 'logInfo.result.details.totalContributeTime', 0);
         const stepCount = _.get(data, 'logInfo.result.details.step', 0);
         const taxDetail = _.get(data, 'logInfo.result.totalTax', {

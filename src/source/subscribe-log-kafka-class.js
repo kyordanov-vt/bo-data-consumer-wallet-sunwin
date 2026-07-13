@@ -1,9 +1,11 @@
 const _ = require("lodash");
 const { KafkaConsumer, KafkaProducer } = require("kafka-lib");
-const { ERR_MSG_REASON } = require("./subscribe-constants");
 const logger = require("../lib/logger");
 const config = require("../config");
 const cron = require('node-cron');
+const MAX_PRODUCE_CONCURENT_MESSAGES = 10;
+const MAX_STREAK_NO_MESSAGE_5M = 3;
+
 class SubscribeLogSync {
   constructor(
     clientId = "subscribe-tracking-log-game-worker",
@@ -31,10 +33,13 @@ class SubscribeLogSync {
 
     this.forceStop = false;
 
-    this.recievedMessageCount = {
+    this.receivedMessageCount = {
       '1m' : 0,
       '5m' : 0
     }
+
+    this.notifyMessages = []
+    this.noMessageStreak5m = 0
   }
 
   start() {
@@ -57,8 +62,8 @@ class SubscribeLogSync {
     this.kafkaConsumer.registerHandler(async (messageList, heartbeat) => {
       const originalMessageList = messageList;
 
-      this.recievedMessageCount['1m'] += originalMessageList ? originalMessageList.length : 0;
-      this.recievedMessageCount['5m'] += originalMessageList ? originalMessageList.length : 0;
+      this.receivedMessageCount['1m'] += originalMessageList ? originalMessageList.length : 0;
+      this.receivedMessageCount['5m'] += originalMessageList ? originalMessageList.length : 0;
 
       this._checkAndTurnConsumerStatus();
 
@@ -104,6 +109,12 @@ class SubscribeLogSync {
       messageList.forEach((messageData) => {
         promise = promise.then(() => {
           heartbeat();
+          if (this.msgHandler.buildNotifyMessage && typeof this.msgHandler.buildNotifyMessage === 'function') {
+            const notifyMessageData = this.msgHandler.buildNotifyMessage(messageData.message);
+            if (notifyMessageData) {
+              this.notifyMessages.push(notifyMessageData);
+            }
+          }
           return this.msgHandler.processData(messageData.message, messageData);
         });
       });
@@ -224,14 +235,76 @@ class SubscribeLogSync {
 
   _startCronCalculateMessageConsumed() {
     cron.schedule(`*/1 * * * *`, () => {
-      console.log('Report count message in 1m - ', this.clientId, '-', this.recievedMessageCount['1m'], 'message(s)');
-      this.recievedMessageCount['1m'] = 0;
+      logger.logInfo('Report count message in 1m - ', this.clientId, '-', this.receivedMessageCount['1m'], 'message(s)');
+      this.receivedMessageCount['1m'] = 0;
     })
+
     cron.schedule(`*/5 * * * *`, () => {
-      console.log('Report count message in 5m - ', this.clientId, '-', this.recievedMessageCount['5m'], 'message(s)');
-      this.recievedMessageCount['5m'] = 0;
+      logger.logInfo('Report count message in 5m - ', this.clientId, '-', this.receivedMessageCount['5m'], 'message(s)');
+    
+      if (!this.msgHandler.buildHealthCheckMessage) {
+        this.receivedMessageCount['1m'] = 0;
+        return;
+      }
+
+      if(this.receivedMessageCount['5m'] === 0) {
+        this.noMessageStreak5m += 1
+      } else {
+        this.noMessageStreak5m = 0
+      }
+
+      if(this.noMessageStreak5m >= MAX_STREAK_NO_MESSAGE_5M) {
+        const healthCheckMessage = this.msgHandler.buildHealthCheckMessage()
+        this._produceNotifyMessage(healthCheckMessage)
+      }
     })
   }
+  
+    async _produceNotifyMessages() {
+        while (this.notifyMessages.length > 0) {
+            const batch = this.notifyMessages.splice(0, MAX_PRODUCE_CONCURENT_MESSAGES);
+
+            const results = await Promise.allSettled(
+                batch.map(msg =>
+                    this.kafkaProducer.send(
+                        config.SOURCE_KAFKA_NOTIFY_TOPIC,
+                        [{ 
+                          value: JSON.stringify(msg),
+                          key: msg._id
+                         }]
+                    )
+                )
+            );
+
+            const failed = [];
+            results.forEach((r, i) => {
+                if (r.status === 'rejected') {
+                    failed.push(batch[i]);
+                    logger.logError('Notify send failed: %s', r.reason || r);
+                }
+            });
+
+            if (failed.length) {
+                this.notifyMessages.push(...failed);
+            }
+        }    
+    } 
+
+    async _produceNotifyMessage(message) {
+      if (!message || !this.kafkaProducer) return;
+  
+      try {
+          await this.kafkaProducer.send(
+          config.SOURCE_KAFKA_NOTIFY_TOPIC,
+          [{ 
+              value: JSON.stringify(message),
+              key: message._id
+           }]
+          );
+      } catch (err) {
+          logger.logError('Health check send failed: %s', err || err);
+      }
+    }
 }
 
 module.exports = SubscribeLogSync;

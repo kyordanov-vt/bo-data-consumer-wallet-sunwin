@@ -1,0 +1,113 @@
+module.exports = {
+  CONTRACT_MESSAGE_NORMAL: {
+    ver: 1,
+    cat: "fish",
+    sId: "ktf_1999",
+    iId: "1999",
+    svId: "21300",
+    act: "Bet",
+    uId: "game_user394",
+    dn: "Nicotin",
+    uTp: "USER",
+    gKd: 2,
+    dId: "desk_4",
+    psId: "41eedbce-416c-4165-8aa6-63f7beb3390d",
+    lTp: "Normal",
+    conts: [
+      {
+        bId: 1000,
+        bAmt: 100000,
+        fId: 2592,
+        fKd: "-than-tien-cá-1", // chưa biết ID bong bóng
+        fcate: "boss",
+        payout: 200,
+        status: "WIN",
+        wAmt: 0,
+        frTy: 3,
+        tiUtc: 1689234158844,
+        cWallet: 7316934726,
+        cJPAmt: 0,
+        env: 0,
+        rTyp: 1,
+        rIdx: 0,
+        brTi: 110221,
+        srTi: 1689234048623,
+        skNa: "Normal",
+        meta: {
+          // hệ số nhân của bong bóng
+          multiple: 2,
+        },
+      },
+    ],
+  },
+  CONTRACT_MESSAGE_JP_GOD_MONEY: {
+    ver: "1",
+    cat: "fish",
+    sId: "ktf_1999",
+    iId: "1999",
+    svId: "6100",
+    act: "Bet",
+    uId: "user1",
+    dn: "Ktek U.1042",
+    uTp: "user",
+    gKd: "3",
+    dId: "96b3e517-fe48-417f-85a3-6d35924f9eae",
+    tiUtc: 1624272801835,
+    psId: "d18857c9-333b-455d-a943-201b7616829e",
+    lTp: "Normal",
+    curIf: {
+      cur: "VND",
+      exR: {
+        VND: 100,
+        USD: 0.005,
+      },
+      lang: "en",
+    },
+    conts: [
+      {
+        fId: 320000,
+        fKd: "79",
+        fcate: "boss",
+        drgRou: "fc2519de-7edc-4981-bbc3-47ce23693ccc",
+        mplier: 1,
+        payout: 0, // con này không có payout ạ ?
+        bId: 130,
+        bAmt: 100000,
+        wAmt: 0,
+        status: "win",
+        frTy: 2,
+        tiUtc: 1624272790636,
+        cWallet: 10423647664,
+        cJPAmt: 20000000,
+        lv: 1, //2,3,4
+        items: [
+          {
+            /// multiple bao nhiêu or Jackpot
+            id: "god-money-small-win-1", //1,2,3,4,5 or god-money-jackpot
+            type: 1, // 1: small win , 2: jackpot
+            count: 1,
+            refItem: "bullet",
+            unitAmount: 2000000,
+            amount: 2000000,
+          },
+        ],
+      },
+      {
+        fId: 320000,
+        fKd: 32,
+        fcate: "boss",
+        drgRou: "fc2519de-7edc-4981-bbc3-47ce23693ccc",
+        mplier: 1,
+        payout: 0,
+        bId: 130,
+        bAmt: 100000,
+        wAmt: 0,
+        status: "LOSE",
+        frTy: 2,
+        tiUtc: 1624272790465,
+        cWallet: 10423747664,
+        cJPAmt: 20000000,
+      },
+    ],
+  },
+};

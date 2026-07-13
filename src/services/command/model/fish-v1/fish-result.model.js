@@ -2,8 +2,9 @@ const logger = require('../../../../lib/logger');
 const telegram = require('../../../../lib/telegram');
 const userService = require('../../../user-service');
 const _ = require('lodash');
-const { sumBy, isEmpty } = require('lodash');
+const { sumBy, isEmpty, add } = require('lodash');
 const config = require('../../../../config');
+const { addNumberWithDecimal, transformsLanguageString } = require('../../../../lib/utils');
 
 const UNKNOWN = 'unknown';
 
@@ -47,6 +48,12 @@ class BetInfo {
         DRAGON: 'dragon',
         MOONCAKE_WIN_TOP_USER: 'WinTopUser',
         EVENT_XMAS_21_EXCHANGE: 'EventXmas21Exchange',
+        PIRATE_PARTY_1992_23_REF_FISH_ID: 'pirate-party-22',
+        // 1992 đại tiệc hải tặc
+        PIRATE_PARTY: {
+            OSECHI_REWARD: 'piratePartyOsechiReward',
+            BIG_MOM_REWARD: 'piratePartyBigMomReward',
+        }
     }
 }
 
@@ -177,7 +184,7 @@ class WinInfo {
         const jpWinAmount = _.sumBy(this.jackpotRewards, 'winAmount') || 0;
         const totalEventAmount = _.sumBy(this.eventRewards, 'wAmt') || 0;
         this.totalRewardAmount = itemWinAmount + jpWinAmount + totalEventAmount;
-        this.totalAmount = this.amount + this.totalRewardAmount;
+        this.totalAmount = addNumberWithDecimal(this.amount, this.totalRewardAmount);
     }
 
     static BOUNTY_ITEM_TYPE = {
@@ -243,6 +250,7 @@ class FishModel {
         3: 'vip',
         4: 'vip',
         5: 'vip',
+        6: 'lobby'
     };
 
     static FISH_STATUS = {
@@ -268,6 +276,8 @@ class FishModel {
         BULLET: 'bullet',
         GHOST_SHIP: 'ghost-ship',
         SKILL: 'skill',
+        MINI_BOSS_FIRE_STORM_BULLET_1996: 'mermaid-singer-bullet',
+        MINI_BOSS_FIRE_STORM_1996: 'mermaid-singer',
     };
 
     static SPECIAL_FISH_ID = {
@@ -280,6 +290,8 @@ class FishModel {
         FIRE_STORM: 49,
         BORIS: 63,
         POISON: 47,
+        JP_GOD_OF_MONEY: 79,
+        JP_GOD_OF_WEALTH: 39,
         MOON_CAKE: 199901,
     }
 
@@ -321,6 +333,21 @@ class FishResultModel {
         OPEN_LIXI: 'OpenLixi',
         POSEIDON_REWARD: 'poseidonReward',
         POSEIDON_SKILL: 'poseidonSkill',
+        // 1992 Đại tiệc hải tặc
+        PIRATE_PARTY_22: 'pirateParty22',
+        PIRATE_PARTY_BUY_ROCK_22: 'buyRockSaltPirateParty22',
+        PIRATE_PARTY_COLLECT_OSECHI_22: 'rewardOsechiPirateParty22', // osechi and big mon reward
+        PIRATE_PARTY_SKILL_22: {
+            BOOM: {
+                ZEUS: 'zeusBombPirateParty22',
+                PROMETHEUS: 'prometheusBombPirateParty22'
+            },
+            CHARACTER: 'prometheusCharacterPirateParty22',
+        },
+
+        MINI_BOSS_FIRE_STORM_1996: 'SingerMermaid',
+        MINI_BOSS_FIRE_STORM_END_SESSION_1996: 'MermaidEndSession',
+        MINI_BOSS_FIRE_STORM_OTHER_PLAYER_1996: 'MermaidItemByNormal',
     }
 
     static NEW_YEAR_1999_22_REWARD = {
@@ -371,6 +398,7 @@ class FishResultModel {
     static async buildV1(gameresult, rawMsg) {
         const logType = gameresult.lTp;
         switch (true) {
+            
             case logType === this.LOG_TYPE.NORMAL:
                 // array of FishResultModel
                 return FishResultModel.buildNormalBet(gameresult, rawMsg);
@@ -424,8 +452,288 @@ class FishResultModel {
                 return FishResultModel.buildMoonCakeWinTopUserBet(BetInfo.TYPE.MOONCAKE_WIN_TOP_USER, gameresult, rawMsg);
             case logType === this.LOG_TYPE.EVENT_XMAS_21_EXCHANGE:
                 return FishResultModel.buildXmas21Exchange(BetInfo.TYPE.EVENT_XMAS_21_EXCHANGE, gameresult, rawMsg);
+            // 1992 Đại tiệc hải tặc
+            case logType === this.LOG_TYPE.PIRATE_PARTY_COLLECT_OSECHI_22:
+                //build1992PirateOsechi
+                const osechiReward = await FishResultModel.build1992PirateOsechi(gameresult, rawMsg);
+                const bigMomReward = await FishResultModel.build1992PirateBigMomReward(gameresult, rawMsg);
+                return osechiReward.concat(bigMomReward);
+            case logType === this.LOG_TYPE.PIRATE_PARTY_SKILL_22.BOOM.ZEUS:
+                // array of FishResultModel
+                return FishResultModel.buildSpecialBet(this.LOG_TYPE.PIRATE_PARTY_SKILL_22.BOOM.ZEUS, gameresult, rawMsg);
+            case logType === this.LOG_TYPE.PIRATE_PARTY_SKILL_22.BOOM.PROMETHEUS:
+                // array of FishResultModel
+                return FishResultModel.buildSpecialBet(this.LOG_TYPE.PIRATE_PARTY_SKILL_22.BOOM.PROMETHEUS, gameresult, rawMsg);
+            case logType === this.LOG_TYPE.PIRATE_PARTY_SKILL_22.CHARACTER:
+                // array of FishResultModel
+                return FishResultModel.buildSkillBet(this.LOG_TYPE.PIRATE_PARTY_SKILL_22.CHARACTER, gameresult, rawMsg);
+            case logType === this.LOG_TYPE.MINI_BOSS_FIRE_STORM_OTHER_PLAYER_1996:
+                const fishResult = await FishResultModel.buildNormalBet(gameresult, rawMsg);
+                return fishResult;
+            case logType === this.LOG_TYPE.MINI_BOSS_FIRE_STORM_END_SESSION_1996: {
+                return FishResultModel.buildEndSessionSpecialBet(FishModel.FISH_SESSION_TYPE.MINI_BOSS_FIRE_STORM_1996, gameresult, rawMsg);
+            }
+            case logType === this.LOG_TYPE.MINI_BOSS_FIRE_STORM_1996: {
+                // array of FishResultModel
+                const fishResultModels = await FishResultModel.buildNormalBet(gameresult, rawMsg);
+                let lastTimestamp = Math.max(...gameresult.conts.map((cont) => cont.tiUtc));
+                if (!_.isEmpty(fishResultModels)) {
+                    for (const model of fishResultModels) {
+                        model.msg.sessionType = FishModel.FISH_SESSION_TYPE.MINI_BOSS_FIRE_STORM_BULLET_1996;
+                        model.msg.timestamp = lastTimestamp;
+                        lastTimestamp -= 1;
+                        if(!_.isEmpty(model.msg.winInfo)) {
+                            for (const win of model.msg.winInfo) {
+                                win.type = BetInfo.TYPE.FIRE_STORM;
+                            }
+                        }
+                    }
+                }
+                return fishResultModels;
+            }
+                
             default:
                 return [];
+        }
+    }
+
+    static async build1992PirateBigMomReward(gameresult, rawMsg) {
+        try {
+            gameresult = gameresult || {};
+            gameresult.cont = gameresult.cont || [];
+
+            if (gameresult.cat !== 'fish' || _.isEmpty(gameresult.erwBM)) {
+                return [];
+            }
+            const serviceId = gameresult.iId || '';
+            const userId = gameresult.uId;
+            const userInfo = await userService.getUserInfo({ userId, userType: gameresult.uTp.toLowerCase(), displayName: gameresult.dn });
+            const gameKind = gameresult.gKd || UNKNOWN;
+            const tableType = FishModel.FISH_TABLE_TYPE_MAPPING[gameresult.gKd] || UNKNOWN;
+            const tableId = gameresult.dId;
+            const sessionId = gameresult.psId;
+            const formatVersion = [gameresult.ver || 0, FishModel.FORMAT_VERSION].join('-');
+            const walletType = gameresult.wTp || FishModel.WALLET_TYPE.MAIN;
+            const sessionStatus = 'win';
+            const sessionType = BetInfo.TYPE.PIRATE_PARTY.BIG_MOM_REWARD;
+            const timestamp = gameresult.tiUtc;
+            const refFishId = 'pirate-party-22' // pirate-party-22;
+            const fireType = '';
+            const roundIndex = null;
+            const roundType = null;
+            const roundStartTime = null;
+            const winInfo = [];
+            const itemRewards = !_.isEmpty(gameresult.erwBM) ? gameresult.erwBM.map((data) => {
+                return {
+                    id: 'big-mom-reward',
+                    refItem : data.refItem || UNKNOWN,
+                    type :data.type || UNKNOWN, // 1 2 3 4 5 6 7
+                    unitAmount: data.unitAmount || 0,
+                    multiple: data.multiple || 0,
+                    amount: data.payout || 0,
+                    count: data.count || 0,
+                };
+            }) : [];
+            const eventRewards = [];
+            // const totalItemRewardAmount = _.sumBy(itemRewards, 'amount') || 0;
+            const _winAmount = 0;
+            const totalItemRewardAmount = (gameresult.erwBM || []).reduce((prev, curr) => {
+              if (curr.type === 'gold') { 
+                return prev + (curr.payout * curr.count);
+              }
+              return prev + 0;
+            }, _winAmount);
+            const totalEventRewardAmount = _.sumBy(eventRewards, 'wAmt') || 0;
+            const fishId = 'osechiFocus';
+            const totalRewardAmount = totalItemRewardAmount + totalEventRewardAmount;
+            const winAmount = totalItemRewardAmount;
+            const betAmount = 0;
+            const winloss = winAmount - betAmount;
+            winInfo.push({
+                betId: '',
+                type: `big-mom-reward-${gameresult.score}`,
+                fishId,
+                fishStatus: 'win',
+                unitAmount: totalRewardAmount,
+                amount: totalRewardAmount,
+                payout: totalRewardAmount,
+                itemRewards,
+                eventRewards,
+                totalAmount: totalRewardAmount,
+                totalRewardAmount,
+                totalItemRewardAmount,
+                totalEventRewardAmount,
+                fishCount: 1,
+                count: 1,
+            });
+
+
+            const fishResult = new FishModel({
+                // general fields
+                serviceId,
+                sessionId,
+                currency: (gameresult.curIf && gameresult.curIf.cur) || config.DEFAULT_CURRENCY_VND,
+                lang: (gameresult.curIf && gameresult.curIf.lang) || config.DEFAULT_LANGUAGE_VI,
+                sessionStatus,
+                fishStatus:'win',
+                sessionType,
+                timestamp,
+                totalBullet: 1,
+                userId,
+                refFishId,
+                winAmount,
+                betAmount,
+                winloss,
+                gameKind,
+                tableType,
+                tableId,
+                fireType,
+                roundIndex,
+                roundType,
+                roundStartTime,
+                metaData: undefined,
+                cWalletAmount: null,
+                pWalletAmount: null,
+                walletType: null,
+                cJPAmount: null,
+                // v0 fields
+                userType: userInfo.userType,
+                displayName: userInfo.displayName,
+                userBrand: userInfo.userBrand,
+                // betIdsAggs: [{
+                //     betId: item.bId,
+                //     count: 1
+                // }],
+                fishIds: [fishId],
+                winFishDetails: [],
+                jpWinAmount: 0,
+
+                // v1 fields
+                formatVersion,
+                userInfo,
+                betInfo: [],
+                winInfo,
+                isSkipped: FishResultModel._ignoreFishResult(gameresult)
+            })
+            return [new FishResultModel({
+                rawMsg,
+                msg: fishResult,
+                transformVersion: '2.0',
+            })]
+        } catch (err) {
+            return [];
+        }
+    }
+
+    static async build1992PirateOsechi(gameresult, rawMsg) {
+        try {
+            gameresult = gameresult || {};
+            gameresult.cont = gameresult.cont || [];
+
+            if (gameresult.cat !== 'fish') {
+                return []
+            }
+            const serviceId = gameresult.iId || '';
+            const userId = gameresult.uId;
+            const userInfo = await userService.getUserInfo({ userId, userType: gameresult.uTp.toLowerCase(), displayName: gameresult.dn });
+            const gameKind = gameresult.gKd || UNKNOWN;
+            const tableType = FishModel.FISH_TABLE_TYPE_MAPPING[gameresult.gKd] || UNKNOWN;
+            const tableId = gameresult.dId;
+            const sessionId = gameresult.psId;
+            const formatVersion = [gameresult.ver || 0, FishModel.FORMAT_VERSION].join('-');
+            const walletType = gameresult.wTp || FishModel.WALLET_TYPE.MAIN;
+            const sessionStatus = 'win';
+            const sessionType = BetInfo.TYPE.PIRATE_PARTY.OSECHI_REWARD;
+            const timestamp = gameresult.tiUtc;
+            const refFishId = 'pirate-party-22' // pirate-party-22;
+            const fireType = '';
+            const roundIndex = null;
+            const roundType = null;
+            const roundStartTime = null;
+            const winInfo = [];
+            const itemRewards = !_.isEmpty(gameresult.erwOsechi) ? gameresult.erwOsechi.map(transformItemReward) : [];
+            const eventRewards = [];
+            const totalItemRewardAmount = _.sumBy(itemRewards, 'amount') || 0;
+            const totalEventRewardAmount = _.sumBy(eventRewards, 'wAmt') || 0;
+            const fishId = 'osechiFocus';
+            const winAmount = totalItemRewardAmount;
+            const betAmount = 0;
+            const winloss = winAmount - betAmount;
+
+            const totalRewardAmount = totalItemRewardAmount + totalEventRewardAmount;
+            winInfo.push({
+                betId: '',
+                type: 'bullet',
+                fishId,
+                fishStatus: 'win',
+                unitAmount: totalRewardAmount,
+                amount: totalRewardAmount,
+                payout: totalRewardAmount,
+                itemRewards,
+                eventRewards,
+                totalAmount: totalRewardAmount,
+                totalRewardAmount,
+                totalItemRewardAmount,
+                totalEventRewardAmount,
+                fishCount: 1,
+                count: 1,
+            });
+
+
+            const fishResult = new FishModel({
+                // general fields
+                serviceId,
+                sessionId,
+                currency: (gameresult.curIf && gameresult.curIf.cur) || config.DEFAULT_CURRENCY_VND,
+                lang: (gameresult.curIf && gameresult.curIf.lang) || config.DEFAULT_LANGUAGE_VI,
+                sessionStatus,
+                fishStatus:'win',
+                sessionType,
+                timestamp,
+                totalBullet: 1,
+                userId,
+                refFishId,
+                winAmount,
+                betAmount,
+                winloss,
+                gameKind,
+                tableType,
+                tableId,
+                fireType,
+                roundIndex,
+                roundType,
+                roundStartTime,
+                metaData: undefined,
+                cWalletAmount: null,
+                pWalletAmount: null,
+                walletType: null,
+                cJPAmount: null,
+                // v0 fields
+                userType: userInfo.userType,
+                displayName: userInfo.displayName,
+                userBrand: userInfo.userBrand,
+                // betIdsAggs: [{
+                //     betId: item.bId,
+                //     count: 1
+                // }],
+                fishIds: [fishId],
+                winFishDetails: [],
+                jpWinAmount: 0,
+
+                // v1 fields
+                formatVersion,
+                userInfo,
+                betInfo: [],
+                winInfo,
+                isSkipped: FishResultModel._ignoreFishResult(gameresult)
+            })
+            return [new FishResultModel({
+                rawMsg,
+                msg: fishResult,
+                transformVersion: '2.0',
+            })]
+        } catch (err) {
+            return [];
         }
     }
 
@@ -453,7 +761,7 @@ class FishResultModel {
 
             const cont = gameresult.cont;
             const timestamp = cont.tiUtc || gameresult.tiUtc;
-            const refFishId = gameresult.cont.fKd || FishModel.SPECIAL_FISH_ID[specialType.toUpperCase()];
+            let refFishId = gameresult.cont.fKd || FishModel.SPECIAL_FISH_ID[specialType.toUpperCase()];
             const fireType = 0;
             const totalBullet = 1;
             const betAmount = 0; // special bet allways = 0
@@ -466,6 +774,13 @@ class FishResultModel {
 
             if(cont.eIn) {
                 metaData['bountyEvent'] = cont.eIn
+            }
+            // 1992 pirate party
+            if (
+                serviceId == '1992' && ( gameresult.lTp === this.LOG_TYPE.PIRATE_PARTY_SKILL_22.BOOM.ZEUS ||
+                gameresult.lTp === this.LOG_TYPE.PIRATE_PARTY_SKILL_22.BOOM.PROMETHEUS ||
+                gameresult.lTp === this.LOG_TYPE.PIRATE_PARTY_SKILL_22.CHARACTER )) {
+                refFishId = BetInfo.TYPE.PIRATE_PARTY_1992_23_REF_FISH_ID;
             }
             
             // Game 1985
@@ -595,6 +910,8 @@ class FishResultModel {
                     // general fields
                     serviceId,
                     sessionId,
+                    currency: (gameresult.curIf && gameresult.curIf.cur) || config.DEFAULT_CURRENCY_VND,
+                    lang: (gameresult.curIf && gameresult.curIf.lang) || config.DEFAULT_LANGUAGE_VI,
                     sessionStatus,
                     fishStatus: null,
                     sessionType,
@@ -672,7 +989,7 @@ class FishResultModel {
             const tableType = FishModel.FISH_TABLE_TYPE_MAPPING[gameresult.gKd] || UNKNOWN;
             const tableId = gameresult.dId;
             const sessionId = gameresult.psId;
-            const sessionType = FishModel.FISH_SESSION_TYPE.SKILL;
+            let sessionType = FishModel.FISH_SESSION_TYPE.SKILL;
             const formatVersion = [gameresult.ver || 0, FishModel.FORMAT_VERSION].join('-');
             const cWalletAmount = gameresult.cont.cWallet || 0;
             const pWalletAmount = gameresult.cont.pWallet || 0;
@@ -689,7 +1006,9 @@ class FishResultModel {
             const betInfo = [];
             const winInfo = [];
             const winFishDetails = [];
-
+            if (serviceId  == '1992' && gameresult.lTp === this.LOG_TYPE.PIRATE_PARTY_SKILL_22.CHARACTER) {
+                sessionType = this.LOG_TYPE.PIRATE_PARTY_SKILL_22.CHARACTER;
+            }
             const groupedByFish = _.groupBy(cont.dt, 'fKd');
             const fishIds = Object.keys(groupedByFish)
             fishIds.forEach(fishId => {
@@ -790,6 +1109,7 @@ class FishResultModel {
                 // general fields
                 serviceId,
                 sessionId,
+                currency             : (gameresult.curIf && gameresult.curIf.cur) || config.DEFAULT_CURRENCY_VND,
                 sessionStatus,
                 fishStatus: null, // lazer has multi fishes
                 sessionType,
@@ -876,6 +1196,11 @@ class FishResultModel {
                 const roundStartTime = item.srTi;
                 const betAmount = item.bAmt;
                 const metaData = item.meta || {};
+                const meta = {};
+
+                if(gameresult.curIf){
+                    metaData.currencyInfo = gameresult.curIf;
+                }
 
                 let winAmount = 0;
 
@@ -946,7 +1271,7 @@ class FishResultModel {
 
                 const fishStatus = (item.status.toLowerCase() === 'win') ? FishModel.FISH_STATUS.WIN : FishModel.FISH_STATUS.LOSE;
 
-                winAmount += _.sumBy(winInfo, 'totalAmount') || 0;
+                winAmount = addNumberWithDecimal(winAmount, _.sumBy(winInfo, 'totalAmount') || 0);
 
                 const winloss = winAmount - betAmount;
                 
@@ -1037,7 +1362,7 @@ class FishResultModel {
 
                 let promotion;
                 // promotion info
-                 if (item.promotion && !_.isEmpty(item.promotion )) {
+                if (item.promotion && !_.isEmpty(item.promotion )) {
                     promotion = {};
                     promotion.code = item.promotion.promotionCode;
                     promotion.remain = item.promotion.remain;
@@ -1045,10 +1370,24 @@ class FishResultModel {
                     metaData.promotion = item.promotion;
                 }
 
+                // 1999 new jp logic like normal fish
+                // than tien
+                if (serviceId === '1999') {
+                    if(refFishId == FishModel.SPECIAL_FISH_ID.JP_GOD_OF_MONEY) {
+                        meta.subType2 = item.lv;
+                    }
+                    if(refFishId == FishModel.SPECIAL_FISH_ID.JP_GOD_OF_WEALTH) {
+                        meta.subType2 = item.lv;
+                    }
+                    meta.subType1 = item.mulg || 1;
+                }
+
                 const fishResult = new FishModel({
                     // general fields
                     serviceId,
                     sessionId,
+                    currency: (gameresult.curIf && gameresult.curIf.cur) || config.DEFAULT_CURRENCY_VND,
+                    lang: (gameresult.curIf && gameresult.curIf.lang) || config.DEFAULT_LANGUAGE_VI,
                     sessionStatus,
                     fishStatus,
                     sessionType,
@@ -1089,6 +1428,7 @@ class FishResultModel {
                     userInfo,
                     betInfo,
                     winInfo,
+                    meta,
 
                     isSkipped: FishResultModel._ignoreFishResult(gameresult)
                 })
@@ -1189,8 +1529,11 @@ class FishResultModel {
                 metaData.poseidonEvent.chestId = gameresult.cont.chestId;
                 metaData.poseidonEvent.eventId = gameresult.cont.eventId;
             }
-            winAmount += _.sumBy(winInfo, 'totalAmount');
-
+            if(gameresult.curIf){
+                metaData.currencyInfo = gameresult.curIf;
+            }
+            
+            winAmount = addNumberWithDecimal(winAmount, _.sumBy(winInfo, 'totalAmount') || 0);
             const winloss = winAmount;
             let sessionStatus = FishModel.SESSION_STATUS.LOSE;
             if (winloss > 0) sessionStatus = FishModel.SESSION_STATUS.WIN;
@@ -1201,6 +1544,8 @@ class FishResultModel {
                 // general fields
                 serviceId,
                 sessionId,
+                currency: (gameresult.curIf && gameresult.curIf.cur) || config.DEFAULT_CURRENCY_VND,
+                lang:transformsLanguageString((gameresult.curIf && gameresult.curIf.lang) || config.DEFAULT_LANGUAGE_VI),
                 sessionStatus,
                 fishStatus: null,
                 sessionType,
@@ -1276,10 +1621,6 @@ class FishResultModel {
         const betAmount = 0; // cont.bAmt
 
         const data = [];
-        
-
-
-
         for (const userDetail of listUser) {
             const userId = userDetail.userID;
             const userInfo = await userService.getUserInfo({ userId, userType: gameresult.uTp.toLowerCase(), displayName: userDetail.nickname });
@@ -1316,6 +1657,8 @@ class FishResultModel {
                 // general fields
                 serviceId,
                 sessionId,
+                currency: (gameresult.curIf && gameresult.curIf.cur) || config.DEFAULT_CURRENCY_VND,
+                lang: (gameresult.curIf && gameresult.curIf.lang) || config.DEFAULT_LANGUAGE_VI,
                 sessionType,
                 fishStatus: null,
                 timestamp,
@@ -1417,6 +1760,8 @@ class FishResultModel {
                 // general fields
                 serviceId,
                 sessionType,
+                currency: (gameresult.curIf && gameresult.curIf.cur) || config.DEFAULT_CURRENCY_VND,
+                lang: (gameresult.curIf && gameresult.curIf.lang) || config.DEFAULT_LANGUAGE_VI,
                 fishStatus: null,
                 timestamp,
                 userId,
@@ -1476,8 +1821,9 @@ class FishResultModel {
     static getSubTypes(gameresult, specialType) {
         const cont = gameresult.cont;
         switch (specialType) {
+            case this.LOG_TYPE.PIRATE_PARTY_SKILL_22.CHARACTER:
             case BetInfo.TYPE.SKILL:
-                return {
+                    return {
                     subType1: cont.skId,
                     subType2: cont.skNa,
                     subType3: cont.lvlUse,

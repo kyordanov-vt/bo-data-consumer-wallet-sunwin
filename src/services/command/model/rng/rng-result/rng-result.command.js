@@ -37,9 +37,9 @@ class RngResultCommand extends Command {
     }
     _getDocumentId(rngGameResult) {
         if (rngGameResult.serviceId == '3993') {
-            return `${rngGameResult.userId}-${rngGameResult.sessionId}-${rngGameResult.meta['3993'].ticketId}`;
+            return `${rngGameResult.userId}-${rngGameResult.sessionId}-${rngGameResult.meta['3993'].ticketId}-${rngGameResult.currency}-${rngGameResult.lang}`;
         }
-        return `${rngGameResult.userId}-${rngGameResult.sessionId}`;
+        return `${rngGameResult.userId}-${rngGameResult.sessionId}-${rngGameResult.currency}-${rngGameResult.lang}`;
     }
 }
 

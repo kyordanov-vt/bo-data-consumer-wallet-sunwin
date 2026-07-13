@@ -5,7 +5,6 @@ const indicesNameService = require('../../../indices-name-service');
 const config = require('../../../../config');
 const { TIME_FRAME_FORMAT } = require('../../../../source/subscribe-constants');
 
-indicesNameService.setMaxSizeCache(5000);
 const WALLET_RESULT_INDEX_PREFIX = config.ES_PREFIX + 'wallet-ticket-';
 const WALLET_INDEX_FAIL_PREFIX = config.ES_PREFIX + 'wallet-fail';
 const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.WEEK;

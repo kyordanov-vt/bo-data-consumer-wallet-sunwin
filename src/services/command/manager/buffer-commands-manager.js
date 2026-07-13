@@ -8,6 +8,11 @@ class BufferCommandManager extends CommandManager {
         this.name = init.name || "BufferCommand";
     };
 
+    push(commands) {
+        super.push(commands);
+        this._processQueueData();
+    }
+
     _batchProcess(commands) {
         this.numberProcessingBatch++;
         return this.batchEsProcess(commands).finally( () => {

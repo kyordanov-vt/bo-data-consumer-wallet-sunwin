@@ -40,6 +40,10 @@ class MemoryCache {
       this.MAX_SIZE = parseInt(maxSize);
     }
   }
+
+  size() {
+    return this.queue.size();
+  }
 }
 
 module.exports = MemoryCache;

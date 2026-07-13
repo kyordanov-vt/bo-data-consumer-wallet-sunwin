@@ -71,11 +71,19 @@ class PromotionUserUpdateCommand extends Command {
       },
       {
         script: {
-          source: `ctx._source.countBind = params.countBind;`,
+          source: `
+          ctx._source.countBind = params.countBind;
+          if (ctx._source.updatedAt == null || ctx._source.updatedAt < params.updatedAt) {
+            ctx._source.remain = params.remain;
+            ctx._source.updatedAt = params.updatedAt;
+          }
+          `,
           lang: 'painless',
           params: {
             countBind: userPromotionModel.countBind || 0,
             action: userPromotionModel.action,
+            updatedAt: userPromotionModel.updatedAt,
+            remain: userPromotionModel.detail && userPromotionModel.detail.remain,
           },
         },
         upsert: {
@@ -87,13 +95,15 @@ class PromotionUserUpdateCommand extends Command {
           promotionCode: userPromotionModel.promotionCode,
           totalBet: 0,
           totalWin: 0,
-          metaData: null,
+          metaData: {
+            total: userPromotionModel.detail.total,
+          },
           updatedAt: userPromotionModel.timeUTC || 0,
           createdAt: userPromotionModel.timeUTC || 0,
-          remain: 0,
+          remain: userPromotionModel.detail.remain,
           count: 0,
           betId: 0,
-          betAmount: 0,
+          betAmount: userPromotionModel.detail.betAmount || 0,
           countBind: userPromotionModel.countBind || 0,
         },
       },

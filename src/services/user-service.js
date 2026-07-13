@@ -1,6 +1,7 @@
 const _ = require('lodash');
 const axios = require('axios');
 const config = require('../config');
+const logger = require('../lib/logger');
 const MemoryCache = require('../utils/memory-cache');
 const memoryCacheInstance = new MemoryCache(3000);
 
@@ -49,25 +50,43 @@ async function getUserById(userId) {
   return await getUserByIdRetry(userId, 5);
 }
 
-async function populateBasicUser(gameresult) {
-  const userId = gameresult.userId;
-
-  if (userId) {
-    try {
-      const user = await getUserById(userId);
-      gameresult.displayName = gameresult.displayName || user.displayName;
-      gameresult.userBrand = user.brandId;
-      gameresult.userType = gameresult.userType || user.type;
-    } catch (err) {
-      /* do nothing */
-    }
+function logPopulateBasicUserTiming(durationMs, userId, cacheHit) {
+  const msg = '[UserService] populateBasicUser in %s ms, userId=%s, cacheHit=%s';
+  if (durationMs >= config.WALLET_SLOW_PROCESS_MS) {
+    logger.logInfo(msg, durationMs, userId, cacheHit);
+  } else {
+    logger.logDebug(msg, durationMs, userId, cacheHit);
   }
+}
 
-  gameresult.displayName = (gameresult.displayName || 'unknown');
-  gameresult.userBrand = gameresult.userBrand || config.DEFAULT_USER_BRAND;
-  gameresult.userType = (gameresult.userType || 'USER').toLowerCase();
+async function populateBasicUser(gameresult) {
+  const startTime = Date.now();
+  const userId = gameresult.userId;
+  let cacheHit = false;
 
-  return gameresult;
+  try {
+    if (userId) {
+      const cachedUser = memoryCacheInstance.get(userId);
+      cacheHit = _.isObject(cachedUser) && !_.isEmpty(cachedUser);
+
+      try {
+        const user = await getUserById(userId);
+        gameresult.displayName = gameresult.displayName || user.displayName;
+        gameresult.userBrand = user.brandId;
+        gameresult.userType = gameresult.userType || user.type;
+      } catch (err) {
+        /* do nothing */
+      }
+    }
+
+    gameresult.displayName = (gameresult.displayName || 'unknown');
+    gameresult.userBrand = gameresult.userBrand || config.DEFAULT_USER_BRAND;
+    gameresult.userType = (gameresult.userType || 'USER').toLowerCase();
+
+    return gameresult;
+  } finally {
+    logPopulateBasicUserTiming(Date.now() - startTime, userId, cacheHit);
+  }
 }
 
 async function getUserInfo(user) {

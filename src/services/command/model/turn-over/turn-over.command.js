@@ -43,7 +43,8 @@ class TurnOverCommand extends Command {
                     "totalWinLoss": turnOverMessage.totalWinLoss,
                     "count": turnOverMessage.count,
                     "countWin": turnOverMessage.countWin,
-                    "timeUTC": turnOverMessage.timeUTC
+                    "timeUTC": turnOverMessage.timeUTC,
+                    "currency": turnOverMessage.currency,
                 }
             }
         ]
@@ -58,7 +59,7 @@ class TurnOverCommand extends Command {
         return indicesNameService.buildIndexName(TURN_OVER_RESULT_INDEX_PREFIX, timestamp, INDEX_TIME_FRAME_FORMAT);
     }
     _getDocumentId(turnOverMessage) {
-        return `${turnOverMessage.serviceId}-${turnOverMessage.userType}-${turnOverMessage.logTimeFrame}`;
+        return `${turnOverMessage.serviceId}-${turnOverMessage.userType}-${turnOverMessage.logTimeFrame}-${turnOverMessage.currency}`;
     }
 }
 

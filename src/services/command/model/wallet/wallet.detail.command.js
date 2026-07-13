@@ -6,7 +6,6 @@ const redisClient = require('../../../../lib/redis-client');
 const config = require('../../../../config');
 const { TIME_FRAME_FORMAT } = require('../../../../source/subscribe-constants');
 
-indicesNameService.setMaxSizeCache(5000);
 const WALLET_DETAIL_INDEX_PREFIX = config.ES_PREFIX + 'wallet-detail-';
 const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.WEEK;
 
@@ -47,6 +46,7 @@ class WalletDetailCommand extends Command {
                 refId : walletResult.ref_id,
                 timestamp : walletResult.timestamp,
                 userId : walletResult.user_id,
+                userAgent: walletResult.user_agent,
                 userBrand : walletResult.user_brand,
                 userType: walletResult.user_type,
                 action : walletResult.action,
@@ -54,7 +54,8 @@ class WalletDetailCommand extends Command {
                 cId: walletResult.cId,
                 timeExe: gameResult.logInfo.timeExe || 0,
                 timeRequest: gameResult.logInfo.timeRequest || 0,
-                detail : gameResult
+                detail : gameResult,
+                gameCurrency: walletResult.game_currency,
             }
         ];
     }

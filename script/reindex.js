@@ -1,6 +1,6 @@
 const axios = require('axios').default; 
 
-const esHost = 'http://192.168.87.104:9200'
+const esHost = 'http://167.71.212.217:9200'
 
 async function execute(indexSource, delayInMS = 60 * 1000) {
     const indexDestination = 'bk-' + indexSource;

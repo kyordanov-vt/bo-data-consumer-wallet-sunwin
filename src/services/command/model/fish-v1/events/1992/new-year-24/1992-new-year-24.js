@@ -1,13 +1,13 @@
 const moment = require('moment');
 const _ = require('lodash');
-const Command = require('../../command');
-const indicesNameService = require('../../../../indices-name-service');
-const config = require('../../../../../config');
+const Command = require('../../../../command');
+const indicesNameService = require('../../../../../../indices-name-service');
+const config = require('../../../../../../../config');
 
 indicesNameService.setMaxSizeCache(5000);
 const FISH_RESULT_INDEX_PREFIX = config.ES_PREFIX + 'fish-event-history';
 
-class Fish1993GrandFestiveWorldCupCommand extends Command {
+class Fish1992Xmas23BingoCommand extends Command {
     constructor({ data }) {
       super({ data, type: 'fish-event-history' });
     }
@@ -17,11 +17,11 @@ class Fish1993GrandFestiveWorldCupCommand extends Command {
     }
 
     _buildEsQuery() {
-      const Fish1990LanNguModel = _.get(this, 'data.msg', {});
+      const fish1992MidAutModel = _.get(this, 'data.msg', {});
       return [
-          { "index": { "_index": this._getIndexName(), "_id": this._getDocumentId(Fish1990LanNguModel)} },
-          Fish1990LanNguModel
-      ];
+        { "index": { "_index": this._getIndexName(), "_id": this._getDocumentId(fish1992MidAutModel)} },
+        fish1992MidAutModel
+      ]
     }
 
     getRedisKey(timeFormat) {
@@ -34,8 +34,8 @@ class Fish1993GrandFestiveWorldCupCommand extends Command {
     }
 
     _getDocumentId(fishGameResult) {
-      return `${fishGameResult.serviceId}-${fishGameResult.eventId}-${fishGameResult.sessionId}-${fishGameResult.type.subType1}-${fishGameResult.userId}-${fishGameResult.timestamp}`;
+      return `${fishGameResult.serviceId}-${fishGameResult.eventId}-${fishGameResult.userId}-${fishGameResult.timestamp}`;
     }
 }
 
-module.exports = Fish1993GrandFestiveWorldCupCommand;
+module.exports = Fish1992Xmas23BingoCommand;
