@@ -13,7 +13,7 @@ const walletSubscribeLog = new SubscribeLog(
   config.WALLET_CONSUMER_GROUP_ID || 'subscribe-tracking-wallet-report-es-1',
   config.MAX_NB_MSG,
   ['wallet'],
-  ['ktek_wallet'],
+  ['ktek_wallet', 'game_wallet'],
   [],
   'bo-forward-retry'
 );
