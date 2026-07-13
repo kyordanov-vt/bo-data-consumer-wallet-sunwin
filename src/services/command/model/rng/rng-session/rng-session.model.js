@@ -1,6 +1,6 @@
 const _ = require('lodash');
 const userService = require('../../../../user-service');
-
+const { minusNumberWithDecimal, addNumberWithDecimal } = require('../../../../../lib/utils');
 const logger = require('../../../../../lib/logger');
 const telegram = require('../../../../../lib/telegram');
 const config = require('../../../../../config');
@@ -80,7 +80,7 @@ class RngSessionModel {
                                     .split(',');
             gameResult.pIds = gameResult.pCodes.map(code => CARD_CODE_ID_MAP[code]);
             gameResult.pScore = gameLog.logInfo.result.history.playerScore;
-          } else if (serviceId === '3998' || serviceId === '3996') { // sicbo, sicbo phoenix
+          } else if (serviceId === '3998' || serviceId === '3932' || serviceId === '3923' || serviceId === '3996') { // sicbo, sicbo phoenix
             if (_.isArray(gameLog.logInfo.result.gameResult)) {
               sessionResult.facesList = gameLog.logInfo.result.gameResult.map(symbo => symbo.code);
             }
@@ -105,8 +105,8 @@ class RngSessionModel {
       
           if (playerLog.betInfos && playerLog.betInfos.length > 0) {
             for (const bi of playerLog.betInfos) {
-              totalBetAmount += bi.moneyBet;
-              totalWinAmount += bi.moneyWin;
+              totalBetAmount = addNumberWithDecimal(totalBetAmount,  bi.moneyBet);
+              totalWinAmount = addNumberWithDecimal(totalWinAmount, bi.moneyWin);
       
               betGateMap[bi.gate] = {
                 betAmount: bi.moneyBet,
@@ -175,19 +175,19 @@ class RngSessionModel {
           for (const gateId in user.betGateMap) {
             const betAmount = user.betGateMap[gateId].betAmount;
             const winAmount = user.betGateMap[gateId].winAmount;
-            const winlossAmount = winAmount - betAmount;
+            const winlossAmount = minusNumberWithDecimal(winAmount, betAmount);
       
-            aggregations.gateMap[gateId].totalUsers += nbOfUsers;
-            aggregations.gateMap[gateId].totalBots += nbOfBots;
-            aggregations.gateMap[gateId].totalUserBetAmount += isUser ? betAmount : 0;
-            aggregations.gateMap[gateId].totalUserWinAmount += isUser ? winAmount : 0;
-            aggregations.gateMap[gateId].totalUserWinlossAmount += isUser ? winlossAmount : 0;
-            aggregations.gateMap[gateId].totalBotBetAmount += isBot ? betAmount : 0;
-            aggregations.gateMap[gateId].totalBotWinAmount += isBot ? winAmount : 0;
-            aggregations.gateMap[gateId].totalBotWinlossAmount += isBot ? winlossAmount : 0;
+            aggregations.gateMap[gateId].totalUsers = addNumberWithDecimal(aggregations.gateMap[gateId].totalUsers, nbOfUsers);
+            aggregations.gateMap[gateId].totalBots = addNumberWithDecimal(aggregations.gateMap[gateId].totalBots, nbOfBots);
+            aggregations.gateMap[gateId].totalUserBetAmount = addNumberWithDecimal(aggregations.gateMap[gateId].totalUserBetAmount, isUser ? betAmount : 0);
+            aggregations.gateMap[gateId].totalUserWinAmount = addNumberWithDecimal(aggregations.gateMap[gateId].totalUserWinAmount, isUser ? winAmount : 0);
+            aggregations.gateMap[gateId].totalUserWinlossAmount = addNumberWithDecimal(aggregations.gateMap[gateId].totalUserWinlossAmount, isUser ? winlossAmount : 0);
+            aggregations.gateMap[gateId].totalBotBetAmount = addNumberWithDecimal(aggregations.gateMap[gateId].totalBotBetAmount, isBot ? betAmount : 0);
+            aggregations.gateMap[gateId].totalBotWinAmount = addNumberWithDecimal(aggregations.gateMap[gateId].totalBotWinAmount, isBot ? winAmount : 0);
+            aggregations.gateMap[gateId].totalBotWinlossAmount = addNumberWithDecimal(aggregations.gateMap[gateId].totalBotWinlossAmount, isBot ? winlossAmount : 0);
           }
         }
-      
+        const tableType = (gameLog.logInfo.payload && gameLog.logInfo.payload.tableType) ||  (gameLog.logInfo.result.metaData && gameLog.logInfo.result.metaData.tableIndex);
         return new RngSessionModel({
           rawMsg,
           msg : {
@@ -197,6 +197,8 @@ class RngSessionModel {
             startTime         : gameLog.logInfo.result.startTime,
             endTime           : gameLog.logInfo.result.endTime,
             gameNum           : gameLog.logInfo.result.gameNum,
+            tableId           : gameLog.logInfo.payload.tableId,
+            tableType         : tableType || 'unknown',
             gameResult,
             aggregations,
             gateStatusResult,

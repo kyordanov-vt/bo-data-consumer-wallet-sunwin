@@ -4,11 +4,18 @@ const Command = require('../command');
 const indicesNameService = require('../../../indices-name-service');
 const config = require('../../../../config');
 const { TIME_FRAME_FORMAT } = require('../../../../source/subscribe-constants');
+const KafkaPublisher = require('../../../../publisher/kafka-pub');
+const WalletValidator = require('./wallet-validator');
+const logger = require('../../../../lib/logger');
+const telegram = require('../../../../lib/telegram');
 
-indicesNameService.setMaxSizeCache(5000);
 const WALLET_RESULT_INDEX_PREFIX = config.ES_PREFIX + 'wallet-ticket-';
 const WALLET_INDEX_FAIL_PREFIX = config.ES_PREFIX + 'wallet-fail-v2';
 const INDEX_TIME_FRAME_FORMAT = TIME_FRAME_FORMAT.WEEK;
+
+const kafkaPublisher = new KafkaPublisher(config.SOURCE_KAFKA_HOST_LIST || [config.SOURCE_KAFKA_HOST], 'monitor-ticket');
+
+const LIST_STATUS_TICKET_CLOSED = ['Draw', 'Lose', 'Win'];
 
 class WalletCommand extends Command {
   constructor({ data }) {
@@ -35,6 +42,7 @@ class WalletCommand extends Command {
       user_id: walletResult.user_id,
       user_type: walletResult.user_type,
       user_brand: walletResult.user_brand,
+      user_agent: walletResult.user_agent,
       game_your_bet: walletResult.game_your_bet,
       amount: walletResult.amount,
       game_stake: walletResult.game_stake,
@@ -56,6 +64,9 @@ class WalletCommand extends Command {
       bet_type_id: walletResult.bet_type_id,
       promotion_amt: walletResult.promotion_amt,
       promotion_code: walletResult.promotion_code,
+      game_currency: walletResult.game_currency,
+      first_amount_after: walletResult.first_amount_after,
+      amount_after: walletResult.amount_after,
       cId: walletResult.cId,
       isSkipped: walletResult.isSkipped,
     };
@@ -70,10 +81,20 @@ class WalletCommand extends Command {
       },
       {
         script: {
-          source: `if (ctx._source.session_timestamp <= params.data.session_timestamp) { 
-                    def source =  ctx._source;
-                    ctx._source = params.data;
-                }`,
+          source: `if (
+              ctx._source.session_timestamp <= params.data.session_timestamp &&
+              ctx._source.game_ticket_status != 'Draw' &&
+              ctx._source.game_ticket_status != 'Lose' &&
+              ctx._source.game_ticket_status != 'Win'
+            ) { 
+              def source =  ctx._source;
+              ctx._source = params.data;
+              if (ctx._source.first_amount_after == null) {
+                ctx._source.first_amount_after = params.data.first_amount_after;
+              } else  {
+                ctx._source.first_amount_after = source.first_amount_after;
+              }
+            }`,
           lang: 'painless',
           params: { data },
         },
@@ -104,6 +125,32 @@ class WalletCommand extends Command {
   _isSuccessWalletResult(walletResult) {
     return walletResult.responseStatus == 'success';
   }
+
+  processDone() {
+    const rawMsg = this.data && this.data.rawMsg;
+    try {
+        const msg = this.data.msg;
+        if (LIST_STATUS_TICKET_CLOSED.includes(msg.game_ticket_status)) {
+          return kafkaPublisher.sendMessage({
+              userId          : msg.user_id,
+              serviceId       : msg.service_id,
+              ticketId        : msg.ticket_id,
+              gameRoundId     : msg.game_round_id,
+              indexName       : this._getIndexName(msg.session_timestamp),
+              time            : msg.session_timestamp,
+          });
+        }
+    } catch (err) {
+        logger.logError('ChessTopWinnerModel.build has error: %s - rawMsg: %j', err.message, rawMsg);
+        logger.logDebug('error: %s - rawMsg: %j', err, rawMsg);
+        telegram.sendMessage(config.TELEGRAM_USER_ID, `ChessTopWinnerModel.build has error: ${err.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
+    }
+  }
+
+  validateData() {
+    return WalletValidator.validate(this.data, this.data.rawMsg);
+  }
+
 }
 
 module.exports = WalletCommand;

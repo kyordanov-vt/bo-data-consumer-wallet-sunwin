@@ -12,8 +12,8 @@ class FishEventXmasResultModel {
   static fromFishResult(fishResult) {
     try {
       const fishResultData = fishResult.msg;
-      const eventXmasData = _.get(fishResultData, 'metaData.xmasEvent21');
-      const winAmt = _.get(fishResultData, 'metaData.xmasEvent21.wAmt', 0) || 0;
+      const eventXmasData = _.get(fishResultData, 'metaData.xmasEvent23');
+      const winAmt = _.get(fishResultData, 'metaData.xmasEvent23.wAmt', 0) || 0;
       return new FishEventXmasResultModel({
         msg: {
           userId: fishResultData.userId,

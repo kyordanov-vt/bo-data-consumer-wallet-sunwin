@@ -1,6 +1,7 @@
 const cron = require('node-cron');
 const axios = require('axios');
 const _ = require('lodash');
+const moment = require('moment');
 const { getIndices, UNIT_OF_TIME} = require('../indices-name-service');
 const MessageHandler = require('./message-handler');
 const CommandManager = require('../command/manager/buffer-commands-manager');
@@ -16,6 +17,11 @@ const telegram = require('../../lib/telegram');
 const SlotEventsCommand = require('../command/model/slot/slot-events.command');
 const UserPromotionModel = require('../command/model/promotion/user-promotion.model');
 const UserPromotionCommand = require('../command/model/promotion/user-promotion.command');
+const {
+  NotifyMessageBuilder,
+  MESSAGE_TYPES,
+  NOTIFY_TYPES,
+} = require("../../utils/notify-message");
 
 const NB_PROCESS_MSG = config.NB_PROCESS_MSG || 50;
 const INTERVAL_PROCESS_TIME = config.INTERVAL_PROCESS_TIME || 2000;
@@ -29,17 +35,39 @@ class SlotMessageHandler extends MessageHandler{
     super(new CommandManager({
       numberProcessMessages: NB_PROCESS_MSG, 
       intervalProcessTime: INTERVAL_PROCESS_TIME, 
-      maxNumberProcessBatch: MAX_NUMBER_PROCESS_BATCH, 
+      maxNumberProcessBatch: 1, 
       delayProcessTime: DELAY_PROCESS_TIME,
       name: 'Slot Command Manager'
     }));
+
+    this.userPromotionSlotCommandManager = new CommandManager({
+      numberProcessMessages: NB_PROCESS_MSG, 
+      intervalProcessTime: INTERVAL_PROCESS_TIME, 
+      maxNumberProcessBatch: 1, 
+      delayProcessTime: DELAY_PROCESS_TIME,
+      name: 'User Promotion Slot Command Manager'
+    });
+
+    this.slotDetailsCommandManager = new CommandManager({
+      numberProcessMessages: NB_PROCESS_MSG,
+      intervalProcessTime: INTERVAL_PROCESS_TIME,
+      maxNumberProcessBatch: 1,
+      delayProcessTime: DELAY_PROCESS_TIME,
+      name: 'Slot Details Command Manager',
+    });
 
     this.isRunningDeleteBotData = false;
     this.startCronJob();
   }
   async processData(gameresult, rawMsg){
-    logger.logDebug(`Slot hanlder received new message %j`, gameresult);
-  
+    logger.logDebug(`Slot handler received new message %j`, gameresult);
+    const msgKafkaTimeUTC = gameresult.timeUTC;
+    const isOlderThan3Months = moment(msgKafkaTimeUTC).isBefore(moment().subtract(3, 'months'));
+    if (isOlderThan3Months) {
+      logger.logInfo(' Slot handler - processData Skip build old slot result > 3 months%s', gameresult.timeUTC, gameresult.playSessionId);
+      return;
+    }
+
     const slotResultData = await SlotResultModel.build(gameresult, rawMsg);
     if (!slotResultData.isValid()) {
       return;
@@ -59,7 +87,7 @@ class SlotMessageHandler extends MessageHandler{
         const userPromotionSlot = UserPromotionModel.fromSlotResult(slotResultData);
         const userPromotionCommand = new UserPromotionCommand({ data: userPromotionSlot });
         if (userPromotionCommand.isValid()) {
-            this.commandManager.push(userPromotionCommand);
+            this.userPromotionSlotCommandManager.push(userPromotionCommand);
         }
     }
     
@@ -72,7 +100,7 @@ class SlotMessageHandler extends MessageHandler{
     // slot detail result
     const slotResultDetailCommand = new SlotResultDetailCommand({ data: slotResultData });
     if(slotResultDetailCommand.isValid()) {
-      this.commandManager.push(slotResultDetailCommand);
+      this.slotDetailsCommandManager.push(slotResultDetailCommand);
     };
   
     // update gamble
@@ -219,6 +247,44 @@ class SlotMessageHandler extends MessageHandler{
       this.isRunningDeleteBotData = false;
     }
   }
+
+  stop(cb) {
+    const n = 3; // 3 command managers
+    let i = 0;
+    function internalCallback() {
+      i++;
+      if (i == n) {
+        cb();
+      }
+    }
+
+    this.commandManager.stop(internalCallback);
+    this.userPromotionSlotCommandManager.stop(internalCallback);
+    this.slotDetailsCommandManager.stop(internalCallback);
+  }
+
+  getQueueLength() {
+    return this.commandManager.getQueueLength() 
+    + this.userPromotionSlotCommandManager.getQueueLength() 
+    + this.slotDetailsCommandManager.getQueueLength();
+  }
+
+  buildHealthCheckMessage() {
+    const builder = new NotifyMessageBuilder()
+      .withSource("slot")
+      .withCategory("health-check")
+      .withType(NOTIFY_TYPES.WARN)
+      .withCreatedAt(Date.now())
+      .withContent({
+        message_type: MESSAGE_TYPES.TEXT,
+        message: `**⚠️!!!** Slot consumer has not received messages at least 15 minutes **!!!**`,
+        options: { parse_mode: "Markdown" },
+      })
+      .withTags(["health-check", "slot"]);
+    return builder.build();
+  }
+
 }
+
 
 module.exports = SlotMessageHandler;

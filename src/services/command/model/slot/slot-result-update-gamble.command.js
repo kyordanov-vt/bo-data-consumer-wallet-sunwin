@@ -31,7 +31,8 @@ class SlotResultUpdateGambleCommand extends Command {
           },
           "from": 0,
           "size": 1,
-        }
+        },
+        ignore_unavailable: true,
       });
 
       const hits = _.get(response, 'body.hits.hits', []);

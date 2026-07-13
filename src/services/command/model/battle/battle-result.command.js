@@ -4,7 +4,7 @@ const Command = require('../command');
 const indicesNameService = require('../../../indices-name-service');
 const config = require('../../../../config');
 const { TIME_FRAME_FORMAT } = require('../../../../source/subscribe-constants');
-
+const BattleResultValidator = require('./battle-result-validator');
 
 indicesNameService.setMaxSizeCache(5000);
 const BATTLE_RESULT_INDEX_PREFIX = config.ES_PREFIX + 'battle-result-';
@@ -33,12 +33,16 @@ class BattleResultCommand extends Command {
         return `${this.type}-${moment(this.getData().timestamp).format(redisTimeFormat)}`
     }
 
-    //
     _getIndexName(timestamp) {
         return indicesNameService.buildIndexName(BATTLE_RESULT_INDEX_PREFIX, timestamp, INDEX_TIME_FRAME_FORMAT);
     }
+
     _getDocumentId(battleGameResult) {
-        return `${battleGameResult.userId}-${battleGameResult.sessionId}`;
+        return `${battleGameResult.userId}-${battleGameResult.sessionId}-${battleGameResult.currency}-${battleGameResult.lang}`;
+    }
+    
+    validateData() {
+        return BattleResultValidator.validate(this.data);
     }
 }
 

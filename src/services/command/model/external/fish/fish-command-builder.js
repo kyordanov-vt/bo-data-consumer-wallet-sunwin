@@ -38,7 +38,7 @@ class FishCommandESBuilder extends Command {
         return indicesNameService.buildIndexName(FISH_RESULT_INDEX_PREFIX, timestamp, INDEX_TIME_FRAME_FORMAT);
     }
     _getDocumentId(fishGameResult) {
-        return `${fishGameResult.userId}-${fishGameResult.serviceId}-${fishGameResult.timestamp}-${fishGameResult.sessionType}-${fishGameResult.refFishId}-${this.getKafkaId()}`;
+        return `${fishGameResult.userId}-${fishGameResult.serviceId}-${fishGameResult.feServiceId}-${fishGameResult.timestamp}-${fishGameResult.sessionType}-${fishGameResult.refFishId}-${fishGameResult.currency}-${fishGameResult.lang}-${this.getKafkaId()}`;
     }
 
     validateData() {

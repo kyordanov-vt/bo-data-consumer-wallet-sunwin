@@ -1,0 +1,17 @@
+[
+  {
+    "key": "monitoring-bot",
+    "token": "bot:token",
+    "defaultChatId": -4559976123
+    "conditions": {
+      "category": [
+        "health-check",
+        "report-error"
+      ],
+      "type": [
+        "error",
+        "warning"
+      ]
+    }
+  }
+]

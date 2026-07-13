@@ -4,6 +4,8 @@ const userService = require('../../../../user-service');
 const logger = require('../../../../../lib/logger');
 const telegram = require('../../../../../lib/telegram');
 const config = require('../../../../../config');
+const { minusNumberWithDecimal, addNumberWithDecimal, transformsLanguageString } = require('../../../../../lib/utils');
+const SERVICES_THAI = ['3951', '3942'];
 
 class RngResultModel {
   constructor(data) {
@@ -37,11 +39,15 @@ class RngResultModel {
 
         // #totalWinAmount
         if (serviceId === '3974') { // Baccarat 88 missing plus jackpotWinAmount in totalWin
-          totalWinAmount += totalJpWinAmount;
+          totalWinAmount = addNumberWithDecimal(totalWinAmount, totalJpWinAmount);
         }
+        const totalTax = playerLog.tax || 0;
+        const totalWinAndRefund = addNumberWithDecimal(totalWinAmount, totalRefundAmount);
+        const totalBetAndTax = addNumberWithDecimal(totalBetAmount, totalTax);
+        // winloss = (win + refund) - bet - tax
+        const totalWinloss =  minusNumberWithDecimal(totalWinAndRefund, totalBetAndTax);
 
-        const totalWinloss = totalWinAmount - totalBetAmount + totalRefundAmount;
-        const totalNormalWinAmount = totalWinAmount - totalJpWinAmount;
+        const totalNormalWinAmount = minusNumberWithDecimal(totalWinAmount, totalJpWinAmount);
         let sessionStatus = 'unknown';
         sessionStatus = totalWinloss > 0   ? 'win'  : sessionStatus;
         sessionStatus = totalWinloss < 0   ? 'lose' : sessionStatus;
@@ -88,11 +94,7 @@ class RngResultModel {
     
         if (!_.isEmpty(playerLog.betInfos)) {
           for (const bi of playerLog.betInfos) {
-            let bonus = {};
-            if(serviceId === '3998'){
-              bonus.amount = bi.moneyWinEvent;
-              bonus.type = playerLog.eventRate;
-            }
+            const { bonus, bonusRate } = this.buildBonusByBetInfo({ bi, serviceId, playerLog });
             let extraData = {};
             if (bi.exDa) {
               extraData = bi.exDa;
@@ -100,6 +102,7 @@ class RngResultModel {
 
             betInfo.betGates.push({
               gateId    : bi.gate,
+              tax    : bi.gateTax || 0,
               groupId : bi.groupId,
               level : bi.level,
               betAmount : bi.moneyBet,
@@ -109,7 +112,7 @@ class RngResultModel {
               rateCollect : bi.rateCollect || 0,
               scoreCollect: bi.winCollect || 0,
               multiple: bi.multiple || 1,
-              bonusRate: bi.bonusRate || bi.rate,
+              bonusRate: bonusRate,
               bonus,
               winDetails: bi.winDetails,
               extraData,
@@ -173,11 +176,24 @@ class RngResultModel {
         }
 
         metadata.jackpotAmountInfo = gameresult.logInfo.result.jackpotAmountInfo || [];
+
+        if (gameresult.logInfo.result.metaData) {
+          metadata = {
+            ...metadata,
+            ...gameresult.logInfo.result.metaData,
+          }
+        }
+
+        let feMetaData;
+        if (playerLog.feMetaData) {
+          feMetaData = playerLog.feMetaData;
+        }
     
         const userInfo = await userService.populateBasicUser({ userId });
-    
+        
         users.push({
           userId,
+          tax: totalTax,
           userType          : (playerLog.playerType || userInfo.userType || 'USER').toLowerCase(),
           userBrand         : userInfo.userBrand,
           sessionStatus,
@@ -198,7 +214,10 @@ class RngResultModel {
           sessionRefId,
           stepBets        : playerLog.stepBets,
           feServiceId,
-          walletOption
+          walletOption,
+          lang: playerLog.lang,
+          currency: playerLog.currency,
+          feMetaData,
         });
       }
     
@@ -231,7 +250,7 @@ class RngResultModel {
                                   .split(',');
           sessionResult.pIds = sessionResult.pCodes.map(code => CARD_CODE_ID_MAP[code]);
           sessionResult.pScore = gameresult.logInfo.result.history.playerScore;
-        } else if (serviceId === '3998' || serviceId === '3996') { // sicbo, sicbo phoenix
+        } else if (serviceId === '3998' || serviceId === '3996' || serviceId === '3932' || serviceId === '3923') { // sicbo, sicbo phoenix,sicbo super
           if (_.isArray(gameresult.logInfo.result.gameResult)) {
             sessionResult.facesList = gameresult.logInfo.result.gameResult.map(symbo => symbo.code);
           }
@@ -243,6 +262,10 @@ class RngResultModel {
           /* do nothing */
         }
       }
+      let isCancelRound = false;
+      if (SERVICES_THAI.includes(serviceId) && sessionResult.status && sessionResult.status == 'Cancel') {
+        isCancelRound = true;
+      }
     
       return users.map( (user) => {
         return new RngResultModel({
@@ -252,11 +275,14 @@ class RngResultModel {
             serviceCategory   : gameresult.service,
             serviceId,
             sessionId         : gameresult.playSessionId,
+            currency          : user.currency || gameresult.currency  ||  gameresult.logInfo.result.currency || config.DEFAULT_CURRENCY_VND,
+            lang              : transformsLanguageString(user.lang || gameresult.logInfo.result.lang || config.DEFAULT_LANGUAGE_VI),
             gameNum           : gameresult.logInfo.result.gameNum,
             tableId           : gameresult.logInfo.payload.tableId,
             sessionStartTime  : gameresult.logInfo.result.startTime,
             sessionEndTime    : gameresult.logInfo.result.endTime,
             sessionResult,
+            isCancelRound,
             beginJackpotAmount: gameresult.logInfo.result.beginJackpotAmount || 0,
             isSkipped: RngResultModel.ignoreRngResult(user),
           },
@@ -271,6 +297,46 @@ class RngResultModel {
     }
   }
 
+  static buildBonusByBetInfo({ serviceId, bi, playerLog }) {
+    let bonus = {};
+    let bonusRate = 1;
+    if (!bi || !serviceId || !playerLog) {
+        return;
+    }
+    try {
+        switch (serviceId) {
+            case '3998':
+                bonus.amount = bi.moneyWinEvent;
+                bonus.type = playerLog.eventRate;
+                break;
+            case '3923':
+            case '3932':
+              // note: 3932 replace 'rate' with new rate (bonusRate)
+                const bonusInfo = bi.exDa;
+                if(!bonusInfo) {
+                    break;
+                }
+                bonus.amount = bi.moneyWinEvent;
+                bonus = {
+                    ...bonus,
+                    type: bonusInfo.bonusType,
+                    rate: bonusInfo.rate,
+                    bonusRate: bonusInfo.bonusRate,
+                    amount: bi.moneyWin,
+                }
+                bonusRate = bonusInfo.bonus;
+                break;
+            default: {
+                bonusRate = bi.bonusRate || bi.rate;
+                break;
+            }
+        }
+     
+    } catch (error) {
+        logger.logError('RngResultModel.build.buildBonusByBetInfo has error: %s - rawMsg: %j', error.message, rawMsg);
+    }
+    return { bonus, bonusRate };
+  }
   isSkipped() {
     return this.msg.isSkipped;
   }
@@ -282,3 +348,4 @@ class RngResultModel {
 }
 
 module.exports = RngResultModel
+const model = new RngResultModel({}); // for testing purpose only

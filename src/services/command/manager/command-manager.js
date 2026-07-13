@@ -89,8 +89,10 @@ class CommandManager {
                 try {
                     const startTime = Date.now();
                     const batchCommand = this._commandQueue.splice(0, this._numberProcessMessages);
-                    await this._batchProcess(batchCommand);
-                    logger.logInfo('[%s] _batchProcess %s command(s) in %s ms. Remaining data [length=%s]', this.name, batchCommand.length, (Date.now() - startTime), this._commandQueue.length);
+                    this._batchProcess(batchCommand).then(() => {
+                        logger.logInfo('[%s] _batchProcess %s command(s) in %s ms. Remaining data [length=%s]', this.name, batchCommand.length, (Date.now() - startTime), this._commandQueue.length);
+                        this._processQueueData();
+                    })
                 } catch (error) {
                     logger.logError('_batchProcess err: %s', error);
                 }
@@ -103,7 +105,8 @@ class CommandManager {
     _checkAvailableProcess() {
         return !_.isEmpty(this._commandQueue) && 
         (this._commandQueue.length >= this._numberProcessMessages || this._forceProcess) && 
-        (this.numberProcessingBatch <= this._maxNumberProcessBatch) && 
+        (this.numberProcessingBatch < this._maxNumberProcessBatch) && 
+     
         !this._isDelay;
     }
 
@@ -145,17 +148,19 @@ class CommandManager {
                     if (!isValid) {
                         logger.logInfo('validateData has invalid: %j', command.data);
                     }
+
                     return !isValid; // filter command not valid
                 } catch (error) {
                     logger.logError(`%s validateData has error: %s`, this.name, error);
                     logger.logInfo('validateData has error: %j', command.data);
-                    return false;
+                    command.validateMessage = error.message;
+                    return true; // invalid
                 }
             });
 
             if (listCommandNotValid.length > 0) {
                 const teleMessage = listCommandNotValid.reduce((teleMessage, command) => {
-                    teleMessage += ('\n' + command.getKafkaId() + ' - ' + command.getCommandName());
+                    teleMessage += ('\n' + command.getKafkaId() + ' - ' + command.getCommandName() + ' - ' + (command.validateMessage || ''));
                     return teleMessage;
                 }, '');
                 telegram.sendMessage(config.TELEGRAM_USER_ID, `BO consumer: validateData fail ${teleMessage}`);

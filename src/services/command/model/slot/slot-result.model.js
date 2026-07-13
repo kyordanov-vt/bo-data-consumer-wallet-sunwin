@@ -5,6 +5,7 @@ const userService = require('../../../user-service');
 const logger = require('../../../../lib/logger');
 const telegram = require('../../../../lib/telegram');
 const config = require('../../../../config');
+const { transformsLanguageString } =  require('../../../../lib/utils');
 
 const SLOT_ACTION = {
     NORMAL      : 'NormalGame',
@@ -55,11 +56,12 @@ class SlotResultModel {
           await userService.populateBasicUser(gameresult);
   
           let betId = gameresult.logInfo.result.betId;
-          
+          const extraBet = betId && betId.slice(betId.length - 1, betId.length);
+          let baseBet = betId && `${betId.slice(0, 1)}0`;
           const walletOption = _.get(gameresult, 'logInfo.result.wo', 0);
           const totalBetAmount = gameresult.logInfo.result.betAmt;
           const totalWinAmount = gameresult.logInfo.result.totalWinAmount;
-          const totalWinloss = totalWinAmount - totalBetAmount;
+          const totalWinloss = utils.minusNumberWithDecimal(totalWinAmount, totalBetAmount);
           const multiplier = gameresult.logInfo.result.multiplier || 0;
 
           const quest =  gameresult.logInfo.result.quest || {};
@@ -109,8 +111,8 @@ class SlotResultModel {
                   state:SLOT_MODE_MAPPING[jpInfo.state]
                 })
 
-                totalJpWinAmount += jpInfo.jackpotAmount;
-                totalJpBonusAmount += (jpInfo.eventExtraAmount || 0);
+                totalJpWinAmount = utils.addNumberWithDecimal(totalJpWinAmount, jpInfo.jackpotAmount);
+                totalJpBonusAmount = utils.addNumberWithDecimal(totalJpBonusAmount, (jpInfo.eventExtraAmount || 0));
                 totalJpWinIds.push(jpInfo.jackpotId);
               }
           }
@@ -169,7 +171,7 @@ class SlotResultModel {
           if (gameresult.internal === '9952') {
             metaData.slideWildMode = gameresult.logInfo.result.slideWildMode;
           }
-  
+
           return new SlotResultModel({
             rawMsg,
             msg               : {
@@ -177,6 +179,7 @@ class SlotResultModel {
               resultMeta           : _.omit(gameresult, 'logInfo'),
               serviceId            : gameresult.internal,
               sessionId            : gameresult.playSessionId,
+              tableId              : gameresult.logInfo.result.tableId || '',
               sessionStatus        : sessionStatus,
               timestamp            : gameresult.timeUTC,
               mode                 : SLOT_MODE_MAPPING[gameresult.action] || 'unknown',
@@ -194,6 +197,8 @@ class SlotResultModel {
               displayName          : gameresult.displayName,
               avatar               : gameresult.avatar,
               betId,
+              extraBet,
+              baseBet,
               walletOption,
               totalBetAmount,
               totalWinAmount,
@@ -224,8 +229,11 @@ class SlotResultModel {
               metaData,
               winType              : gameresult.logInfo.result.winType,
               quest,
+              groupType            : gameresult.logInfo.result.groupType || 0,
               env                  : gameresult.env || 'unknown',
               ssid                 : gameresult.ssid || 'unknown',
+              currency             : gameresult.logInfo.result.currency || config.DEFAULT_CURRENCY_VND,
+              lang                 : transformsLanguageString(gameresult.logInfo.result.lang || config.DEFAULT_LANGUAGE_VI),
               userLevel            : gameresult.level || 'unknown',
               isSkipped            : false,
               isWinEvent           : false,

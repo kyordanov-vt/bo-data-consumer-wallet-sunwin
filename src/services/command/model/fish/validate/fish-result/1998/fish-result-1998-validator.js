@@ -6,11 +6,14 @@ const FISH_SESSION_TYPE_SKILL = {
     FIRE_STORM: 'fire-storm',
     FIRE_STORM_BULLET: 'fire-storm-bullet',
 };
-const fishIdCurrent = ['1998-event-lantern-trung-thu-2022', 'dap-nieu', '27', '30', '31', '32', '43', 'lazer', 'boom'];
+const fishIdCurrent = [
+    '1998-event-lantern-trung-thu-2024', 'dap-nieu', '1998-mid-autumn-25', 
+    '27' , '30', '31', '32', '43', 'lazer', 'boom'
+];
 for (let i =1; i<= 25; i++) {
     fishIdCurrent.push(i.toString());
 }
-const TITLE_LANTERN = '1998-event-lantern-trung-thu-2022';
+const TITLE_LANTERN = '1998-event-lantern-trung-thu-2024';
 const MONEY_BONUS = {
     normal: {
         min: 10000,
@@ -24,6 +27,9 @@ const MONEY_BONUS = {
 class FishResult1998Validator {
     static validate(fishResult) {
         try {
+            if (fishResult.eventInfo && fishResult.eventInfo.eventId === '1998-euro-24') {
+                return true;
+            }
             this.checkExitField(fishResult);
             this.checkLogicBetWin(fishResult.betAmount, fishResult.winAmount, fishResult.winloss, fishResult)
             this.checkLogicSessionSatusAndWinloss(fishResult);
@@ -52,7 +58,9 @@ class FishResult1998Validator {
         if (!fishResult.betInfo || (fishResult.betInfo && fishResult.betInfo.length === 0)) {
             const isLazerExpire = fishResult.sessionStatus ==='win' && fishResult.sessionType === 'lazer' &&  fishResult.winInfo && fishResult.winInfo.length === 0;
             const isDragon = fishResult.sessionType === "dragon";
-            const specialCase = isDragon || isLazerExpire;
+            const isEvent25 = fishResult.sessionType === "fish-1998-TT-25";
+
+            const specialCase = isDragon || isLazerExpire || isEvent25;
             if (!specialCase) {
                 throw new Error(`${TITLE_ERROR} Missing betInfo in log: \n ${JSON.stringify(fishResult)}`);
             }
@@ -62,7 +70,7 @@ class FishResult1998Validator {
     /**
      * Kiểm tra tính logic trong event lantern 2022 
      *  Nếu có là event này thì :
-     *  - Đối với lazer từ event: MetaData.midAutumnLantern22 = { eventId : "1998-event-lantern-trung-thu-2022", lanternId: 'string' }
+     *  - Đối với lazer từ event: MetaData.midAutumnLantern22 = { eventId : "1998-event-lantern-trung-thu-2024", lanternId: 'string' }
      * 
      *  Nếu có bonus ở tranh 6 thì:
      *  - giá trị là:  500 000 + (100 000 || súng lazer)(phòng thường) (xem game lại)

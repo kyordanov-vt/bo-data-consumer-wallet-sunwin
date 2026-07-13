@@ -4,7 +4,7 @@ const userService = require('../../../../user-service');
 const logger = require('../../../../../lib/logger');
 const telegram = require('../../../../../lib/telegram');
 const config = require('../../../../../config');
-
+const { minusNumberWithDecimal } = require('../../../../../lib/utils');
 class ChessResultModel {
   constructor(data) {
     Object.assign(this, data);
@@ -76,12 +76,13 @@ class ChessResultModel {
         }
         const competitor = {
           userId: competitorLog.playerId,
-          userType: competitorInfo.type,
+          userType: competitorLog.playerType || competitorInfo.type,
           userBrand: competitorInfo.brandId,
-          displayName: competitorInfo.displayName,
+          displayName: competitorLog.displayName || competitorInfo.displayName,
+          avatar: competitorLog.avatar,
           totalBetAmount: competitorLog.totalBet,
           totalWinAmount: competitorLog.totalWin,
-          totalWinloss: competitorLog.totalWin - competitorLog.totalBet,
+          totalWinloss: minusNumberWithDecimal(competitorLog.totalWin, competitorLog.totalBet),
           sessionStatus: competitorLog.resultStatus,
           colorPosition: competitorLog.color,
           stepCount: competitorLog.pstep || 0,

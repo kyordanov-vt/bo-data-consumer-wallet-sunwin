@@ -5,7 +5,7 @@ const logger = require('../../../lib/logger');
 class NoBufferCommandsManager extends CommandManager {
     constructor(init) {
         super(init);
-        this.name = init.name || "NoBufferCommand";
+        this.name = init.name || 'NoBufferCommand';
     };
 
     push(commands) {
@@ -27,7 +27,7 @@ class NoBufferCommandsManager extends CommandManager {
     }
 
     _checkAvailableProcess() {
-        return !_.isEmpty(this._commandQueue) && (this._commandQueue.length >= 0 || this._forceProcess) && this.numberProcessingBatch <= this._maxNumberProcessBatch;
+        return !_.isEmpty(this._commandQueue) && (this._commandQueue.length >= 0 || this._forceProcess) && this.numberProcessingBatch < this._maxNumberProcessBatch;
     }
 }
 

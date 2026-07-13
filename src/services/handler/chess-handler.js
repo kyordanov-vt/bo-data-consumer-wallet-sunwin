@@ -25,6 +25,9 @@ class ChessMessageHandler extends MessageHandler{
 
     async processData(gameresult, rawMsg) {
         logger.logDebug(`Chess handler received new message %j`, gameresult);
+        if (gameresult.logType === 'Time2Log') {
+            return;
+        }
         const chessResultModels = await ChessResultModel.build(gameresult, rawMsg);
 
         chessResultModels.forEach(chessResult => {

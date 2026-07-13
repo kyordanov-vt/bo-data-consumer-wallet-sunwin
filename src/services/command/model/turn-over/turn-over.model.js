@@ -42,7 +42,8 @@ class TurnOverModel {
           count: gameresult.count,
           countWin: gameresult.countWin,
           timeUTC: gameresult.timeUTC,
-          logTimeFrame: gameresult.logTimeFrame
+          logTimeFrame: gameresult.logTimeFrame,
+          currency: gameresult.currency || 'VND',
         }
       })
     })

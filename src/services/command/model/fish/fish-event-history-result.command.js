@@ -5,7 +5,7 @@ const indicesNameService = require('../../../indices-name-service');
 const config = require('../../../../config');
 
 indicesNameService.setMaxSizeCache(5000);
-const FISH_EVENT_FIVE_FRUITS_INDEX = config.ES_PREFIX + 'fish-event-history';
+const FISH_EVENT_HISTORY = config.ES_PREFIX + 'fish-event-history';
 
 class FishEventHistoryCommand extends Command {
     constructor({ data }) {
@@ -32,10 +32,11 @@ class FishEventHistoryCommand extends Command {
 
     //
     _getIndexName() {
-        return FISH_EVENT_FIVE_FRUITS_INDEX;
+        return FISH_EVENT_HISTORY;
     }
     _getDocumentId(fishGameResult) {
-        return `${fishGameResult.eventId}-${fishGameResult.userId}-${fishGameResult.serviceId}-${fishGameResult.timestamp}`;
+        const subtype3 = (fishGameResult.type && fishGameResult.type.subtype3) || ''; //other keys from event
+        return `${fishGameResult.eventId}-${fishGameResult.userId}-${fishGameResult.serviceId}-${fishGameResult.currency || ''}-${fishGameResult.timestamp}-${subtype3}-${this.getKafkaId()}`;
     }
 }
 

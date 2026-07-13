@@ -1,5 +1,10 @@
 
 require('dotenv').config({ path: `${__dirname}/../../../.env` });
+const {
+  NotifyMessageBuilder,
+  MESSAGE_TYPES,
+  NOTIFY_TYPES,
+} = require("../../utils/notify-message");
 const MessageHandler = require('./message-handler');
 const CommandManager = require('../command/manager/buffer-commands-manager');
 const IteratorCommandManager = require('../command/manager/iterator-commands-manager');
@@ -28,6 +33,8 @@ const FishResultV1 = require('../command/model/fish-v1/fish-result.model')
 const logger = require('../../lib/logger');
 const config = require('../../config');
 const telegram = require('../../lib/telegram');
+const { transformsLanguageString } = require('../../lib/utils');
+
 const FishEventMidAutumnResultModel = require('../command/model/fish/fish-event-mid-autumn-result.model');
 const FishEventMidAutumnCommand = require('../command/model/fish/fish-event-mid-autumn-result.command');
 
@@ -59,10 +66,34 @@ const Fish1990LanNguModel = require('../command/model/fish/fish-1990-lanngu.mode
 const Fish1990WorldCupCommand = require('../command/model/fish/fish-1990-worldcup.command');
 const Fish1990WorldCupModel = require('../command/model/fish/fish-1990-worldcup.model');
 
-const Fish1993GrandFestiveWorldCupCommand = require('../command/model/fish/grand-festive/1993-grand-festive-mini-game-world-cup.command');
+const Fish1990DotPhaoCommand = require('../command/model/fish/events/1990/new-year-2023/fish-1990-dot-phao.command');
+const Fish1990DotPhaoModel = require('../command/model/fish/events/1990/new-year-2023/fish-1990-dot-phao.model');
+
+const Fish1990SeaGame32Command = require('../command/model/fish/events/1990/sea-game-32/fish-1990-sea-game-32.command');
+const Fish1990SeaGame32Model = require('../command/model/fish/events/1990/sea-game-32/fish-1990-sea-game-32.model');
+
+const Fish1990Xmas2023Command = require('../command/model/fish/events/1990/xmas-2023/fish-1990-xmas-2023.command');
+
+const Fish1993GrandFestiveCommand = require('../command/model/fish/grand-festive/1993-grand-festive-mini-game.command');
 const Fish1993GrandFestive22RankingsCommand = require('../command/model/fish/grand-festive/1993-grand-festive-rankings.command');
 const Fish1993GrandFestive22TicketsCommand = require('../command/model/fish/grand-festive/1993-grand-festive-tickets.command');
 const Fish1993GrandFestive22MissionCommand = require('../command/model/fish/grand-festive/1993-grand-festive-mission-tickets.command');
+
+const Fish1992OsechiPiratePartyModel = require('../command/model/fish-v1/events/1992/1992-pirate-party-new-year-23/pirate-oseschi.model');
+const Fish1992OsechiPiratePartyCommand = require('../command/model/fish-v1/events/1992/1992-pirate-party-new-year-23/pirate-oseschi.command');
+const Fish1992Xmas23BingoCommand = require('../command/model/fish-v1/events/1992/xmas-bingo-23/1992-xmas-bingo-23-collect-map');
+
+const Fish1992BigMomRewardPiratePartyModel = require('../command/model/fish-v1/events/1992/1992-pirate-party-new-year-23/pirate-big-mom-reward.model');
+const Fish1992BigMomRewardPiratePartyCommand = require('../command/model/fish-v1/events/1992/1992-pirate-party-new-year-23/pirate-big-mom-reward.command');
+const Fish1992MidAutumn23KeepingRabbitCommand = require('../command/model/fish-v1/events/1992/mid-autumn-23/1992-mid-autumn-23-keeping-rabbit');
+const Fish1992MidAutumn23LuckyWheelCommand = require('../command/model/fish-v1/events/1992/mid-autumn-23/1992-mid-autumn-23-lucky-wheels');
+const Fish1992NewYear24Command = require('../command/model/fish-v1/events/1992/new-year-24/1992-new-year-24');
+const Fish1992MidAutumn24KeepingRabbitCommand = require('../command/model/fish-v1/events/1992/mid-autumn-24/1992-mid-autumn-24-keeping-rabbit');
+const Fish1992MidAutumn24LuckyWheelCommand = require('../command/model/fish-v1/events/1992/mid-autumn-24/1992-mid-autumn-24-lucky-wheels');
+
+const Fish1999EventNewYear2024HistoryCommand = require('../command/model/fish/events/1999/fish-1999-event-new-year-2024-history-result.command');
+const Fish1999EventEuro2024HistoryCommand = require('../command/model/fish/events/1999/fish-1999-event-euro-2024-history-reward.command');
+
 
 const { LOG_TYPE } = require('../command/model/fish-v1/fish-result.model');
 const FishCommandESBuilder = require('../command/model/external/fish/fish-command-builder');
@@ -92,6 +123,24 @@ const REQUEST_TYPE = {
   LANTERN_MID_AUTUMN_22_SKILL_1998: 'lanternTrungThuSkill',
   LANTERN_MID_AUTUMN_22_EXPIRED_SKILL_1998: 'laserlaternTrungThuExpired',
 }
+const FISH_1992_EVENT = {
+  MID_AUTUMN_23 : {
+    MID_AUTUMN_23_1992_LUCKY_WHEEL_EVENT_ID: '1992-mid-autumn-23-lucky-wheel',
+    MID_AUTUMN_23_1992_KEEPING_RABBIT_EVENT_ID: '1992-mid-autumn-23-keeping-rabbit'
+  },
+  MID_AUTUMN_24 : {
+    MID_AUTUMN_24_1992_LUCKY_WHEEL_EVENT_ID: '1992-mid-autumn-24-lucky-wheel',
+    MID_AUTUMN_24_1992_KEEPING_RABBIT_EVENT_ID: '1992-mid-autumn-24-keeping-rabbit'
+  }
+}
+const FISH_1993_GRAND_EVENT_22_IDS = [
+    '1993-grand-festive-world-cup-22',
+    '1993-grand-festive-xmas-chess-22',
+    '1993-grand-festive-newyear-chess-23',
+    '1993-grand-festive-reward-22'
+];
+
+const FISH_SESSION_TYPE_BULLET = 'bullet';
 
 class FishMessageHandler extends MessageHandler {
   constructor() {
@@ -110,22 +159,53 @@ class FishMessageHandler extends MessageHandler {
       delayProcessTime: DELAY_PROCESS_TIME,
       name: 'fish-iterator-command-manager'
     })
+
+    this.userPromotionFishCommandManager = new CommandManager({
+      numberProcessMessages: NB_PROCESS_MSG,
+      intervalProcessTime: INTERVAL_PROCESS_TIME,
+      maxNumberProcessBatch: 1,
+      delayProcessTime: DELAY_PROCESS_TIME,
+      name: 'user-promotion-fish-command-manager'
+    })
   }
-  async processData(gameresult, rawMsg) {
-    if (config.FISH_SERVICE_PROCESSS_LIB.includes(gameresult.iId)) {
-      return this._processDataLib(gameresult, rawMsg);
-    }
-    if (config.FISH_SERVICE_PROCESSS_LIB.includes(gameresult.internal)) {
-      return this._processDataLib(gameresult, rawMsg);
+
+  stop(cb) {
+    const n = 3; // 3 command managers
+    let i = 0;
+    function internalCallback() {
+      i++;
+      if (i == n) {
+        cb();
+      }
     }
 
-    switch (gameresult.ver) {
-      case 1:
-      case '1':
-        return this._processDataV1(gameresult, rawMsg);
-      default:
-        return this._processDataV0(gameresult, rawMsg);
+    this.commandManager.stop(internalCallback);
+    this.iteratorCommandManager.stop(internalCallback);
+    this.userPromotionFishCommandManager.stop(internalCallback);
+  }
+
+  skipBuildByLib(gameresult) {
+    const requestType = _.get(gameresult, 'requestType');
+    const eventXmasInfo = _.get(gameresult, 'logInfo.result.eventItem');
+    const isFish1993XmasDice23Event = eventXmasInfo && eventXmasInfo.id === 'xmas-23-event';
+    const is1998NYMiniGame = requestType== REQUEST_TYPE['1998_MINI_EVENT_NEW_YEAR'];
+    const eventCollectHammerInfo = _.get(gameresult, 'logInfo.result.eventItem', {}) || {};
+    const is1998NYdapNeuDropItem = eventCollectHammerInfo && eventCollectHammerInfo.type ===  '1998-new-year-event-26';
+    const is1998NYDapNeu = is1998NYMiniGame || is1998NYdapNeuDropItem;
+    const conditionSkip = isFish1993XmasDice23Event || is1998NYDapNeu;
+    return conditionSkip;
+  }
+  async processData(gameresult, rawMsg) {
+    if (this.skipBuildByLib(gameresult)) {
+      switch (gameresult.ver) {
+        case 1:
+        case '1':
+          return this._processDataV1(gameresult, rawMsg);
+        default:
+          return this._processDataV0(gameresult, rawMsg);
+      }
     }
+    return this._processDataLib(gameresult, rawMsg);
   };
 
   async _processDataV0(gameresult, rawMsg) {
@@ -174,7 +254,7 @@ class FishMessageHandler extends MessageHandler {
 
         // fish event dap nieu
         case REQUEST_TYPE['1998_MINI_EVENT_NEW_YEAR']: {
-          const fishDapNieuData = FishEventDapNieuResultModel.build(gameresult);
+          const fishDapNieuData = FishEventDapNieuResultModel.build(gameresult, rawMsg);
           if (fishDapNieuData.isValid() && !fishDapNieuData.isSkipped()) {
             const fishEventHistoryCommand = new FishEventHistoryCommand({ data: fishDapNieuData });
             return this.commandManager.push(fishEventHistoryCommand);
@@ -217,7 +297,7 @@ class FishMessageHandler extends MessageHandler {
           }
 
           // fish event xmas
-          if (fishResultData.isXmas21()) {
+          if (fishResultData.is1993XmasDice()) {
             const fishXmasData = FishEventXmasResultModel.fromFishResult(fishResultData);
             const fishEventXmasCommand = new FishEventXmasCommand({ data: fishXmasData });
             this.commandManager.push(fishEventXmasCommand);
@@ -271,12 +351,31 @@ class FishMessageHandler extends MessageHandler {
               }
             }
           }
+        
+          if (fishResultData.isEvent1990NewYear()) {
+            const fish1990DotPhaoModel = Fish1990DotPhaoModel.build(fishResultData, rawMsg);
+            for (const model of fish1990DotPhaoModel) {
+              const fish1990DotPhaoCommand = new Fish1990DotPhaoCommand({ data: model });
+              if (fish1990DotPhaoCommand.isValid()) {
+                this.commandManager.push(fish1990DotPhaoCommand);
+              }
+            }
+          }
 
           // fish result
           const fishResultCommand = new FishResultCommand({ data: fishResultData });
           if (fishResultCommand.isValid()) {
             this.commandManager.push(fishResultCommand);
           };
+
+          // promotion user
+          if (fishResultData.msg.promotion && fishResultData.msg.promotion.code) {
+            const userPromotionFish = UserPromotionModel.fromFishResult(fishResultData);
+            const userPromotionCommand = new UserPromotionCommand({ data: userPromotionFish });
+            if (userPromotionCommand.isValid()) {
+              this.userPromotionFishCommandManager.push(userPromotionCommand);
+            }
+          }
           break;
       }
     } catch (err) {
@@ -308,6 +407,11 @@ class FishMessageHandler extends MessageHandler {
       case LOG_TYPE.BOUNTY_BOOM:
       case LOG_TYPE.DRAGON_BALL_END_SESSION:
       case LOG_TYPE.MOONCAKE_WIN_TOP_USER:
+      case LOG_TYPE.PIRATE_PARTY_BUY_ROCK_22:
+      case LOG_TYPE.PIRATE_PARTY_COLLECT_OSECHI_22:
+      case LOG_TYPE.PIRATE_PARTY_SKILL_22.BOOM.PROMETHEUS:
+      case LOG_TYPE.PIRATE_PARTY_SKILL_22.BOOM.ZEUS:
+      case LOG_TYPE.PIRATE_PARTY_SKILL_22.CHARACTER:
       case LOG_TYPE.EVENT_XMAS_21_EXCHANGE: {
         const fishResults = await FishResultV1.buildV1(gameresult, rawMsg);
         fishResults.forEach((fishResultData) => {
@@ -327,7 +431,7 @@ class FishMessageHandler extends MessageHandler {
 
             const userPromotionCommand = new UserPromotionCommand({ data: userPromotionFish });
             if (userPromotionCommand.isValid()) {
-              this.commandManager.push(userPromotionCommand);
+              this.userPromotionFishCommandManager.push(userPromotionCommand);
             }
           }
 
@@ -374,7 +478,7 @@ class FishMessageHandler extends MessageHandler {
 
         }
 
-        //XMAS 21 EXCHANGE
+        //1992 XMAS 21 EXCHANGE
         if (logType === LOG_TYPE.EVENT_XMAS_21_EXCHANGE) {
           const fishEventXmas21ExchangeResults = await FishEventXmas21ExchangeModel.build(
             gameresult,
@@ -394,7 +498,6 @@ class FishMessageHandler extends MessageHandler {
             }
           });
         }
-
         if (gameresult.sId === 'ktf_1996' && logType === LOG_TYPE.NORMAL) {
           // save or update mission
           const fish1996EventChestMissionResults = await Fish1996EventPoseidonChestMissionModel.build(
@@ -430,6 +533,24 @@ class FishMessageHandler extends MessageHandler {
               this.commandManager.push(fish1996EventChestResultsCommand);
             }
           });
+        }
+
+        // 1992 Đại tiệc hải tặc new year 23
+        if (gameresult.lTp === LOG_TYPE.PIRATE_PARTY_COLLECT_OSECHI_22) {
+          const fish1992OsechiPiratePartyModel = await Fish1992OsechiPiratePartyModel.build(gameresult, rawMsg);
+          const fish1992OsechiPiratePartyCommand = new Fish1992OsechiPiratePartyCommand({
+            data : fish1992OsechiPiratePartyModel
+          });
+          if (fish1992OsechiPiratePartyCommand.isValid()) {
+            this.commandManager.push(fish1992OsechiPiratePartyCommand);
+          }
+          const fish1992BigMomRewardPiratePartyModel = await Fish1992BigMomRewardPiratePartyModel.build(gameresult, rawMsg);
+          const fish1992BigMomRewardPiratePartyCommand = new Fish1992BigMomRewardPiratePartyCommand({
+            data : fish1992BigMomRewardPiratePartyModel
+          });
+          if (fish1992BigMomRewardPiratePartyCommand.isValid()) {
+            this.commandManager.push(fish1992BigMomRewardPiratePartyCommand);
+          }
         }
         break;
       }
@@ -502,71 +623,402 @@ class FishMessageHandler extends MessageHandler {
 
   async _processDataLib(gameresult, rawMsg) {
     try {
-        logger.logDebug(`Fish hanlder received new message %j`, gameresult);
+        logger.logDebug(`Fish handler received new message %j`, gameresult);
         const fishData = await FishModelBuilder.build(gameresult, rawMsg);
         if(!_.isEmpty(fishData)) {
-            if(!_.isEmpty(fishData.fishResult)) {
-                fishData.fishResult.forEach(data => {
-                    const fishResultCommand =  new FishCommandESBuilder({ data });
-                    if (fishResultCommand.isValid()) {
-                        this.commandManager.push(fishResultCommand);
-                    };
-                })
-            }
+          if(!_.isEmpty(fishData.fishResult)) {
+              fishData.fishResult.forEach(data => {
+                  // promotion user
+                  const isNormalBullet = data && data.msg && data.msg.sessionType === FISH_SESSION_TYPE_BULLET;
+                  if (data && data.msg && data.msg.promotion && data.msg.promotion.code && isNormalBullet) {
+                    const userPromotionFish = UserPromotionModel.fromFishResult(data);
+                    const userPromotionCommand = new UserPromotionCommand({ data: userPromotionFish });
+                    if (userPromotionCommand.isValid()) {
+                      this.userPromotionFishCommandManager.push(userPromotionCommand);
+                    }
+                  } 
+                  // Hot fix currency and language
+                  if (!_.isEmpty(data.msg)  && !data.msg.currency) {
+                    data.msg.currency = (gameresult.curIf && gameresult.curIf.cur) || gameresult.currency || config.DEFAULT_CURRENCY_VND;
+                  };
+                  if (!_.isEmpty(data.msg) && !data.msg.lang) {
+                    data.msg.lang = transformsLanguageString((gameresult.curIf && gameresult.curIf.lang) || gameresult.language || config.DEFAULT_LANGUAGE_VI);
+                  };
+                  const fishResultCommand =  new FishCommandESBuilder({ data });
+                  if (fishResultCommand.isValid()) {
+                      this.commandManager.push(fishResultCommand);
+                  };
+              })
+          }
 
-            // fish 1990: 
-            // lanngu
-            if(!_.isEmpty(fishData.fish1990ExtraModel)) {
-                const eventLanNguModel = fishData.fish1990ExtraModel.eventLanNgu || [];
-                eventLanNguModel.forEach(fishLanNguModel => {
-                    const fishLanNguCommand = new Fish1990LanNguCommand({ data: fishLanNguModel });
-                    if (fishLanNguCommand.isValid()) {
-                      this.commandManager.push(fishLanNguCommand);
-                    }
-                })
-            }
+          // 1977
+          if(!_.isEmpty(fishData.fish1977ExtraModel)) {
+              const listFishEventHistory =fishData.fish1977ExtraModel.eventHistory || [];
+              listFishEventHistory.forEach(model => {
+                const commandModel = new FishEventHistoryCommand({ data: model });
+                if (commandModel.isValid()) {
+                  this.commandManager.push(commandModel);
+                }
+              });
+          }
 
-            // 1993: event GRAND FESTIVE +  MINIGAME: (WORLD CUP + XMAX+ NEW YEAR)
-            if(!_.isEmpty(fishData.fish1993ExtraModel)) {
-              const eventgrandFestive22 = fishData.fish1993ExtraModel.grandFestive22 || [];
-              eventgrandFestive22.forEach(eventgrandFestive22Model => {
-                if (eventgrandFestive22Model.msg) {
-                  if (eventgrandFestive22Model.msg.eventId && eventgrandFestive22Model.msg.eventId === '1993-grand-festive-world-cup-22') {
-                    const fish1993GrandFestiveWorldCupCommand = new Fish1993GrandFestiveWorldCupCommand({ data: eventgrandFestive22Model });
-                    if (fish1993GrandFestiveWorldCupCommand.isValid()) {
-                      this.commandManager.push(fish1993GrandFestiveWorldCupCommand);
-                    }
+          // 1979
+          if(!_.isEmpty(fishData.fish1979ExtraModel)) {
+              const listFishEventHistory =fishData.fish1979ExtraModel.eventHistory || [];
+              listFishEventHistory.forEach(model => {
+                const commandModel = new FishEventHistoryCommand({ data: model });
+                if (commandModel.isValid()) {
+                  this.commandManager.push(commandModel);
+                }
+              });
+          }
+
+          // 1980
+          if(!_.isEmpty(fishData.fish1980ExtraModel)) {
+              const listFishEventHistory =fishData.fish1980ExtraModel.eventHistory || [];
+              listFishEventHistory.forEach(model => {
+                const commandModel = new FishEventHistoryCommand({ data: model });
+                if (commandModel.isValid()) {
+                  this.commandManager.push(commandModel);
+                }
+              });
+          }
+
+          // 1981
+          if(!_.isEmpty(fishData.fish1981ExtraModel)) {
+            const listFishEventHistory =  fishData.fish1981ExtraModel.eventHistory || [];
+            listFishEventHistory.forEach(model => {
+                const commandModel = new FishEventHistoryCommand({ data: model });
+                if (commandModel.isValid()) {
+                  this.commandManager.push(commandModel);
+                }
+            });
+          }
+          
+
+          // 1987
+          if(!_.isEmpty(fishData.fish1987ExtraModel)) {
+            const listFishEventHistory =  fishData.fish1987ExtraModel.fishEventHistory || [];
+            listFishEventHistory.forEach(model => {
+                const commandModel = new FishEventHistoryCommand({ data: model });
+                if (commandModel.isValid()) {
+                  this.commandManager.push(commandModel);
+                }
+            });
+          }
+
+          // fish 1990: 
+          // lanngu
+          if(!_.isEmpty(fishData.fish1990ExtraModel)) {
+              const eventLanNguModel = fishData.fish1990ExtraModel.eventLanNgu || [];
+              eventLanNguModel.forEach(fishLanNguModel => {
+                  const fishLanNguCommand = new Fish1990LanNguCommand({ data: fishLanNguModel });
+                  if (fishLanNguCommand.isValid()) {
+                    this.commandManager.push(fishLanNguCommand);
                   }
-                  if (eventgrandFestive22Model.msg.eventId && eventgrandFestive22Model.msg.eventId === '1993-fish-grand-festive-rankings') {
-                    const fish1993GrandFestive22RankingsCommand = new Fish1993GrandFestive22RankingsCommand({ data: eventgrandFestive22Model });
-                    if (fish1993GrandFestive22RankingsCommand.isValid()) {
-                      this.commandManager.push(fish1993GrandFestive22RankingsCommand);
-                    }
+              })
+          }
+          // event new year 2023 dot phao
+          if(!_.isEmpty(fishData.fish1990ExtraModel)) {
+              const eventNewYear23Model = fishData.fish1990ExtraModel.eventNewYear23 || [];
+              eventNewYear23Model.forEach(model => {
+                  const fishLanNguCommand = new Fish1990DotPhaoCommand({ data: model });
+                  if (fishLanNguCommand.isValid()) {
+                    this.commandManager.push(fishLanNguCommand);
                   }
-                  if (eventgrandFestive22Model.msg.eventId && eventgrandFestive22Model.msg.eventId === '1993-fish-grand-festive-shops') {
-                    const fish1993GrandFestive22TicketsCommand = new Fish1993GrandFestive22TicketsCommand({ data: eventgrandFestive22Model });
-                    if (fish1993GrandFestive22TicketsCommand.isValid()) {
-                      this.commandManager.push(fish1993GrandFestive22TicketsCommand);
-                    }
+              })
+
+              // Event new year 2024
+              const eventNewYear24Model = fishData.fish1990ExtraModel.eventNewYear2024 || [];
+              eventNewYear24Model.forEach(model => {
+                  const fishEventCommand = new Fish1990DotPhaoCommand({ data: model });
+                  if (fishEventCommand.isValid()) {
+                    this.commandManager.push(fishEventCommand);
                   }
-                  if (eventgrandFestive22Model.msg.eventId && eventgrandFestive22Model.msg.eventId === '1993-fish-grand-festive-mission') {
-                    const fish1993GrandFestive22MissionCommand = new Fish1993GrandFestive22MissionCommand({ data: eventgrandFestive22Model });
-                    if (fish1993GrandFestive22MissionCommand.isValid()) {
-                      this.commandManager.push(fish1993GrandFestive22MissionCommand);
-                    }
+              })
+          }
+          // event sea game 32
+          if(!_.isEmpty(fishData.fish1990ExtraModel)) {
+              const eventSeaGame32 = fishData.fish1990ExtraModel.eventSeaGame32 || [];
+              eventSeaGame32.forEach(model => {
+                  const fishSeaGameCommand = new Fish1990SeaGame32Command({ data: model });
+                  if (fishSeaGameCommand.isValid()) {
+                    this.commandManager.push(fishSeaGameCommand);
                   }
-                  //
+              })
+          }
+          // event Xmas 2023
+          if(!_.isEmpty(fishData.fish1990ExtraModel)) {
+              const eventXmas2023 = fishData.fish1990ExtraModel.eventXmas2023 || [];
+              eventXmas2023.forEach(model => {
+                  const fishXmasCommand = new Fish1990Xmas2023Command({ data: model });
+                  if (fishXmasCommand.isValid()) {
+                    this.commandManager.push(fishXmasCommand);
+                  }
+              })
+          }
+
+          // event world-cup 2023 (euro-24 logic same)
+          if(!_.isEmpty(fishData.fish1990ExtraModel)) {
+          const eventWorldCup = fishData.fish1990ExtraModel.eventWorldCup || [];
+          eventWorldCup.forEach(model => {
+              const f1990WcCommand = new FishEventHistoryCommand({ data: model });
+              if (f1990WcCommand.isValid()) {
+                this.commandManager.push(f1990WcCommand);
+              }
+          })
+          }
+          if(!_.isEmpty(fishData.fish1990ExtraModel)) {
+            const eventHistory = fishData.fish1990ExtraModel.eventHistory || [];
+            eventHistory.forEach(model => {
+                const f1990WcCommand = new FishEventHistoryCommand({ data: model });
+                if (f1990WcCommand.isValid()) {
+                  this.commandManager.push(f1990WcCommand);
+                }
+            })
+          }
+
+          if(!_.isEmpty(fishData.fish1992ExtraModel)) {
+            const eventMidAutumn23 = fishData.fish1992ExtraModel.eventMidAutumn23 || [];
+            eventMidAutumn23.forEach(eventMidAutumn23Model => {
+                // lucky wheel
+                if (eventMidAutumn23Model.msg.eventId == FISH_1992_EVENT.MID_AUTUMN_23.MID_AUTUMN_23_1992_LUCKY_WHEEL_EVENT_ID) {
+                  const fish1992MidAutumn23LuckyWheelCommand = new Fish1992MidAutumn23LuckyWheelCommand({ data: eventMidAutumn23Model });
+                  if (fish1992MidAutumn23LuckyWheelCommand.isValid()) {
+                    this.commandManager.push(fish1992MidAutumn23LuckyWheelCommand);
+                  }
+                };
+
+                // keeping rabbit
+                if (eventMidAutumn23Model.msg.eventId == FISH_1992_EVENT.MID_AUTUMN_23.MID_AUTUMN_23_1992_KEEPING_RABBIT_EVENT_ID) {
+                  const fish1992MidAutumn23KeepingRabbitCommand = new Fish1992MidAutumn23KeepingRabbitCommand({ data: eventMidAutumn23Model });
+                  if (fish1992MidAutumn23KeepingRabbitCommand.isValid()) {
+                    this.commandManager.push(fish1992MidAutumn23KeepingRabbitCommand);
+                  }
+                };
+
+            });
+            const eventBingoXmas23 = fishData.fish1992ExtraModel.eventBingoXmas23 || [];
+            eventBingoXmas23.forEach(eventBingo23Model=> {
+              const fish1992XmasBingo23CollectMap = new Fish1992Xmas23BingoCommand({ data: eventBingo23Model });
+              if (fish1992XmasBingo23CollectMap.isValid()) {
+                this.commandManager.push(fish1992XmasBingo23CollectMap);
+              }
+            });
+            // 1992 NY Rung cây hái Lộc, Cây Kim tiền : 2024 + 2025
+            const eventNewYearRungCayHaiLoc = fishData.fish1992ExtraModel.eventNewYearCayKimTien || [];
+            eventNewYearRungCayHaiLoc.forEach(eventNewYearModel=> {
+              const fish1992NewYearRungCayHaiLoc = new Fish1992NewYear24Command({ data: eventNewYearModel });
+              if (fish1992NewYearRungCayHaiLoc.isValid()) {
+                this.commandManager.push(fish1992NewYearRungCayHaiLoc);
+              }
+            });
+
+            const eventMidAutumn24 = fishData.fish1992ExtraModel.eventMidAutumn24 || [];
+            eventMidAutumn24.forEach(eventMidAutumn24Model => {
+                // lucky wheel
+                if (eventMidAutumn24Model.msg.eventId == FISH_1992_EVENT.MID_AUTUMN_24.MID_AUTUMN_24_1992_LUCKY_WHEEL_EVENT_ID) {
+                  const fish1992MidAutumn24LuckyWheelCommand = new Fish1992MidAutumn24LuckyWheelCommand({ data: eventMidAutumn24Model });
+                  if (fish1992MidAutumn24LuckyWheelCommand.isValid()) {
+                    this.commandManager.push(fish1992MidAutumn24LuckyWheelCommand);
+                  }
+                };
+                // keeping rabbit
+                if (eventMidAutumn24Model.msg.eventId == FISH_1992_EVENT.MID_AUTUMN_24.MID_AUTUMN_24_1992_KEEPING_RABBIT_EVENT_ID) {
+                  const fish1992MidAutumn24KeepingRabbitCommand = new Fish1992MidAutumn24KeepingRabbitCommand({ data: eventMidAutumn24Model });
+                  if (fish1992MidAutumn24KeepingRabbitCommand.isValid()) {
+                    this.commandManager.push(fish1992MidAutumn24KeepingRabbitCommand);
+                  }
+                };
+            });
+
+            // all event 2025: TT
+            const fish1992EventHistory = fishData.fish1992ExtraModel.eventHistory || [];
+            fish1992EventHistory.forEach(model => {
+              const fishEventCommand = new FishEventHistoryCommand({ data: model });
+              if (fishEventCommand.isValid()) {
+                this.commandManager.push(fishEventCommand);
+              }
+            })
+          }
+
+          // 1993: event GRAND FESTIVE +  MINIGAME: (WORLD CUP + XMAX+ NEW YEAR)
+          if(!_.isEmpty(fishData.fish1993ExtraModel)) {
+            const eventgrandFestive22 = fishData.fish1993ExtraModel.grandFestive22 || [];
+            eventgrandFestive22.forEach(eventgrandFestive22Model => {
+              if (eventgrandFestive22Model.msg) {
+                if (eventgrandFestive22Model.msg.eventId && FISH_1993_GRAND_EVENT_22_IDS.includes(eventgrandFestive22Model.msg.eventId) ) {
+                  const fish1993GrandFestiveCommand = new Fish1993GrandFestiveCommand({ data: eventgrandFestive22Model });
+                  if (fish1993GrandFestiveCommand.isValid()) {
+                    this.commandManager.push(fish1993GrandFestiveCommand);
+                  }
+                }
+                if (eventgrandFestive22Model.msg.eventId && eventgrandFestive22Model.msg.eventId === '1993-fish-grand-festive-rankings') {
+                  const fish1993GrandFestive22RankingsCommand = new Fish1993GrandFestive22RankingsCommand({ data: eventgrandFestive22Model });
+                  if (fish1993GrandFestive22RankingsCommand.isValid()) {
+                    this.commandManager.push(fish1993GrandFestive22RankingsCommand);
+                  }
+                }
+                if (eventgrandFestive22Model.msg.eventId && eventgrandFestive22Model.msg.eventId === '1993-fish-grand-festive-shops') {
+                  const fish1993GrandFestive22TicketsCommand = new Fish1993GrandFestive22TicketsCommand({ data: eventgrandFestive22Model });
+                  if (fish1993GrandFestive22TicketsCommand.isValid()) {
+                    this.commandManager.push(fish1993GrandFestive22TicketsCommand);
+                  }
+                }
+                if (eventgrandFestive22Model.msg.eventId && eventgrandFestive22Model.msg.eventId === '1993-fish-grand-festive-mission') {
+                  const fish1993GrandFestive22MissionCommand = new Fish1993GrandFestive22MissionCommand({ data: eventgrandFestive22Model });
+                  if (fish1993GrandFestive22MissionCommand.isValid()) {
+                    this.commandManager.push(fish1993GrandFestive22MissionCommand);
+                  }
+                }
+                //
+              }
+            });
+            const fish1993EventNY24HoaDoLong = fishData.fish1993ExtraModel.fish1993NY24HoaDoLong || [];
+            fish1993EventNY24HoaDoLong.forEach(eventNewYearModel=> {
+              const fish1992NewYear24 = new FishEventHistoryCommand({ data: eventNewYearModel });
+              if (fish1992NewYear24.isValid()) {
+                this.commandManager.push(fish1992NewYear24);
+              }
+            });
+
+            const fish1993Euro24ListModel = fishData.fish1993ExtraModel.fish1993Euro24 || [];
+            fish1993Euro24ListModel.forEach(eventEuroModel=> {
+              const fish1993Euro24 = new FishEventHistoryCommand({ data: eventEuroModel });
+              if (fish1993Euro24.isValid()) {
+                this.commandManager.push(fish1993Euro24);
+              }
+            });
+
+            const fish1993MidAutumn24ListModel = fishData.fish1993ExtraModel.fish1993MidAutumn24 || [];
+            fish1993MidAutumn24ListModel.forEach(eventMidAutumn24=> {
+              const fish1993MidAutumn24 = new FishEventHistoryCommand({ data: eventMidAutumn24 });
+              if (fish1993MidAutumn24.isValid()) {
+                this.commandManager.push(fish1993MidAutumn24);
+              }
+            });
+
+            const fish1993Xmas24ListModel = fishData.fish1993ExtraModel.fish1993Xmas24 || [];
+            fish1993Xmas24ListModel.forEach(f1993Xmas24=> {
+              const f1993Xmas24Model = new FishEventHistoryCommand({ data: f1993Xmas24 });
+              if (f1993Xmas24Model.isValid()) {
+                this.commandManager.push(f1993Xmas24Model);
+              }
+            });
+
+            const fish1993NewYearNguQuaListModel = fishData.fish1993ExtraModel.fish1993NewYearNguQua || [];
+            fish1993NewYearNguQuaListModel.forEach(f1993NYNguQua=> {
+              const f1993NYNguQuaModel = new FishEventHistoryCommand({ data: f1993NYNguQua });
+              if (f1993NYNguQuaModel.isValid()) {
+                this.commandManager.push(f1993NYNguQuaModel);
+              }
+            });
+          }
+        
+          // 1998
+          if(!_.isEmpty(fishData.fish1998ExtraModel)) {
+            const eventModelEuro24 = fishData.fish1998ExtraModel.eventEuro2024 || [];
+            eventModelEuro24.forEach(model => {
+                const commandModel = new FishEventHistoryCommand({ data: model });
+                if (commandModel.isValid()) {
+                  this.commandManager.push(commandModel);
+                }
+            });
+
+            const eventModelMidAutumn24 = fishData.fish1998ExtraModel.eventMidAutumn24 || [];
+            eventModelMidAutumn24.forEach(model => {
+                const commandModel = new FishEventHistoryCommand({ data: model });
+                if (commandModel.isValid()) {
+                  this.commandManager.push(commandModel);
+                }
+            });
+            // apply for all event from 2025 TT
+            const eventHistory = fishData.fish1998ExtraModel.eventHistory || [];
+            eventHistory.forEach(model => {
+                const commandModel = new FishEventHistoryCommand({ data: model });
+                if (commandModel.isValid()) {
+                  this.commandManager.push(commandModel);
+                }
+            });
+
+          }
+          // fish 1999: 
+          // new year 2024
+          if(!_.isEmpty(fishData.fish1999ExtraModel)) {
+            const eventModel = fishData.fish1999ExtraModel.eventNewYear2024 || [];
+            eventModel.forEach(model => {
+                const commandModel = new Fish1999EventNewYear2024HistoryCommand({ data: model });
+                if (commandModel.isValid()) {
+                  this.commandManager.push(commandModel);
+                }
+            })
+
+            // Event euro 2024
+            const fish199EventEuro24Model = fishData.fish1999ExtraModel.eventEuro2024 || [];
+            fish199EventEuro24Model.forEach(model => {
+                const fishEventCommand = new Fish1999EventEuro2024HistoryCommand({ data: model });
+                if (fishEventCommand.isValid()) {
+                  this.commandManager.push(fishEventCommand);
+                }
+            })
+
+            // Mid autumn 2024
+            const fish1999MidAutumn24Model = fishData.fish1999ExtraModel.eventMidAutumn2024 || [];
+            fish1999MidAutumn24Model.forEach(model => {
+                const fishEventCommand = new FishEventHistoryCommand({ data: model });
+                if (fishEventCommand.isValid()) {
+                  this.commandManager.push(fishEventCommand);
+                }
+            })
+            const fish1999Xmas24Model = fishData.fish1999ExtraModel.eventXmas2024 || [];
+            fish1999Xmas24Model.forEach(model => {
+                const fishEventCommand = new FishEventHistoryCommand({ data: model });
+                if (fishEventCommand.isValid()) {
+                  this.commandManager.push(fishEventCommand);
+                }
+            })
+            
+            // NY 2025
+            const fish1999Ny25Model = fishData.fish1999ExtraModel.eventNYOngTao || [];
+            fish1999Ny25Model.forEach(model => {
+                const fishEventCommand = new FishEventHistoryCommand({ data: model });
+                if (fishEventCommand.isValid()) {
+                  this.commandManager.push(fishEventCommand);
+                }
+            })
+
+            // all event 2025: TT
+            const fish1999EventHistory = fishData.fish1999ExtraModel.eventHistory || [];
+            fish1999EventHistory.forEach(model => {
+                const fishEventCommand = new FishEventHistoryCommand({ data: model });
+                if (fishEventCommand.isValid()) {
+                  this.commandManager.push(fishEventCommand);
                 }
             })
           }
         }
-    } catch (err) {
+      } catch (err) {
         logger.logError('FishMessageHandlerLib.processData has error: %s - rawMsg: %j', err.message, rawMsg);
         logger.logDebug('error: %s - rawMsg: %j', err, rawMsg);
         telegram.sendMessage(config.TELEGRAM_USER_ID, `FishMessageHandler.processData has error: ${err.message} - rawMsg: ${JSON.stringify(rawMsg)}`);
         }
     }
-}
 
+  buildHealthCheckMessage() {
+    const builder = new NotifyMessageBuilder()
+      .withSource("fish")
+      .withCategory("health-check")
+      .withType(NOTIFY_TYPES.WARN)
+      .withCreatedAt(Date.now())
+      .withContent({
+        message_type: MESSAGE_TYPES.TEXT,
+        message: `**⚠️!!!** Fish consumer has not received messages at least 15 minutes **!!!**`,
+        options: { parse_mode: "Markdown" },
+      })
+      .withTags(["health-check", "fish"]);
+    return builder.build();
+  }
+
+}
 module.exports = FishMessageHandler;
 

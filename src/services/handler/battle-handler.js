@@ -12,6 +12,12 @@ const logger = require('../../lib/logger');
 const config = require('../../config');
 const { GAME_TYPES } = require('../command/model/battle/battle-result.model');
 
+const {
+  NotifyMessageBuilder,
+  MESSAGE_TYPES,
+  NOTIFY_TYPES,
+} = require("../../utils/notify-message");
+
 const NB_PROCESS_MSG = config.NB_PROCESS_MSG || 50;
 const INTERVAL_PROCESS_TIME = config.INTERVAL_PROCESS_TIME || 2000;
 const MAX_NUMBER_PROCESS_BATCH = config.MAX_NUMBER_PROCESS_BATTLE_BATCH || 5;
@@ -61,6 +67,21 @@ class BattleMessageHandler extends MessageHandler {
         this.commandManager.push(battleRangkingsCommand);
       }
     }
+  }
+
+  buildHealthCheckMessage() {
+    const builder = new NotifyMessageBuilder()
+      .withSource("battle")
+      .withCategory("health-check")
+      .withType(NOTIFY_TYPES.WARN)
+      .withCreatedAt(Date.now())
+      .withContent({
+        message_type: MESSAGE_TYPES.TEXT,
+        message: `**⚠️!!!** Battle consumer has not received messages at least 15 minutes **!!!**`,
+        options: { parse_mode: "Markdown" },
+      })
+      .withTags(["health-check", "battle"]);
+    return builder.build();
   }
 }
 

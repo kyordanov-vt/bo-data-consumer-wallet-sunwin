@@ -29,6 +29,7 @@ class SlotResultDetailCommand extends Command {
           resultMeta : slotResult.resultMeta,
           sessionId : slotResult.sessionId,
           serviceId : slotResult.serviceId,
+          tableId : slotResult.tableId,
           commandId : slotResult.commandId,
           mode : slotResult.mode,
           timestamp : slotResult.timestamp,
@@ -50,7 +51,9 @@ class SlotResultDetailCommand extends Command {
           multiplier : slotResult.multiplier,
           latestWinJackpotInfo : slotResult.latestWinJackpotInfo,
           paylines : slotResult.paylines,
-          selectedOption : slotResult.selectedOption
+          selectedOption : slotResult.selectedOption,
+          userId: slotResult.userId,
+          betId: slotResult.betId,
         }
       ]
     }

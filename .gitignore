@@ -37,6 +37,8 @@ build/Release
 node_modules/
 jspm_packages/
 
+fish-model-lib/
+
 # TypeScript v1 declaration files
 typings/
 
@@ -65,3 +67,5 @@ package-lock.json
 
 # visual code
 .vscode/
+
+telegram-config.json

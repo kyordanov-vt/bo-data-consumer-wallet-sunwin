@@ -4,10 +4,12 @@ const config = require('../../../../config');
 
 const logger = require('../../../../lib/logger');
 const telegram = require('../../../../lib/telegram');
+const { minusNumberWithDecimal, addNumberWithDecimal, transformsLanguageString } = require('../../../../lib/utils');
 
 const FISH_SESSION_TYPE = {
     LAZER                       : 'lazer',
     BOOM                        : 'boom',
+    DRILL                        : 'drill',
     GOLDEN_TOAD_BOOM            : 'golden-toad-boom',
     GOLDEN_TOAD_LAZER           : 'golden-toad-lazer',
     DRAGON                      : 'dragon',
@@ -25,6 +27,15 @@ const FISH_TABLE_TYPE_MAPPING = {
   3: 'vip',
   4: 'vip-2',
   5: 'vip',
+  6: 'lobby'
+};
+
+const FISH_EVENT_TYPE = {
+  NEW_YEAR: 'new-year',
+  XMAS: 'xmas',
+  MID_AUTUMN: 'mid-autumn',
+  WORLD_CUP: 'world-cup',
+  SEA_GAME: 'sea-game',
 };
 
 const SPECIAL_FISH = {
@@ -55,11 +66,12 @@ const GODZILLA_TYPE_WIN = {
 
 const EVENT_TYPE = {
   XMAS_21: 'xmas-21-event',
+  XMAS_1993_DICE_23: 'xmas-23-event',
   MID_AUTUMN: 'mid-autumn',
   MID_AUTUMN_ITEM : 'mid-autumn-item',
   MID_AUTUMN_COMBINATION: 'mid-autumn-combination',
   FIVE_FRUITS: '1993-new-year-22',
-  DAP_NIEU: '1998-new-year-event-22',
+  DAP_NIEU: '1998-new-year-event-26',
   DOT_PHAO: '1990-new-year-22',
   LANTERN_MID_AUTUMN_22_SKILL_1998: 'lanternTrungThuSkill',
   LANTERN_MID_AUTUMN_22_SPIN_1998: 'lanternsSpin',
@@ -128,6 +140,23 @@ const MAPPING_BALL_ID = {
     13: 'batbong',
     14: 'ghiban'
 }
+
+// for event new year fish 1990
+const EVENT_NEW_YEAR_1990_REF_FISHID = '1990-new-year';
+const EVENT_NEW_YEAR_1990_REQUEST_TYPE = '1990DotPhao';
+const EVENT_NEW_YEAR_1990_EXPIRED_REQUEST_TYPE = '1990ExpiredPhao';
+const EVENT_NEW_YEAR_1990_ID = '1990-event-new-year-23';
+const EVENT_NEW_YEAR_1990_SKILL_DRILL = ['phaohoatien'];
+
+const FISH_1998_EVENT = {
+  MID_AUTUMN: {
+      LANTERN: {
+          EVENT_ID_22: '1998-event-lantern-trung-thu-2022',
+          EVENT_ID_23: '1998-event-lantern-trung-thu-2023',
+          EVENT_ID_24: '1998-event-lantern-trung-thu-2024',
+      },
+  },
+};
 
 class FishResultModel {
     constructor(data) {
@@ -221,7 +250,7 @@ class FishResultModel {
 
           // euro21
           let totalEuro21 = _.get(gameresult, 'logInfo.result.eventEuro21Info.goldReward', 0);
-          winAmount += totalEuro21;
+          winAmount = addNumberWithDecimal(winAmount, totalEuro21);
 
           // fish leader, sum winAmount with fishes
           if(isLeaderFish && !_.isEmpty(fishes)) {
@@ -308,6 +337,10 @@ class FishResultModel {
           if(EVENT_WORLDCUP_1990_REQUEST_TYPE === gameresult.requestType){
             refFishId = EVENT_WORLDCUP_1990_REF_FISHID;
           }
+          // 1990 dot phao event new year 2023
+          if([EVENT_NEW_YEAR_1990_REQUEST_TYPE, EVENT_NEW_YEAR_1990_EXPIRED_REQUEST_TYPE].includes(gameresult.requestType)){
+            refFishId = EVENT_NEW_YEAR_1990_REF_FISHID;
+          }
 
           /* winFishIds */
           if (winAmount > 0 || fishStatus == 'win') {
@@ -371,6 +404,22 @@ class FishResultModel {
                 }];
               }
             } else if ([LANNGU_SKILL_SESSION_TYPE, EVENT_WORLDCUP_1990_REQUEST_TYPE].includes(gameresult.requestType)) {
+              const fishes = _.get(gameresult, 'logInfo.result.fishes', []);
+              const skillBetId = _.get(gameresult, 'logInfo.result.skillBetId', 0);
+              if (fishes.length > 0) {
+                winFishDetails = fishes.filter( (fish) => {
+                  return fish.winAmount > 0;
+                })
+                .map((fish) => {
+                  return { 
+                    fishId: fish.fishKind,
+                    winAmount: fish.winAmount,
+                    betId: skillBetId,
+                    betAmount: fish.betAmount
+                  }
+                });
+              }
+            } else if ([EVENT_NEW_YEAR_1990_REQUEST_TYPE].includes(gameresult.requestType)) {
               const fishes = _.get(gameresult, 'logInfo.result.fishes', []);
               const skillBetId = _.get(gameresult, 'logInfo.result.skillBetId', 0);
               if (fishes.length > 0) {
@@ -560,7 +609,7 @@ class FishResultModel {
           const goldenToadItems = _.get(gameresult, 'logInfo.result.items', []);
           if(!_.isEmpty(goldenToadItems) && gameresult.internal === '1993') {
               winAmount = goldenToadItems.reduce((prev, curr) => {
-                return prev + curr.amount
+                return  prev + curr.amount
               }, winAmount)
           }
           
@@ -570,9 +619,9 @@ class FishResultModel {
           if(isMidAutumnLantern22 && gameresult.internal === '1998') {
               const itemRewardAutumnLartern22 = this.buildItermRewardMidtumnLarntern22(isMidAutumnLantern22, midAutumnLantern22);
               const totalMidAutumnReward22Amount1998 = _.isEmpty(itemRewardAutumnLartern22) ? 0 : _.sumBy(itemRewardAutumnLartern22, 'amount') || 0;
-              winAmount +=  totalMidAutumnReward22Amount1998;
+              winAmount = addNumberWithDecimal(winAmount, totalMidAutumnReward22Amount1998);
           }
-          let winloss = (winAmount - betAmount) || 0;
+          let winloss = minusNumberWithDecimal(winAmount, betAmount) || 0;
           /* session status */
           sessionStatus = winloss > 0   ? 'win'  : sessionStatus;
           sessionStatus = winloss < 0   ? 'lose' : sessionStatus;
@@ -581,6 +630,8 @@ class FishResultModel {
           const validFishResult = {
             serviceId,
             sessionId            : gameresult.playSessionId,
+            currency             : gameresult.currency || config.DEFAULT_CURRENCY_VND,
+            lang                 : transformsLanguageString(gameresult.language || config.DEFAULT_LANGUAGE_VI),
             sessionStatus,
             fishStatus,
             sessionType,
@@ -635,6 +686,8 @@ class FishResultModel {
             betInfo: v1fields.betInfo,
             winInfo: v1fields.winInfo,
             meta: v1fields.meta,
+            eventInfo: v1fields.eventInfoES,
+            promotion: v1fields.promotion,
           };
 
           return new FishResultModel({
@@ -676,6 +729,17 @@ class FishResultModel {
       const skillBetAmount = gameresult.logInfo.result.skillBetAmount || 0;
       if(skillEffect && LANNGU_BULLET_FEE[skillEffect] && skillBetAmount > 0){
         return LANNGU_BULLET_FEE[skillEffect];
+      }
+
+      // 1990 dot phao event new year 2023
+      if (gameresult.requestType === EVENT_NEW_YEAR_1990_REQUEST_TYPE) {
+        if(EVENT_NEW_YEAR_1990_SKILL_DRILL.includes(skillEffect)){
+          return FishResultModel.FISH_SESSION_TYPE.DRILL;
+        }
+        return FishResultModel.FISH_SESSION_TYPE.BOOM;
+      }
+      if (gameresult.requestType === EVENT_NEW_YEAR_1990_EXPIRED_REQUEST_TYPE) {
+        return EVENT_NEW_YEAR_1990_EXPIRED_REQUEST_TYPE;
       }
 
       // skillEffect
@@ -735,10 +799,10 @@ class FishResultModel {
         return hasCombination;
     }
 
-    isXmas21() {
+    is1993XmasDice() {
         //only check if has combinations
-        const xmas21Data = _.get(this.msg, 'metaData.xmasEvent21');
-        const hasWon =  xmas21Data && (xmas21Data.wonItemId || xmas21Data['wAmt'] > 0) && xmas21Data['node'] === 25;
+        const xmas1993DiceData = _.get(this.msg, 'metaData.xmasEvent23');
+        const hasWon =  xmas1993DiceData && (xmas1993DiceData.wonItemId || xmas1993DiceData['wAmt'] > 0);
         return hasWon;
     }
 
@@ -773,6 +837,10 @@ class FishResultModel {
     isEvent1990WorldCup() {
       return _.get(this.msg, 'metaData.isEvent1990WorldCup', false);
     }
+  
+    isEvent1990NewYear() {
+      return _.get(this.msg, 'metaData.is1990NewYear', false);
+    }
 
     setValid(isValid) {
       this._isValid = isValid;
@@ -781,8 +849,8 @@ class FishResultModel {
     isValid() {
         const isWinEuro21 = !!_.get(this, 'rawMsg.message.logInfo.result.eventEuro21Info.goldReward', 0);
         const isWinMidAutumn = !!_.get(this, 'msg.metaData.midAutumn.amount',0) > 0 || !!_.get(this, 'msg.metaData.midAutumn.wonItemId');
-        const isWinXmas21 = !!_.get(this, 'msg.metaData.xmasEvent21.amount',0) > 0 || !!_.get(this, 'msg.metaData.xmasEvent21.wonItemId');
-        return this._isValid && ((this.msg.sessionType === FishResultModel.FISH_SESSION_TYPE.DRAGON && this.msg.isFinishedDragon) || this.msg.sessionType !== FishResultModel.FISH_SESSION_TYPE.DRAGON || isWinEuro21 || isWinMidAutumn || isWinXmas21);
+        const is1993WinXmasDice = !!_.get(this, 'msg.metaData.xmasEvent23.amount',0) > 0 || !!_.get(this, 'msg.metaData.xmasEvent23.wonItemId');
+        return this._isValid && ((this.msg.sessionType === FishResultModel.FISH_SESSION_TYPE.DRAGON && this.msg.isFinishedDragon) || this.msg.sessionType !== FishResultModel.FISH_SESSION_TYPE.DRAGON || isWinEuro21 || isWinMidAutumn || is1993WinXmasDice);
     }
 
     isMidAutumnLantern22() {
@@ -850,7 +918,7 @@ class FishResultModel {
       const winInfo = [];
       let meta;
       let metaData = {};
-
+      let eventInfoES;
       const logResult = _.get(gameresult, 'logInfo.result', {});
     
       // command
@@ -942,30 +1010,22 @@ class FishResultModel {
         }
 
 
-        //xmas-21
+        //xmas-21 -> XMAS DICE 23
+        const xmasEvent23 =  this.getV1fieldsMetaBy1993XmasDice(gameresult);
+        if (xmasEvent23) {
+          metaData['xmasEvent23'] = xmasEvent23;
+        }
         const eventXmasInfo = _.get(gameresult, 'logInfo.result.eventItem');
-        const isXmasEvent = eventXmasInfo && eventXmasInfo.id === EVENT_TYPE.XMAS_21;
+        const isXmasEvent = eventXmasInfo && eventXmasInfo.id === EVENT_TYPE.XMAS_1993_DICE_23;
         const isXmasEventWin = isXmasEvent && (eventXmasInfo.wonItemId || eventXmasInfo.type || eventXmasInfo['wAmt'] > 0);
         if(isXmasEvent)
         {
-            //metaData
-            metaData['xmasEvent21'] = {
-                // id: eventMidAutumnInfo.id,
-                type: eventXmasInfo.type,
-                status: eventXmasInfo.status,
-                fishKind: eventXmasInfo.fishKind,
-                startTime: eventXmasInfo.startTime,
-                endTime: eventXmasInfo.endTime,
-                extraItem: eventXmasInfo.extraItem,
-                totalTime: eventXmasInfo.totalTime,
-                numOfRoll: eventXmasInfo.numOfRoll,
-                isWin: eventXmasInfo.isWin,
-                node: eventXmasInfo.node,
-                currentNode: eventXmasInfo.curNode,
-                wonItemId: eventXmasInfo.wonItemId,
-                wAmt: eventXmasInfo.wAmt,
-                betAmt:  _.get(gameresult, 'logInfo.result.betAmt', 0),
-            };     
+          if(eventXmasInfo.wonItemId || eventXmasInfo.type || eventXmasInfo['wAmt'] > 0){
+            eventInfoES = {
+              eventId: '1993-xmas-dice-23-event',
+              eventType: FISH_EVENT_TYPE.XMAS,
+            }
+          }
         }
 
         // 1998: event dap nieu
@@ -975,25 +1035,28 @@ class FishResultModel {
         const isCollectHammerEvent = eventCollectHammerInfo && eventCollectHammerInfo.type === EVENT_TYPE.DAP_NIEU;
         if(isCollectHammerEvent)
         {
-            //metaData
-            metaData['dapNieuEvent'] = {
-                // id: eventMidAutumnInfo.id,
-                type: EVENT_TYPE.DAP_NIEU,
-                status: eventCollectHammerInfo.status,
-                fishKind: eventCollectHammerInfo.fishKind,
-                startTime: eventCollectHammerInfo.startTime,
-                endTime: eventCollectHammerInfo.endTime,
-                totalTime: eventCollectHammerInfo.totalTime,
-                currentItemCount: eventCollectHammerInfo.itemCount,
-                numberOfPlays: eventCollectHammerInfo.numberOfPlays,
-                isWinItem: eventCollectHammerInfo.isWinItem,
-                isWinHammer: eventCollectHammerInfo.isWinHammer,
-                isGoldHammer: eventCollectHammerInfo.isGoldHammer,
-                wAmt: 0,
-                betAmt:  _.get(gameresult, 'logInfo.result.betAmt', 0),
-            };     
+          //metaData
+          metaData['dapNieuEvent'] = {
+              // id: eventMidAutumnInfo.id,
+              type: EVENT_TYPE.DAP_NIEU,
+              status: eventCollectHammerInfo.status,
+              fishKind: eventCollectHammerInfo.fishKind,
+              startTime: eventCollectHammerInfo.startTime,
+              endTime: eventCollectHammerInfo.endTime,
+              totalTime: eventCollectHammerInfo.totalTime,
+              currentItemCount: eventCollectHammerInfo.itemCount,
+              numberOfPlays: eventCollectHammerInfo.numberOfPlays,
+              isWinItem: eventCollectHammerInfo.isWinItem,
+              isWinHammer: eventCollectHammerInfo.isWinHammer,
+              isGoldHammer: eventCollectHammerInfo.isGoldHammer,
+              wAmt: 0,
+              betAmt:  _.get(gameresult, 'logInfo.result.betAmt', 0),
+          };
+          eventInfoES = {
+            eventId: eventCollectHammerInfo.type,
+            eventType: FISH_EVENT_TYPE.NEW_YEAR,
+          }
         }
-
         // 1990: event dot phao
         // DotPhaoEvent -> collect phao
         const eventCollectFireCrackerInfo = _.get(gameresult, 'logInfo.result.eventItem', {}) || {};
@@ -1027,6 +1090,10 @@ class FishResultModel {
         const worldcup1990Item = _.get(gameresult, 'logInfo.result.eventwc', {});
         const isWorldcup1990 = !_.isEmpty(worldcup1990Item) && gameresult.internal === '1990';
 
+        // 1990: dot phao event new year 2023
+        const newYear1990Item = _.get(gameresult, 'logInfo.result.eventNewYear', {});
+        const isNewYear1990 = !_.isEmpty(newYear1990Item) && gameresult.internal === '1990';
+
         // 1993: goldenToad - thiemthu
         const goldenToadItems = _.get(gameresult, 'logInfo.result.items', []);
         const isGodlenToadWin = !_.isEmpty(goldenToadItems) && gameresult.internal === '1993';
@@ -1049,7 +1116,8 @@ class FishResultModel {
           isMidAutumnLantern22 ||
           isLanNguWin ||
           isLanNguNoEvent ||
-          isWorldcup1990
+          isWorldcup1990 ||
+          isNewYear1990
         ) {
             let itemRewards = [];
             let totalWinEuro21 = 0;
@@ -1171,7 +1239,7 @@ class FishResultModel {
                         count: 1,
                     })
                 }
-                totalXmas21RewardAmount = eventXmasInfo.wAmt;
+                totalXmas21RewardAmount = eventXmasInfo.wAmt || 0;
 
             }
 
@@ -1227,15 +1295,15 @@ class FishResultModel {
 
                     // other itrms
                     itemRewards.push({
-                        id: `golden-toad-item`,
-                        type: item.type,
-                        bulletMultiple: item.imul || 0,
-                        unitAmount: item.unitAmount || 0,
-                        amount: item.amount || 0,
-                        count: 1,
+                      id: `golden-toad-item`,
+                      type: item.type,
+                      bulletMultiple: item.imul || 0,
+                      unitAmount: item.unitAmount || 0,
+                      amount: item.amount || 0,
+                      count: 1,
                     });
 
-                    totalGoldenToadWinAmount += item.amount;
+                    totalGoldenToadWinAmount = addNumberWithDecimal(totalGoldenToadWinAmount, item.amount);
                 })
                 
             }
@@ -1294,7 +1362,31 @@ class FishResultModel {
                 bulletMultiple: 0,
               });
             }
-      
+
+            // 1990 dot phao event new year 2023
+            if(isNewYear1990){
+              const idPhao = newYear1990Item.id;
+              const typePhao = newYear1990Item.type;
+              itemRewards.push({
+                id: idPhao,
+                type: typePhao || idPhao,
+                unitAmount: 0,
+                amount: 0,
+                count: newYear1990Item.count || 1,
+                bulletMultiple: newYear1990Item.total || 1,
+              });
+              meta = {
+                subType1: EVENT_NEW_YEAR_1990_ID,
+                subType2: typePhao || idPhao,
+              }
+            }
+
+            // 1998 mid autumn 22 lantern
+            if (isMidAutumnLantern22) {
+              meta = {
+                subType1: FISH_1998_EVENT.MID_AUTUMN.LANTERN.EVENT_ID_24,
+              }
+            }
           
             const totalRewardAmount = _.isEmpty(itemRewards) ? 0 : _.sumBy(itemRewards, 'amount');
             const totalEventWin = totalWinEuro21 + 
@@ -1314,7 +1406,7 @@ class FishResultModel {
                     amount: winAmountByBet,
                     // totalAmount: winAmountByBet + totalRewardAmount,
                     // winAmountByBet is include miniboss gold reward 
-                    totalAmount: winAmountByBet + totalEventWin,
+                    totalAmount: addNumberWithDecimal(winAmountByBet, totalEventWin),
                     fishCount: isGodlenToadWin ? 0 : 1,
                     itemRewards,
                     totalRewardAmount,
@@ -1621,6 +1713,99 @@ class FishResultModel {
         }
       }
 
+      // 1990 dot phao event new year 2023
+      if(gameresult.requestType === EVENT_NEW_YEAR_1990_REQUEST_TYPE){
+        const betId = _.get(gameresult, 'logInfo.result.skillBetId', 0);
+        const skillEffect = _.get(gameresult, 'logInfo.result.skillEffect', '').toLowerCase();
+        const type = EVENT_NEW_YEAR_1990_SKILL_DRILL.includes(skillEffect) ? FISH_SESSION_TYPE.DRILL : FISH_SESSION_TYPE.BOOM;
+        const fishes = _.get(gameresult, 'logInfo.result.fishes', []);
+        const fishDied = fishes.filter( (aFish) => { // fish died (winAmount > 0)
+          return aFish.winAmount > 0;
+        });
+
+        if(fishes.length > 0){
+          fishes.forEach((fish) => {
+            betInfo.push({
+              betId: betId,
+              type,
+              unitAmount: fish.betAmount || 0,
+              amount: fish.betAmount || 0,
+              fishId: fish.fishKind,
+              fishCount: 1
+            })
+          })
+        }
+
+        if(fishDied.length){
+          fishDied.forEach((fish) => {
+            const itemWin = {
+              betId,
+              type,
+              fishId: fish.fishKind,
+              fishStatus: 'win',
+              unitAmount: fish.winAmount,
+              amount: fish.winAmount,
+              totalAmount: fish.winAmount,
+              count: 1,
+              fishCount: 1,
+              itemRewards: [],
+            };
+            winInfo.push(itemWin);
+          });
+        }
+        metaData = {
+          is1990NewYear: true,
+          id: EVENT_NEW_YEAR_1990_ID,
+          type: skillEffect,
+          winAmount: _.sumBy(fishDied, 'winAmount'),
+        }
+        meta = {
+          subType1: EVENT_NEW_YEAR_1990_ID,
+          subType2: skillEffect,
+        }
+      }
+      // expire phao
+      if(gameresult.requestType === EVENT_NEW_YEAR_1990_EXPIRED_REQUEST_TYPE){
+        const listPhao = _.get(gameresult, 'logInfo.result.listPhao', []);
+
+        if(listPhao.length){
+          listPhao.forEach((phao) => {
+            const itemRewards = (phao.items || []).map(item => ({
+              id: item.id,
+              type: item.type || item.id,
+              unitAmount: 0,
+              amount: item.amount || 0,
+              count: item.total || 1,
+              bulletMultiple: 1,
+            }))
+            const itemWin = {
+              betId: 0,
+              type: FishResultModel.FISH_TABLE_TYPE_MAPPING[phao.gameServerKind] || 'unknown', // room type
+              fishId: 0,
+              fishStatus: 'win',
+              unitAmount: 0,
+              amount: phao.amount || 0,
+              totalAmount: phao.amount || 0,
+              count: 0,
+              fishCount: 0,
+              itemRewards,
+            };
+            winInfo.push(itemWin);
+          });
+
+          metaData = {
+            is1990NewYear: true,
+            id: EVENT_NEW_YEAR_1990_ID,
+            type: EVENT_NEW_YEAR_1990_EXPIRED_REQUEST_TYPE,
+            listPhao,
+          }
+          meta = {
+            subType1: EVENT_NEW_YEAR_1990_ID,
+            subType2: EVENT_NEW_YEAR_1990_EXPIRED_REQUEST_TYPE,
+          }
+        }
+      }
+
       // dragon
       if(gameresult.requestType === 'DragonBallInfo') {
         winInfo.push({
@@ -1745,14 +1930,57 @@ class FishResultModel {
           }
         };
       }
-      
+      //xmas-21 -> XMAS DICE 23
+      const xmasEvent23 =  this.getV1fieldsMetaBy1993XmasDice(gameresult);
+      if (xmasEvent23) {
+        metaData['xmasEvent23'] = xmasEvent23;
+      }
+      const promotion = {};
+      const messagePromotion = gameresult.logInfo && gameresult.logInfo.result &&
+        gameresult.logInfo.result && gameresult.logInfo.result.promotion;
+      // promotion info
+      if (messagePromotion && !_.isEmpty(messagePromotion)) {
+          promotion.code = messagePromotion.promotionCode;
+          promotion.remain = messagePromotion.remain;
+          promotion.total = messagePromotion.total;
+      }
       return {
         formatVersion,
         betInfo,
         winInfo,
         meta,
-        metaData
+        metaData,
+        eventInfoES,
+        promotion
       }
+    }
+
+    static getV1fieldsMetaBy1993XmasDice(gameresult) {
+      //xmas-21 -> XMAS DICE 23
+      const eventXmasInfo = _.get(gameresult, 'logInfo.result.eventItem');
+      const isXmasEvent = eventXmasInfo && eventXmasInfo.id === EVENT_TYPE.XMAS_1993_DICE_23;
+      let xmasEvent23 = null;
+      if(isXmasEvent)
+      {
+        xmasEvent23 = {
+          // id: eventMidAutumnInfo.id,
+          type: eventXmasInfo.type,
+          status: eventXmasInfo.status,
+          fishKind: eventXmasInfo.fishKind,
+          startTime: eventXmasInfo.startTime,
+          endTime: eventXmasInfo.endTime,
+          extraItem: eventXmasInfo.extraItem,
+          totalTime: eventXmasInfo.totalTime,
+          numOfRoll: eventXmasInfo.numOfRoll,
+          isWin: eventXmasInfo.isWin,
+          node: eventXmasInfo.node,
+          currentNode: eventXmasInfo.curNode,
+          wonItemId: eventXmasInfo.wonItemId,
+          wAmt: eventXmasInfo.wAmt,
+          betAmt:  _.get(gameresult, 'logInfo.result.betAmt', 0),
+        };
+      }
+      return xmasEvent23;
     }
 }
 

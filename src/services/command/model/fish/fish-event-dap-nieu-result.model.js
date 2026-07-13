@@ -14,7 +14,7 @@ class FishEventDapNieuResultModel {
     this._isValid = true;
   }
 
-  static build(gameResult) {
+  static build(gameResult, rawMsg) {
     const logInfo = _.get(gameResult, 'logInfo', {});
     const logResult = _.get(gameResult, 'logInfo.result', {}) || {};
     const listDapNieu = logResult.listDapNieu || {};
@@ -30,7 +30,8 @@ class FishEventDapNieuResultModel {
           winAmt: logResult.goldReward,
           type: {
             subType1: listDapNieu.filter((item) => item.id !== 'empty').length || 0,
-            subType2: null,
+            subType2: logResult.multiple,
+            subType3: logResult.value || 0, // gold base without multiple
           },
           sessionId: gameResult.playSessionId,
           metaData: {
@@ -40,7 +41,7 @@ class FishEventDapNieuResultModel {
             isGoldHammer: gameResult.isGoldHammer,
           },
         },
-        rawMsg: gameResult,
+        rawMsg,
         _isSkipped: false,
         transformVersion: '1.0'
       });

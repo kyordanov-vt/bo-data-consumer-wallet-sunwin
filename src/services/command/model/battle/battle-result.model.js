@@ -4,7 +4,7 @@ const userService = require('../../../user-service');
 const logger = require('../../../../lib/logger');
 const telegram = require('../../../../lib/telegram');
 const config = require('../../../../config');
-
+const { minusNumberWithDecimal } = require('../../../../lib/utils');
 class BattleResultModel {
     constructor(data) {
       Object.assign(this, data);
@@ -27,14 +27,19 @@ class BattleResultModel {
         const serviceId = gameResult.internal;
 
         let users = [];
-
+        const currency =  gameResult.logInfo.result.currency || config.DEFAULT_CURRENCY_VND;
+        let lang = config.DEFAULT_LANGUAGE_VI;
+        if (gameResult.logInfo.result.lang) {
+          lang = gameResult.logInfo.result.lang.toLowerCase();
+        }
+        // gameResult.logInfo.result.lan
         for (const playerLog of gameResult.logInfo.result.playerLogs) {
           const userId = playerLog.playerId;
           const totalBetAmount = playerLog.totalBet;
           const totalWinAmount = playerLog.totalWin;
           const totalJpWinAmount = playerLog.jackpotWinAmount || 0;
-          const totalWinloss = totalWinAmount - totalBetAmount;
-          const totalNormalWinAmount = totalWinAmount - totalJpWinAmount;
+          const totalWinloss = minusNumberWithDecimal(totalWinAmount, totalBetAmount)
+          const totalNormalWinAmount = minusNumberWithDecimal(totalWinAmount, totalJpWinAmount)
           let sessionStatus = 'unknown';
           sessionStatus = totalWinloss > 0   ? 'win'  : sessionStatus;
           sessionStatus = totalWinloss < 0   ? 'lose' : sessionStatus;
@@ -153,6 +158,8 @@ class BattleResultModel {
               sessionResult,
               matchStartTime,
               fighterIds,
+              currency,
+              lang,
               isSkipped: BattleResultModel.ignoreBattleResult(user),
             },
             transformVersion  : '1.0',

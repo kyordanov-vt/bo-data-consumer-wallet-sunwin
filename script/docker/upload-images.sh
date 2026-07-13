@@ -1,0 +1,7 @@
+DOCKER_HUB=dockerhub.enostd.gay/bo
+
+docker tag ${IMAGE_NAME}:${IMAGE_TAG} ${DOCKER_HUB}/${IMAGE_NAME}:${IMAGE_TAG}
+docker tag ${IMAGE_NAME}:${IMAGE_TAG_LATEST} ${DOCKER_HUB}/${IMAGE_NAME}:${IMAGE_TAG_LATEST}
+
+docker push ${DOCKER_HUB}/${IMAGE_NAME}:${IMAGE_TAG}
+docker push ${DOCKER_HUB}/${IMAGE_NAME}:${IMAGE_TAG_LATEST}
